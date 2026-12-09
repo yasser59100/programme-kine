@@ -1080,7 +1080,7 @@ function requestNotifPermission() {
     if (perm === 'granted') {
       localStorage.setItem('kf-notif', '1');
       scheduleReminderCheck();
-      new Notification('KinéForce', {
+      kfShowNotif('KinéForce', {
         body: "Rappels activés ! On te retrouve pour ta prochaine séance.",
         icon: 'icon-192.png'
       });
@@ -1091,6 +1091,19 @@ function dismissNotif() {
   document.getElementById('notif-bar').style.display = 'none';
   localStorage.setItem('kf-notif-dismissed', '1');
 }
+// Android (Chrome) refuse « new Notification » depuis la page : on passe par le service worker
+function kfShowNotif(title, opts) {
+  try {
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+      navigator.serviceWorker.getRegistration().then(function(reg) {
+        if (reg && reg.showNotification) return reg.showNotification(title, opts);
+        try { new Notification(title, opts); } catch (e) {}
+      }).catch(function() {});
+      return;
+    }
+    new Notification(title, opts);
+  } catch (e) {}
+}
 function scheduleReminderCheck() {
   // Vérifie si la dernière séance date de plus de 2 jours
   var sessions = [];
@@ -1099,7 +1112,7 @@ function scheduleReminderCheck() {
   var lastTs = sessions[0].ts || 0;
   var daysSince = (Date.now() - lastTs) / (1000 * 60 * 60 * 24);
   if (daysSince >= 2 && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-    new Notification('KinéForce', {
+    kfShowNotif('KinéForce', {
       body: "Ca fait " + Math.floor(daysSince) + " jours sans seance. Ton programme t'attend !",
       icon: 'icon-192.png',
       tag: 'reminder'
