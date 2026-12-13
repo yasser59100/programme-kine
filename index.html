@@ -2847,15 +2847,24 @@ seqSkipExercise = function() {
 <script src="assets/js/kine-ludique.js" defer></script>
 <script src="assets/js/kine-stats.js" defer></script>
 <script src="assets/js/kine-legal.js" defer></script>
+<script src="assets/js/kine-textes.js" defer></script>
 <script>
 // Espace kiné et suivi au cabinet : chargés seulement quand ils servent (kiné, ou patient relié à son kiné)
 window.kfNeed = function (g) {
   var G = { suivi: ["kine-parcours", "kine-quest", "kine-saut", "kine-fiches", "kine-reprise", "kine-cabinet"] }, L = window.__kfL = window.__kfL || {};
   if (L[g]) return L[g];
-  return L[g] = G[g].reduce(function (p, n) { return p.then(function () { return new Promise(function (ok) {
-    var e = document.createElement("script"); e.src = "assets/js/" + n + ".js"; e.onload = ok; e.onerror = ok; document.head.appendChild(e); }); }); }, Promise.resolve())
-    .then(function () { window.dispatchEvent(new Event("kf-" + g)); });
+  // Téléchargement en parallèle, exécution dans l'ordre (async = false) : bien plus rapide que l'un après l'autre
+  return L[g] = new Promise(function (ok) {
+    var left = G[g].length;
+    G[g].forEach(function (n) {
+      var e = document.createElement("script"); e.src = "assets/js/" + n + ".js"; e.async = false;
+      e.onload = e.onerror = function () { if (--left === 0) ok(); };
+      document.head.appendChild(e);
+    });
+  }).then(function () { window.dispatchEvent(new Event("kf-" + g)); });
 };
+// Mode kiné : on commence le chargement tout de suite, sans attendre la fin du démarrage
+try { if (localStorage.getItem("kf-role") === "kine") window.kfNeed("suivi"); } catch (e) {}
 </script>
 <script src="assets/js/kine-monsuivi.js" defer></script>
 <script src="assets/js/kine-role.js" defer></script>

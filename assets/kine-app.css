@@ -3476,6 +3476,7 @@ html.kf-printing #kcb-print { display: block; position: fixed; inset: 0; z-index
   html.kf-printing body > *:not(#kcb-print) { display: none !important; }
   html.kf-printing #kcb-print { position: static; padding: 0; overflow: visible; }
   html.kf-printing .kcr-bar { display: none; }
+  html.kf-printing .kc-kine, html.kf-printing .kf-snd, html.kf-printing .kf-me, html.kf-printing .km-peek, html.kf-printing nav.bottom-nav { display: none !important; }
   @page { margin: 16mm; }
 }
 .kss-alt { align-self: flex-start; margin-top: 4px; border: none; background: var(--blue-dim, rgba(75,91,255,.1)); color: var(--lu-ind2, #3341E0); font: 700 .78rem var(--font); padding: 6px 10px; border-radius: 10px; text-align: left; }
@@ -4148,3 +4149,9 @@ html.kf-scroll-down .kcb-fab { transform: translateY(90px); opacity: 0; pointer-
 
 /* Mobilité et étirements : note de précaution pour le kiné */
 .kcb-mob-note { margin: 0; font-size: .8rem; line-height: 1.45; color: var(--muted, #5b6478); padding: 8px 10px; border-left: 3px solid #c9d1ff; background: rgba(255, 255, 255, .6); border-radius: 0 10px 10px 0; }
+
+/* L'onglet de Yass sur le bord droit : plus petit, et il s'efface quand on descend dans la page pour ne plus masquer les cartes */
+.km-peek { width: 38px; height: 50px; border-radius: 28px 0 0 28px; bottom: calc(168px + env(safe-area-inset-bottom, 0px)); opacity: .92; }
+.km-peek img { width: 60px; height: 60px; left: -4px; top: -1px; }
+.km-peek.show { transition: transform .45s cubic-bezier(.2, .9, .3, 1.2), opacity .25s; }
+html.kf-scroll-down .km-peek.show { transform: translateX(100%); opacity: 0; animation: none; pointer-events: none; }

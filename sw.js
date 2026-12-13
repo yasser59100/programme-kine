@@ -1,7 +1,7 @@
 // KinéForce — Service Worker v2
 // Réseau d'abord pour l'appli (les mises à jour s'affichent dès la première ouverture),
 // cache en secours hors connexion. Bibliothèques et polices : cache d'abord.
-const VERSION = 'kineforce-v159';
+const VERSION = 'kineforce-v160';
 const VOIX = 'kineforce-voix';   // jamais vidé à chaque mise à jour
 const POSE = 'kineforce-pose-0.10.35';   // outil d'analyse caméra : téléchargé une fois, gardé entre les versions
 const APP_FILES = [
@@ -71,7 +71,7 @@ const APP_FILES = [
   'assets/js/kine-createur.js',
   'assets/js/kine-capture.js',
   'assets/js/kine-eveil.js',
-  'assets/js/kine-fiable.js', 'assets/js/kine-stats.js', 'assets/js/kine-recup.js', 'assets/js/kine-legal.js',
+  'assets/js/kine-fiable.js', 'assets/js/kine-stats.js', 'assets/js/kine-recup.js', 'assets/js/kine-legal.js', 'assets/js/kine-textes.js',
   'assets/kine-app.css',
   'assets/fonts/bricolage-grotesque-latin-700-normal.woff2',
   'assets/fonts/bricolage-grotesque-latin-800-normal.woff2',
@@ -165,17 +165,24 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  // Fichiers de l'appli : réseau d'abord, cache si hors connexion
-  if (url.origin === self.location.origin) {
+  // Page d'accueil : réseau d'abord (toujours à jour), cache si hors connexion
+  if (url.origin === self.location.origin && req.mode === 'navigate') {
     e.respondWith(
-      // « no-cache » : on demande toujours au serveur si le fichier a changé (version toujours à jour),
-      // mais s'il n'a pas bougé il répond « pas changé » en quelques octets au lieu de tout renvoyer
       fetch(req, { cache: 'no-cache' }).then(function (res) { return saveCopy(req, res); }).catch(function () {
-        return caches.match(req).then(function (hit) {
-          return hit || (req.mode === 'navigate' ? caches.match('index.html') : undefined);
-        });
+        return caches.match(req).then(function (hit) { return hit || caches.match('index.html'); });
       })
     );
+    return;
+  }
+
+  // Fichiers de l'appli (code, styles, images) : on répond tout de suite avec la copie gardée, et on la remet à jour
+  // en arrière-plan. Chaque version de l'appli a son propre cache, donc la copie est celle de la version en cours.
+  if (url.origin === self.location.origin) {
+    e.respondWith(caches.match(req).then(function (hit) {
+      var maj = fetch(req, { cache: 'no-cache' }).then(function (res) { return saveCopy(req, res); }).catch(function () { return hit; });
+      if (hit) { e.waitUntil(maj.catch(function () {})); return hit; }
+      return maj;
+    }));
   }
   // Autres domaines (connexion, communauté) : comportement normal du navigateur
 });

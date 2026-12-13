@@ -529,6 +529,7 @@ var KineCabinet = (function () {
       journalHtml(4) + "</div>" + niveauxHtml() + (window.KineReprise ? KineReprise.kineCard(C) : "") + courseHtml();
     sub = "maison";
     var y = sheet().scrollTop, stay = sheet().querySelector(".kcb-ex, .kcb-sent");
+    if (!(sent.length && !exEdit) && sel.length) html += "<button class='kcb-link' onclick='KineCabinet.papier(0,1)'>Imprimer cette sélection (papier ou PDF)</button>";
     if (!(sent.length && !exEdit)) html += whenPick("maison");
     show(html, !(sent.length && !exEdit) ? "<button class='seq-btn-main' onclick='KineCabinet.sendExos()'" + (sel.length ? "" : " disabled") + ">" + (WHEN ? "Programmer pour le " + dfr(WHEN) : "Envoyer au patient") + " (" + sel.length + ")</button>" : "");
     if (stay) sheet().scrollTop = y;
@@ -837,10 +838,11 @@ var KineCabinet = (function () {
     $("kcb-cr").classList.remove("open");
   }
   /* ── Fiche d'exercices sur papier : les exercices envoyés, avec Yass, pour les patients sans téléphone ── */
-  function papier(tries) {
-    var list = (C.exos || []).filter(function (n) { return window.KineBiblio && KineBiblio.find(n); }); if (!list.length) { say("Envoie d'abord une séance."); return; }
+  function papier(tries, useSel) {
+    if (!C) return;
+    var list = (useSel ? (sel || []) : (C.exos || [])).filter(function (n) { return window.KineBiblio && KineBiblio.find(n); }); if (!list.length) { say(useSel ? "Choisis d'abord des exercices." : "Envoie d'abord une séance."); return; }
     var need = window.KineAvatar && list.some(function (n) { return KineAvatar.supports(n); }) && !window.THREE;
-    if (need && (tries || 0) < 16) { if (!tries) { loading("Préparation de la fiche…"); try { KineAvatar.snapshot(list[0], 10); } catch (e) {} } setTimeout(function () { papier((tries || 0) + 1); }, 400); return; }
+    if (need && (tries || 0) < 16) { if (!tries) { loading("Préparation de la fiche…"); try { KineAvatar.snapshot(list[0], 10); } catch (e) {} } setTimeout(function () { papier((tries || 0) + 1, useSel); }, 400); return; }
     if (tries) maison();
     var P = KP.get(C.parcours), E = Math.min(C.etape || 0, P.etapes.length - 1), sg = signGet();
     var MF = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"], d0 = new Date();
@@ -1555,7 +1557,7 @@ var KineCabinet = (function () {
 
   return {
     hopital: hopital, acceptHopital: acceptHopital, open: open, close: close, filter: filter, psearch: psearch, setKine: setKine, push: push, journal: journal, varTake: varTake, sv: sv, pfilter: pfilter, codeShare: codeShare, demandes: demandes, accept: accept, refuse: refuse, bilanPick: bilanPick, bilanFor: bilanFor, asPatient: asPatient, nouveau: nouveau, reglages: reglages, set: set, opt: opt, saveForm: saveForm, remove: remove,
-    course: function () { if (window.KineReprise) KineReprise.edit(); }, prefab: prefab, mob: mob, mobZone: mobZone, lock: lock, fin: fin, when: whenSet, exUnplan: exUnplan, modUse: modUse, modSave: modSave, modGerer: modGerer, modDel: modDel, pickAdd: pickAdd, ficheP: ficheP, cr: cr, crGo: crGo, crClose: crClose, papier: function () { papier(0); }, fiche: fiche, code: codeView, newCode: newCode, tick: tick, etape: etape, pick: pick, sendExos: sendExos, exEdit: exEditGo, exCancel: exCancel, recu: function (at) { return recu(at); }, saveMsg: saveMsg,
+    course: function () { if (window.KineReprise) KineReprise.edit(); }, prefab: prefab, mob: mob, mobZone: mobZone, lock: lock, fin: fin, when: whenSet, exUnplan: exUnplan, modUse: modUse, modSave: modSave, modGerer: modGerer, modDel: modDel, pickAdd: pickAdd, ficheP: ficheP, cr: cr, crGo: crGo, crClose: crClose, papier: function (t, s) { papier(t || 0, s); }, fiche: fiche, code: codeView, newCode: newCode, tick: tick, etape: etape, pick: pick, sendExos: sendExos, exEdit: exEditGo, exCancel: exCancel, recu: function (at) { return recu(at); }, saveMsg: saveMsg,
     bilan: bilan, ch: ch, live: live, saveBilan: saveBilan, delBilan: delBilan, bF: bF, bS: bS, bCheck: bCheck, qOv: qOv,
     etapes: etapes, maison: maison, questView: questView, bilans: bilans, phAdd: phAdd, phDrop: phDrop, phView: phView, phDel: phDel,
     seance: seance, sswap: sswap, sl: sl, sr: sr, srm: srm, sadd: sadd, sd: sd, saveSeance: saveSeance, sall: function () { S.all = !S.all; seanceView(); }, shome: function (v) { S.home = !!v; }, snote: function (v) { S.note = v; },
