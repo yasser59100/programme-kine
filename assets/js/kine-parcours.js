@@ -758,6 +758,7 @@ var KineParcours = (function () {
         obj: [
           { id: "j42", t: "Au moins 6 semaines depuis la rupture ou l'opération", p: "6 semaines depuis le début", a: { j: 42 } },
           { id: "appui", t: "Appui complet dans la botte, sans douleur", p: "Tu marches en appui complet dans la botte" },
+          { id: "oedA", t: "Pas de gonflement ni de douleur qui augmente", p: "Ton tendon et ta cheville restent calmes" },
           { id: "atra", t: "ATRA : moins de 10° d'écart avec l'autre côté", p: "Ton tendon cicatrise à la bonne longueur", a: { m: "atra", diff: 10 } },
           { id: "chir1", t: "Autorisé par le chirurgien pour passer à l'étape suivante", p: "Ton chirurgien autorise la suite" }],
         exos: ["Contraction du quadriceps couché", "Relevé de jambe tendue couché", "Pont de hanche", "Clamshell", "Abduction couché sur le côté"] },
@@ -1355,6 +1356,7 @@ var KineParcours = (function () {
         exos: ["Superman quadrupédique en gainage", "Dead bug", "Pont de hanche", "Chat-vache", "Charnière de hanche, fesses au mur", "Le métronome"] },
       { nom: "Reprendre les activités", but: "Porter, sport, travail.",
         obj: [
+          { id: "neuro3", t: "Examen neurologique stable (force, sensibilité, réflexes)", p: "Ta force et ta sensibilité sont stables" },
           { id: "activ", t: "Activités et travail repris", p: "Tu as repris tes activités" }],
         exos: ["Ramasser un objet en charnière de hanche", "Soulevé de terre avec deux sacs", "Side plank sur genoux", "Squat bilatéral", "Pallof press"] }
     ],
@@ -1381,6 +1383,7 @@ var KineParcours = (function () {
         exos: ["Endurance des fléchisseurs du cou", "Contraction du cou contre la main", "Extension du cou à quatre pattes", "Serrage des omoplates", "Rowing un bras appui chaise", "Face pull à l'élastique"] },
       { nom: "Autonomie", but: "Programme d'entretien, travail sur écran organisé.",
         obj: [
+          { id: "dou2", t: "Douleur de 2/10 au maximum", p: "Ta douleur est devenue légère", a: { m: "dou", max: 2 } },
           { id: "activ", t: "Activités et travail sans gêne importante", p: "Ton cou ne te gêne presque plus" }],
         exos: ["Élévation en Y", "Bras en arrière à plat ventre", "Tirage horizontal à l'élastique", "Le papillon", "La tortue"] }
     ],
@@ -1408,6 +1411,8 @@ var KineParcours = (function () {
         exos: ["Endurance des fléchisseurs du cou", "Contraction du cou contre la main", "Serrage des omoplates", "Rowing un bras appui chaise", "Rotation du cou", "La tortue"] },
       { nom: "Reprendre les activités", but: "Travail, port de charges, sport.",
         obj: [
+          { id: "neuro3", t: "Examen neurologique stable (force, sensibilité, réflexes)", p: "Ta force et ta sensibilité sont stables" },
+          { id: "db1", t: "Douleur dans le bras de 2/10 au maximum", p: "Le bras est presque indolore", a: { m: "dbras", max: 2 } },
           { id: "activ", t: "Activités reprises sans douleur dans le bras", p: "Tu as repris tes activités" }],
         exos: ["Face pull à l'élastique", "Élévation en Y", "Tirage horizontal à l'élastique", "Marche du fermier sur place", "Le papillon"] }
     ],

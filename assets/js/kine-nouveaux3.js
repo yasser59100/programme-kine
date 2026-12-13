@@ -33,9 +33,26 @@
     cr.poses.cheekR = merge(SIT, { RA: { hand: { at: [-0.1, 1.2, -0.15], pole: [-1, -0.2, 0.5] } } });
     cr.poses.cheekL = merge(SIT, { LA: { hand: { at: [0.1, 1.2, -0.15], pole: [1, -0.2, 0.5] } } });
     cr.start = "rest"; cr.thumb = "cheekR";
-    cr.steps = [step("cheekR", 1, "Main sur la joue droite", null, "up"), step("cheekR", 5, "On tourne la tête contre la main, elle ne bouge pas", "On pousse comme pour tourner la tête, elle ne bouge pas", "hold"), step("rest", 2, "On relâche", "On relâche", "down"),
+    cr.steps = [step("cheekR", 1, "Main sur la joue droite", null, "up"), step("cheekR", 5, "On pousse, la tête ne bouge pas", "On pousse comme pour tourner la tête, elle ne bouge pas", "hold"), step("rest", 2, "On relâche", "On relâche", "down"),
                 step("cheekL", 1, "Main sur la joue gauche", null, "up"), step("cheekL", 5, "De l'autre côté", "De l'autre côté", "hold"), step("rest", 2, "On relâche", "On relâche", "down")];
     reg("Contraction du cou en rotation contre la main", cr);
+  }
+
+  var pp = clone("Pompes complètes");
+  if (pp) {
+    pp.steps = [step("down", 3, "Descente lente", "On descend lentement", "down"), step("down", 2, "Pause en bas, sans se poser", "On marque une pause en bas", "hold"), step("up", 1, "On pousse", "On pousse", "up")];
+    reg("Pompes avec pause en bas", pp);
+  }
+
+  var ti = clone("Contraction du cou contre la main");
+  if (ti) {
+    var SIT2 = ti.poses.rest;
+    ti.poses.sideR = merge(SIT2, { RA: { hand: { at: [-0.12, 1.35, -0.36], pole: [-1, -0.8, 0.3] } } });
+    ti.poses.sideL = merge(SIT2, { LA: { hand: { at: [0.12, 1.35, -0.36], pole: [1, -0.8, 0.3] } } });
+    ti.start = "rest"; ti.thumb = "sideR";
+    ti.steps = [step("sideR", 1, "Main sur le côté de la tête", null, "up"), step("sideR", 5, "On pousse, la tête reste droite", "On pousse comme pour pencher la tête, elle ne bouge pas", "hold"), step("rest", 2, "On relâche", "On relâche", "down"),
+                step("sideL", 1, "Main de l'autre côté", null, "up"), step("sideL", 5, "De l'autre côté", "De l'autre côté", "hold"), step("rest", 2, "On relâche", "On relâche", "down")];
+    reg("Contraction du cou en inclinaison contre la main", ti);
   }
 
   var F = [
@@ -55,12 +72,22 @@
       desc: "Assis bien droit. Pose la main droite sur la joue droite et pousse comme pour tourner la tête vers la droite : la main résiste, la tête ne bouge pas. Tiens 5 secondes, relâche, puis fais de même de l'autre côté.",
       cue: "On pousse à environ un tiers de sa force, la tête reste immobile.", err: "Ne bloque pas ta respiration et ne hausse pas les épaules.",
       tip: "Plus dur : tiens 8 secondes. Fais-la après la contraction du cou contre la main.", stop: "Arrêt si douleur vive dans le cou, ou douleur qui descend dans le bras." }
+    ,{ name: "Pompes avec pause en bas", group: "poussee", color: 3, kit: [], repsLabel: "6 répétitions",
+      desc: "En position de pompe, descends en 3 secondes, marque une pause de 2 secondes juste au-dessus du sol sans te poser, puis pousse pour remonter.",
+      cue: "Le corps reste droit comme une planche pendant la pause.", err: "Ne laisse pas le bassin tomber et ne te couche pas au sol.",
+      tip: "Plus facile : sur les genoux. Fais d'abord les pompes lentes sans difficulté.", stop: "Arrêt si douleur au poignet, au coude ou à l'épaule." },
+    { name: "Contraction du cou en inclinaison contre la main", group: "cou", color: 1, kit: ["une chaise"], repsLabel: "5 répétitions par côté",
+      desc: "Assis bien droit. Pose la main droite sur le côté de la tête, au-dessus de l'oreille, et pousse comme pour pencher la tête vers l'épaule droite : la main résiste, la tête ne bouge pas. Tiens 5 secondes, relâche, puis de l'autre côté.",
+      cue: "On pousse à environ un tiers de sa force, la tête reste droite.", err: "Ne bloque pas ta respiration et ne lève pas l'épaule vers l'oreille.",
+      tip: "Plus dur : tiens 8 secondes. Fais-la après la contraction en rotation.", stop: "Arrêt si douleur vive dans le cou, ou douleur qui descend dans le bras." }
   ];
   var USE = {
     "Curl biceps à l'élastique": { s: "Le biceps plie le coude contre la résistance de l'élastique, qui augmente à la montée. On peut doser l'effort en changeant l'élastique.", e: ["Porter les courses ou un enfant", "Soulever une casserole pleine", "Ouvrir un pot"] },
     "Extension triceps à l'élastique": { s: "Le triceps tend le coude contre l'élastique. Il pousse dans tous les gestes de poussée.", e: ["Se relever en poussant sur les bras", "Pousser une porte lourde", "Ranger une valise en hauteur"] },
     "Pompes diamant": { s: "Les mains rapprochées font beaucoup travailler le triceps, en plus de la poitrine. C'est une pompe difficile : on y vient après les pompes complètes.", e: ["Se relever du sol", "Pousser un meuble", "Se hisser sur un muret"] },
     "Contraction du cou en rotation contre la main": { s: "Les muscles qui tournent la tête travaillent sans bouger : on les renforce en douceur, sans frotter sur les articulations du cou.", e: ["Regarder derrière soi en voiture", "Se retourner sans raideur", "Moins de tensions fin de journée"] }
+    ,"Pompes avec pause en bas": { s: "La pause supprime l'élan : la poitrine, les épaules et les bras travaillent sans rebond, et on contrôle mieux le mouvement.", e: ["Se relever du sol sans à-coup", "Pousser une porte lourde", "Ranger quelque chose en hauteur"] },
+    "Contraction du cou en inclinaison contre la main": { s: "Les muscles qui penchent la tête travaillent sans bouger : on les renforce en douceur, sans frotter sur les articulations du cou.", e: ["Tenir la tête droite longtemps", "Moins de tensions de fin de journée", "Porter un sac sur l'épaule"] }
   };
   if (window.KineBiblio && KineBiblio.extend) KineBiblio.extend(F);
   document.addEventListener("DOMContentLoaded", function () { if (window.KineIdees && KineIdees.USAGE) for (var k in USE) if (!KineIdees.USAGE[k]) KineIdees.USAGE[k] = USE[k]; });
