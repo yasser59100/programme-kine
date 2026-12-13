@@ -44,11 +44,6 @@
 
   /* Le savais-tu ? — les études d'observation montrent un lien, pas toujours une cause. */
   var TIPS = [
-    { theme: "Le corps aussi compte", title: "Prendre soin de son corps protège aussi sur le long terme.",
-      stat: "10 à 20 ans", statLabel: "de vie en moins en moyenne avec un trouble psychique sévère",
-      body: "Cet écart vient surtout de maladies du corps (cœur, diabète, respiration), en grande partie évitables. Des chercheurs, réunis par la revue The Lancet Psychiatry, recommandent d'agir tôt sur l'activité physique, l'alimentation et le tabac.",
-      action: "Bouger régulièrement est l'un des moyens les plus simples d'agir sur sa santé. Chaque séance compte.",
-      source: "Firth et al., The Lancet Psychiatry, 2019", url: pm("Firth Lancet Psychiatry Commission blueprint protecting physical health people with mental illness 2019") },
     { theme: "Moral", title: "Bouger fait du bien au moral, même quand on n'en a pas envie.",
       stat: "+1 000 essais", statLabel: "analysés sur l'activité physique, la dépression et l'anxiété",
       body: "Une très grande synthèse d'études montre que l'activité physique améliore les symptômes de dépression, d'anxiété et de détresse. Les efforts plus soutenus donnent souvent un effet un peu plus marqué, mais une activité douce aide déjà.",
