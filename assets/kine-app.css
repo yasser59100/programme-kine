@@ -3476,6 +3476,7 @@ html.kf-printing #kcb-print { display: block; position: fixed; inset: 0; z-index
   html.kf-printing body > *:not(#kcb-print) { display: none !important; }
   html.kf-printing #kcb-print { position: static; padding: 0; overflow: visible; }
   html.kf-printing .kcr-bar { display: none; }
+  html.kf-printing body::before { display: none !important; content: none !important; }
   html.kf-printing .kc-kine, html.kf-printing .kf-snd, html.kf-printing .kf-me, html.kf-printing .km-peek, html.kf-printing nav.bottom-nav { display: none !important; }
   @page { margin: 16mm; }
 }
