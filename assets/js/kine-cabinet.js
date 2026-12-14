@@ -80,10 +80,18 @@ var KineCabinet = (function () {
   function cachePut(rows) {
     try { localStorage.setItem(CK, JSON.stringify({ u: fbUser.uid, t: Date.now(), rows: rows.map(function (p) { var o = {}; for (var k in p) if (k !== "msgs") o[k] = p[k]; return o; }) })); } catch (e) {}
   }
+  var closedN = 0;
+  // Déconnexion du compte kiné : on oublie la liste en mémoire et on referme l'espace kiné s'il reste ouvert hors du rôle kiné
+  window.addEventListener("kf-auth", function () {
+    if (isKine()) return;
+    L = null; closedN++;
+    if (sheetOpen() && !(window.KineRole && KineRole.role() === "kine")) { var el = $("kcb-sheet"); if (el) el.classList.remove("open"); }
+  });
+  function sheetOpen() { var el = $("kcb-sheet"); return !!(el && el.classList.contains("open")); }
   function open() {
     if (!isKine()) { if (window.KineCompose) KineCompose.kine(); return; }
     if (!window.fbCab) { loading("Connexion en cours…"); setTimeout(open, 800); return; }
-    view = "list";
+    view = "list"; var tok = closedN;
     if (!L) L = cacheGet();
     var shown = null;
     if (L) { list(); shown = showN; } else loading();
@@ -91,9 +99,11 @@ var KineCabinet = (function () {
       L = r[0]; D = r[1]; nDem = D.length; cachePut(L);
       // nouveau téléphone du kiné : on reprend le nom du t-shirt déjà envoyé aux patients
       if (window.KineAvatar && KineAvatar.shirt && !KineAvatar.shirt()) { var w = (L || []).filter(function (p) { return p.tee && p.tee.length; })[0]; if (w) KineAvatar.setShirt(w.tee); }
-      // on ne redessine que si le kiné est toujours sur la liste (sinon on ne le dérange pas)
+      // on ne redessine que si le kiné est toujours connecté, fiche ouverte, et sur la liste (sinon on ne le dérange pas :
+      // un kiné qui se déconnecte pendant le chargement ne doit pas voir la liste revenir par-dessus l'appli patient)
+      if (closedN !== tok || !isKine() || !sheetOpen()) return;
       if (shown == null || (showN === shown && view === "list")) list();
-    }, function (e) { if (shown == null) fail(e); });
+    }, function (e) { if (shown == null && closedN === tok && isKine()) fail(e); });
   }
   var D = [];
   function initials(a) { return String(a || "?").replace(/[^A-Za-zÀ-ÿ ]/g, " ").trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join("") || "?"; }
@@ -1639,7 +1649,7 @@ var KineCabinet = (function () {
   }
 
   // En mode kiné, l'espace kiné ne se ferme pas (seulement à la déconnexion : close(true))
-  function close(force) { if (!force && window.KineRole && KineRole.role() === "kine" && isKine()) { open(); return; } var el = $("kcb-sheet"); if (el) el.classList.remove("open"); ["kcb-qov", "kcb-bsum", "kcb-phv", "kcb-tinfo", "kcb-fip", "kcb-cr", "kcb-mod"].forEach(function (k) { var e = $(k); if (e) e.classList.remove("open"); }); }
+  function close(force) { if (!force && window.KineRole && KineRole.role() === "kine" && isKine()) { open(); return; } closedN++; if (!isKine()) L = null; var el = $("kcb-sheet"); if (el) el.classList.remove("open"); ["kcb-qov", "kcb-bsum", "kcb-phv", "kcb-tinfo", "kcb-fip", "kcb-cr", "kcb-mod"].forEach(function (k) { var e = $(k); if (e) e.classList.remove("open"); }); }
   // Aperçu de ce que voit le patient (sans les notes du kiné)
   function asPatient() {
     var d = JSON.parse(JSON.stringify({ alias: C.alias, parcours: C.parcours, etape: C.etape, fin: C.fin, done: C.done, date0: C.date0, opts: C.opts, exos: C.exos, exosLock: C.exosLock, msg: C.msg, conseil: C.conseil, next: C.next, ref: C.ref, hist: C.hist,
