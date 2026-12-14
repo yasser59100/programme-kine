@@ -211,7 +211,7 @@
     LS.setItem(ROLEK, r);
     // premières fois déjà passées (visite guidée, messages de début de cycle) : la démo montre l'appli « en rythme »
     var base = { "kf-install-never": "1", "kf-ori-asked": "1", "kf-cam-seen": "1", "kf-aide-etapes": "1", "kf-mode-seen": "{}", "kf-cab-notif-non": "true",
-      "kf-tour-v2": "1", "kf-start": iso(ago(16)), "kf-masc-week": "S3", "kf-hop-read": JSON.stringify({ 0: 1, 1: 1, 2: 1, 4: 1 }) };
+      "kf-tour-v2": "1", "kf-mes-guide": "1", "kf-g-lib": "1", "kf-g-monkine": "1", "kf-g-prog": "1", "kf-g-suivi": "1", "kf-start": iso(ago(16)), "kf-masc-week": "S3", "kf-hop-read": JSON.stringify({ 0: 1, 1: 1, 2: 1, 4: 1 }) };
     Object.keys(base).forEach(function (k) { LS.setItem(k, base[k]); });
     if (r === "kine") { LS.setItem("kf-role", "kine"); LS.setItem("kf-tee", JSON.stringify(["Yasser", "L."])); }
     else {

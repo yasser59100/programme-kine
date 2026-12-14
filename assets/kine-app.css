@@ -4210,3 +4210,13 @@ html.kf-printing .kfd-tag { display: none; }
 .kcb-cam-r { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; color: var(--blue); flex: none; }
 .kcb-cam-r strong { font: 800 1.35rem/1 var(--font); color: var(--text); font-variant-numeric: tabular-nums; } .kcb-cam-r strong small { font-size: .7rem; color: var(--text2); font-weight: 600; }
 .kcb-cam-r i { font-style: normal; font-size: .7rem; font-weight: 700; color: var(--text2); } .kcb-cam-r i.up { color: #0B8A6B; } .kcb-cam-r i.dn { color: #C9632B; }
+
+/* Changement d'onglet : glissement dans le sens de la navigation */
+@media (prefers-reduced-motion: no-preference) {
+  :root:root .page.active.kf-in-r { animation: kfInR .34s var(--kf-ease) both !important; }
+  :root:root .page.active.kf-in-l { animation: kfInL .34s var(--kf-ease) both !important; }
+}
+@keyframes kfInR { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes kfInL { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+/* Démo : l'étiquette s'efface pendant une séance ou à la caméra (elle ne doit rien cacher) */
+body:has(#seq-overlay.open, #kcam-run.open, #kr-run.open, #kf-cele.open) #kfd-tag { display: none; }

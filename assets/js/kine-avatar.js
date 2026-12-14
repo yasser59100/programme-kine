@@ -1349,7 +1349,7 @@
     var camera = new T.PerspectiveCamera(32, 1, 0.1, 50);
     scene.add(new T.HemisphereLight(0xffffff, 0x9fb3b0, 0.8));
     var sun = new T.DirectionalLight(0xffffff, 0.8);
-    sun.position.set(1.5, 3.2, 2); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+    sun.position.set(1.5, 3.2, 2); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 4; sun.shadow.bias = -0.0004;
     sun.shadow.camera.left = -1.4; sun.shadow.camera.right = 1.4; sun.shadow.camera.top = 1.4; sun.shadow.camera.bottom = -1.4;
     scene.add(sun);
     var fill = new T.DirectionalLight(0xffffff, 0.35); fill.position.set(-2, 1.5, -1); scene.add(fill);
@@ -1359,6 +1359,16 @@
     ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
     var ring = new T.Mesh(new T.RingGeometry(0.62, 0.64, 64), new T.MeshBasicMaterial({ color: 0x3d8ef0, transparent: true, opacity: 0.25 }));
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.001; scene.add(ring);
+    // Sol de studio : un disque clair qui s'estompe sur les bords, et une ombre de contact douce sous Yass (il « pèse » sur le sol)
+    function radial(stops, size) {
+      var c = document.createElement("canvas"); c.width = c.height = size || 256; var g = c.getContext("2d"), r = c.width / 2, gr = g.createRadialGradient(r, r, 0, r, r, r);
+      stops.forEach(function (st) { gr.addColorStop(st[0], st[1]); }); g.fillStyle = gr; g.fillRect(0, 0, c.width, c.width);
+      var t = new T.CanvasTexture(c); return t;
+    }
+    var podium = new T.Mesh(new T.CircleGeometry(1.05, 64), new T.MeshBasicMaterial({ map: radial([[0, "rgba(255,255,255,0.55)"], [0.55, "rgba(236,241,255,0.35)"], [1, "rgba(236,241,255,0)"]]), transparent: true, depthWrite: false }));
+    podium.rotation.x = -Math.PI / 2; podium.position.y = -0.002; podium.renderOrder = -2; scene.add(podium);
+    var contact = new T.Mesh(new T.CircleGeometry(0.5, 48), new T.MeshBasicMaterial({ map: radial([[0, "rgba(20,28,48,0.42)"], [0.45, "rgba(20,28,48,0.18)"], [1, "rgba(20,28,48,0)"]]), transparent: true, depthWrite: false }));
+    contact.rotation.x = -Math.PI / 2; contact.position.y = 0.0015; contact.renderOrder = -1; scene.add(contact);
 
     var lin = function (c) { return new T.Color(c).convertSRGBToLinear(); };
     var mat = function (c, r) { return new T.MeshStandardMaterial({ color: lin(c), roughness: r || 0.85, side: T.DoubleSide }); };
@@ -1742,7 +1752,7 @@
     }
     var bandLoops = [];
     for (var bl = 0; bl < 4; bl++) { var lp = mesh(new T.TorusGeometry(1, 0.26, 10, 28), bandMat, scene); lp.visible = false; bandLoops.push(lp); }
-    return { T: T, canvas: canvas, renderer: renderer, scene: scene, camera: camera, floor: [ground, ring], pelvis: pelvis, spine: spine, shirt: shirt, hem: hem, cones: cones, curveNow: 0, xb: XBONES, xbody: XBODY, xskin: XSKIN,
+    return { T: T, canvas: canvas, renderer: renderer, scene: scene, camera: camera, floor: [ground, ring, podium, contact], contact: contact, pelvis: pelvis, spine: spine, shirt: shirt, hem: hem, cones: cones, curveNow: 0, xb: XBONES, xbody: XBODY, xskin: XSKIN,
              head: head, face: FACE, legs: legs, arms: arms, props: props, view: view, bands: bands, bandKnots: bandKnots, bandLoops: bandLoops, tools: tools, bandMat: bandMat, cableMat: cableMat };
   }
 
@@ -2134,6 +2144,28 @@
   }
   var easeInOut = function (x) { return x * x * x * (10 + x * (6 * x - 15)); }; // minimum jerk
 
+  /* ── Vie : respiration (épaules et poitrine), petits mouvements de tête, regard qui se déplace ;
+     ajoutés par-dessus la pose de l'exercice, assez discrets pour ne jamais changer le mouvement montré ── */
+  var REDUCED = false; try { REDUCED = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  function lifeTick(now) {
+    if (REDUCED || !R.spine || !R.head) return;
+    var t = now / 1000, br = Math.sin(t * Math.PI * 2 / 4.2), F = R.face, talk = F ? F.open : 0;
+    R.spine.rotation.x += br * 0.006;
+    if (R.shirt) R.shirt.scale.x = 1 + br * 0.008;
+    var calm = 1 - Math.min(1, talk * 2) * 0.6;   // quand il parle, il regarde davantage vers nous
+    R.head.rotation.y += (Math.sin(t * 0.37) * 0.045 + Math.sin(t * 0.91) * 0.015) * calm;
+    R.head.rotation.x += Math.sin(t * 0.53 + 1) * 0.02 * calm - talk * 0.03;
+    if (F && F.eyes) {
+      if (!F.gazeAt || now > F.gazeAt) { F.gx = (Math.random() - 0.5) * 0.006 * calm; F.gy = (Math.random() - 0.5) * 0.003 * calm; F.gazeAt = now + 1200 + Math.random() * 2800; }
+      F.ex = (F.ex || 0) + ((F.gx || 0) - (F.ex || 0)) * 0.35; F.ey = (F.ey || 0) + ((F.gy || 0) - (F.ey || 0)) * 0.35;
+      F.eyes.forEach(function (e, i) { e.position.x = (i ? 1 : -1) * 0.04 + F.ex; e.position.y = 0.018 + F.ey; });
+    }
+    if (R.contact && R.pelvis) {
+      var p = new R.T.Vector3(); R.pelvis.getWorldPosition(p);
+      R.contact.position.x = p.x; R.contact.position.z = p.z;
+      var hh = Math.max(0, Math.min(1, p.y / 1.0)); R.contact.scale.setScalar(0.8 + 0.5 * (1 - hh)); R.contact.material.opacity = 0.55 + 0.45 * (1 - Math.abs(hh - 0.95));
+    }
+  }
   /* ── Visage : clignements, sourire, sourcils, bouche synchronisée sur la voix ── */
   function faceTick(now) {
     var F = R.face; if (!F) return;
@@ -2184,6 +2216,7 @@
     v.yaw += (v.yawGoal - v.yaw) * 0.12;
     placeCamera(def, v.yaw);
     rollSpin();
+    lifeTick(now);
     faceTick(now);
     if (R.signOn) orientSigns(v.yaw);
     R.renderer.render(R.scene, R.camera);

@@ -71,7 +71,7 @@ const APP_FILES = [
   'assets/js/kine-createur.js',
   'assets/js/kine-capture.js',
   'assets/js/kine-eveil.js',
-  'assets/js/kine-fiable.js', 'assets/js/kine-stats.js', 'assets/js/kine-recup.js', 'assets/js/kine-legal.js', 'assets/js/kine-textes.js', 'assets/js/kine-demo.js',
+  'assets/js/kine-fiable.js', 'assets/js/kine-stats.js', 'assets/js/kine-recup.js', 'assets/js/kine-legal.js', 'assets/js/kine-textes.js', 'assets/js/kine-demo.js', 'assets/js/kine-anim.js',
   'assets/kine-app.css',
   'assets/fonts/bricolage-grotesque-latin-700-normal.woff2',
   'assets/fonts/bricolage-grotesque-latin-800-normal.woff2',
