@@ -1293,7 +1293,7 @@
   var AVATAR = {
     name: ["COACH", "YASS"], title: "KinéForce",
     skin: "#B07A52", hair: "#2E1F16", fade: "#6E4F3C", shirt: "#F6F6F3", print: "#2A6FC4",
-    pants: "#1E1F22", shoes: "#FAFAFA", sole: "#B8BEC2", lips: "#8A4B3A", eyes: "#1B1410"
+    pants: "#1E1F22", shoes: "#FAFAFA", sole: "#B8BEC2", lips: "#B0645A", eyes: "#1B1410"
   };
   /* T-shirt : neutre (« Coach Yass ») par défaut ; avec le nom du kiné quand il l'a choisi (ou quand le patient est relié à lui) */
   var teePaint = null;
@@ -1364,7 +1364,7 @@
     var mat = function (c, r) { return new T.MeshStandardMaterial({ color: lin(c), roughness: r || 0.85, side: T.DoubleSide }); };
     var M = { skin: mat(AVATAR.skin, 0.62), hair: mat(AVATAR.hair, 0.9), fade: mat(AVATAR.fade), pants: mat(AVATAR.pants, 0.92),
               shirt: mat(AVATAR.shirt, 0.8), shoes: mat(AVATAR.shoes, 0.55), sole: mat(AVATAR.sole, 0.7), lips: mat(AVATAR.lips, 0.6),
-              eyes: mat(AVATAR.eyes, 0.3), white: mat("#F4F1EC", 0.4), prop: mat("#8FA3B8", 0.7), wall: mat("#C9D4DF", 0.95),
+              eyes: mat(AVATAR.eyes, 0.3), mouth: mat("#5E1B1B", 0.9), white: mat("#F4F1EC", 0.4), prop: mat("#8FA3B8", 0.7), wall: mat("#C9D4DF", 0.95),
               load: new T.MeshStandardMaterial({ color: lin("#7cc4ff"), roughness: 0.2, transparent: true, opacity: 0.75 }),
               cap: mat("#2b6bd1"), wood: mat("#9a6b43", 0.75), trim: mat(AVATAR.print, 0.8),
               iron: mat("#2A2E35", 0.5), steel: mat("#B9C2CC", 0.3), pad: mat("#353B45", 0.75) };
@@ -1425,11 +1425,13 @@
 
     var head = group(spine, 0, 0.72, 0);
     ball(0.12, M.skin, head).scale.set(0.92, 1.08, 1);
+    // Visage vivant : yeux qui clignent, sourcils qui bougent, bouche qui suit la voix et qui sourit (animés dans frame())
+    var FACE = { eyes: [], brows: [], open: 0, smile: 0.35, brow: 0, frown: 0, goal: { smile: 0.35, brow: 0, frown: 0 }, until: 0, blinkAt: 0, blink: 0 };
     [-1, 1].forEach(function (side) {
       var ear = ball(0.03, M.skin, head); ear.position.set(side * 0.112, 0, -0.005); ear.scale.set(0.45, 1, 0.8);
-      ball(0.013, M.eyes, head).position.set(side * 0.04, 0.018, 0.108);
+      var eye = ball(0.013, M.eyes, head); eye.position.set(side * 0.04, 0.018, 0.108); FACE.eyes.push(eye);
       var brow = mesh(new T.BoxGeometry(0.042, 0.009, 0.012), M.hair, head);
-      brow.position.set(side * 0.041, 0.047, 0.11); brow.rotation.z = side * -0.12;
+      brow.position.set(side * 0.041, 0.047, 0.11); brow.rotation.z = side * -0.12; brow.userData.side = side; FACE.brows.push(brow);
       mesh(new T.BoxGeometry(0.01, 0.06, 0.03), M.hair, head).position.set(side * 0.104, -0.002, 0.03);
     });
     var nose = ball(0.019, M.skin, head); nose.position.set(0, -0.008, 0.12); nose.scale.set(0.8, 1, 1.1);
@@ -1441,7 +1443,15 @@
     var q2 = ball(0.045, M.hair, head); q2.scale.set(1.3, 0.45, 1); q2.position.set(-0.045, 0.108, 0.07); q2.rotation.z = -0.35;
     mesh(new T.SphereGeometry(0.1235, 40, 16, Math.PI / 2 - 1.45, 2.9, Math.PI * 0.56, Math.PI * 0.36), M.hair, head).scale.set(0.93, 1.09, 1.02);
     mesh(new T.BoxGeometry(0.05, 0.012, 0.012), M.hair, head).position.set(0, -0.036, 0.121);
-    mesh(new T.BoxGeometry(0.032, 0.007, 0.01), M.lips, head).position.set(0, -0.054, 0.124);
+    // bouche : intérieur sombre qui s'ouvre, lèvre du bas qui descend, coins qui remontent quand Yass sourit
+    var mouth = group(head, 0, -0.054, 0.121);
+    var inner = ball(0.012, M.mouth, mouth); inner.scale.set(1.25, 0.05, 0.4); inner.position.set(0, -0.003, 0.0015);
+    var teeth = mesh(new T.BoxGeometry(0.015, 0.0035, 0.004), M.white, mouth); teeth.position.set(0, -0.0012, 0.004); teeth.visible = false;
+    var lipU = mesh(new T.BoxGeometry(0.021, 0.0062, 0.011), M.lips, mouth); lipU.position.z = 0.003;
+    var lipD = mesh(new T.BoxGeometry(0.019, 0.0058, 0.011), M.lips, mouth); lipD.position.set(0, -0.002, 0.003);
+    var corners = [-1, 1].map(function (side) { var c = mesh(new T.BoxGeometry(0.009, 0.0055, 0.011), M.lips, mouth); c.position.set(side * 0.0135, 0, 0.0025); c.userData.side = side; return c; });
+    FACE.teeth = teeth;
+    FACE.inner = inner; FACE.lipU = lipU; FACE.lipD = lipD; FACE.corners = corners;
 
     function makeArm(side) {
       var sh = group(spine, side * LEN.shX, LEN.shY, 0); sh.rotation.order = "XZY";
@@ -1733,7 +1743,7 @@
     var bandLoops = [];
     for (var bl = 0; bl < 4; bl++) { var lp = mesh(new T.TorusGeometry(1, 0.26, 10, 28), bandMat, scene); lp.visible = false; bandLoops.push(lp); }
     return { T: T, canvas: canvas, renderer: renderer, scene: scene, camera: camera, floor: [ground, ring], pelvis: pelvis, spine: spine, shirt: shirt, hem: hem, cones: cones, curveNow: 0, xb: XBONES, xbody: XBODY, xskin: XSKIN,
-             head: head, legs: legs, arms: arms, props: props, view: view, bands: bands, bandKnots: bandKnots, bandLoops: bandLoops, tools: tools, bandMat: bandMat, cableMat: cableMat };
+             head: head, face: FACE, legs: legs, arms: arms, props: props, view: view, bands: bands, bandKnots: bandKnots, bandLoops: bandLoops, tools: tools, bandMat: bandMat, cableMat: cableMat };
   }
 
   /* ── Cinématique ── */
@@ -2124,6 +2134,34 @@
   }
   var easeInOut = function (x) { return x * x * x * (10 + x * (6 * x - 15)); }; // minimum jerk
 
+  /* ── Visage : clignements, sourire, sourcils, bouche synchronisée sur la voix ── */
+  function faceTick(now) {
+    var F = R.face; if (!F) return;
+    if (F.until && now > F.until) { F.goal = { smile: 0.35, brow: 0, frown: 0 }; F.until = 0; }
+    var k = 0.12; F.smile += (F.goal.smile - F.smile) * k; F.brow += (F.goal.brow - F.brow) * k; F.frown += (F.goal.frown - F.frown) * k;
+    // clignement toutes les 2,5 à 6 secondes (parfois double), 130 ms
+    if (!F.blinkAt) F.blinkAt = now + 1500 + Math.random() * 3000;
+    if (now > F.blinkAt) { F.blink = now; F.blinkAt = now + 2500 + Math.random() * 3500; if (Math.random() < 0.15) F.blinkAt = now + 260; }
+    var bk = F.blink && now - F.blink < 130 ? Math.sin((now - F.blink) / 130 * Math.PI) : 0;
+    F.eyes.forEach(function (e) { e.scale.y = 1 - 0.85 * bk; });
+    F.brows.forEach(function (b) { var sd = b.userData.side; b.position.y = 0.047 + F.brow * 0.007 - F.frown * 0.003; b.rotation.z = sd * (-0.12 + F.frown * 0.3 - F.brow * 0.08); });
+    // ouverture de la bouche : niveau de la voix (lissé), sinon un mouvement de syllabes si la voix du téléphone parle
+    var lv = 0;
+    try { lv = typeof window.kfVoiceLevel === "function" ? window.kfVoiceLevel() : 0; } catch (e) {}
+    if (!lv && window.speechSynthesis && speechSynthesis.speaking) lv = 0.25 + 0.25 * Math.abs(Math.sin(now / 95)) * (0.6 + 0.4 * Math.sin(now / 410));
+    F.open += (Math.min(1, lv) - F.open) * (lv > F.open ? 0.55 : 0.3);
+    var o = F.open, sm = F.smile * (1 - o * 0.6);
+    F.inner.scale.y = 0.05 + o * 0.85; F.inner.position.y = -0.003 - o * 0.0055;
+    F.lipD.position.y = -0.002 - o * 0.0125; F.lipU.position.y = o * 0.0015;
+    F.teeth.visible = o > 0.18; F.teeth.position.y = -0.0012 - o * 0.001;
+    F.corners.forEach(function (c) { var sd = c.userData.side; c.rotation.z = sd * sm * 0.55; c.position.y = sm * 0.0026 - o * 0.0045; c.position.x = sd * (0.0135 + sm * 0.0008 - o * 0.002); });
+  }
+  // Expression du moment : « joie » (grand sourire, sourcils levés), « attention » (sourcils froncés), « neutre »
+  function faceSet(kind, ms) {
+    if (!R || !R.face) return;
+    var G = { joie: { smile: 1, brow: 1, frown: 0 }, attention: { smile: 0, brow: 0, frown: 1 }, surpris: { smile: 0.2, brow: 1.4, frown: 0 }, neutre: { smile: 0.35, brow: 0, frown: 0 } }[kind] || null;
+    if (!G) return; R.face.goal = G; R.face.until = ms ? performance.now() + ms : 0;
+  }
   var lastW = 0, lastH = 0;
   function frame(now) {
     if (lostGL) { rebuild(); return; }
@@ -2146,6 +2184,7 @@
     v.yaw += (v.yawGoal - v.yaw) * 0.12;
     placeCamera(def, v.yaw);
     rollSpin();
+    faceTick(now);
     if (R.signOn) orientSigns(v.yaw);
     R.renderer.render(R.scene, R.camera);
     if (anglesOn) drawAngles();
@@ -2262,6 +2301,7 @@
   }
 
   API = window.KineAvatar = {
+    face: function (kind, ms) { faceSet(kind, ms); },
     info: info,
     holdSay: function (name, side) { var d = EX[name]; return d && d.holdSay ? d.holdSay[side === "R" ? "R" : "L"] : null; },
     plan: plan, isoFor: isoFor, isoText: isoText, isoTotal: isoTotal,

@@ -1550,7 +1550,7 @@ function kfvPlay(ents, onend) {
   var t = ctx.currentTime + 0.03, srcs = [];
   ents.forEach(function (e, i) {
     var src = ctx.createBufferSource(), g = ctx.createGain();
-    src.buffer = KFV.buf[e.f]; g.gain.value = 1; src.connect(g); g.connect(ctx.destination);
+    src.buffer = KFV.buf[e.f]; g.gain.value = 1; src.connect(g); g.connect(kfvTap(ctx));
     src.start(t); t += KFV.buf[e.f].duration + 0.08; srcs.push(src);
   });
   var done = false;
@@ -1559,6 +1559,19 @@ function kfvPlay(ents, onend) {
   return true;
 }
 function kfvStop() { if (KFV.cur) KFV.cur.stop(); }
+// Niveau de la voix (0 à 1), lu à chaque image par l'avatar pour ouvrir la bouche de Yass en rythme
+function kfvTap(ctx) {
+  if (KFV.an && KFV.an.context === ctx) return KFV.an;
+  try { KFV.an = ctx.createAnalyser(); KFV.an.fftSize = 512; KFV.an.smoothingTimeConstant = 0.2; KFV.an.connect(ctx.destination); KFV.anBuf = new Uint8Array(KFV.an.fftSize); return KFV.an; }
+  catch (e) { return ctx.destination; }
+}
+window.kfVoiceLevel = function () {
+  if (!KFV.cur || !KFV.an) return 0;
+  KFV.an.getByteTimeDomainData(KFV.anBuf); var sum = 0;
+  for (var i = 0; i < KFV.anBuf.length; i++) { var v = (KFV.anBuf[i] - 128) / 128; sum += v * v; }
+  var rms = Math.sqrt(sum / KFV.anBuf.length);
+  return rms < 0.02 ? 0 : Math.min(1, (rms - 0.02) * 5.5);
+};
 kfvInit();
 
 // La voix ne coupe jamais une phrase en cours : la suivante attend la fin.
@@ -1569,6 +1582,7 @@ kfvInit();
 var kfCurPrio = 0;
 function speak(text, opt) {
   if (!seqSoundOn || !seqVoiceOn) return;
+  kfFaceFor(text);
   if ((!window.speechSynthesis && !(KFV.map && Object.keys(KFV.map).length)) || !text) return;
   opt = opt || {};
   var prio = opt.prio != null ? opt.prio : 1;
@@ -1585,6 +1599,13 @@ function speak(text, opt) {
     return;
   }
   if (!isSpeaking) processSpeechQueue();
+}
+// L'expression de Yass suit ce qu'il dit : il sourit quand il félicite, fronce les sourcils sur une correction
+function kfFaceFor(text) {
+  if (!window.KineAvatar || !KineAvatar.face) return;
+  var t = String(text || "");
+  if (/bravo|super|parfait|génial|excellent|objectif atteint|très bien|bien joué|félicitations|tu l'as fait/i.test(t)) KineAvatar.face("joie", 2400);
+  else if (/attention|trop |ne laisse|ne te |ne bloque|ne creuse|évite|garde le|garde les/i.test(t)) KineAvatar.face("attention", 2000);
 }
 // Durée approximative d'une phrase prononcée (secondes)
 function kfSpeechDur(text) {
