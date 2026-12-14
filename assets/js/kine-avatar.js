@@ -1374,7 +1374,8 @@
     var mat = function (c, r) { return new T.MeshStandardMaterial({ color: lin(c), roughness: r || 0.85, side: T.DoubleSide }); };
     var M = { skin: mat(AVATAR.skin, 0.62), hair: mat(AVATAR.hair, 0.9), fade: mat(AVATAR.fade), pants: mat(AVATAR.pants, 0.92),
               shirt: mat(AVATAR.shirt, 0.8), shoes: mat(AVATAR.shoes, 0.55), sole: mat(AVATAR.sole, 0.7), lips: mat(AVATAR.lips, 0.6),
-              eyes: mat(AVATAR.eyes, 0.3), mouth: mat("#5E1B1B", 0.9), white: mat("#F4F1EC", 0.4), prop: mat("#8FA3B8", 0.7), wall: mat("#C9D4DF", 0.95),
+              eyes: mat(AVATAR.eyes, 0.3), mouth: mat("#5E1B1B", 0.9), iris: mat("#4A2C1A", 0.35),
+              glint: new T.MeshBasicMaterial({ color: 0xffffff }), white: mat("#F4F1EC", 0.4), prop: mat("#8FA3B8", 0.7), wall: mat("#C9D4DF", 0.95),
               load: new T.MeshStandardMaterial({ color: lin("#7cc4ff"), roughness: 0.2, transparent: true, opacity: 0.75 }),
               cap: mat("#2b6bd1"), wood: mat("#9a6b43", 0.75), trim: mat(AVATAR.print, 0.8),
               iron: mat("#2A2E35", 0.5), steel: mat("#B9C2CC", 0.3), pad: mat("#353B45", 0.75) };
@@ -1436,12 +1437,22 @@
     var head = group(spine, 0, 0.72, 0);
     ball(0.12, M.skin, head).scale.set(0.92, 1.08, 1);
     // Visage vivant : yeux qui clignent, sourcils qui bougent, bouche qui suit la voix et qui sourit (animés dans frame())
-    var FACE = { eyes: [], brows: [], open: 0, smile: 0.35, brow: 0, frown: 0, goal: { smile: 0.35, brow: 0, frown: 0 }, until: 0, blinkAt: 0, blink: 0 };
+    var FACE = { eyes: [], iris: [], brows: [], open: 0, smile: 0.35, brow: 0, frown: 0, goal: { smile: 0.35, brow: 0, frown: 0 }, until: 0, blinkAt: 0, blink: 0 };
     [-1, 1].forEach(function (side) {
       var ear = ball(0.03, M.skin, head); ear.position.set(side * 0.112, 0, -0.005); ear.scale.set(0.45, 1, 0.8);
-      var eye = ball(0.013, M.eyes, head); eye.position.set(side * 0.04, 0.018, 0.108); FACE.eyes.push(eye);
-      var brow = mesh(new T.BoxGeometry(0.042, 0.009, 0.012), M.hair, head);
-      brow.position.set(side * 0.041, 0.047, 0.11); brow.rotation.z = side * -0.12; brow.userData.side = side; FACE.brows.push(brow);
+      // œil : blanc de l'œil, iris brun, pupille et petit reflet (le regard devient lisible)
+      var eye = group(head, side * 0.04, 0.018, 0.1); FACE.eyes.push(eye);
+      var scl = ball(0.0155, M.white, eye); scl.scale.set(1.12, 0.92, 0.55); scl.castShadow = false;
+      var irisG = group(eye, 0, 0, 0.0072); FACE.iris.push(irisG);
+      var iris = mesh(new T.SphereGeometry(0.0088, 20, 14), M.iris, irisG); iris.scale.set(1, 1, 0.35); iris.castShadow = false;
+      var pup = mesh(new T.SphereGeometry(0.0046, 16, 10), M.eyes, irisG); pup.scale.set(1, 1, 0.4); pup.position.z = 0.0024; pup.castShadow = false;
+      var glint = mesh(new T.SphereGeometry(0.0019, 10, 8), M.glint, irisG); glint.position.set(side * -0.0025 + 0.002, 0.003, 0.0045); glint.castShadow = false;
+      // paupière du haut : un léger trait de peau au-dessus de l'œil
+      var lid = mesh(new T.SphereGeometry(0.0162, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.32), M.skin, eye); lid.scale.set(1.14, 0.95, 0.62); lid.rotation.x = -0.25;
+      var bc = new T.QuadraticBezierCurve3(new T.Vector3(-0.022, -0.003, 0), new T.Vector3(side * 0.003, 0.0075, 0.002), new T.Vector3(0.022, -0.001, -0.002));
+      var brow = mesh(new T.TubeGeometry(bc, 16, 0.0042, 8, false), M.hair, head);
+      [-0.022, 0.022].forEach(function (x, i) { var cap = ball(0.0042, M.hair, brow); cap.position.copy(i ? bc.v2 : bc.v0); });
+      brow.position.set(side * 0.041, 0.047, 0.108); brow.rotation.z = side * -0.12; brow.userData.side = side; FACE.brows.push(brow);
       mesh(new T.BoxGeometry(0.01, 0.06, 0.03), M.hair, head).position.set(side * 0.104, -0.002, 0.03);
     });
     var nose = ball(0.019, M.skin, head); nose.position.set(0, -0.008, 0.12); nose.scale.set(0.8, 1, 1.1);
@@ -1452,9 +1463,11 @@
     var q1 = ball(0.07, M.hair, head); q1.scale.set(1.45, 0.42, 1.15); q1.position.set(0.018, 0.118, 0.035); q1.rotation.set(0.15, 0, -0.28);
     var q2 = ball(0.045, M.hair, head); q2.scale.set(1.3, 0.45, 1); q2.position.set(-0.045, 0.108, 0.07); q2.rotation.z = -0.35;
     mesh(new T.SphereGeometry(0.1235, 40, 16, Math.PI / 2 - 1.45, 2.9, Math.PI * 0.56, Math.PI * 0.36), M.hair, head).scale.set(0.93, 1.09, 1.02);
-    mesh(new T.BoxGeometry(0.05, 0.012, 0.012), M.hair, head).position.set(0, -0.036, 0.121);
+    var mc = new T.QuadraticBezierCurve3(new T.Vector3(-0.027, -0.007, -0.004), new T.Vector3(0, 0.005, 0.004), new T.Vector3(0.027, -0.007, -0.004));
+    var mus = mesh(new T.TubeGeometry(mc, 20, 0.0068, 10, false), M.hair, head); mus.position.set(0, -0.036, 0.118);
+    [mc.v0, mc.v2].forEach(function (v) { ball(0.0068, M.hair, mus).position.copy(v); });
     // bouche : intérieur sombre qui s'ouvre, lèvre du bas qui descend, coins qui remontent quand Yass sourit
-    var mouth = group(head, 0, -0.054, 0.121);
+    var mouth = group(head, 0, -0.055, 0.1158);
     var inner = ball(0.012, M.mouth, mouth); inner.scale.set(1.25, 0.05, 0.4); inner.position.set(0, -0.003, 0.0015);
     var teeth = mesh(new T.BoxGeometry(0.015, 0.0035, 0.004), M.white, mouth); teeth.position.set(0, -0.0012, 0.004); teeth.visible = false;
     var lipU = mesh(new T.BoxGeometry(0.021, 0.0062, 0.011), M.lips, mouth); lipU.position.z = 0.003;
@@ -1471,7 +1484,13 @@
       ball(0.042, M.skin, el); limb(0.043, 0.031, LEN.fore, M.skin, el, 0.2, 0.14);
       // main : paume aplatie et pouce, à la place d'une boule
       var hand = group(el, 0, -LEN.fore, 0);
-      var palm = ball(0.043, M.skin, hand); palm.scale.set(0.82, 1.05, 0.5); palm.position.y = -0.026;
+      var palm = ball(0.043, M.skin, hand); palm.scale.set(0.82, 0.82, 0.5); palm.position.y = -0.022;
+      [-0.0165, -0.0055, 0.0055, 0.0165].forEach(function (fx, i) {
+        var L0 = [0.03, 0.036, 0.034, 0.027][side > 0 ? i : 3 - i];
+        var f = group(hand, fx, -0.052, 0.002); f.rotation.x = 0.28 + i * 0.03;
+        mesh(new T.CylinderGeometry(0.0072, 0.0068, L0, 10), M.skin, f).position.y = -L0 / 2;
+        ball(0.0069, M.skin, f).position.y = -L0;
+      });
       var thumb = ball(0.016, M.skin, hand); thumb.scale.set(0.9, 1.7, 0.9); thumb.position.set(side * -0.028, -0.014, 0.012); thumb.rotation.z = side * 0.5;
       var load = new T.Group(); load.position.y = -LEN.fore; el.add(load); load.visible = false;
       // charge tenue : bouteille d'eau (par défaut), haltère ou kettlebell, selon l'exercice (loadKind)
@@ -2156,9 +2175,9 @@
     R.head.rotation.y += (Math.sin(t * 0.37) * 0.045 + Math.sin(t * 0.91) * 0.015) * calm;
     R.head.rotation.x += Math.sin(t * 0.53 + 1) * 0.02 * calm - talk * 0.03;
     if (F && F.eyes) {
-      if (!F.gazeAt || now > F.gazeAt) { F.gx = (Math.random() - 0.5) * 0.006 * calm; F.gy = (Math.random() - 0.5) * 0.003 * calm; F.gazeAt = now + 1200 + Math.random() * 2800; }
+      if (!F.gazeAt || now > F.gazeAt) { F.gx = (Math.random() - 0.5) * 0.0065 * calm; F.gy = (Math.random() - 0.5) * 0.0032 * calm; F.gazeAt = now + 1200 + Math.random() * 2800; }
       F.ex = (F.ex || 0) + ((F.gx || 0) - (F.ex || 0)) * 0.35; F.ey = (F.ey || 0) + ((F.gy || 0) - (F.ey || 0)) * 0.35;
-      F.eyes.forEach(function (e, i) { e.position.x = (i ? 1 : -1) * 0.04 + F.ex; e.position.y = 0.018 + F.ey; });
+      F.iris.forEach(function (g) { g.position.x = F.ex * 0.9; g.position.y = F.ey * 0.9; });
     }
     if (R.contact && R.pelvis) {
       var p = new R.T.Vector3(); R.pelvis.getWorldPosition(p);
