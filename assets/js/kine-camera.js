@@ -292,6 +292,7 @@
          On garde donc l'image de profil ou jambe tendue, et on passe à la 3D quand le téléphone est de biais et le genou plié. */
       var hx = W[24].x - W[23].x, hz = W[24].z - W[23].z, ob = Math.abs(hx) / Math.max(1e-4, Math.hypot(hx, hz));   // 0 : de profil, 1 : de face
       var wo = Math.max(0, Math.min(1, (ob - 0.1) / 0.4)); c.oblique = ob;
+      if (window.__kcamDebug) window.__kcamDebug.push(Math.round(ob * 100) / 100);   // banc d'essai seulement
       var mix = function (a2, a3) { var w = wo * Math.max(0, Math.min(1, (165 - Math.min(a2, a3)) / 25)); return a2 * (1 - w) + a3 * w; };
       c.kL = mix(c.kL, angle3(W[23], W[25], W[27])); c.kR = mix(c.kR, angle3(W[24], W[26], W[28]));
       c.elbow = mix(c.elbow, n === "l" ? angle3(W[11], W[13], W[15]) : angle3(W[12], W[14], W[16]));
@@ -308,6 +309,12 @@
     c.facing = c.L.nose.x > c.sh.x ? 1 : -1;   // de profil : sens dans lequel regarde le patient
     return c;
   }
+  /* Repère du corps en 3D (points « monde » de MediaPipe) : l'axe gauche-droite passe par les deux hanches.
+     Mesurer le décalage et l'écartement des genoux le long de cet axe rend les contrôles justes même si le patient
+     n'est pas parfaitement de face (de biais, un squat qui part en arrière ressemblait à un décalage sur le côté). */
+  function bodyAxis(W) { var x = W[24].x - W[23].x, z = W[24].z - W[23].z, l = Math.hypot(x, z) || 1e-4; return { x: x / l, z: z / l, w: l }; }
+  function along(ax, a, b) { return (a.x - b.x) * ax.x + (a.z - b.z) * ax.z; }
+  function mid3(a, b) { return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 }; }
   function flag(k) { if (A.qBad) return; A.flags[k] = (A.flags[k] || 0) + 1; (MARK[k] || []).forEach(function (m) { A.live[m] = 1; }); }
 
   /* Contrôles image par image, propres à chaque exercice */
@@ -315,9 +322,17 @@
     squat: function (c) {
       var L = c.L;
       if (A.view === "face") {
-        var kas = Math.abs(L.lKn.x - L.rKn.x) / Math.max(0.02, Math.abs(L.lAn.x - L.rAn.x));
-        if (kas < 0.75) flag("valgus");
-        if (Math.abs(c.hip.x - c.an.x) / c.hipW > 0.45) flag("shift");
+        var W = A.W;
+        if (W && c.oblique != null && c.oblique < 0.97) {
+          // de biais : on mesure dans le repère du corps (3D)
+          var ax = bodyAxis(W), kas3 = Math.abs(along(ax, W[26], W[25])) / Math.max(0.03, Math.abs(along(ax, W[28], W[27])));
+          if (kas3 < 0.75) flag("valgus");
+          if (Math.abs(along(ax, mid3(W[23], W[24]), mid3(W[27], W[28]))) / Math.max(0.05, ax.w) > 0.45) flag("shift");
+        } else {
+          var kas = Math.abs(L.lKn.x - L.rKn.x) / Math.max(0.02, Math.abs(L.lAn.x - L.rAn.x));
+          if (kas < 0.75) flag("valgus");
+          if (Math.abs(c.hip.x - c.an.x) / c.hipW > 0.45) flag("shift");
+        }
       } else {
         var trunk = tilt(c.N.sh, c.N.hip), tibia = tilt(c.N.kn, c.N.an);
         if (trunk > tibia + 28 && trunk > 45) flag("lean");
@@ -422,7 +437,9 @@
       }
       faults = faults.filter(function (k, i) { return faults.indexOf(k) === i; });
       if (!faults.length) A.good++;
-      A.log.push({ faults: faults, deep: deep });
+      // amplitude de la répétition (degrés de flexion au plus bas) et durée, pour la note de qualité et le suivi
+      var amp = PR === PROF.pompes ? 180 - (A.minElbow == null ? 180 : A.minElbow) : (PR === PROF.squat || PR === PROF.fente) && A.minKnee != null ? 180 - A.minKnee : null;
+      A.log.push({ faults: faults, deep: deep, amp: amp == null ? null : Math.round(amp), dur: Math.round(now - A.tStart) });
       var m = faults.length ? MSG[faults[0]] : deep ? MSG.good[A.reps % MSG.good.length] : MSG.shallow;
       var vo = A.reps + ". " + (faults.length ? V.att[faults[0]] : deep ? V.good[A.reps % V.good.length] : V.shallow);
       var out = { msg: m, voice: vo, rep: true, ok: !faults.length, faults: faults };
@@ -1044,7 +1061,7 @@
         var p = PROF[k], hold = p.mode === "hold", im = thumb(k);
         return "<button type='button' class='kc2-card " + (hold ? "hold" : "reps") + "' onclick='KineCamera.open(\"" + k + "\")'>" +
           "<span class='kc2-im'>" + (im ? "<img src='" + im + "' alt=''>" : "") + "<em>" + (hold ? "<svg viewBox='0 0 24 24' width='11' height='11' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' aria-hidden='true'><circle cx='12' cy='13' r='8'/><path d='M12 9v4l2 2M9 2h6'/></svg>Chrono" : "<svg viewBox='0 0 24 24' width='11' height='11' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' aria-hidden='true'><path d='M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5'/></svg>Répétitions") + "</em></span>" +
-          "<b>" + esc(p.title) + "</b><small>" + esc(PITCH[k] || "") + "</small>" +
+          "<b>" + esc(p.title) + "</b><small>" + esc(PITCH[k] || "") + "</small>" + (function () { var q = lastQ(k); return q ? "<span class='kc2-q'>Qualité <b>" + q.sc + "</b>" + spark(q.s, 46, 16) + "</span>" : ""; })() +
           "<span class='kc2-v'>" + EYE + "<path d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/><circle cx='12' cy='12' r='3'/></svg>" + viewTxt(p) + "</span></button>";
       }).join("") + "</div>" + modeHtml() +
       "<p class='kc2-priv'>L'analyse se fait uniquement sur ton téléphone : aucune image ne quitte l'appareil.</p></div>";
@@ -1401,6 +1418,34 @@
     close();
     if (typeof finishSerie === "function" && window.rgState && rgState.active) { try { finishSerie(); } catch (e) {} }
   }
+  /* ── Note de qualité de la série (sur 100), expliquée simplement ──
+     Répétitions : 60 % répétitions sans défaut, 25 % amplitude complète, 15 % régularité du rythme.
+     Tenue : part du temps passé bien aligné. Ce n'est pas une mesure clinique : un repère pour progresser. */
+  function quality(a, hold, H) {
+    if (hold) return { sc: H && H.t ? Math.round(H.goodT / Math.max(1, H.t) * 100) : 0, dp: null, amp: null, dur: null, reg: null };
+    var L = a.log || [], n = L.length || 1, good = a.good || 0, deep = L.filter(function (r) { return r.deep; }).length;
+    var D = L.map(function (r) { return r.dur; }).filter(function (v) { return v > 0; }), m = D.reduce(function (x, y) { return x + y; }, 0) / (D.length || 1);
+    var cv = D.length >= 3 && m ? Math.sqrt(D.reduce(function (x, y) { return x + (y - m) * (y - m); }, 0) / D.length) / m : 0;
+    var reg = Math.max(0, Math.min(1, 1 - cv / 0.5));
+    var amps = L.map(function (r) { return r.amp; }).filter(function (v) { return v != null; }).sort(function (x, y) { return x - y; });
+    return { sc: Math.round(100 * (0.6 * good / n + 0.25 * deep / n + 0.15 * reg)), dp: deep, amp: amps.length ? amps[Math.floor(amps.length / 2)] : null, dur: D.length ? Math.round(m) : null, reg: Math.round(reg * 100) };
+  }
+  function spark(vals, w, h) {
+    if (vals.length < 2) return "";
+    var mx = 100, pts = vals.map(function (v, i) { return [Math.round(i / (vals.length - 1) * (w - 6)) + 3, Math.round(h - 3 - v / mx * (h - 6))]; });
+    return "<svg class='kcam-spark' viewBox='0 0 " + w + " " + h + "' width='" + w + "' height='" + h + "' aria-hidden='true'><polyline points='" + pts.map(function (p) { return p.join(","); }).join(" ") + "' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/>" +
+      "<circle cx='" + pts[pts.length - 1][0] + "' cy='" + pts[pts.length - 1][1] + "' r='3.4' fill='currentColor'/></svg>";
+  }
+  function qualHtml(Q, prev, hold, A) {
+    var last = prev[0], dlt = last ? Q.sc - last.sc : null, lvl = Q.sc >= 85 ? "top" : Q.sc >= 65 ? "ok" : "low";
+    var why = hold ? "Part du temps où tu étais bien aligné." :
+      (A && A.log ? A.good + " répétition" + (A.good > 1 ? "s" : "") + " sans défaut sur " + A.reps + ", amplitude complète " + (Q.dp || 0) + " fois" + (Q.reg != null && A.reps >= 3 ? ", rythme " + (Q.reg >= 75 ? "régulier" : Q.reg >= 45 ? "assez régulier" : "irrégulier") : "") + "." : "");
+    var series = prev.slice(0, 7).map(function (h) { return h.sc; }).reverse().concat([Q.sc]);
+    return "<div class='kcam-q " + lvl + "'><div class='kcam-q-n'><b>" + Q.sc + "</b><small>/100</small></div><div class='kcam-q-t'><span>Qualité de la série" +
+      (dlt != null ? " <em class='" + (dlt > 0 ? "up" : dlt < 0 ? "dn" : "") + "'>" + (dlt > 0 ? "+" + dlt : dlt < 0 ? String(dlt).replace("-", "−") : "=") + " depuis la dernière fois</em>" : " <em>première fois</em>") + "</span><p>" + esc(why) + "</p></div>" +
+      spark(series, 96, 34) + "</div>" + (Q.amp != null ? "<p class='lx-muted kcam-note'>Flexion au plus bas : environ " + Q.amp + "° (repère approximatif, selon l'angle de la caméra).</p>" : "");
+  }
+  function lastQ(k) { var h = jget("kf-cam-hist", []).filter(function (x) { return x.ex === k && x.sc != null; }); return h.length ? { sc: h[0].sc, n: h.length, s: h.slice(0, 6).map(function (x) { return x.sc; }).reverse() } : null; }
   function finish() {
     if (PR && PR.mode === "bilan") { var ab = A; demoStop(); stop(); if (ab && ab.b) bilanResult(ab.b); else bilanIntro(); return; }
     var a = A, rec = S && S.rec;
@@ -1420,9 +1465,12 @@
     if (hold) { counts = H.cnt; nTot = 0; }
     else a.log.forEach(function (r) { r.faults.forEach(function (f) { counts[f] = (counts[f] || 0) + 1; }); });
     main = Object.keys(counts).sort(function (x, y) { return counts[y] - counts[x]; })[0];
-    var hist = jget("kf-cam-hist", []);
-    hist.unshift({ d: new Date().toISOString().slice(0, 10), ex: PRID, reps: a.reps, good: a.good, t: hold ? Math.round(H.t / 1000) : 0, main: main || null, view: a.view, s: !!OPT.session });
-    jset("kf-cam-hist", hist.slice(0, 40));
+    var hist = jget("kf-cam-hist", []), Q = quality(a, hold, H);
+    var prev = hist.filter(function (h) { return h.ex === PRID && h.sc != null; });
+    hist.unshift({ d: new Date().toISOString().slice(0, 10), ex: PRID, reps: a.reps, good: a.good, t: hold ? Math.round(H.t / 1000) : 0, main: main || null, view: a.view, s: !!OPT.session,
+                   sc: Q.sc, dp: Q.dp, amp: Q.amp, dur: Q.dur, reg: Q.reg });
+    jset("kf-cam-hist", hist.slice(0, 120));
+    try { var st0 = jget("kf-cab", null); if (st0 && st0.pid && window.KineMonSuivi && KineMonSuivi.sync) KineMonSuivi.sync(); } catch (e) {}
     var big = hold
       ? (PR.sides ? "<div><b>" + fmtT(H.side.l) + "</b><small>jambe gauche</small></div><div><b>" + fmtT(H.side.r) + "</b><small>jambe droite</small></div>"
                   : "<div><b>" + fmtT(H.t) + "</b><small>bien aligné</small></div><div class='ok'><b>" + (H.t ? Math.round(H.goodT / Math.max(1, H.t) * 100) : 0) + " %</b><small>du temps</small></div>")
@@ -1431,7 +1479,7 @@
                    : "<p class='kcam-tip ok'><strong>Bravo :</strong> aucun défaut repéré sur cette série.</p>";
     var more = PR === PROF.unipodal ? "<p class='lx-muted kcam-note'>Pied posé " + H.touch + " fois.</p>" : (PR.tip[a.view] ? "<p class='lx-muted kcam-note'>Analyse " + (a.view === "profil" ? "de profil" : "de face") + ". Essaie aussi " + PR.tip[a.view] + "</p>" : "");
     el.innerHTML = "<div class='kcam-intro kcam-end-sheet'><div class='kf-h1'>Bilan : " + esc(PR.title.toLowerCase()) + "</div>" +
-      "<div class='kcam-big'>" + big + "</div>" + tip + more +
+      "<div class='kcam-big'>" + big + "</div>" + qualHtml(Q, prev, hold, a) + tip + more +
       (REPLAY ? "<button class='seq-btn-main kcam-replay-btn' onclick='KineCamera.replay()'>▶ Revoir ma série</button>" +
                 "<p class='lx-muted kcam-note'>Le replay reste dans ton téléphone et s'efface quand tu fermes.</p>" : "") +
       (OPT.session ? "<button class='seq-btn-main' onclick='KineCamera.validate()'>Valider la série et continuer</button>" : "") +
@@ -1541,7 +1589,7 @@
 
   function sndIc(m) { return "<svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M11 5 6 9H3v6h3l5 4z'/>" + (m ? "<path d='m16 9 5 6M21 9l-5 6'/>" : "<path d='M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13'/>") + "</svg>"; }
   function mute() { var m = !muted(); jset("kf-cam-mute", m ? 1 : 0); var b = $("kcam-snd"); if (b) b.innerHTML = sndIc(m); if (!m) say("Bien !"); }
-  window.KineCamera = { pose: detector, setMode: setMode, mode: mode, modeSheet: modeSheet, open: open, close: close, finish: finish, flip: flip, replay: replay, mute: mute, validate: validate,
+  window.KineCamera = { meta: function () { var t = {}; ORDER.forEach(function (k) { t[k] = PROF[k].title; }); return { titles: t, fix: FIX }; }, pose: detector, setMode: setMode, mode: mode, modeSheet: modeSheet, open: open, close: close, finish: finish, flip: flip, replay: replay, mute: mute, validate: validate,
     again: function () { open(PRID, OPT); }, bilan: function () { open("bilan"); }, bilanSkip: bilanSkip, bilanTap: bilanTap, bilanShow: bilanShow, bilanEx: bilanEx, forExercise: function (n) { return EX_MAP[n] || null; },
     _state: function () { return A; },
     // banc d'essai : alimente le bilan avec des points détectés hors caméra

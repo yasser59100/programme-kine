@@ -73,6 +73,11 @@
     });
     j.maison = [{ w: wk(0), n: 3, dou: 1, eff: 6, der: iso(ago(1)) }, { w: wk(1), n: 4, dou: 1.5, eff: 6, der: iso(ago(8)) }];
     j.msgs = [{ txt: "J'ai fait mes 4 séances cette semaine, le genou ne gonfle plus du tout !", t: ago(1).getTime() + 9 * 36e5, p: null }];
+    j.cam = [];
+    [[35, "squat", 8, 5, 52, 88, "valgus"], [31, "squat", 10, 7, 61, 94, "valgus"], [27, "fente", 8, 4, 48, 82, "lean"], [24, "squat", 10, 8, 70, 99, "valgus"], [20, "fente", 8, 5, 58, 88, "lean"],
+     [17, "squat", 12, 10, 78, 104, null], [13, "fente", 10, 7, 69, 92, "valgus"], [10, "squat", 12, 11, 84, 108, null], [6, "fente", 10, 8, 77, 96, null], [3, "squat", 12, 11, 87, 110, null], [1, "fente", 10, 9, 83, 98, null]
+    ].forEach(function (x) { j.cam.push({ d: iso(ago(x[0])), ex: x[1], reps: x[2], good: x[3], t: 0, main: x[6], view: "face", sc: x[4], dp: x[3], amp: x[5], dur: 2600, reg: 80 }); });
+    j.cam.reverse();
     out.push(j);
     out.push({ id: "demo-c2", doc: { alias: "Claire D.", parcours: "dos", cote: "2", date0: iso(ago(40)), debut: iso(ago(40)), opts: {}, etape: 1, done: {}, next: iso(ago(-3)),
         exos: ["Dead bug", "Pont de hanche", "Superman quadrupédique en gainage", "Chat-vache", "Ramasser un objet en charnière de hanche"], exosD: iso(ago(12)), exosAt: ago(12).getTime() },
@@ -95,6 +100,13 @@
   }
   function wk(n) { var d = ago(n * 7), day = (d.getDay() + 6) % 7; d.setDate(d.getDate() - day); return iso(d); }
 
+  // séances à la maison de Julien (patient du cabinet), les mêmes sur son téléphone et dans le journal vu par le kiné
+  function cabSessions() {
+    var Rr = rng(7), out = [];
+    for (var i = 42; i >= 0; i--) { var d = ago(i); if ([1, 3, 5, 6].indexOf(d.getDay()) < 0 || Rr() < 0.15) continue; var t = d.getTime() + (i ? 8 : -2) * 36e5;
+      out.push({ id: t, ts: t, date: iso(d), seance: "La séance de mon kiné", semaine: "S" + (7 - Math.floor(i / 7)), borg: 3, completion: "100% — Complète", douleur: Math.max(0, 3 - Math.floor((42 - i) / 12)), duree: 1800, notes: "" }); }
+    return out;
+  }
   function seedDb() {
     var D = { patients: {}, codes: {}, demandes: {}, liens: {}, modeles: {} }, t0 = Date.now();
     HOP.forEach(function (h, k) {
@@ -109,6 +121,8 @@
       c.bilans.forEach(function (b, i) { P.bilans["b" + i] = b; });
       c.seances.forEach(function (b, i) { P.seances["s" + (100 + i)] = b; });
       c.maison.forEach(function (w) { P.maison[w.w] = w; });
+      if (c.cam) P.journal.camera = { k: c.cam };
+      if (c.id === "demo-c1") { var B = bucket({ s: cabSessions().sort(function (x, y) { return y.ts - x.ts; }), r: {}, p: [] }); Object.keys(B).forEach(function (m) { P.journal[m] = B[m]; }); }
       D.patients[c.id] = P;
     });
     // une demande d'accès en attente, pour montrer comment un patient rejoint le kiné
@@ -211,12 +225,8 @@
       var S = [], C = {};
       Object.keys(P.journal || {}).forEach(function (m) { var j = P.journal[m]; (j.s || []).forEach(function (x) { S.push(x); }); Object.keys(j.r || {}).forEach(function (d) { C[d] = j.r[d]; }); });
       if (r === "cab") {
-        var Rr = rng(7);
-        for (var i = 42; i >= 0; i--) { var d = ago(i); if ([1, 3, 5, 6].indexOf(d.getDay()) < 0 || Rr() < 0.15) continue; var t = d.getTime() + (i ? 18 : -2) * 36e5;
-          S.push({ id: t, ts: t, date: iso(d), seance: "La séance de mon kiné", semaine: "S" + (7 - Math.floor(i / 7)), borg: 3, completion: "100% — Complète", douleur: Math.max(0, 3 - Math.floor((42 - i) / 12)), duree: 1800, notes: "" }); }
-      }
-      if (r === "cab") {
         C[iso()] = { pain: 1 };
+        if (P.journal.camera) LS.setItem("kf-cam-hist", JSON.stringify(P.journal.camera.k)); LS.setItem("kf-cam-seen", "1");
         LS.setItem("kf-custom", JSON.stringify([{ id: "kine", name: "La séance de mon kiné", ex: P.doc.exos.slice(), at: P.doc.exosAt || Date.now(), kine: 1, lock: 0 }]));
       }
       S.sort(function (a, b) { return b.ts - a.ts; });

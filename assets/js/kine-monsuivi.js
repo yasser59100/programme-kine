@@ -87,6 +87,9 @@ var KineMonSuivi = (function () {
     var VL = arr("kf-variant-log"), SW = obj("kf-variant"), LV = window.KineLevel && KineLevel.summaryLines ? KineLevel.summaryLines().filter(function (l) { return /^• /.test(l); }).map(function (l) { return l.slice(2); }) : [];
     if (VL.length || Object.keys(SW).length || LV.length) B.niveaux = { v: { log: VL.slice(0, 20), sw: Object.keys(SW).slice(0, 60).map(function (k) { return { a: k, b: SW[k] }; }), lv: LV.slice(0, 40) } };
     var G = obj("kf-salle-log"); if (Object.keys(G).length) B.salle = { g: G };
+    // séries faites devant la caméra : note de qualité, répétitions, défaut principal (aucune image)
+    var K = arr("kf-cam-hist").filter(function (h) { return h && h.ex && h.d; }).slice(0, 120).map(function (h) { var o = {}; ["d", "ex", "reps", "good", "t", "main", "view", "sc", "dp", "amp", "dur", "reg"].forEach(function (k) { if (h[k] != null) o[k] = h[k]; }); return o; });
+    if (K.length) B.camera = { k: K };
     return B;
   }
   var jBusy = false, merged = false;
@@ -112,6 +115,7 @@ var KineMonSuivi = (function () {
         (d.s || []).forEach(function (x) { var k = x.id || x.ts || (x.date + x.seance); if (!sk[k]) { S.push(x); sk[k] = 1; } });
         (d.p || []).forEach(function (x) { var k = x.ts || (x.date + x.zone + x.exercice); if (!pk[k]) { P.push(x); pk[k] = 1; } });
         Object.keys(d.r || {}).forEach(function (k) { if (!R[k]) R[k] = d.r[k]; });
+        if (d.k && d.k.length) { var CK = arr("kf-cam-hist"), ck = {}; CK.forEach(function (h) { ck[h.d + h.ex + h.reps + h.t + h.sc] = 1; }); d.k.forEach(function (h) { if (!ck[h.d + h.ex + h.reps + h.t + h.sc]) CK.push(h); }); CK.sort(function (a, b) { return a.d < b.d ? 1 : -1; }); try { localStorage.setItem("kf-cam-hist", JSON.stringify(CK.slice(0, 120))); } catch (e) {} }
         Object.keys(d.g || {}).forEach(function (n) { var mine = G[n] || [], seen = {}; mine.forEach(function (e) { seen[e.d] = 1; }); (d.g[n] || []).forEach(function (e) { if (!seen[e.d]) mine.push(e); }); mine.sort(function (a, b) { return a.d < b.d ? -1 : 1; }); G[n] = mine; });
       });
       S.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0) || (a.date < b.date ? 1 : -1); });

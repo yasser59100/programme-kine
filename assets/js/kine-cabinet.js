@@ -543,7 +543,7 @@ var KineCabinet = (function () {
     html += "<div class='su-card'><div class='su-card-h'><b>Ce qu'il fait chez lui</b><span>" + (C.membres ? "téléphone relié" : "pas encore relié") + "</span></div>" +
       (w ? "<div class='kcb-3'><div><b>" + w.n + "</b><span>séance" + (w.n > 1 ? "s" : "") + " sem. " + esc(String(w.w).split("-W")[1] || "") + "</span></div><div><b>" + (w.dou != null ? KP.fmt(w.dou) + "/10" : "–") + "</b><span>douleur moyenne</span></div><div><b>" + (w.der ? dfr(w.der) : "–") + "</b><span>dernière séance</span></div></div>"
          : "<div class='kf-sub'>" + (C.membres ? "Aucune séance faite à la maison cette semaine." : "Donne le code au patient pour voir ses séances à la maison.") + "</div>") +
-      journalHtml(4) + "</div>" + niveauxHtml() + (window.KineReprise ? KineReprise.kineCard(C) : "") + courseHtml();
+      journalHtml(4) + "</div>" + camHtml() + niveauxHtml() + (window.KineReprise ? KineReprise.kineCard(C) : "") + courseHtml();
     sub = "maison";
     var y = sheet().scrollTop, stay = sheet().querySelector(".kcb-ex, .kcb-sent");
     if (!(sent.length && !exEdit) && sel.length) html += "<button class='kcb-link' onclick='KineCabinet.papier(0,1)'>Imprimer cette sélection (papier ou PDF)</button>";
@@ -584,6 +584,27 @@ var KineCabinet = (function () {
     var J = jdata();
     return "<div class='kcb-jh'>Dernières séances à la maison</div>" + (J.S.slice(0, n).map(sesRow).join("") || "<div class='kf-sub'>Aucune séance enregistrée.</div>") +
       "<button class='kcb-link' onclick='KineCabinet.journal()'>Tout le journal (" + J.S.length + " séance" + (J.S.length > 1 ? "s" : "") + ", " + J.P.length + " douleur" + (J.P.length > 1 ? "s" : "") + " signalée" + (J.P.length > 1 ? "s" : "") + ")</button>";
+  }
+  /* Séries faites devant la caméra à la maison : note de qualité par exercice, tendance, défaut le plus fréquent */
+  function camHtml() {
+    var K = []; (C.journal || []).forEach(function (d) { (d.k || []).forEach(function (h) { K.push(h); }); });
+    if (!K.length) return "";
+    var M = window.KineCamera && KineCamera.meta ? KineCamera.meta() : { titles: {}, fix: {} }, by = {};
+    K.forEach(function (h) { (by[h.ex] = by[h.ex] || []).push(h); });
+    var rows = Object.keys(by).map(function (ex) {
+      var L = by[ex].sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; }), last = L[L.length - 1], S = L.filter(function (h) { return h.sc != null; });
+      var first = S[0], dl = S.length > 1 ? last.sc - first.sc : null, F = {};
+      L.slice(-6).forEach(function (h) { if (h.main) F[h.main] = (F[h.main] || 0) + 1; });
+      var fm = Object.keys(F).sort(function (a, b) { return F[b] - F[a]; })[0];
+      var pts = S.slice(-8).map(function (h) { return h.sc; }), sp = "";
+      if (pts.length > 1) sp = "<svg viewBox='0 0 80 26' width='80' height='26' aria-hidden='true'><polyline fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' points='" + pts.map(function (v, i) { return Math.round(3 + i / (pts.length - 1) * 74) + "," + Math.round(23 - v / 100 * 20); }).join(" ") + "'/></svg>";
+      return { d: last.d, h: "<div class='kcb-cam'><div><b>" + esc(M.titles[ex] || ex) + "</b><span>" + L.length + " série" + (L.length > 1 ? "s" : "") + ", la dernière le " + dfr(last.d) +
+        (last.t ? " · tenue " + last.t + " s" : last.reps ? " · " + (last.good || 0) + "/" + last.reps + " correctes" : "") + (last.amp != null ? " · flexion ≈ " + last.amp + "°" : "") + "</span>" +
+        (fm && M.fix[fm] ? "<em>À travailler : " + esc(M.fix[fm]) + "</em>" : "") + "</div><div class='kcb-cam-r'>" + sp + "<strong>" + (last.sc != null ? last.sc : "–") + "<small>/100</small></strong>" +
+        (dl != null ? "<i class='" + (dl > 0 ? "up" : dl < 0 ? "dn" : "") + "'>" + (dl > 0 ? "+" + dl : dl < 0 ? "−" + Math.abs(dl) : "=") + " depuis le début</i>" : "") + "</div></div>" };
+    }).sort(function (a, b) { return a.d < b.d ? 1 : -1; });
+    return "<div class='su-card kcb-camc'><div class='su-card-h'><b>À la caméra, à la maison</b><span>qualité sur 100</span></div>" + rows.map(function (r) { return r.h; }).join("") +
+      "<p class='kcb-hint'>Note calculée par le téléphone : répétitions sans défaut, amplitude, régularité du rythme. Repère indicatif, aucune image n'est envoyée.</p></div>";
   }
   /* Réglages faits par le patient à la maison : variantes prises, temps ou répétitions ajustés */
   function niveauxHtml() {

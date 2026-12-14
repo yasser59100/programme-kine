@@ -20,6 +20,12 @@ test("démo : les vraies données sont mises de côté puis remises, le bilan po
   for (const n of ["Mehdi", "Sarah", "Kevin", "Nadia", "Thomas", "Inès"]) expect(txt).not.toContain(n);
   expect(txt).toMatch(/séances faites dans l'appli/);
   await page.evaluate(() => KineCabinet.crClose());
+  // fiche d'un patient du cabinet : séances à la maison et séries faites à la caméra, avec leur note
+  await page.evaluate(() => KineCabinet.fiche("demo-c1"));
+  await expect(page.locator("#kcb-sheet")).toContainText("Julien M.", { timeout: 10000 });
+  await page.evaluate(() => KineCabinet.maison());
+  await expect(page.locator("#kcb-sheet .kcb-camc")).toContainText("À la caméra", { timeout: 10000 });
+  await expect(page.locator("#kcb-sheet .kcb-camc .kcb-cam")).toHaveCount(2);
   // sortie : retour aux vraies données
   await page.evaluate(() => KineDemo.quit());
   await page.waitForURL(u => !/demo/.test(u.search), { timeout: 15000 });
