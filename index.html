@@ -3,6 +3,38 @@
 <head>
 <meta charset="UTF-8">
 <script>
+/* Mode démonstration (adresse terminée par « ?demo ») : les vraies données de ce téléphone sont mises de côté,
+   la démo travaille avec des patients fictifs, et tout revient à la sortie (ou au prochain lancement normal).
+   Rien n'est effacé tant que la copie de côté n'est pas faite. Rien n'est envoyé au serveur pendant la démo. */
+(function () {
+  var LS; try { LS = window.localStorage; } catch (e) { return; }
+  function keys() { var a = []; for (var i = 0; i < LS.length; i++) a.push(LS.key(i)); return a; }
+  function restore() {
+    var bk = LS.getItem("kf-demo-backup"); if (bk == null) { LS.removeItem("kf-demo-on"); return; }
+    var o = JSON.parse(bk);
+    keys().forEach(function (k) { if (k !== "kf-demo-backup" && k !== "kf-demo-on") LS.removeItem(k); });
+    Object.keys(o).forEach(function (k) { LS.setItem(k, o[k]); });
+    LS.removeItem("kf-demo-backup"); LS.removeItem("kf-demo-on");
+  }
+  try {
+    var want = /[?&]demo\b/.test(location.search), on = LS.getItem("kf-demo-on") === "1";
+    if (want && !on) {
+      var bk = {}; keys().forEach(function (k) { bk[k] = LS.getItem(k); });
+      LS.setItem("kf-demo-backup", JSON.stringify(bk));
+      Object.keys(bk).forEach(function (k) { LS.removeItem(k); });
+      LS.setItem("kf-demo-on", "1"); on = true; window.__kfDemoNew = true;
+    } else if (!want && on) { restore(); on = false; }
+    window.__kfDemo = on;
+  } catch (e) { window.__kfDemo = false; }
+  if (!window.__kfDemo) return;
+  document.documentElement.classList.add("kf-demo");
+  // Les fonctions Firebase posées plus tard par la page sont ignorées : la démo fournit les siennes (kine-demo.js)
+  ["fbUser", "fbCab", "fbPat", "fbStat", "fbReport", "fbPushSave", "fbPushDelete", "fbSetProgramme", "fbStats", "fbBugs", "fbBugDel", "fbSignOut"].forEach(function (n) {
+    Object.defineProperty(window, n, { configurable: true, get: function () { var A = window.__kfDemoApi; return A ? A[n] : (n === "fbUser" ? null : undefined); }, set: function () {} });
+  });
+})();
+</script>
+<script>
 /* Démarrage : thème appliqué tout de suite, et la page reste cachée derrière un écran de démarrage
    tant que la nouvelle interface n'est pas dessinée (sinon l'ancienne apparaît une fraction de seconde) */
 (function(){var d=document.documentElement;try{d.setAttribute('data-theme','light');d.classList.add('lu');}catch(e){}
@@ -115,6 +147,7 @@ if (window.KineFiable && KineFiable.flush) setTimeout(function () { KineFiable.f
 
 // ── SIGN OUT ──
 window.fbSignOut = async function() {
+  try { localStorage.removeItem("kf-cab-cache"); } catch (e) {}
   await signOut(auth);
 };
 
@@ -153,17 +186,29 @@ window.fbCab = {
   list: async function () {
     cabNeedKine();
     var rows = cabRows(await getDocs(collection(db, CAB)));
-    await Promise.all(rows.map(async function (p) {
-      try { p.maison = cabRows(await getDocs(query(collection(db, CAB, p.id, "maison"), orderBy("w", "desc"), limit(2)))); } catch (e) { p.maison = []; }
-      // hôpital : ce que le patient a déclaré aujourd'hui (document du mois du journal, un seul document)
-      try { p.msgs = cabRows(await getDocs(query(collection(db, CAB, p.id, "msgs"), orderBy("t", "desc"), limit(5)))).map(function (x) { return { txt: x.txt, t: x.t && x.t.toMillis ? x.t.toMillis() : 0, p: x.p || null }; }); } catch (e) { p.msgs = []; }
-      if (p.parcours) { try { var n = new Date(), ym = n.getFullYear() + "-" + ("0" + (n.getMonth() + 1)).slice(-2), ds = ym + "-" + ("0" + n.getDate()).slice(-2), js = await getDoc(doc(db, CAB, p.id, "journal", ym)); p.ce = js.exists() && js.data().r ? (js.data().r[ds] || null) : null; } catch (e) { p.ce = null; } }
-      // téléphone relié ou non (un seul document suffit)
-      try { p.membres = (await getDocs(query(collection(db, CAB, p.id, "membres"), limit(1)))).size; } catch (e) { p.membres = null; }
-      // réponses aux questionnaires et tests (pour signaler les nouvelles)
-      try { p.qdone = cabRows(await getDocs(query(collection(db, CAB, p.id, "quest"), where("fini", ">", "")))).map(function (x) { return { q: x.q, fini: x.fini, score: x.score, tf: x.tf && x.tf.toMillis ? x.tf.toMillis() : 0 }; }); } catch (e) { p.qdone = []; }
+    // Les 5 lectures de chaque patient partent en même temps (avant : l'une après l'autre, 5 allers-retours par patient)
+    var n = new Date(), ym = n.getFullYear() + "-" + ("0" + (n.getMonth() + 1)).slice(-2), ds = ym + "-" + ("0" + n.getDate()).slice(-2);
+    var soft = function (pr, dflt) { return pr.then(function (v) { return v; }, function () { return dflt; }); };
+    await Promise.all(rows.map(function (p) {
+      return Promise.all([
+        // les 2 derniers résumés de la semaine (séances et douleur à la maison)
+        soft(getDocs(query(collection(db, CAB, p.id, "maison"), orderBy("w", "desc"), limit(2))).then(cabRows), []),
+        soft(getDocs(query(collection(db, CAB, p.id, "msgs"), orderBy("t", "desc"), limit(5))).then(function (s) { return cabRows(s).map(function (x) { return { txt: x.txt, t: x.t && x.t.toMillis ? x.t.toMillis() : 0, p: x.p || null }; }); }), []),
+        // hôpital : ce que le patient a déclaré aujourd'hui (document du mois du journal, un seul document)
+        p.parcours ? soft(getDoc(doc(db, CAB, p.id, "journal", ym)).then(function (js) { return js.exists() && js.data().r ? (js.data().r[ds] || null) : null; }), null) : Promise.resolve(undefined),
+        // téléphone relié ou non (un seul document suffit)
+        soft(getDocs(query(collection(db, CAB, p.id, "membres"), limit(1))).then(function (s) { return s.size; }), null),
+        // réponses aux questionnaires et tests (pour signaler les nouvelles)
+        soft(getDocs(query(collection(db, CAB, p.id, "quest"), where("fini", ">", ""))).then(function (s) { return cabRows(s).map(function (x) { return { q: x.q, fini: x.fini, score: x.score, tf: x.tf && x.tf.toMillis ? x.tf.toMillis() : 0 }; }); }), [])
+      ]).then(function (r) { p.maison = r[0]; p.msgs = r[1]; if (p.parcours) p.ce = r[2]; p.membres = r[3]; p.qdone = r[4]; });
     }));
     return rows;
+  },
+  // Journal de quelques mois d'un patient (bilan anonyme pour le service hospitalier)
+  journalMonths: async function (pid, ids) {
+    cabNeedKine();
+    var r = await Promise.all(ids.map(function (id) { return getDoc(doc(db, CAB, pid, "journal", id)).then(function (s) { if (!s.exists()) return null; var o = s.data(); o.id = id; return o; }, function () { return null; }); }));
+    return r.filter(Boolean);
   },
   // Demandes d'accès des patients (nom et prénom) : lues seulement par le kiné, effacées après 30 jours
   demandes: async function () {
@@ -2793,6 +2838,7 @@ seqSkipExercise = function() {
 
 <div class="kf-sheet" id="seq-preview" role="dialog" aria-modal="true" aria-label="Aperçu de la séance"></div>
 <div class="kf-sheet" id="seq-bilan" role="dialog" aria-modal="true" aria-label="Bilan de séance"></div>
+<script src="assets/js/kine-demo.js" defer></script>
 <script src="assets/js/kine-niveau.js" defer></script>
 <script src="assets/js/kine-flow.js" defer></script>
 <script src="assets/js/kine-avatar.js" defer></script>

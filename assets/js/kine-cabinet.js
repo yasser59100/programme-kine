@@ -37,8 +37,9 @@ var KineCabinet = (function () {
     return el;
   }
   // tab : onglet de l'espace kiné à afficher en bas (écrans principaux seulement)
+  var showN = 0;
   function show(html, foot, tab) {
-    var el = sheet();
+    var el = sheet(); showN++;
     el.innerHTML = "<div class='kf-sheet-body'>" + html + "</div>" + (foot ? "<div class='kf-sheet-foot'>" + foot + "</div>" : "") + (tab ? tabs(tab) : "");
     el.classList.toggle("kcb-shell", !!tab);
     el.classList.add("open"); el.scrollTop = 0;
@@ -69,15 +70,30 @@ var KineCabinet = (function () {
 
   /* ════════ Liste des patients ════════ */
   var filt = "tous";
+  // Liste des patients : affichée tout de suite avec la dernière version connue (gardée 24 h sur le téléphone du kiné,
+  // pseudonymes seulement, sans les messages), puis mise à jour dès que le serveur répond
+  var CK = "kf-cab-cache";
+  function cacheGet() {
+    try { var c = JSON.parse(localStorage.getItem(CK) || "null"); if (c && c.u === (window.fbUser && fbUser.uid) && Date.now() - c.t < 864e5) return c.rows; } catch (e) {}
+    return null;
+  }
+  function cachePut(rows) {
+    try { localStorage.setItem(CK, JSON.stringify({ u: fbUser.uid, t: Date.now(), rows: rows.map(function (p) { var o = {}; for (var k in p) if (k !== "msgs") o[k] = p[k]; return o; }) })); } catch (e) {}
+  }
   function open() {
     if (!isKine()) { if (window.KineCompose) KineCompose.kine(); return; }
     if (!window.fbCab) { loading("Connexion en cours…"); setTimeout(open, 800); return; }
-    view = "list"; loading();
+    view = "list";
+    if (!L) L = cacheGet();
+    var shown = null;
+    if (L) { list(); shown = showN; } else loading();
     Promise.all([fbCab.list(), fbCab.demandes ? fbCab.demandes().catch(function () { return []; }) : Promise.resolve([])]).then(function (r) {
-      L = r[0]; D = r[1]; nDem = D.length;
+      L = r[0]; D = r[1]; nDem = D.length; cachePut(L);
       // nouveau téléphone du kiné : on reprend le nom du t-shirt déjà envoyé aux patients
       if (window.KineAvatar && KineAvatar.shirt && !KineAvatar.shirt()) { var w = (L || []).filter(function (p) { return p.tee && p.tee.length; })[0]; if (w) KineAvatar.setShirt(w.tee); }
-      list(); }, fail);
+      // on ne redessine que si le kiné est toujours sur la liste (sinon on ne le dérange pas)
+      if (shown == null || (showN === shown && view === "list")) list();
+    }, function (e) { if (shown == null) fail(e); });
   }
   var D = [];
   function initials(a) { return String(a || "?").replace(/[^A-Za-zÀ-ÿ ]/g, " ").trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join("") || "?"; }
@@ -138,7 +154,8 @@ var KineCabinet = (function () {
     }).join("");
     var chips = Object.keys(ZL).filter(function (k) { return tally[k]; }).map(function (k) { return "<em>" + tally[k] + " " + esc(ZL[k].toLowerCase()) + "</em>"; }).join("") + (low ? "<em>" + low + " humeur pas top</em>" : "");
     return "<div class='kcb-mat'><div class='kcb-mat-h'><b>Ce matin à l'hôpital</b><span>" + ans + "/" + H.length + " ont répondu</span></div>" +
-      (chips ? "<div class='kcb-mat-c'>" + chips + "</div>" : (ans ? "<div class='kcb-mat-c'><em>Rien à signaler</em></div>" : "")) + lines + "</div>";
+      (chips ? "<div class='kcb-mat-c'>" + chips + "</div>" : (ans ? "<div class='kcb-mat-c'><em>Rien à signaler</em></div>" : "")) + lines +
+      "<button class='kcb-svc' onclick='KineCabinet.service()'><span><b>Bilan pour le service</b><em>4 semaines, chiffres anonymes, à imprimer</em></span><i>›</i></button></div>";
   }
   function list() {
     var rows = (L || []).slice().sort(function (a, b) { return (b.maj && b.maj.seconds || 0) - (a.maj && a.maj.seconds || 0); });
@@ -862,6 +879,60 @@ var KineCabinet = (function () {
     pr.innerHTML = "<div class='kcr-bar'><button class='seq-btn-secondary' onclick='KineCabinet.crClose()'>Fermer</button><button class='seq-btn-main' onclick='window.print()'>Imprimer ou enregistrer en PDF</button></div>" + html;
     document.documentElement.classList.add("kf-printing"); pr.scrollTop = 0;
   }
+  /* ── Bilan pour le service hospitalier : chiffres anonymes sur 4 semaines, jamais de nom ni de pseudonyme ──
+     Ce que les patients ont fait et déclaré dans l'appli. La présence aux séances de groupe n'est pas comptée. */
+  function ymOf(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2); }
+  function service() {
+    if (!isKine()) return;
+    var H = (L || []).filter(function (p) { return p.parcours === "hopital"; });
+    if (!H.length) { say("Aucun patient de l'hôpital pour l'instant."); return; }
+    var now = new Date(), d1 = new Date(now.getFullYear(), now.getMonth() - 1, 1), months = [ymOf(d1), ymOf(now)];
+    loading("Préparation du bilan…");
+    Promise.all(H.map(function (p) {
+      return (fbCab.journalMonths ? fbCab.journalMonths(p.id, months) : Promise.resolve([])).then(function (x) { return x || []; }, function () { return []; });
+    })).then(function (J) { serviceView(H.length, J); }, fail);
+  }
+  function serviceView(nH, J) {
+    var now = new Date(), start = new Date(now); start.setDate(start.getDate() - 27); var s0 = iso(start), today = iso();
+    var weeks = [0, 0, 0, 0], actifs = 0, nS = 0, pairs = 0, up = 0, same = 0, down = 0, pre3 = 0, post3 = 0, nPre = 0, nPost = 0, walk = 0, Z = {}, moodDays = 0;
+    J.forEach(function (docs) {
+      var any = false, seenS = {};
+      docs.forEach(function (d) {
+        (d.s || []).forEach(function (x) {
+          var k = String(x.date || "").slice(0, 10), id = x.id || x.ts || (k + x.seance); if (k < s0 || k > today || seenS[id]) return; seenS[id] = 1;
+          nS++; any = true; var w = Math.min(3, Math.floor((new Date(k) - start) / (7 * 864e5))); if (w >= 0) weeks[w]++;
+        });
+        Object.keys(d.r || {}).forEach(function (k) {
+          if (k < s0 || k > today) return; var r = d.r[k] || {}; any = true;
+          if (r.pre) { nPre++; if (r.pre === 3) pre3++; }
+          if (r.feel) { nPost++; if (r.feel === 3) post3++; }
+          if (r.pre || r.feel) moodDays++;
+          if (r.pre && r.feel) { pairs++; if (r.feel > r.pre) up++; else if (r.feel === r.pre) same++; else down++; }
+          if (r.walk) walk++;
+          if (r.zone && ZL[r.zone]) Z[r.zone] = (Z[r.zone] || 0) + 1;
+        });
+      });
+      if (any) actifs++;
+    });
+    var pc = function (a, b) { return b ? Math.round(a / b * 100) : 0; }, mx = Math.max.apply(null, weeks.concat([1]));
+    var MF = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."], dd = function (d) { return d.getDate() + " " + MF[d.getMonth()]; };
+    var bars = weeks.map(function (n, i) { var a = new Date(start); a.setDate(a.getDate() + i * 7); return "<div class='ksv-bar'><b>" + n + "</b><i style='height:" + Math.max(4, Math.round(n / mx * 100)) + "%'></i><span>" + dd(a) + "</span></div>"; }).join("");
+    var zones = Object.keys(ZL).filter(function (k) { return Z[k]; }).sort(function (a, b) { return Z[b] - Z[a]; }).map(function (k) { return "<li><span>" + esc(ZL[k]) + "</span><b>" + Z[k] + "</b></li>"; }).join("");
+    var html = "<div class='kcr ksv'><header><div><b>Activité physique en autonomie</b><span>du " + dd(start) + " au " + dd(now) + " " + now.getFullYear() + "</span></div>" +
+      "<div class='kcr-to'>Patients de l'hôpital suivis avec KinéForce · données anonymes, déclarées par les patients dans l'appli</div></header>" +
+      "<div class='ksv-kpi'><div><b>" + nH + "</b><span>patients avec l'appli</span></div><div><b>" + actifs + "</b><span>actifs sur 4 semaines</span></div>" +
+      "<div><b>" + nS + "</b><span>séances faites dans l'appli</span></div><div><b>" + (actifs ? KP.fmt(Math.round(nS / actifs / 4 * 10) / 10) : "0") + "</b><span>séances par patient actif et par semaine</span></div></div>" +
+      "<section><h3>Séances faites dans l'appli, par semaine</h3><div class='ksv-bars'>" + bars + "</div></section>" +
+      "<section><h3>Humeur avant et après la séance</h3>" + (pairs ? "<div class='ksv-mood'><div class='up'><b>" + pc(up, pairs) + " %</b><span>meilleure après</span></div><div><b>" + pc(same, pairs) + " %</b><span>identique</span></div><div class='dn'><b>" + pc(down, pairs) + " %</b><span>moins bonne</span></div></div>" +
+        "<p>Sur " + pairs + " séance" + (pairs > 1 ? "s" : "") + " où l'humeur a été notée avant et après. Humeur « bien » : " + pc(pre3, nPre) + " % des réponses avant la séance, " + pc(post3, nPost) + " % après.</p>" : "<p>Pas encore assez de réponses avant et après la séance.</p>") + "</section>" +
+      "<section><h3>Gênes signalées le matin</h3>" + (zones ? "<ul class='ksv-z'>" + zones + "</ul><p>Elles servent à adapter la séance de groupe du jour.</p>" : "<p>Aucune gêne signalée.</p>") + "</section>" +
+      "<section><h3>Marche</h3><p>" + walk + " marche" + (walk > 1 ? "s" : "") + " déclarée" + (walk > 1 ? "s" : "") + " sur la période.</p></section>" +
+      "<p class='kcr-src'>Chiffres calculés à partir de ce que chaque patient a noté dans l'appli (séances terminées, humeur sur 3 niveaux, gênes, marche). Ils ne mesurent pas la présence aux séances de groupe et ne remplacent pas l'évaluation clinique. Aucun nom ni pseudonyme n'apparaît dans ce document.</p></div>";
+    var pr = $("kcb-print"); if (!pr) { pr = document.createElement("div"); pr.id = "kcb-print"; document.body.appendChild(pr); }
+    pr.innerHTML = "<div class='kcr-bar'><button class='seq-btn-secondary' onclick='KineCabinet.crClose()'>Fermer</button><button class='seq-btn-main' onclick='window.print()'>Imprimer ou enregistrer en PDF</button></div>" + html;
+    document.documentElement.classList.add("kf-printing"); pr.scrollTop = 0;
+    list();
+  }
   function crClose() { document.documentElement.classList.remove("kf-printing"); var pr = $("kcb-print"); if (pr) pr.innerHTML = ""; }
   // La fiche « Comprendre ma rééducation » telle que la voit le patient
   function ficheP() {
@@ -1556,7 +1627,7 @@ var KineCabinet = (function () {
   }
 
   return {
-    hopital: hopital, acceptHopital: acceptHopital, open: open, close: close, filter: filter, psearch: psearch, setKine: setKine, push: push, journal: journal, varTake: varTake, sv: sv, pfilter: pfilter, codeShare: codeShare, demandes: demandes, accept: accept, refuse: refuse, bilanPick: bilanPick, bilanFor: bilanFor, asPatient: asPatient, nouveau: nouveau, reglages: reglages, set: set, opt: opt, saveForm: saveForm, remove: remove,
+    service: service, hopital: hopital, acceptHopital: acceptHopital, open: open, close: close, filter: filter, psearch: psearch, setKine: setKine, push: push, journal: journal, varTake: varTake, sv: sv, pfilter: pfilter, codeShare: codeShare, demandes: demandes, accept: accept, refuse: refuse, bilanPick: bilanPick, bilanFor: bilanFor, asPatient: asPatient, nouveau: nouveau, reglages: reglages, set: set, opt: opt, saveForm: saveForm, remove: remove,
     course: function () { if (window.KineReprise) KineReprise.edit(); }, prefab: prefab, mob: mob, mobZone: mobZone, lock: lock, fin: fin, when: whenSet, exUnplan: exUnplan, modUse: modUse, modSave: modSave, modGerer: modGerer, modDel: modDel, pickAdd: pickAdd, ficheP: ficheP, cr: cr, crGo: crGo, crClose: crClose, papier: function (t, s) { papier(t || 0, s); }, fiche: fiche, code: codeView, newCode: newCode, tick: tick, etape: etape, pick: pick, sendExos: sendExos, exEdit: exEditGo, exCancel: exCancel, recu: function (at) { return recu(at); }, saveMsg: saveMsg,
     bilan: bilan, ch: ch, live: live, saveBilan: saveBilan, delBilan: delBilan, bF: bF, bS: bS, bCheck: bCheck, qOv: qOv,
     etapes: etapes, maison: maison, questView: questView, bilans: bilans, phAdd: phAdd, phDrop: phDrop, phView: phView, phDel: phDel,

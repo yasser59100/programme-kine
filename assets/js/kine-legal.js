@@ -72,6 +72,7 @@
   function close() { var el = $("kf-legal"); if (el) el.classList.remove("open"); }
   function wipe() {
     var b = $("klg-del");
+    if (window.__kfDemo) { b.textContent = "Pas pendant la démonstration : quitte la démo d'abord."; b.disabled = true; return; }
     if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Touche encore pour confirmer : c'est définitif"; b.classList.add("sure"); return; }
     // tout sauf la connexion Google
     try { Object.keys(localStorage).forEach(function (k) { if (!/^firebase/i.test(k)) localStorage.removeItem(k); }); } catch (e) {}
