@@ -72,7 +72,7 @@
         list: [{ ex: "Leg extension amplitude limitée", kg: 5 + i * 1.5, reps: 10, series: 3 }, { ex: "Presse à cuisses", kg: 40 + i * 5, reps: 10, series: 3 }, { ex: "Pont fessier unilatéral", kg: 0, reps: 12, series: 3 }] });
     });
     j.maison = [{ w: wk(0), n: 3, dou: 1, eff: 6, der: iso(ago(1)) }, { w: wk(1), n: 4, dou: 1.5, eff: 6, der: iso(ago(8)) }];
-    j.msgs = [{ txt: "J'ai fait mes 4 séances cette semaine, le genou ne gonfle plus du tout !", t: ago(1).getTime() + 18 * 36e5, p: null }];
+    j.msgs = [{ txt: "J'ai fait mes 4 séances cette semaine, le genou ne gonfle plus du tout !", t: ago(1).getTime() + 9 * 36e5, p: null }];
     out.push(j);
     out.push({ id: "demo-c2", doc: { alias: "Claire D.", parcours: "dos", cote: "2", date0: iso(ago(40)), debut: iso(ago(40)), opts: {}, etape: 1, done: {}, next: iso(ago(-3)),
         exos: ["Dead bug", "Pont de hanche", "Superman quadrupédique en gainage", "Chat-vache", "Ramasser un objet en charnière de hanche"], exosD: iso(ago(12)), exosAt: ago(12).getTime() },
@@ -86,7 +86,7 @@
         exos: ["Rotation externe d'épaule", "Rotation externe à la poulie", "Face pull à la poulie"], exosD: iso(ago(10)), exosAt: ago(10).getTime() },
       bilans: [{ d: iso(ago(25)), m: { dou: { a: 5 }, fle: { a: 140, s: 170 }, fRE: { a: [6, 6, 7], s: [10, 10, 11] } } }],
       seances: [], maison: [{ w: wk(0), n: 2, dou: 5.5, eff: 5, der: iso(ago(1)) }, { w: wk(1), n: 3, dou: 3.5, eff: 5, der: iso(ago(7)) }],
-      msgs: [{ txt: "Depuis deux jours l'épaule me réveille la nuit, est-ce que je continue les élastiques ?", t: ago(1).getTime() + 20 * 36e5, p: null }] });
+      msgs: [{ txt: "Depuis deux jours l'épaule me réveille la nuit, est-ce que je continue les élastiques ?", t: ago(1).getTime() + 11 * 36e5, p: null }] });
     out.push({ id: "demo-c5", doc: { alias: "Yanis T.", parcours: "tendino_rot", cote: "G", date0: iso(ago(60)), debut: iso(ago(60)), opts: {}, etape: 2, done: {}, next: iso(ago(-8)),
         exos: ["Squat bilatéral", "Chaise contre le mur", "Fentes avant unilatérales", "Petits sauts sur place"], exosD: iso(ago(14)), exosAt: ago(14).getTime() },
       bilans: [{ d: iso(ago(60)), m: { dou: { a: 5 }, visap: { a: 52 }, sldec: { a: 6 } } }, { d: iso(ago(30)), m: { dou: { a: 3 }, visap: { a: 68 }, sldec: { a: 4 } } }, { d: iso(ago(3)), m: { dou: { a: 2 }, visap: { a: 79 }, sldec: { a: 2 } } }],
@@ -115,7 +115,9 @@
     D.demandes["demo-u1"] = { prenom: "Lucas", nom: "Démo", msg: "Bonjour, je suis votre patient du mardi.", t: { seconds: Math.floor(t0 / 1000) - 3600 } };
     return D;
   }
-  var D = (function () { try { var x = JSON.parse(LS.getItem(DBK) || "null"); if (x && x.patients) return x; } catch (e) {} return seedDb(); })();
+  // la démo est recalculée chaque jour, pour que « ce matin » et « cette semaine » restent vrais
+  var reseeded = false;
+  var D = (function () { try { var x = JSON.parse(LS.getItem(DBK) || "null"); if (x && x.patients && x.day === iso()) return x; } catch (e) {} reseeded = true; var y = seedDb(); y.day = iso(); return y; })();
   function save() { try { LS.setItem(DBK, JSON.stringify(D)); } catch (e) {} }
   save();
 
@@ -228,6 +230,7 @@
     location.replace(u);   // le chargement suivant (sans « ?demo ») remet les vraies données de ce téléphone
   }
   function go(r) { setRole(r); location.reload(); }
+  if (reseeded && !window.__kfDemoNew && LS.getItem(ROLEK)) setRole(role);   // nouveau jour : le téléphone du patient fictif suit
   if (window.__kfDemoNew || !LS.getItem(ROLEK)) { setRole(role); if (window.__kfDemoNew) { window.__kfDemoNew = false; LS.setItem("kf-demo-hub", "1"); location.reload(); return; } }
 
   /* ── Bandeau « Démonstration » et choix du point de vue ── */
