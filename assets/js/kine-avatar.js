@@ -1624,6 +1624,69 @@
     });
 
     var armSkins = [], legSkins = [], trunkRef = null;
+  // Main articulée (GPT, yass-gpt/main.js) : poses ouverte, appui, poing, haltere ; prise = point où se tient la charge
+  function construireMainYass(T, hand, side, skin) {
+    function joint(parent,x,y,z) {
+      var g=new T.Group();
+      g.position.set(x,y,z);
+      g.rotation.order='ZXY';
+      parent.add(g);
+      return g;
+    }
+    // Sections en mm, le long de -Y. Paume vers +Z.
+    function forme(parent,n,rings) {
+      var v=[],f=[];
+      rings.forEach(function(r,i){
+        for(var j=0;j<n;j++){
+          var a=2*Math.PI*j/n, b=i*n+j, c=i*n+(j+1)%n;
+          v.push(((r[3]||0)+r[1]*Math.cos(a))*.001,-r[0]*.001,
+                 ((r[4]||0)+r[2]*Math.sin(a))*.001);
+          if(i) f.push(b-n,c-n,b,b,c-n,c);
+        }
+      });
+      var g=new T.BufferGeometry();
+      g.setAttribute('position',new T.Float32BufferAttribute(v,3));
+      g.setIndex(f);
+      g.computeVertexNormals();
+      parent.add(new T.Mesh(g,skin));
+    }
+    forme(hand,20,[[-13,0,0],[-8,24,17],[3,27,18],[21,33,17],[40,36,14],[55,36,12],[63,33,10],[68,24,7],[70,0,0]]);
+    var doigts=[], pouce;
+    function chaine(x,y,z,lengths,r) {
+      var parent=joint(hand,x*side*.001,-y*.001,z*.001), joints=[];
+      lengths.forEach(function(l,i){
+        joints.push(parent);
+        var d=r*(1-.09*i), h=i===2?l-d*.78:l;
+        forme(parent,10,[[-d*.8,0,0],[-d*.48,d*.83,d*.81],[0,d,d],
+          [h*.48,d*.94,d*.92],[h,d*.91,d*.95],[h+d*.54,d*.7,d*.65],[h+d*.83,0,0]]);
+        parent=joint(parent,0,-l*.001,0);
+      });
+      return joints;
+    }
+    doigts.push(chaine(-26,61,0,[31,20,16],9.2),chaine(-8,63,0,[34,22,17],9.4),
+                chaine(10,62,0,[31,21,16],8.9),chaine(26,56,1,[25,16,14],7.8));
+    pouce=chaine(-15,8,7,[31,22,18],13);
+    function pose(nom) {
+      var angles={
+        ouverte:[5,9,5,-45,-18,8],appui:[6,0,0,-51,0,9],
+        poing:[84,101,68,-7,46,0],haltere:[45,80,74,-12,46,0]
+      }[nom];
+      if(!angles) throw Error('Pose de main inconnue');
+      var deg=Math.PI/180;
+      doigts.forEach(function(d,i){
+        d.forEach(function(g,j){
+          g.rotation.set(-angles[j]*deg,0,j?0:side*(i-1.5)*angles[5]*deg);
+        });
+      });
+      pouce[0].position.z=nom==="appui"?.003:.007;
+      var ferme=angles[5]===0;
+      pouce[0].rotation.set(-Math.abs(angles[4])*deg,0,side*angles[3]*deg);
+      pouce[1].rotation.set(0,0,side*(ferme?42:15)*deg);
+      pouce[2].rotation.set((ferme?24:-5)*deg,0,side*(ferme?20:8)*deg);
+    }
+    pose('ouverte');
+    return {doigts:doigts,pouce:pouce,pose:pose,prise:new T.Vector3(0,-.055,.026)};
+  }
     function makeArm(side) {
       // Ceinture scapulaire (clavicule + omoplate) : pivote à l'articulation sterno-claviculaire et porte l'épaule.
       // Elle monte, avance ou recule et bascule avec le bras (rythme scapulo-huméral) ; l'épaule (sh) est l'articulation gléno-humérale.
@@ -1640,15 +1703,9 @@
       armSkins.push({ side: side, sh: sh, el: el });
       // main : paume aplatie et pouce, à la place d'une boule
       var hand = group(el, 0, -LEN.fore, 0); hand.scale.setScalar(1.12);
-      var palm = ball(0.043, M.skin, hand); palm.scale.set(0.82, 0.82, 0.5); palm.position.y = -0.022;
-      [-0.0165, -0.0055, 0.0055, 0.0165].forEach(function (fx, i) {
-        var L0 = [0.03, 0.036, 0.034, 0.027][side > 0 ? i : 3 - i];
-        var f = group(hand, fx, -0.052, 0.002); f.rotation.x = 0.28 + i * 0.03;
-        mesh(new T.CylinderGeometry(0.0072, 0.0068, L0, 10), M.skin, f).position.y = -L0 / 2;
-        ball(0.0069, M.skin, f).position.y = -L0;
-      });
-      var thumb = ball(0.016, M.skin, hand); thumb.scale.set(0.9, 1.7, 0.9); thumb.position.set(side * -0.028, -0.014, 0.012); thumb.rotation.z = side * 0.5;
-      var load = new T.Group(); load.position.y = -LEN.fore; el.add(load); load.visible = false;
+      var doigts = construireMainYass(T, hand, side, M.skin);   // main de GPT : paume, 4 doigts et pouce articulés
+      // la charge est tenue dans la main (point de prise), et suit donc le poignet
+      var load = new T.Group(); load.position.copy(doigts.prise); load.scale.setScalar(1 / 1.12); hand.add(load); load.visible = false;
       // charge tenue : bouteille d'eau (par défaut), haltère ou kettlebell, selon l'exercice (loadKind)
       var kinds = { bottle: group(load), dumbbell: group(load), kettlebell: group(load) };
       var bottle = mesh(new T.CylinderGeometry(0.036, 0.036, 0.19, 20), M.load, kinds.bottle); bottle.rotation.z = Math.PI / 2;
@@ -1667,7 +1724,7 @@
       var sign = new T.Group(); sign.position.y = -0.03; hand.add(sign); sign.visible = false;
       var stick = mesh(new T.CylinderGeometry(0.0085, 0.0085, 0.14, 10), new T.MeshStandardMaterial({ color: 0xB78650, roughness: 0.8 }), sign); stick.position.y = 0.03;
       var board = new T.Mesh(new T.PlaneGeometry(0.30, 0.2), new T.MeshBasicMaterial({ transparent: true, side: T.DoubleSide, toneMapped: false })); board.position.y = 0.4; sign.add(board);
-      return { side: side, gird: gird, sh: sh, el: el, hand: hand, load: load, sign: sign, board: board };
+      return { side: side, gird: gird, sh: sh, el: el, hand: hand, doigts: doigts, grip: "ouverte", load: load, sign: sign, board: board };
     }
     // Jogging : bande claire sur le côté extérieur de chaque jambe
     function pantsTex(u, logo) {
@@ -2860,6 +2917,57 @@
     applyPose(from);
     return { list: list, from: f, to: t };
   }
+  // Position des doigts : charge tenue → prise d'haltère ; pancarte → poing ; main au sol → appui à plat ; sinon main ouverte
+  var GRIP_KIND = { bottle: "haltere", dumbbell: "haltere", kettlebell: "poing", ball: "haltere" };
+  // Surface sous la main : sol, ou face d'un mur / d'une marche toute proche → direction vers laquelle tourner la paume (monde), sinon null
+  var SURF = ["wall", "wallBack", "wallSide", "step"];
+  function handSurface(w) {
+    var T = R.T;
+    if (w.y < 0.09) return new T.Vector3(0, -1, 0);
+    for (var i = 0; i < SURF.length; i++) {
+      var m = R.props[SURF[i]]; if (!m || !m.visible || !m.geometry || !m.geometry.parameters) continue;
+      var g = m.geometry.parameters, h = [g.width / 2, g.height / 2, g.depth / 2];
+      m.updateMatrixWorld(true);
+      var l = m.worldToLocal(w.clone()), c = [l.x, l.y, l.z], best = -1, gap = 0.11;
+      for (var k = 0; k < 3; k++) {
+        var out = Math.abs(c[k]) - h[k], inside = true;
+        for (var j = 0; j < 3; j++) if (j !== k && Math.abs(c[j]) > h[j] + 0.05) inside = false;
+        if (inside && out > -0.02 && out < gap) { gap = out; best = k; }
+      }
+      if (best >= 0) {
+        var nl = new T.Vector3(); nl.setComponent(best, c[best] > 0 ? -1 : 1);
+        return nl.transformDirection(m.matrixWorld);
+      }
+    }
+    return null;
+  }
+  // Position des doigts : charge tenue → prise d'haltère ; pancarte → poing ; main posée → appui à plat ; sinon main ouverte
+  var GRIP_KIND = { bottle: "haltere", dumbbell: "haltere", kettlebell: "poing", ball: "haltere" };
+  function handGrips() {
+    var T = R.T, w = new T.Vector3();
+    ["L", "R"].forEach(function (s) {
+      var a = R.arms[s]; if (!a.doigts) return;
+      var g = "ouverte", tgt = null;
+      if (a.load.visible) { var ks = a.load.userData.kinds; for (var k in ks) if (ks[k].visible) g = GRIP_KIND[k] || "haltere"; }
+      else if (a.sign.visible) g = "poing";
+      else { a.hand.getWorldPosition(w); tgt = handSurface(w); if (tgt) g = "appui"; }
+      if (g !== a.grip) { a.grip = g; a.doigts.pose(g); }
+      // bouteille plus épaisse que la poignée d'haltère : on l'écarte de la paume
+      a.load.position.z = a.doigts.prise.z + (a.load.visible && a.load.userData.kinds.bottle.visible ? 0.018 : 0);
+      if (!tgt) return;
+      // main en appui : on tourne la main (rotation de l'avant-bras + extension du poignet) pour poser la paume (+Z) à plat
+      var qe = new T.Quaternion(); a.el.getWorldQuaternion(qe);
+      var v = tgt.clone().applyQuaternion(qe.invert()), sy = Math.max(-1, Math.min(1, v.x));
+      var y1 = Math.asin(sy), y2 = Math.PI - y1, best = null;
+      [y1, y2].forEach(function (y) {
+        var cy = Math.cos(y); if (Math.abs(cy) < 1e-4) cy = 1e-4;
+        var x = Math.atan2(-v.y / cy, v.z / cy), xd = x * 180 / Math.PI;
+        var cost = Math.max(0, -95 - xd) + Math.max(0, xd - 30) + 0.2 * Math.abs(Math.atan2(Math.sin(y), Math.cos(y))) * 180 / Math.PI;
+        if (!best || cost < best.c) best = { c: cost, x: Math.max(-95, Math.min(30, xd)) * Math.PI / 180, y: y };
+      });
+      a.hand.rotation.set(best.x, best.y, 0); a.hand.updateMatrixWorld(true);
+    });
+  }
   // La kettlebell pend toujours vers le sol, quelle que soit la position du bras
   function hangKB() {
     var T = R.T;
@@ -2985,6 +3093,7 @@
     faceTick(now);
     if (R.signOn) orientSigns(v.yaw);
     if (axesOn) updateAxes();
+    handGrips();
     if (ANAT.mode) anatUpdate();
     R.renderer.render(R.scene, R.camera);
     if (anglesOn) drawAngles();
