@@ -173,7 +173,7 @@
   });
   // Adduction à la poulie basse : la jambe côté poulie revient vers l'intérieur
   var ADDP = function (abd) {
-    return merge(STAND(0.1, 0), { pelvis: { p: [0, 0.925, 0], r: [0, 0, 0] }, L: { ang: [0, 4, 0, 4, 0] }, R: { ang: [abd < 0 ? 6 : 0, abd, 0, 2, 0] },
+    return merge(STAND(0.1, 0), { pelvis: { p: [0, 0.95, 0], r: [0, 0, 0] }, L: { ang: [0, 4, 0, 4, 0] }, R: { ang: [abd < 0 ? 6 : 0, abd, 0, 2, 0] },
       RA: { hand: { at: [-0.5, 1.0, 0.0], pole: [0, -1, 0] } }, spine: [0, 0, 0] });
   };
   reg("Adduction de hanche à la poulie", {

@@ -255,9 +255,9 @@
    "Planche latérale complète": {
      sides: "blocks", snapSideChange: true, timed: { byWeek: [20, 20, 30, 30] }, noIso: true, camera: { yaw: 0.05, pitch: 0.25, dist: 3.6, ty: 0.32 }, start: "rest", thumb: "hold",
      poses: {
-       rest: { pelvis: { p: [0, 0.2, 0], r: [0, 0, -84] }, spine: [0, 0, 0], head: 0, L: { ang: [0, 0, 0, 0, 0] }, R: { ang: [0, 0, 0, 0, 0] },
+       rest: { pelvis: { p: [0, 0.2, 0], r: [0, 0, -87] }, spine: [0, 0, 0], head: 0, L: { ang: [0, 0, 0, 0, 0] }, R: { ang: [0, 0, 0, 0, 0] },
                LA: { hand: { at: [0.514, 0.047, 0.26], pole: [0.2, -1, -0.3] } }, RA: { ang: [0, 8, 0, 30] } },
-       hold: { pelvis: { p: [0, 0.36, 0], r: [0, 0, -70] }, spine: [0, 0, 0], head: 0, L: { ang: [0, 0, 0, 0, 0] }, R: { ang: [0, 0, 0, 0, 0] },
+       hold: { pelvis: { p: [0, 0.415, 0], r: [0, 0, -70] }, spine: [0, 0, 0], head: 0, L: { ang: [0, 0, 0, 0, 0] }, R: { ang: [0, 0, 0, 0, 0] },
                LA: { hand: { at: [0.528, 0.047, 0.26], pole: [0.2, -1, -0.3] } }, RA: { ang: [0, 8, 0, 30] } }
      }
    },

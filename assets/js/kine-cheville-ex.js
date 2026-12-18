@@ -68,7 +68,7 @@
   });
   reg("Étirement du soléaire, genou plié", {
     sides: "blocks", sideWord: "jambe", labelSwap: true, noIso: true, timed: { seconds: 30 }, props: ["wall"], camera: { yaw: 1.35, dist: 4.2 }, start: "rest", thumb: "hold",
-    poses: { rest: CALF(-0.0, 0.84, -0.2, 4), hold: CALF(0.02, 0.76, -0.2, 6) }
+    poses: { rest: CALF(-0.0, 0.84, -0.2, 4), hold: CALF(0.02, 0.795, -0.2, 6) }
   });
   var talons = KineAvatar._def("Élévation des talons");
   if (talons) {
