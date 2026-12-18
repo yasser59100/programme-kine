@@ -1639,7 +1639,7 @@
         return 0.048 + 0.016 * sstep(-TH - SH2 + 0.04, -TH - 0.02, yr) + 0.009 * bump(yr, -TH - 0.13, 0.07);
       };
       var legW = function (y) {
-        var yr = y + TOPL, wKn = sstep(-TH + 0.05, -TH - 0.05, yr), wPar = 1 - sstep(-0.035, -0.13, yr);
+        var yr = y + TOPL, wKn = sstep(-TH + 0.05, -TH - 0.05, yr), wPar = 1 - sstep(0.0, -0.1, yr);
         wPar = Math.min(wPar, 1 - wKn); return [wPar, Math.max(0, 1 - wPar - wKn), wKn];
       };
       legSkins.forEach(function (l) {
@@ -1663,7 +1663,11 @@
           var k = j * (SEG + 1) + i, th = Math.PI / 2 + i / SEG * Math.PI * 2, c = Math.cos(th), d = f * (1 + c) / 2 + b * (1 - c) / 2;
           P[k * 3] = w * Math.sin(th); P[k * 3 + 1] = y; P[k * 3 + 2] = d * c;
           UV[k * 2] = i / SEG; UV[k * 2 + 1] = Math.max(0, Math.min(1, (y + 0.03) / 0.55));
-          SI[k * 4] = 0; SI[k * 4 + 1] = 1; SW[k * 4] = 1 - ws; SW[k * 4 + 1] = ws;
+          // fessiers et haut des hanches attachés aussi à la cuisse de leur côté (comme le grand fessier, du bassin au fémur) :
+          // quand la hanche se plie, la fesse s'étire et suit la cuisse au lieu de rester en boule
+          var xs = w * Math.sin(th), wh = 0.5 * sstep(HEM + 0.07, -0.12, y) * (0.45 + 0.55 * (1 - c) / 2), sx = Math.max(-1, Math.min(1, xs / 0.1));
+          SI[k * 4] = 0; SI[k * 4 + 1] = 1; SI[k * 4 + 2] = 2; SI[k * 4 + 3] = 3;   // au centre, les deux cuisses à parts égales
+          SW[k * 4] = 1 - ws - wh; SW[k * 4 + 1] = ws; SW[k * 4 + 2] = wh * (0.5 + 0.5 * sx); SW[k * 4 + 3] = wh * (0.5 - 0.5 * sx);
           if (j < RT && i < SEG) { var dst = y + (Y1 - Y0) / RT / 2 < HEM ? idxP : idxS; dst.push(k, k + SEG + 1, k + 1, k + 1, k + SEG + 1, k + SEG + 2); }
         }
       }
@@ -1676,7 +1680,7 @@
                                          new T.MeshStandardMaterial({ color: lin(AVATAR.pants), roughness: 0.92, side: T.DoubleSide, skinning: true })]);
       trunk.castShadow = true; trunk.receiveShadow = true; trunk.frustumCulled = false; scene.add(trunk);
       trunk.userData.base = P.slice();
-      SKINS.push({ mesh: trunk, bones: [pelvis, spine] });
+      SKINS.push({ mesh: trunk, bones: [pelvis, spine, legs.L.hip, legs.R.hip] });
       trunkRef = trunk;
       oldTrunk.forEach(function (o) { o.visible = false; o.castShadow = false; });
       SKINS.forEach(function (o) { o.mesh.bind(new T.Skeleton(o.bones), o.mesh.matrixWorld); });
