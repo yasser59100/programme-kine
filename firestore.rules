@@ -1,0 +1,212 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Compte du kiné (connexion Google)
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == "yasser59100@gmail.com"
+        && request.auth.token.email_verified == true;
+    }
+
+    // Programme officiel : lu par tous, modifié seulement par le kiné
+    match /programme/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Ancienne Communauté (retirée) et ancien compteur : plus rien n'y est écrit, seul le kiné peut lire et effacer
+    match /messages/{msgId} {
+      allow read, delete: if isAdmin();
+    }
+    match /completions/{id} {
+      allow read, delete: if isAdmin();
+    }
+
+    // Notifications du jour : clé publique publiée par l'envoyeur
+    match /config/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Rapports de bugs (automatiques ou envoyés par le patient) : anonymes, écriture seule, lus seulement par le kiné
+    match /bugs/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['k', 'm', 'src', 'st', 'v', 'ua', 'scr', 'pg', 'sa', 'n', 'log', 't'])
+        && request.resource.data.k in ['auto', 'user']
+        && request.resource.data.m is string && request.resource.data.m.size() <= 1200
+        && (!('st' in request.resource.data) || (request.resource.data.st is string && request.resource.data.st.size() <= 1500))
+        && (!('log' in request.resource.data) || (request.resource.data.log is string && request.resource.data.log.size() <= 1500))
+        && request.resource.data.ua is string && request.resource.data.ua.size() <= 400;
+      allow update: if false;
+    }
+
+    // Statistiques d'usage anonymes (numéro au hasard renouvelé chaque mois) : écriture seule, lues seulement par le kiné
+    match /stats/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['s', 'v', 'd', 'i', 'e', 't'])
+        && request.resource.data.s is string && request.resource.data.s.size() <= 20
+        && request.resource.data.v is string && request.resource.data.v.size() <= 30
+        && request.resource.data.d in ['ios', 'android', 'autre']
+        && request.resource.data.i is bool
+        && request.resource.data.e is list && request.resource.data.e.size() <= 40
+        && request.resource.data.t == request.time;
+      allow update: if false;
+    }
+
+    // Abonnements aux notifications : chaque téléphone écrit le sien, personne ne peut les lire
+    match /push/{id} {
+      allow read: if false;
+      allow create, update: if request.resource.data.keys().hasOnly(['sub', 'hour', 'kind', 'tz', 'created', 'last'])
+        && request.resource.data.hour is int && request.resource.data.hour >= 6 && request.resource.data.hour <= 22
+        && request.resource.data.kind in ['both', 'savoir', 'vf']
+        && request.resource.data.tz is string && request.resource.data.tz.size() < 60
+        && request.resource.data.sub.endpoint is string && request.resource.data.sub.endpoint.matches('https://.*');
+      allow delete: if true;
+    }
+
+    // ── Suivi au cabinet ──
+    // Le patient (accès anonyme ouvert avec le code du kiné) est « membre » de sa fiche : il la lit, il ne la modifie pas.
+    function isMember(pid) {
+      return request.auth != null && exists(/databases/$(database)/documents/patients/$(pid)/membres/$(request.auth.uid));
+    }
+    // Codes d'accès : lus un par un (jamais listés), créés par le kiné, supprimés par le patient qui vient de les utiliser
+    match /codes/{code} {
+      allow get: if request.auth != null;
+      allow list: if isAdmin();
+      allow create, update: if isAdmin();
+      allow delete: if isAdmin() || (request.auth != null && exists(/databases/$(database)/documents/patients/$(resource.data.pid)/membres/$(request.auth.uid)));
+    }
+    // Demandes d'accès sans code : le patient écrit la sienne (prénom, nom, un mot), seul le kiné les lit
+    match /demandes/{uid} {
+      allow read, delete: if isAdmin();
+      allow get, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['prenom', 'nom', 'msg', 't'])
+        && request.resource.data.prenom is string && request.resource.data.prenom.size() >= 1 && request.resource.data.prenom.size() <= 40
+        && request.resource.data.nom is string && request.resource.data.nom.size() >= 1 && request.resource.data.nom.size() <= 40
+        && request.resource.data.msg is string && request.resource.data.msg.size() <= 160
+        && request.resource.data.t == request.time;
+    }
+    // Réponse à une demande : écrite par le kiné, lue puis effacée par le téléphone du patient
+    match /liens/{uid} {
+      allow read, write: if isAdmin();
+      allow get, delete: if request.auth != null && request.auth.uid == uid;
+    }
+    // Modèles de séance du kiné : seulement le kiné
+    match /modeles/{id} {
+      allow read, write: if isAdmin();
+    }
+    // Abonnements aux notifications du kiné (nouvelles demandes) : seulement le kiné
+    match /kinepush/{id} {
+      allow read, write: if isAdmin();
+    }
+    // Suivi rattaché à un compte Google : le patient retrouve sa fiche sur un autre téléphone
+    match /acces/{uid} {
+      allow read, write: if isAdmin();
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['pid', 't'])
+        && request.resource.data.pid is string && request.resource.data.pid.size() <= 40
+        && exists(/databases/$(database)/documents/patients/$(request.resource.data.pid)/membres/$(request.auth.uid))
+        && request.resource.data.t == request.time;
+    }
+    match /patients/{pid} {
+      allow read, write: if isAdmin();
+      allow get: if isMember(pid);
+      match /bilans/{id} {
+        allow read, write: if isAdmin();
+        allow read: if isMember(pid);
+      }
+      match /seances/{id} {
+        allow read, write: if isAdmin();
+        allow read: if isMember(pid);
+      }
+      // Notes du kiné : lues seulement par le kiné
+      match /notes/{id} {
+        allow read, write: if isAdmin();
+      }
+      // Photos des bilans : prises et gérées par le kiné, vues par le patient (avant / après)
+      match /photos/{id} {
+        allow read, write: if isAdmin();
+        allow read: if isMember(pid);
+      }
+      // Journal des séances faites à la maison (avec l'accord du patient) : écrit par son téléphone, lu par lui et son kiné
+      match /journal/{id} {
+        allow read, write: if isAdmin();
+        allow read: if isMember(pid);
+        allow create, update: if isMember(pid) && id.size() <= 8
+          && request.resource.data.keys().hasOnly(['s', 'p', 'r', 'g', 'c', 'v', 'k', 't'])
+          && (!('c' in request.resource.data) || (request.resource.data.c is list && request.resource.data.c.size() <= 120))
+          && (!('k' in request.resource.data) || (request.resource.data.k is list && request.resource.data.k.size() <= 120))
+          && (!('s' in request.resource.data) || (request.resource.data.s is list && request.resource.data.s.size() <= 300))
+          && (!('p' in request.resource.data) || (request.resource.data.p is list && request.resource.data.p.size() <= 300))
+          && (!('r' in request.resource.data) || request.resource.data.r is map)
+          && (!('g' in request.resource.data) || request.resource.data.g is map)
+          && (!('v' in request.resource.data) || request.resource.data.v is map)
+          && request.resource.data.t == request.time;
+      }
+      // Questionnaires : envoyés par le kiné, remplis une seule fois par le téléphone du patient
+      match /quest/{id} {
+        allow read, write: if isAdmin();
+        allow read: if isMember(pid);
+        allow update: if isMember(pid) && !('fini' in resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rep', 'score', 'm', 'fini', 'tf'])
+          && request.resource.data.rep is map && request.resource.data.rep.size() <= 20
+          && request.resource.data.score is number
+          && request.resource.data.m is map && request.resource.data.m.size() <= 4
+          && request.resource.data.fini is string && request.resource.data.fini.size() <= 10
+          && request.resource.data.tf == request.time;
+      }
+      // Résumé des séances faites à la maison : écrit par le téléphone du patient, une fiche par semaine
+      match /maison/{w} {
+        allow read, write: if isAdmin();
+        allow read: if isMember(pid);
+        allow create, update: if isMember(pid)
+          && request.resource.data.keys().hasOnly(['w', 'n', 'dou', 'der', 'eff', 't'])
+          && request.resource.data.w == w && w.size() <= 10
+          && request.resource.data.n is int && request.resource.data.n >= 0 && request.resource.data.n <= 50
+          && (!('dou' in request.resource.data) || request.resource.data.dou == null || (request.resource.data.dou is number && request.resource.data.dou >= 0 && request.resource.data.dou <= 10))
+          && (!('eff' in request.resource.data) || request.resource.data.eff == null || (request.resource.data.eff is number && request.resource.data.eff >= 0 && request.resource.data.eff <= 10))
+          && (!('der' in request.resource.data) || (request.resource.data.der is string && request.resource.data.der.size() <= 10))
+          && request.resource.data.t == request.time;
+      }
+      // Rejoindre sa fiche : avec un code valide qui pointe vers cette fiche
+      match /membres/{uid} {
+        allow read, write: if isAdmin();
+        allow get: if request.auth != null && request.auth.uid == uid;
+        allow create: if request.auth != null && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['code', 't'])
+          && request.resource.data.code is string && request.resource.data.code.size() <= 12
+          && exists(/databases/$(database)/documents/codes/$(request.resource.data.code))
+          && get(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.pid == pid
+          && get(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.exp > request.time
+          && request.resource.data.t == request.time;
+      }
+      // Messages du patient à son kiné : écrits par son téléphone, lus et effacés par le kiné seulement
+      match /msgs/{id} {
+        allow read, write: if isAdmin();
+        allow create: if isMember(pid)
+          && request.resource.data.keys().hasOnly(['txt', 't', 'p'])
+          && (!('p' in request.resource.data) || (request.resource.data.p is map && request.resource.data.p.size() <= 12))
+          && request.resource.data.txt is string && request.resource.data.txt.size() >= 1 && request.resource.data.txt.size() <= 500
+          && request.resource.data.t == request.time;
+      }
+      // Notifications de son kiné : l'adresse technique du téléphone du patient (lue seulement par l'envoi automatique)
+      match /notif/{id} {
+        allow read, write: if isAdmin();
+        allow create, update: if isMember(pid) && id.size() <= 80
+          && request.resource.data.keys().hasOnly(['sub', 't'])
+          && request.resource.data.sub.endpoint is string && request.resource.data.sub.endpoint.matches('https://.*')
+          && request.resource.data.t == request.time;
+        allow delete: if isMember(pid);
+      }
+      // Accusé de réception : le téléphone du patient note seulement l'heure à laquelle il a reçu sa fiche
+      match /membres/{uid} {
+        allow update: if request.auth != null && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vu'])
+          && request.resource.data.vu == request.time;
+      }
+    }
+  }
+}

@@ -1,0 +1,3023 @@
+/* ═══════════════════════════════════════════════════════════════
+   KinéForce — Avatar 3D des exercices (v2)
+
+   Ce fichier contient :
+   1. la bibliothèque des exercices : tempo exact de chaque répétition
+      (tiré des consignes), côtés, durées, et poses de l'avatar ;
+   2. le squelette 3D (pieds et mains posés au sol ou sur un support
+      grâce à la cinématique inverse) ;
+   3. l'API utilisée par le guide de répétitions :
+
+     KineAvatar.info(nom, repsLabel, semaine), puis { mode, reps, seconds, sides, perSide }
+     KineAvatar.plan(nom, rep, info, semaine), puis { steps: [...], announce, side }
+     KineAvatar.supports(nom)                , puis l'avatar sait faire l'exercice
+     KineAvatar.show(conteneur, nom)         , puis affiche l'avatar (true / false)
+     KineAvatar.step(étape)                  , puis joue une étape du tempo
+     KineAvatar.hide()
+═══════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+
+  var THREE_URL = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+
+  /* ════════════════ 1. BIBLIOTHÈQUE DES EXERCICES ════════════════
+     Étape : { pose, dur (s), label (écran), say (voix), kind: up | down | hold }
+     sides : "alternate" (G, D, G, D…) ou "blocks" (tout à gauche puis tout à droite)
+     Poses (degrés et mètres ; le personnage regarde vers +z, sa gauche est +x) :
+       pelvis : { p: [x, y | "auto", z], r: [bascule avant, rotation, inclinaison] }
+       spine  : [flexion avant, inclinaison, rotation]        head : flexion
+       L / R  : jambes — { foot: { at: [x,y,z] (avant-pied), yaw, lift, pole } }
+                ou { ang: [flexion hanche, abduction, rotation, flexion genou, cheville] }
+       LA / RA: bras — { hand: { at: [x,y,z], pole } }
+                ou { ang: [flexion épaule, abduction, rotation, flexion coude] }        */
+
+  function step(pose, dur, label, say, kind) { return { pose: pose, dur: dur, label: label, say: say, kind: kind }; }
+  function merge() { var o = {}; for (var i = 0; i < arguments.length; i++) for (var k in arguments[i]) o[k] = arguments[i][k]; return o; }
+  var ARMS_RELAXED = { LA: { ang: [4, 7, 0, 10] }, RA: { ang: [4, 7, 0, 10] } };
+  function feet(x, z, yaw, y) { // pieds symétriques ; x, z = position de la cheville
+    var r = yaw * Math.PI / 180, bx = 0.12 * Math.sin(r), bz = 0.12 * Math.cos(r);
+    return { L: { foot: { at: [x + bx, y || 0, z + bz], yaw: yaw } }, R: { foot: { at: [-x - bx, y || 0, z + bz], yaw: -yaw } } };
+  }
+  // Main posée sur un bâton derrière la nuque, repérée sur le buste (elle suit les rotations et la bascule)
+  function BACK_HAND(sg) { return { hand: { at: [sg * 0.4, 0.53, -0.11], pole: [sg * 0.7, -1, 0.15], sp: true } }; }
+  function STAND(fx, yaw) { return merge({ pelvis: { p: [0, "auto", 0], r: [0, 0, 0] }, spine: [2, 0, 0], head: 0 }, feet(fx, 0, yaw), ARMS_RELAXED); }
+
+  // Décubitus dorsal : tête vers -z, pieds vers +z
+  var SUPINE_FEET = { L: { foot: { at: [0.13, 0, 0.74], yaw: 0, pole: [0.15, 1, 0] } }, R: { foot: { at: [-0.13, 0, 0.74], yaw: 0, pole: [-0.15, 1, 0] } } };
+  var SUPINE_HANDS = { LA: { hand: { at: [0.29, 0.05, 0.02], pole: [1, 0.4, 0] } }, RA: { hand: { at: [-0.29, 0.05, 0.02], pole: [-1, 0.4, 0] } } };
+  var BRIDGE_DOWN = merge({ pelvis: { p: [0, 0.12, 0], r: [-90, 0, 0] }, spine: [0, 0, 0], head: 0 }, SUPINE_FEET, SUPINE_HANDS);
+  // Épaules, hanches et genoux alignés (pas de cambrure)
+  // À quatre pattes : genoux sous les hanches, mains sous les épaules, dos plat
+  var QUAD = { pelvis: { p: [0, 0.506, 0], r: [80, 0, 0] }, spine: [0, 0, 0], head: 0,
+               L: { ang: [80, 3, 0, 90, -60] }, R: { ang: [80, 3, 0, 90, -60] },
+               LA: { hand: { at: [0.2, 0.047, 0.5], pole: [0.3, 0, -1] } }, RA: { hand: { at: [-0.2, 0.047, 0.5], pole: [-0.3, 0, -1] } } };
+  // Appui sur les avant-bras (coudes sous les épaules)
+  var FOREARMS = { LA: { hand: { at: [0.13, 0.047, 0.76], pole: [0.2, -1, -0.2] } }, RA: { hand: { at: [-0.13, 0.047, 0.76], pole: [-0.2, -1, -0.2] } } };
+  // Pieds en appui sur les orteils (planche haute)
+  var PLANK_FEET = { L: { foot: { at: [0.12, 0, 0.12], yaw: 0, lift: 70 } }, R: { foot: { at: [-0.12, 0, 0.12], yaw: 0, lift: 70 } } };
+  var BRIDGE_UP = merge(BRIDGE_DOWN, { pelvis: { p: [0, 0.288, -0.029], r: [-110, 0, 0] }, head: 20 });
+
+  // ── Bibliothèque : position assise sur chaise, couché sur le côté ──
+  var ARMS_FWD = { LA: { ang: [80, 6, 0, 0] }, RA: { ang: [80, 6, 0, 0] } };
+  var SEAT = { pelvis: { p: [0, 0.53, -0.36], r: [0, 0, 0] }, spine: [6, 0, 0], head: 0,
+    L: { foot: { at: [0.14, 0, 0.14], yaw: 6 } }, R: { foot: { at: [-0.14, 0, 0.14], yaw: -6 } } };
+  var SIDE = { pelvis: { p: [0, 0.2, 0], r: [0, 0, -90] }, spine: [0, 0, 0], head: 0, LA: { ang: [168, 0, 0, 20] }, RA: { ang: [60, 0, 0, 60] } };
+
+  // ── Bibliothèque, lot 2 : ischios et mollets ──
+  var CROSS = { LA: { ang: [28, -40, 0, 125] }, RA: { ang: [28, -40, 0, 125] } };
+  var WALL_HANDS = { LA: { hand: { at: [0.2, 1.32, 0.5], pole: [0.5, -1, -0.3] } }, RA: { hand: { at: [-0.2, 1.32, 0.5], pole: [-0.5, -1, -0.3] } } };
+  function lifted(p, lift) { var q = JSON.parse(JSON.stringify(p)); ["L","R"].forEach(function(s){ if (q[s] && q[s].foot) q[s].foot.lift = lift; }); return q; }
+  var SOL_DOWN = merge(STAND(0.09, 0), { pelvis: { p: [0, 0.8, -0.06], r: [6, 0, 0] }, spine: [4, 0, 0] }, WALL_HANDS);
+  var ONE = merge(STAND(0.09, 0), WALL_HANDS, { L: { ang: [10, 3, 0, 75, 0] } });
+  var STEP_FEET = function (lift) { return { L: { foot: { at: [0.1, 0.18, 0.34], yaw: 0, lift: lift } }, R: { foot: { at: [-0.1, 0.18, 0.34], yaw: 0, lift: lift } } }; };
+  var STEP_HANDS = { LA: { hand: { at: [0.2, 1.42, 0.55], pole: [0.5, -1, -0.3] } }, RA: { hand: { at: [-0.2, 1.42, 0.55], pole: [-0.5, -1, -0.3] } } };
+
+  // ── Bibliothèque, lot 3 : dos, gainage, haut du corps ──
+  var L3_PRONE = { pelvis: { p: [0, 0.12, 0], r: [90, 0, 0] }, spine: [0, 0, 0], head: -12, L: { ang: [0, 4, 0, 0, -60] }, R: { ang: [0, 4, 0, 0, -60] } };
+  var L3_PRONE_W = { LA: { hand: { at: [0.42, 0.06, 0.78], pole: [1, -0.3, -0.3] } }, RA: { hand: { at: [-0.42, 0.06, 0.78], pole: [-1, -0.3, -0.3] } } };
+  var L3_PRONE_Y = { LA: { hand: { at: [0.47, 0.06, 0.98], pole: [1, -0.2, 0] } }, RA: { hand: { at: [-0.47, 0.06, 0.98], pole: [-1, -0.2, 0] } } };
+  var L3_BR_UP = merge(BRIDGE_DOWN, { pelvis: { p: [0, 0.288, -0.029], r: [-110, 0, 0] }, head: 20 });
+  var L3_PLANK = { pelvis: { p: [0, 0.426, -0.043], r: [70.8, 0, 0] }, spine: [0, 0, 0], head: 0,
+    L: { foot: { at: [0.12, 0, -0.9], yaw: 0, lift: 70 } }, R: { foot: { at: [-0.12, 0, -0.9], yaw: 0, lift: 70 } },
+    LA: { hand: { at: [0.22, 0.047, 0.42], pole: [0.6, 0.3, -0.7] } }, RA: { hand: { at: [-0.22, 0.047, 0.42], pole: [-0.6, 0.3, -0.7] } } };
+  var L3_SIDE = { pelvis: { p: [0, 0.2, 0], r: [0, 0, -90] }, spine: [0, 0, 0], head: 0, L: { ang: [45, 0, 0, 90, 0] }, R: { ang: [45, 0, 0, 90, 0] }, LA: { ang: [168, 0, 0, 20] } };
+  var L3_DOWN_ARMS = { LA: { ang: [4, 7, 0, 10] }, RA: { ang: [4, 7, 0, 10] } };
+  var L3_PF = { L: { foot: { at: [0.12, 0, 0.12], yaw: 0, lift: 70 } }, R: { foot: { at: [-0.12, 0, 0.12], yaw: 0, lift: 70 } } };
+
+  // ── Bibliothèque, lot 4 : équilibre, mobilité, cardio ──
+  var L4_ARMS_OUT = { LA: { ang: [10, 30, 0, 15] }, RA: { ang: [10, 30, 0, 15] } };
+  var L4_CROSS = { LA: { ang: [28, -40, 0, 125] }, RA: { ang: [28, -40, 0, 125] } };
+  function L4_one(extra) { return merge({ pelvis: { p: [0, "auto", 0], r: [0, 0, 0] }, spine: [2, 0, 0], head: 0, R: { foot: { at: [-0.1, 0, 0.12], yaw: 0 } }, L: { ang: [35, 3, 0, 70, 0] } }, extra || {}); }
+  var L4_KNEEL = { pelvis: { p: [0, 0.5, 0.0], r: [0, 0, 0] }, spine: [0, 0, 0], head: 0,
+    L: { foot: { at: [0.13, 0, 0.62], yaw: 0 } }, R: { foot: { at: [-0.13, 0, -0.42], yaw: 0, lift: 75 } }, LA: { ang: [4, 10, 0, 10] }, RA: { ang: [4, 10, 0, 10] } };
+
+  // ── Bibliothèque, lot 5 : élastique et charge ──
+  var L5_SEAT = { pelvis: { p: [0, 0.53, -0.36], r: [0, 0, 0] }, spine: [4, 0, 0], head: 0, L: { foot: { at: [0.14, 0, 0.14], yaw: 6 } }, R: { foot: { at: [-0.14, 0, 0.14], yaw: -6 } } };
+  var L5_SQ_DOWN = { pelvis: { p: [0, 0.657, -0.222], r: [13, 0, 0] }, spine: [12, 0, 0], head: -14 };
+  var L5_GOB = { LA: { hand: { at: [0.05, 1.18, 0.24], pole: [1, -0.6, 0] } }, RA: { hand: { at: [-0.05, 1.18, 0.24], pole: [-1, -0.6, 0] } } };
+
+  var EX = {
+    /* ═══ Bibliothèque, lot 1 : genou et hanche ═══ */
+   "Assis-debout de chaise": {
+     camera: { yaw: 1.2, dist: 4.0, ty: 0.75 }, props: ["chair"], start: "sit", thumb: "lean",
+     poses: {
+       sit: merge(SEAT, ARMS_FWD),
+       lean: merge(SEAT, ARMS_FWD, { pelvis: { p: [0, 0.55, -0.3], r: [35, 0, 0] }, spine: [8, 0, 0], head: -20 }),
+       up: merge(STAND(0.14, 6), { pelvis: { p: [0, "auto", 0.02], r: [0, 0, 0] } }, ARMS_FWD)
+     },
+     steps: [step("lean", 0.8, "Buste en avant", "Buste en avant", "up"), step("up", 1.2, "On se lève", "On pousse dans les talons", "up"),
+             step("lean", 2, "On se rassoit lentement", "On se rassoit lentement", "down"), step("sit", 1, "Assis", null, "down")]
+   },
+   "Extension de genou assis": {
+     sides: "blocks", camera: { yaw: 1.3, dist: 3.6, ty: 0.65 }, props: ["chair"], start: "down", thumb: "up",
+     poses: {
+       down: merge(SEAT, { LA: { hand: { at: [0.27, 0.47, -0.2], pole: [1, 0, -0.3] } }, RA: { hand: { at: [-0.27, 0.47, -0.2], pole: [-1, 0, -0.3] } } }),
+       up: merge(SEAT, { LA: { hand: { at: [0.27, 0.47, -0.2], pole: [1, 0, -0.3] } }, RA: { hand: { at: [-0.27, 0.47, -0.2], pole: [-1, 0, -0.3] } },
+         L: { ang: [90, 4, 0, 4, -15] } })
+     },
+     steps: [step("up", 1.5, "On tend la jambe", "On tend", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 2.5, "Descente lente", "On redescend", "down")]
+   },
+   "Fente arrière": {
+     sides: "blocks", sideWord: "jambe", labelSwap: true, camera: { yaw: 1.15, dist: 4.4, tz: -0.3 }, start: "up", thumb: "down",
+     poses: {
+       up: STAND(0.1, 0),
+       down: merge(STAND(0.1, 0), { pelvis: { p: [0, 0.55, -0.4], r: [0, 0, 0] }, spine: [4, 0, 0],
+         L: { foot: { at: [0.1, 0, -0.82], yaw: 0, lift: 40 } }, R: { foot: { at: [-0.1, 0, 0.12], yaw: 0 } } })
+     },
+     steps: [step("down", 2, "On recule et on descend", "On recule, on descend", "down"), step("up", 1, "On revient", "On pousse, on revient", "up")]
+   },
+   "Squat bulgare": {
+     sides: "blocks", sideWord: "jambe", labelSwap: true, camera: { yaw: 1.25, dist: 4.4, ty: 0.7, tz: 0 }, props: ["chair"], chair: { z: -0.14 }, start: "up", thumb: "down",
+     poses: {
+       up: merge(STAND(0.1, 0), { pelvis: { p: [0, 0.88, 0.2], r: [6, 0, 0] }, spine: [4, 0, 0],
+         L: { foot: { at: [0.1, 0.48, -0.5], yaw: 0, lift: 75, pole: [0, -1, 0.45] } }, R: { foot: { at: [-0.1, 0, 0.36], yaw: 0 } } }),
+       down: merge(STAND(0.1, 0), { pelvis: { p: [0, 0.6, -0.02], r: [12, 0, 0] }, spine: [8, 0, 0],
+         L: { foot: { at: [0.1, 0.48, -0.5], yaw: 0, lift: 75, pole: [0, -1, 0.45] } }, R: { foot: { at: [-0.1, 0, 0.36], yaw: 0 } } })
+     },
+     steps: [step("down", 2, "On descend", "On descend", "down"), step("up", 1, "On remonte", "On pousse dans le talon avant", "up")]
+   },
+   "Fire hydrant": {
+     sides: "blocks", camera: { yaw: 3.0, pitch: 0.22, dist: 3.4, ty: 0.45, tz: 0.1 }, start: "down", thumb: "up",
+     poses: { down: QUAD, up: merge(QUAD, { L: { foot: { at: [0.38, 0.22, -0.45], yaw: 180, pole: [1, -0.9, 0] } } }) },   // genou écarté à 45° (norme de l'abduction)
+     steps: [step("up", 1, "On ouvre", "On ouvre", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 2, "Descente lente", "On redescend", "down")]
+   },
+   "Abduction couché sur le côté": {
+     sides: "blocks", snapSideChange: true, camera: { yaw: 0.05, pitch: 0.35, dist: 3.4, ty: 0.3 }, start: "down", thumb: "up",
+     poses: {
+       down: merge(SIDE, { L: { ang: [20, 0, 0, 40, 0] }, R: { ang: [0, 0, 0, 0, 0] } }),
+       up: merge(SIDE, { L: { ang: [20, 0, 0, 40, 0] }, R: { ang: [-5, 35, 0, 0, 0] } })
+     },
+     steps: [step("up", 1, "On monte", "On monte", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 2, "Descente lente", "On redescend", "down")]
+   },
+   "Hip thrust épaules sur canapé": {
+     camera: { yaw: 1.3, pitch: 0.2, dist: 3.9, ty: 0.4, tz: 0.1 }, props: ["chair"], chair: { z: -0.2 }, start: "down", thumb: "up",
+     poses: {
+       down: { pelvis: { p: [0, 0.2, -0.02], r: [-62, 0, 0] }, spine: [0, 0, 0], head: 25,
+         L: { foot: { at: [0.15, 0, 0.5], yaw: 5 } }, R: { foot: { at: [-0.15, 0, 0.5], yaw: -5 } },
+         LA: { ang: [0, 80, 0, 10] }, RA: { ang: [0, 80, 0, 10] } },
+       up: { pelvis: { p: [0, 0.47, 0.0], r: [-88, 0, 0] }, spine: [0, 0, 0], head: 30,
+         L: { foot: { at: [0.15, 0, 0.5], yaw: 5 } }, R: { foot: { at: [-0.15, 0, 0.5], yaw: -5 } },
+         LA: { ang: [0, 80, 0, 10] }, RA: { ang: [0, 80, 0, 10] } }
+     },
+     steps: [step("up", 1.5, "On monte", "On pousse dans les talons", "up"), step("up", 1.5, "On serre", "On serre les fessiers", "hold"), step("down", 2.5, "Descente lente", "On redescend", "down")]
+   },
+
+    /* ═══ Bibliothèque, lot 2 : ischio-jambiers et mollets ═══ */
+   "Good morning debout": {
+     camera: { yaw: 1.35, dist: 4.1 }, start: "up", thumb: "down",
+     poses: {
+       up: merge(STAND(0.12, 6), CROSS),
+       down: merge(STAND(0.12, 6), CROSS, { pelvis: { p: [0, "auto", -0.14], r: [55, 0, 0] }, spine: [0, 0, 0], head: -15 })
+     },
+     steps: [step("down", 2.5, "On bascule en avant", "Dos droit, on bascule", "down"), step("up", 1.5, "On se redresse", "On serre les fessiers, on remonte", "up")]
+   },
+   "Soulevé de terre roumain unipodal": {
+     sides: "blocks", sideWord: "jambe", labelSwap: true, camera: { yaw: 1.4, dist: 4.4 }, start: "up", thumb: "down",
+     poses: {
+       up: { pelvis: { p: [0, "auto", 0], r: [0, 0, 0] }, spine: [2, 0, 0], head: 0, R: { foot: { at: [-0.1, 0, 0.12], yaw: 0 } }, L: { ang: [0, 3, 0, 15, 0] }, LA: { ang: [4, 7, 0, 10] }, RA: { ang: [4, 7, 0, 10] } },
+       down: { pelvis: { p: [0, "auto", -0.12], r: [72, 0, 0] }, spine: [0, 0, 0], head: -10, R: { foot: { at: [-0.1, 0, 0.12], yaw: 0 } }, L: { ang: [-2, 3, 0, 5, 20] }, LA: { ang: [72, 6, 0, 5] }, RA: { ang: [72, 6, 0, 5] } }
+     },
+     steps: [step("down", 2.5, "On bascule", "On bascule, la jambe recule", "down"), step("up", 1.5, "On remonte", "On pousse dans le talon", "up")]
+   },
+   "Leg curl serviette au sol": {
+     camera: { yaw: 1.3, pitch: 0.35, dist: 3.8, ty: 0.25, tz: 0.25 }, start: "out", thumb: "in", props: ["floorTowel"], floorTowel: { x: 0, z: 0.86, w: 0.5, l: 0.62 },
+     poses: {
+       out: merge({ pelvis: { p: [0, 0.3, 0.02], r: [-100, 0, 0] }, spine: [0, 0, 0], head: 15,
+         L: { foot: { at: [0.12, 0.02, 1.02], yaw: 0, lift: -70, pole: [0.1, 1, 0] } }, R: { foot: { at: [-0.12, 0.02, 1.02], yaw: 0, lift: -70, pole: [-0.1, 1, 0] } } }, SUPINE_HANDS),
+       in: merge({ pelvis: { p: [0, 0.3, -0.03], r: [-112, 0, 0] }, spine: [0, 0, 0], head: 25,
+         L: { foot: { at: [0.12, 0.02, 0.62], yaw: 0, lift: -40, pole: [0.1, 1, 0] } }, R: { foot: { at: [-0.12, 0.02, 0.62], yaw: 0, lift: -40, pole: [-0.1, 1, 0] } } }, SUPINE_HANDS)
+     },
+     steps: [step("in", 1.5, "On ramène les talons", "On ramène les talons", "up"), step("out", 3, "On repousse lentement", "On repousse lentement, bassin haut", "down")]
+   },
+   "Nordic curl assisté": {
+     camera: { yaw: 1.45, dist: 4.0, ty: 0.5, tz: 0.25 }, start: "up", thumb: "down", noIso: true,
+     poses: {
+       up: { pelvis: { p: [0, 0.5, 0], r: [0, 0, 0] }, spine: [0, 0, 0], head: 0,
+         L: { ang: [0, 3, 0, 90, 30] }, R: { ang: [0, 3, 0, 90, 30] }, LA: { ang: [30, 10, 0, 60] }, RA: { ang: [30, 10, 0, 60] } },
+       down: { pelvis: { p: [0, 0.34, 0.33], r: [48, 0, 0] }, spine: [0, 0, 0], head: -10,
+         L: { ang: [0, 3, 0, 42, 30] }, R: { ang: [0, 3, 0, 42, 30] }, LA: { ang: [80, 12, 0, 30] }, RA: { ang: [80, 12, 0, 30] } }
+     },
+     steps: [step("down", 4, "Descente très lente", "On freine la descente", "down"), step("up", 2, "On revient", "On revient en s'aidant des mains", "up")]
+   },
+   "Marche sur les talons": {
+     timed: { seconds: 30 }, noIso: true, camera: { yaw: 1.2 }, start: "a", thumb: "a",
+     poses: {
+       a: lifted(merge(STAND(0.1, 4), { LA: { ang: [10, 12, 0, 30] }, RA: { ang: [10, 12, 0, 30] } }), -28),
+       b: merge(lifted(merge(STAND(0.1, 4), { LA: { ang: [10, 12, 0, 30] }, RA: { ang: [10, 12, 0, 30] } }), -28), { L: { foot: { at: [0.11, 0.05, 0.3], yaw: 4, lift: -28 } } }),
+       c: merge(lifted(merge(STAND(0.1, 4), { LA: { ang: [10, 12, 0, 30] }, RA: { ang: [10, 12, 0, 30] } }), -28), { R: { foot: { at: [-0.11, 0.05, 0.3], yaw: -4, lift: -28 } } })
+     },
+     steps: [step("b", 0.6, "Sur les talons", null, "up"), step("a", 0.5, "Sur les talons", null, "down"), step("c", 0.6, "Sur les talons", null, "up"), step("a", 0.5, "Sur les talons", null, "down")]
+   },
+   "Élévation des talons genoux fléchis": {
+     camera: { yaw: 1.3 }, props: ["wall"], start: "down", thumb: "up",
+     poses: { down: SOL_DOWN, up: merge(lifted(SOL_DOWN, 38), { pelvis: { p: [0, 0.87, -0.04], r: [6, 0, 0] } }) },
+     steps: [step("up", 2, "On monte", "On monte, genoux pliés", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 3, "Descente lente", "On descend lentement", "down")]
+   },
+   "Élévation des talons unipodale": {
+     sides: "blocks", sideWord: "jambe", labelSwap: true, camera: { yaw: 1.3 }, props: ["wall"], start: "down", thumb: "up",
+     poses: { down: ONE, up: lifted(ONE, 38) },
+     steps: [step("up", 2, "On monte", "On monte", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 3, "Descente lente", "On descend lentement", "down")]
+   },
+   "Excentrique mollet sur marche": {
+     sides: "blocks", sideWord: "jambe", labelSwap: true, noIso: true, camera: { yaw: 1.5, dist: 4.5, ty: 0.98 }, props: ["step", "wall"], start: "top2", thumb: "low",
+     poses: {
+       top2: merge(STAND(0.1, 0), { pelvis: { p: [0, "auto", 0.24], r: [0, 0, 0] } }, STEP_FEET(35), STEP_HANDS),
+       top1: merge(STAND(0.1, 0), { pelvis: { p: [0, "auto", 0.24], r: [0, 0, 0] } }, STEP_FEET(35), STEP_HANDS, { L: { ang: [10, 3, 0, 70, 0] } }),
+       low: merge(STAND(0.1, 0), { pelvis: { p: [0, "auto", 0.22], r: [0, 0, 0] } }, STEP_FEET(-22), STEP_HANDS, { L: { ang: [10, 3, 0, 70, 0] } })
+     },
+     steps: [step("top2", 1.5, "On monte sur deux pieds", "On monte sur deux pieds", "up"), step("top1", 0.8, "On lève un pied", "On lève un pied", "hold"),
+             step("low", 3.5, "Descente lente sur une jambe", "On descend lentement, sur une jambe", "down")]
+   },
+
+    /* ═══ Bibliothèque, lot 3 : dos, gainage, haut du corps ═══ */
+   "Extension lombaire couché sur le ventre": {
+     camera: { yaw: 0.95, pitch: 0.45, dist: 3.4, ty: 0.15, tz: 0.25 }, start: "down", thumb: "up",
+     poses: { down: merge(L3_PRONE, L3_PRONE_W), up: merge(L3_PRONE, { spine: [-30, 0, 0], head: 0,
+       LA: { hand: { at: [0.42, 0.22, 0.72], pole: [1, -0.3, -0.3] } }, RA: { hand: { at: [-0.42, 0.22, 0.72], pole: [-1, -0.3, -0.3] } } }) },
+     steps: [step("up", 1.5, "On décolle le buste", "On décolle le buste", "up"), step("up", 2, "On tient", "On tient", "hold"), step("down", 2, "On repose", "On repose", "down")]
+   },
+   "Superman bras-jambe opposés": {
+     sides: "alternate", camera: { yaw: 0.95, pitch: 0.5, dist: 3.4, ty: 0.15, tz: 0.25 }, start: "down", thumb: "up",
+     poses: { down: merge(L3_PRONE, L3_PRONE_Y), up: merge(L3_PRONE, L3_PRONE_Y, { spine: [-5, 0, 0], head: -16,
+       LA: { hand: { at: [0.47, 0.34, 1.0], pole: [1, 0.2, 0] } }, R: { ang: [-16, 4, 0, 0, -60] } }) },
+     steps: [step("up", 1, "On lève", "Bras et jambe opposés", "up"), step("up", 2, "On tient", "On tient", "hold"), step("down", 1.5, "On repose", "On repose", "down")]
+   },
+   "Pont en marche": {
+     sides: "alternate", camera: { yaw: 1.2, pitch: 0.38, dist: 3.4, ty: 0.25 }, start: "down", thumb: "march", noIso: true,
+     poses: { down: BRIDGE_DOWN, up: L3_BR_UP, march: merge(L3_BR_UP, { L: { ang: [60, 4, 0, 90, 0] } }) },
+     steps: [step("up", 1.2, "On monte", "On monte", "up"), step("march", 1, "On lève un pied", "Un pied", "hold"), step("up", 1, "On repose", null, "hold"), step("down", 2, "On redescend", "On redescend", "down")]
+   },
+   "Bear plank": {
+     timed: { seconds: 30 }, noIso: true, camera: { yaw: 1.25, pitch: 0.25, dist: 3.8, ty: 0.45, tz: 0.15 }, start: "rest", thumb: "hold",
+     poses: { rest: QUAD, hold: merge(QUAD, { pelvis: { p: [0, 0.6, -0.02], r: [80, 0, 0] },
+       L: { foot: { at: [0.13, 0, -0.4], yaw: 0, lift: 75, pole: [0.1, 0, 1] } }, R: { foot: { at: [-0.13, 0, -0.4], yaw: 0, lift: 75, pole: [-0.1, 0, 1] } } }) }
+   },
+   "Planche latérale complète": {
+     sides: "blocks", snapSideChange: true, timed: { byWeek: [20, 20, 30, 30] }, noIso: true, camera: { yaw: 0.05, pitch: 0.25, dist: 3.6, ty: 0.32 }, start: "rest", thumb: "hold",
+     poses: {
+       rest: { pelvis: { p: [0, 0.2, 0], r: [0, 0, -84] }, spine: [0, 0, 0], head: 0, L: { ang: [0, 0, 0, 0, 0] }, R: { ang: [0, 0, 0, 0, 0] },
+               LA: { hand: { at: [0.514, 0.047, 0.26], pole: [0.2, -1, -0.3] } }, RA: { ang: [0, 8, 0, 30] } },
+       hold: { pelvis: { p: [0, 0.36, 0], r: [0, 0, -70] }, spine: [0, 0, 0], head: 0, L: { ang: [0, 0, 0, 0, 0] }, R: { ang: [0, 0, 0, 0, 0] },
+               LA: { hand: { at: [0.528, 0.047, 0.26], pole: [0.2, -1, -0.3] } }, RA: { ang: [0, 8, 0, 30] } }
+     }
+   },
+   "Mountain climber lent": {
+     timed: { seconds: 30 }, noIso: true, camera: { yaw: 1.3, pitch: 0.22, dist: 4.4, ty: 0.4, tz: -0.2 }, start: "plank", thumb: "inL",
+     poses: { plank: L3_PLANK, inL: merge(L3_PLANK, { L: { ang: [115, 4, 0, 125, 0] } }), inR: merge(L3_PLANK, { R: { ang: [115, 4, 0, 125, 0] } }) },
+     steps: [step("inL", 1.2, "Genou vers la poitrine", null, "up"), step("plank", 1, "On repose", null, "down"), step("inR", 1.2, "Genou vers la poitrine", null, "up"), step("plank", 1, "On repose", null, "down")]
+   },
+   "Rotation externe couché sur le côté": {
+     sides: "blocks", snapSideChange: true, load: "R", labelSwap: true, sideWord: "épaule", camera: { yaw: 0.05, pitch: 0.3, dist: 3.1, ty: 0.28 }, start: "down", thumb: "up",
+     poses: { down: merge(L3_SIDE, { RA: { ang: [0, 10, -70, 90] } }), up: merge(L3_SIDE, { RA: { ang: [0, 10, 30, 90] } }) },
+     steps: [step("up", 1.5, "On ouvre", "Coude collé, on ouvre", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 2.5, "Retour lent", "On revient lentement", "down")]
+   },
+   "Élévation latérale": {
+     load: "both", camera: { yaw: 0.2, dist: 4.0 }, start: "down", thumb: "up",
+     poses: { down: STAND(0.11, 6), up: merge(STAND(0.11, 6), { LA: { ang: [8, 85, 0, 12] }, RA: { ang: [8, 85, 0, 12] } }) },
+     steps: [step("up", 1.5, "On monte", "On monte", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 2.5, "Descente lente", "On redescend", "down")]
+   },
+   "Wall slides": {
+     noIso: true, camera: { yaw: 0.35, dist: 4.0, ty: 1.15 }, props: ["wallBack"], start: "w", thumb: "y",
+     poses: {
+       w: merge(STAND(0.11, 6), { pelvis: { p: [0, "auto", -0.46], r: [0, 0, 0] }, spine: [0, 0, 0],
+         LA: { hand: { at: [0.4, 1.38, -0.5], pole: [1, -0.6, 0] } }, RA: { hand: { at: [-0.4, 1.38, -0.5], pole: [-1, -0.6, 0] } } }),
+       y: merge(STAND(0.11, 6), { pelvis: { p: [0, "auto", -0.46], r: [0, 0, 0] }, spine: [0, 0, 0],
+         LA: { hand: { at: [0.42, 1.95, -0.5], pole: [1, 0, 0] } }, RA: { hand: { at: [-0.42, 1.95, -0.5], pole: [-1, 0, 0] } } })
+     },
+     steps: [step("y", 2, "On glisse vers le haut", "On glisse vers le haut", "up"), step("w", 2, "On redescend", "On redescend, coudes au mur", "down")]
+   },
+   "Élévation en Y": {
+     load: "both", camera: { yaw: 0.7, dist: 4.1 }, start: "down", thumb: "up",
+     poses: { down: STAND(0.11, 6), up: merge(STAND(0.11, 6), { LA: { ang: [150, 28, 0, 6] }, RA: { ang: [150, 28, 0, 6] } }) },
+     steps: [step("up", 2, "On monte en Y", "On monte en Y", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 2.5, "Descente lente", "On redescend", "down")]
+   },
+   "Pompes contre le mur": {
+     camera: { yaw: 1.3, dist: 4.2, ty: 0.95, tz: 0.1 }, props: ["wall"], start: "up", thumb: "down",
+     poses: {
+       up: merge(STAND(0.12, 4), { pelvis: { p: [0, 0.88, -0.15], r: [14, 0, 0] }, spine: [0, 0, 0], head: 0,
+         L: { foot: { at: [0.12, 0, -0.32], yaw: 4, lift: 10 } }, R: { foot: { at: [-0.12, 0, -0.32], yaw: -4, lift: 10 } },
+         LA: { hand: { at: [0.27, 1.28, 0.555], pole: [0.7, -0.3, -0.7] } }, RA: { hand: { at: [-0.27, 1.28, 0.555], pole: [-0.7, -0.3, -0.7] } } }),
+       down: merge(STAND(0.12, 4), { pelvis: { p: [0, 0.84, -0.03], r: [24, 0, 0] }, spine: [0, 0, 0], head: 0,
+         L: { foot: { at: [0.12, 0, -0.32], yaw: 4, lift: 30 } }, R: { foot: { at: [-0.12, 0, -0.32], yaw: -4, lift: 30 } },
+         LA: { hand: { at: [0.27, 1.28, 0.555], pole: [0.7, -0.3, -0.7] } }, RA: { hand: { at: [-0.27, 1.28, 0.555], pole: [-0.7, -0.3, -0.7] } } })
+     },
+     steps: [step("down", 2, "On descend", "On descend vers le mur", "down"), step("up", 1, "On pousse", "On pousse", "up")]
+   },
+   "Pompes inclinées": {
+     camera: { yaw: 1.3, pitch: 0.2, dist: 4.4, ty: 0.5, tz: 0.3 }, props: ["chair"], chair: { z: 0.62, turn: true }, start: "up", thumb: "down",
+     poses: {
+       up: { pelvis: { p: [0, 0.49, 0.2], r: [59, 0, 0] }, spine: [0, 0, 0], head: 0,
+         L: { foot: { at: [0.12, 0, -0.55], yaw: 0, lift: 60 } }, R: { foot: { at: [-0.12, 0, -0.55], yaw: 0, lift: 60 } },
+         LA: { hand: { at: [0.25, 0.47, 0.82], pole: [0.6, 0.3, -0.7] } }, RA: { hand: { at: [-0.25, 0.47, 0.82], pole: [-0.6, 0.3, -0.7] } } },
+       down: { pelvis: { p: [0, 0.37, 0.27], r: [69, 0, 0] }, spine: [0, 0, 0], head: 0,
+         L: { foot: { at: [0.12, 0, -0.55], yaw: 0, lift: 70 } }, R: { foot: { at: [-0.12, 0, -0.55], yaw: 0, lift: 70 } },
+         LA: { hand: { at: [0.25, 0.47, 0.82], pole: [0.6, 0.3, -0.7] } }, RA: { hand: { at: [-0.25, 0.47, 0.82], pole: [-0.6, 0.3, -0.7] } } }
+     },
+     steps: [step("down", 2, "Descente lente", "On descend", "down"), step("up", 1, "On pousse", "On pousse", "up")]
+   },
+   "Pompes complètes": {
+     camera: { yaw: 1.4, pitch: 0.2, dist: 4.2, ty: 0.35, tz: 0.75 }, start: "up", thumb: "down",
+     poses: {
+       up: merge(L3_PF, { pelvis: { p: [0, 0.426, 0.976], r: [70.8, 0, 0] }, spine: [0, 0, 0], head: 0,
+         LA: { hand: { at: [0.24, 0.047, 1.44], pole: [0.6, 0.3, -0.7] } }, RA: { hand: { at: [-0.24, 0.047, 1.44], pole: [-0.6, 0.3, -0.7] } } }),
+       down: merge(L3_PF, { pelvis: { p: [0, 0.243, 1.018], r: [83.3, 0, 0] }, spine: [0, 0, 0], head: 0,
+         LA: { hand: { at: [0.24, 0.047, 1.44], pole: [0.6, 0.3, -0.7] } }, RA: { hand: { at: [-0.24, 0.047, 1.44], pole: [-0.6, 0.3, -0.7] } } })
+     },
+     steps: [step("down", 2, "Descente lente", "On descend", "down"), step("up", 1, "On pousse", "On pousse", "up")]
+   },
+   "T au sol": {
+     camera: { yaw: 0.6, pitch: 0.55, dist: 3.4, ty: 0.15, tz: 0.25 }, start: "down", thumb: "up",
+     poses: {
+       down: merge(L3_PRONE, { LA: { hand: { at: [0.78, 0.06, 0.48], pole: [0, -1, 0.3] } }, RA: { hand: { at: [-0.78, 0.06, 0.48], pole: [0, -1, 0.3] } } }),
+       up: merge(L3_PRONE, { head: -14, LA: { hand: { at: [0.76, 0.26, 0.48], pole: [0, -1, 0.3] } }, RA: { hand: { at: [-0.76, 0.26, 0.48], pole: [0, -1, 0.3] } } })
+     },
+     steps: [step("up", 1, "On lève les bras", "Omoplates serrées", "up"), step("up", 2, "On tient", "On tient", "hold"), step("down", 1.5, "On repose", "On repose", "down")]
+   },
+   "Rowing un bras appui chaise": {
+     sides: "blocks", load: "R", labelSwap: true, sideWord: "bras", camera: { yaw: 1.5, dist: 4.0, ty: 0.7, tz: 0.3 }, props: ["chair"], chair: { z: 0.45, turn: true }, start: "down", thumb: "up",
+     poses: {
+       down: merge(STAND(0.14, 4), { pelvis: { p: [0, 0.86, -0.05], r: [60, 0, 0] }, spine: [0, 0, 0], head: -15,
+         L: { foot: { at: [0.16, 0, 0.3], yaw: 4 } }, R: { foot: { at: [-0.16, 0, -0.15], yaw: -4 } },
+         LA: { hand: { at: [0.18, 0.47, 0.72], pole: [0.5, 0, -1] } }, RA: { hand: { at: [-0.2, 0.42, 0.42], pole: [-0.3, -0.2, -1] } } }),
+       up: merge(STAND(0.14, 4), { pelvis: { p: [0, 0.86, -0.05], r: [60, 0, 0] }, spine: [0, 0, 0], head: -15,
+         L: { foot: { at: [0.16, 0, 0.3], yaw: 4 } }, R: { foot: { at: [-0.16, 0, -0.15], yaw: -4 } },
+         LA: { hand: { at: [0.18, 0.47, 0.72], pole: [0.5, 0, -1] } }, RA: { hand: { at: [-0.22, 0.86, 0.2], pole: [-0.3, 1, -0.6] } } })
+     },
+     steps: [step("up", 1.5, "On tire", "Coude vers le plafond", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 2.5, "Descente lente", "On redescend", "down")]
+   },
+   "Rowing deux bras penché": {
+     load: "both", camera: { yaw: 1.45, dist: 4.0, ty: 0.75 }, start: "down", thumb: "up",
+     poses: {
+       down: merge(STAND(0.13, 6), { pelvis: { p: [0, "auto", -0.12], r: [48, 0, 0] }, spine: [0, 0, 0], head: -12,
+         LA: { hand: { at: [0.2, 0.5, 0.42], pole: [0.3, -0.2, -1] } }, RA: { hand: { at: [-0.2, 0.5, 0.42], pole: [-0.3, -0.2, -1] } } }),
+       up: merge(STAND(0.13, 6), { pelvis: { p: [0, "auto", -0.12], r: [48, 0, 0] }, spine: [0, 0, 0], head: -12,
+         LA: { hand: { at: [0.22, 0.86, 0.2], pole: [0.3, 1, -0.6] } }, RA: { hand: { at: [-0.22, 0.86, 0.2], pole: [-0.3, 1, -0.6] } } })
+     },
+     steps: [step("up", 1.5, "On tire", "Coudes vers l'arrière", "up"), step("up", 1, "On serre", "On serre les omoplates", "hold"), step("down", 2.5, "Descente lente", "On redescend", "down")]
+   },
+   "Tirage inversé sous une table": {
+     camera: { yaw: 1.45, pitch: 0.15, dist: 4.4, ty: 0.45, tz: 0.4 }, props: ["table"], start: "down", thumb: "up", noIso: false,
+     poses: {
+       down: { pelvis: { p: [0, 0.15, 0.48], r: [-84, 0, 0] }, spine: [0, 0, 0], head: 10,
+         L: { foot: { at: [0.13, 0.03, 1.38], yaw: 0, lift: -70, pole: [0.1, 1, 0] } }, R: { foot: { at: [-0.13, 0.03, 1.38], yaw: 0, lift: -70, pole: [-0.1, 1, 0] } },
+         LA: { hand: { at: [0.27, 0.72, 0.0], pole: [1, -0.2, 0] } }, RA: { hand: { at: [-0.27, 0.72, 0.0], pole: [-1, -0.2, 0] } } },
+       up: { pelvis: { p: [0, 0.31, 0.52], r: [-70, 0, 0] }, spine: [0, 0, 0], head: 10,
+         L: { foot: { at: [0.13, 0.03, 1.38], yaw: 0, lift: -70, pole: [0.1, 1, 0] } }, R: { foot: { at: [-0.13, 0.03, 1.38], yaw: 0, lift: -70, pole: [-0.1, 1, 0] } },
+         LA: { hand: { at: [0.27, 0.72, 0.0], pole: [1, -0.4, 0.4] } }, RA: { hand: { at: [-0.27, 0.72, 0.0], pole: [-1, -0.4, 0.4] } } }
+     },
+     steps: [step("up", 1.5, "On tire", "Poitrine vers la table", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 2.5, "Descente lente", "On redescend", "down")]
+   },
+   "Curl biceps": {
+     load: "both", camera: { yaw: 1.0, dist: 3.8 }, start: "down", thumb: "up",
+     poses: { down: STAND(0.11, 6), up: merge(STAND(0.11, 6), { LA: { ang: [12, 7, 0, 135] }, RA: { ang: [12, 7, 0, 135] } }) },
+     steps: [step("up", 1.5, "On plie", "On plie", "up"), step("down", 2.5, "Descente lente", "On redescend", "down")]
+   },
+   "Extension triceps au-dessus de la tête": {
+     load: "both", camera: { yaw: 1.1, dist: 4.0, ty: 1.1 }, start: "down", thumb: "up",
+     poses: { down: merge(STAND(0.11, 6), { LA: { ang: [165, 12, 0, 140] }, RA: { ang: [165, 12, 0, 140] } }),
+              up: merge(STAND(0.11, 6), { LA: { ang: [170, 12, 0, 8] }, RA: { ang: [170, 12, 0, 8] } }) },
+     steps: [step("up", 1.5, "On tend", "On tend les bras", "up"), step("down", 2.5, "On replie", "On replie lentement", "down")]
+   },
+   "Curl marteau tempo lent": {
+     load: "both", camera: { yaw: 1.0, dist: 3.8 }, start: "down", thumb: "up",
+     poses: { down: STAND(0.11, 6), up: merge(STAND(0.11, 6), { LA: { ang: [12, 7, -60, 130] }, RA: { ang: [12, 7, -60, 130] } }) },
+     steps: [step("up", 3, "On monte en 3 s", "On monte, trois secondes", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 3, "On descend en 3 s", "On descend, trois secondes", "down")]
+   },
+
+    /* ═══ Bibliothèque, lot 4 : équilibre, mobilité, cardio ═══ */
+   "Tandem talon-pointe": {
+     timed: { seconds: 30 }, noIso: true, camera: { yaw: 1.1 }, start: "up", thumb: "hold",
+     poses: {
+       up: STAND(0.1, 0),
+       hold: merge(STAND(0.1, 0), { L: { foot: { at: [0.0, 0, 0.4], yaw: 0 } }, R: { foot: { at: [-0.0, 0, 0.12], yaw: 0 } }, pelvis: { p: [0, "auto", 0.14], r: [0, 0, 0] } }, L4_ARMS_OUT),
+       hold2: merge(STAND(0.1, 0), { L: { foot: { at: [0.0, 0, 0.4], yaw: 0 } }, R: { foot: { at: [-0.0, 0, 0.12], yaw: 0 } }, pelvis: { p: [0, "auto", 0.14], r: [0, 0, 2] } }, L4_ARMS_OUT)
+     },
+     steps: [step("hold", 1.5, "Pied devant pied", null, "hold"), step("hold2", 1.5, "On tient", null, "hold")]
+   },
+   "Unipodal yeux fermés": {
+     timed: { seconds: 30 }, sides: "blocks", sideWord: "pied", noIso: true, camera: { yaw: 1.0 }, start: "up", thumb: "hold",
+     poses: { up: merge(L4_one({ L: { ang: [0, 3, 0, 0, 0] } }), L4_CROSS), hold: merge(L4_one(), L4_CROSS), hold2: merge(L4_one({ pelvis: { p: [0, "auto", 0], r: [0, 0, 2] } }), L4_CROSS) },
+     steps: [step("hold", 1.5, "Yeux fermés", null, "hold"), step("hold2", 1.5, "On tient", null, "hold")]
+   },
+   "Unipodal sur coussin": {
+     timed: { seconds: 30 }, sides: "blocks", sideWord: "pied", noIso: true, camera: { yaw: 1.0 }, props: ["cushion"], start: "up", thumb: "hold",
+     poses: {
+       up: merge(L4_one({ R: { foot: { at: [-0.1, 0.08, 0.12], yaw: 0 } }, L: { ang: [0, 3, 0, 0, 0] } }), L4_ARMS_OUT),
+       hold: merge(L4_one({ R: { foot: { at: [-0.1, 0.08, 0.12], yaw: 0 } } }), L4_ARMS_OUT),
+       hold2: merge(L4_one({ R: { foot: { at: [-0.1, 0.08, 0.12], yaw: 0 } }, pelvis: { p: [0, "auto", 0], r: [0, 0, 3] } }), L4_ARMS_OUT)
+     },
+     steps: [step("hold", 1.5, "Sur le coussin", null, "hold"), step("hold2", 1.5, "On tient", null, "hold")]
+   },
+   "Toucher en étoile unipodal": {
+     sides: "blocks", sideWord: "pied", labelSwap: true, noIso: true, camera: { yaw: 0.8, dist: 4.2 }, start: "up", thumb: "side",
+     poses: {
+       up: L4_one({ L: { ang: [0, 3, 0, 10, 0] } }),
+       front: merge(L4_one(), { pelvis: { p: [0, 0.78, -0.05], r: [12, 0, 0] }, spine: [8, 0, 0], L: { foot: { at: [0.02, 0, 0.62], yaw: 0, lift: 10 } } }, L4_ARMS_OUT),
+       side: merge(L4_one(), { pelvis: { p: [-0.05, 0.78, -0.06], r: [14, 0, -4] }, spine: [8, 0, 0], L: { foot: { at: [0.55, 0, 0.22], yaw: 30, lift: 10 } } }, L4_ARMS_OUT),
+       back: merge(L4_one(), { pelvis: { p: [0, 0.78, 0.04], r: [30, 0, 0] }, spine: [12, 0, 0], L: { foot: { at: [0.3, 0, -0.45], yaw: 20, lift: 30 } } }, L4_ARMS_OUT)
+     },
+     steps: [step("front", 1.5, "Devant", "Devant", "down"), step("up", 1, "Retour", null, "up"), step("side", 1.5, "Sur le côté", "Côté", "down"), step("up", 1, "Retour", null, "up"),
+             step("back", 1.5, "Derrière", "Derrière", "down"), step("up", 1, "Retour", null, "up")]
+   },
+   "Chat-vache": {
+     noIso: true, camera: { yaw: 1.35, pitch: 0.2, dist: 3.6, ty: 0.45, tz: 0.15 }, start: "flat", thumb: "cat",
+     poses: { flat: QUAD, cat: merge(QUAD, { spine: [16, 0, 0], head: 25, pelvis: { p: [0, 0.515, 0], r: [68, 0, 0] } }), cow: merge(QUAD, { spine: [-14, 0, 0], head: -25, pelvis: { p: [0, 0.5, 0], r: [90, 0, 0] } }) },
+     steps: [step("cat", 2.5, "Dos rond", "On arrondit, on souffle", "up"), step("cow", 2.5, "Dos creux", "On creuse, on inspire", "down")]
+   },
+   "Rotation thoracique à quatre pattes": {
+     sides: "blocks", noIso: true, camera: { yaw: 0.15, pitch: 0.25, dist: 3.9, ty: 0.6, tz: 0.2 }, start: "down", thumb: "up",
+     poses: {
+       down: merge(QUAD, { LA: { hand: { at: [0.05, 0.2, 0.42], pole: [1, 0, 0] } } }),
+       up: merge(QUAD, { spine: [0, 0, 40], head: 0, LA: { hand: { at: [0.62, 0.95, 0.4], pole: [0, -0.2, -1] } } })
+     },
+     steps: [step("up", 2, "On ouvre", "On ouvre vers le plafond", "up"), step("up", 1, "On regarde la main", null, "hold"), step("down", 2, "On revient", "On revient", "down")]
+   },
+   "Fente psoas dynamique": {
+     sides: "blocks", noIso: true, labelSwap: true, sideWord: "hanche", camera: { yaw: 1.45, dist: 4.0, ty: 0.55, tz: 0.1 }, start: "back", thumb: "fwd",
+     poses: {
+       back: L4_KNEEL,
+       fwd: merge(L4_KNEEL, { pelvis: { p: [0, 0.47, 0.16], r: [-4, 0, 0] }, spine: [-4, 0, 0], RA: { ang: [170, 8, 0, 8] } })
+     },
+     steps: [step("fwd", 2, "Bassin vers l'avant", "On avance le bassin", "up"), step("fwd", 2, "On tient", "On tient", "hold"), step("back", 2, "On revient", "On revient", "down")]
+   },
+   "Essuie-glace genoux pliés": {
+     sides: "alternate", noIso: true, camera: { yaw: 0.35, pitch: 0.55, dist: 3.3, ty: 0.2, tz: 0.2 }, start: "mid", thumb: "left",
+     poses: {
+       mid: merge(BRIDGE_DOWN, { LA: { hand: { at: [0.6, 0.05, -0.2], pole: [0, 1, 0] } }, RA: { hand: { at: [-0.6, 0.05, -0.2], pole: [0, 1, 0] } } }),
+       left: merge(BRIDGE_DOWN, { pelvis: { p: [0, 0.12, 0], r: [-90, 0, 40] }, spine: [0, 0, -40],
+         L: { foot: { at: [0.25, 0, 0.7], yaw: 30, pole: [1, 0.4, 0] } }, R: { foot: { at: [0.02, 0, 0.74], yaw: 30, pole: [1, 0.4, 0] } },
+         LA: { hand: { at: [0.6, 0.05, -0.2], pole: [0, 1, 0] } }, RA: { hand: { at: [-0.6, 0.05, -0.2], pole: [0, 1, 0] } } })
+     },
+     steps: [step("left", 2.5, "Les genoux tombent sur le côté", "Les genoux tombent doucement", "down"), step("mid", 2, "Retour au centre", "On revient", "up")]
+   },
+   "Montées de genoux": {
+     timed: { seconds: 30 }, noIso: true, camera: { yaw: 1.2 }, start: "up", thumb: "kL",
+     poses: { up: STAND(0.1, 4),
+       kL: merge(STAND(0.1, 4), { L: { ang: [85, 3, 0, 90, 0] }, LA: { ang: [-20, 7, 0, 80] }, RA: { ang: [40, 7, 0, 80] } }),
+       kR: merge(STAND(0.1, 4), { R: { ang: [85, 3, 0, 90, 0] }, RA: { ang: [-20, 7, 0, 80] }, LA: { ang: [40, 7, 0, 80] } }) },
+     steps: [step("kL", 0.6, "Genou haut", null, "up"), step("up", 0.4, "Genou haut", null, "down"), step("kR", 0.6, "Genou haut", null, "up"), step("up", 0.4, "Genou haut", null, "down")]
+   },
+   "Jumping jack sans saut": {
+     timed: { seconds: 30 }, noIso: true, camera: { yaw: 0.25, dist: 4.3 }, start: "up", thumb: "oL",
+     poses: { up: STAND(0.1, 4),
+       oL: merge(STAND(0.1, 4), { L: { foot: { at: [0.5, 0, 0.12], yaw: 10 } }, pelvis: { p: [0.05, "auto", 0], r: [0, 0, 0] }, LA: { ang: [0, 155, 0, 10] }, RA: { ang: [0, 155, 0, 10] } }),
+       oR: merge(STAND(0.1, 4), { R: { foot: { at: [-0.5, 0, 0.12], yaw: -10 } }, pelvis: { p: [-0.05, "auto", 0], r: [0, 0, 0] }, LA: { ang: [0, 155, 0, 10] }, RA: { ang: [0, 155, 0, 10] } }) },
+     steps: [step("oL", 0.7, "Pied et bras", null, "up"), step("up", 0.6, "On revient", null, "down"), step("oR", 0.7, "Pied et bras", null, "up"), step("up", 0.6, "On revient", null, "down")]
+   },
+   "Skater latéral sans saut": {
+     timed: { seconds: 30 }, noIso: true, camera: { yaw: 0.4, dist: 4.3 }, start: "up", thumb: "sL",
+     poses: { up: STAND(0.12, 4),
+       sL: merge(STAND(0.12, 4), { pelvis: { p: [0.12, 0.8, 0.02], r: [20, 0, 0] }, spine: [10, 0, 0], L: { foot: { at: [0.22, 0, 0.14], yaw: 6 } }, R: { foot: { at: [0.05, 0, -0.3], yaw: 20, lift: 50 } },
+         LA: { ang: [-20, 10, 0, 20] }, RA: { ang: [60, -20, 0, 20] } }),
+       sR: merge(STAND(0.12, 4), { pelvis: { p: [-0.12, 0.8, 0.02], r: [20, 0, 0] }, spine: [10, 0, 0], R: { foot: { at: [-0.22, 0, 0.14], yaw: -6 } }, L: { foot: { at: [-0.05, 0, -0.3], yaw: -20, lift: 50 } },
+         RA: { ang: [-20, 10, 0, 20] }, LA: { ang: [60, -20, 0, 20] } }) },
+     steps: [step("sL", 1, "On croise derrière", null, "down"), step("up", 0.7, "On revient", null, "up"), step("sR", 1, "On croise derrière", null, "down"), step("up", 0.7, "On revient", null, "up")]
+   },
+
+    /* ═══ Bibliothèque, lot 5 : élastique et charge ═══ */
+   "Rotation externe à l'élastique": {
+     sides: "blocks", sideWord: "épaule", labelSwap: true, camera: { yaw: 0.25, dist: 3.6, ty: 1.0 }, start: "in", thumb: "out",
+     bands: [["RH", [0.5, 1.02, 0.25]]],
+     poses: { in: merge(STAND(0.11, 6), { RA: { ang: [0, 6, -40, 90] } }), out: merge(STAND(0.11, 6), { RA: { ang: [0, 6, 40, 90] } }) },
+     steps: [step("out", 1.5, "On ouvre", "Coude collé, on ouvre", "up"), step("out", 1, "On tient", "On tient", "hold"), step("in", 2.5, "Retour lent", "On revient lentement", "down")]
+   },
+   "Pull-apart à l'élastique": {
+     camera: { yaw: 0.45, dist: 3.7, ty: 1.1 }, start: "in", thumb: "out", bands: [["LH", "RH"]],
+     poses: {
+       in: merge(STAND(0.11, 6), { LA: { hand: { at: [0.16, 1.36, 0.55], pole: [1, -0.3, 0] } }, RA: { hand: { at: [-0.16, 1.36, 0.55], pole: [-1, -0.3, 0] } } }),
+       out: merge(STAND(0.11, 6), { LA: { hand: { at: [0.66, 1.36, 0.16], pole: [0.3, -1, 0] } }, RA: { hand: { at: [-0.66, 1.36, 0.16], pole: [-0.3, -1, 0] } } })
+     },
+     steps: [step("out", 1.5, "On écarte", "On écarte, omoplates serrées", "up"), step("out", 1, "On tient", "On tient", "hold"), step("in", 2, "Retour lent", "On revient", "down")]
+   },
+   "Tirage horizontal à l'élastique": {
+     camera: { yaw: 1.2, dist: 4.0, ty: 1.0, tz: 0.2 }, start: "in", thumb: "out", bands: [["LH", [0, 1.05, 0.95]], ["RH", [0, 1.05, 0.95]]],
+     poses: {
+       in: merge(STAND(0.12, 6), { pelvis: { p: [0, "auto", 0], r: [4, 0, 0] }, LA: { hand: { at: [0.16, 1.1, 0.62], pole: [1, -0.4, 0] } }, RA: { hand: { at: [-0.16, 1.1, 0.62], pole: [-1, -0.4, 0] } } }),
+       out: merge(STAND(0.12, 6), { pelvis: { p: [0, "auto", 0], r: [4, 0, 0] }, LA: { hand: { at: [0.22, 1.06, 0.18], pole: [0.4, 0, -1] } }, RA: { hand: { at: [-0.22, 1.06, 0.18], pole: [-0.4, 0, -1] } } })
+     },
+     steps: [step("out", 1.5, "On tire", "Coudes vers l'arrière", "up"), step("out", 1, "On serre", "On serre les omoplates", "hold"), step("in", 2, "Retour lent", "On revient", "down")]
+   },
+   "Face pull à l'élastique": {
+     camera: { yaw: 1.2, dist: 4.0, ty: 1.15, tz: 0.2 }, start: "in", thumb: "out", bands: [["LH", [0, 1.62, 0.95]], ["RH", [0, 1.62, 0.95]]],
+     poses: {
+       in: merge(STAND(0.12, 6), { LA: { hand: { at: [0.12, 1.5, 0.58], pole: [1, 0, 0] } }, RA: { hand: { at: [-0.12, 1.5, 0.58], pole: [-1, 0, 0] } } }),
+       out: merge(STAND(0.12, 6), { LA: { hand: { at: [0.26, 1.64, 0.14], pole: [1, 0.4, -0.4] } }, RA: { hand: { at: [-0.26, 1.64, 0.14], pole: [-1, 0.4, -0.4] } } })
+     },
+     steps: [step("out", 1.5, "On tire vers le visage", "Mains vers les oreilles", "up"), step("out", 1, "On tient", "On tient", "hold"), step("in", 2, "Retour lent", "On revient", "down")]
+   },
+   "Rotation interne à l'élastique": {
+     sides: "blocks", sideWord: "épaule", labelSwap: true, camera: { yaw: 0.25, dist: 3.6, ty: 1.0 }, start: "out", thumb: "in",
+     bands: [["RH", [-0.75, 1.02, 0.25]]],
+     poses: { out: merge(STAND(0.11, 6), { RA: { ang: [0, 6, 35, 90] } }), in: merge(STAND(0.11, 6), { RA: { ang: [0, 6, -55, 90] } }) },
+     steps: [step("in", 1.5, "On ramène", "Coude collé, on ramène vers le ventre", "up"), step("in", 1, "On tient", "On tient", "hold"), step("out", 2.5, "Retour lent", "On revient lentement", "down")]
+   },
+   "Pallof press": {
+     sides: "blocks", camera: { yaw: 0.9, dist: 4.0, ty: 1.0 }, start: "in", thumb: "out", bands: [["LH", [0.85, 1.12, 0.12]]],
+     poses: {
+       in: merge(STAND(0.15, 8), { pelvis: { p: [0, 0.88, 0], r: [4, 0, 0] }, LA: { hand: { at: [0.03, 1.13, 0.16], pole: [1, -0.5, 0] } }, RA: { hand: { at: [-0.03, 1.13, 0.16], pole: [-1, -0.5, 0] } } }),
+       out: merge(STAND(0.15, 8), { pelvis: { p: [0, 0.88, 0], r: [4, 0, 0] }, LA: { hand: { at: [0.03, 1.13, 0.6], pole: [1, -0.5, 0] } }, RA: { hand: { at: [-0.03, 1.13, 0.6], pole: [-1, -0.5, 0] } } })
+     },
+     steps: [step("out", 1.5, "On pousse devant", "On pousse, le buste ne tourne pas", "up"), step("out", 2, "On résiste", "On résiste", "hold"), step("in", 1.5, "On ramène", "On ramène", "down")]
+   },
+   "Squat élastique aux genoux": {
+     camera: { yaw: 0.45, dist: 4.0 }, start: "up", thumb: "down", bands: [["LK", "RK"]],
+     poses: { up: merge(STAND(0.15, 12), { LA: { ang: [80, 6, 0, 0] }, RA: { ang: [80, 6, 0, 0] } }),
+              down: merge(STAND(0.15, 12), L5_SQ_DOWN, { LA: { ang: [80, 6, 0, 0] }, RA: { ang: [80, 6, 0, 0] } }) },
+     steps: [step("down", 2, "On descend", "Genoux qui poussent l'élastique", "down"), step("up", 1, "On monte", "On monte", "up")]
+   },
+   "Extension terminale du genou": {
+     sides: "blocks", sideWord: "jambe", camera: { yaw: 1.25, dist: 3.8, ty: 0.7 }, start: "bent", thumb: "bent", bands: [["LK", [0.1, 0.45, 0.85]]],
+     poses: {
+       bent: merge(STAND(0.1, 0), { pelvis: { p: [0, 0.85, -0.03], r: [6, 0, 0] }, L: { foot: { at: [0.1, 0, 0.18], yaw: 0 } }, R: { foot: { at: [-0.1, 0, -0.2], yaw: 0, lift: 30 } } }),
+       straight: merge(STAND(0.1, 0), { pelvis: { p: [0, "auto", -0.02], r: [2, 0, 0] }, L: { foot: { at: [0.1, 0, 0.18], yaw: 0 } }, R: { foot: { at: [-0.1, 0, -0.2], yaw: 0, lift: 30 } } })
+     },
+     steps: [step("straight", 1.2, "On tend le genou", "On verrouille le genou", "up"), step("straight", 2, "On tient", "On serre la cuisse", "hold"), step("bent", 1.5, "On relâche", "On relâche", "down")]
+   },
+   "Marche latérale élastique": {
+     camera: { yaw: 0.2, dist: 4.2 }, start: "base", thumb: "wide", bands: [["LA", "RA"]], noIso: true,
+     poses: {
+       base: merge(STAND(0.13, 6), { pelvis: { p: [0, 0.82, -0.08], r: [14, 0, 0] }, spine: [8, 0, 0], LA: { ang: [30, 10, 0, 60] }, RA: { ang: [30, 10, 0, 60] } }),
+       wide: merge(STAND(0.13, 6), { pelvis: { p: [0.1, 0.8, -0.08], r: [14, 0, 0] }, spine: [8, 0, 0], L: { foot: { at: [0.38, 0, 0.12], yaw: 6 } }, LA: { ang: [30, 10, 0, 60] }, RA: { ang: [30, 10, 0, 60] } })
+     },
+     steps: [step("wide", 1, "Un pas sur le côté", "Pas sur le côté", "up"), step("base", 1, "L'autre pied suit", "L'autre suit", "down")]
+   },
+   "Goblet squat": {
+     load: "L", camera: { yaw: 0.65, dist: 4.0 }, start: "up", thumb: "down",
+     poses: { up: merge(STAND(0.15, 14), L5_GOB), down: merge(STAND(0.15, 14), L5_SQ_DOWN, { spine: [8, 0, 0] }, { LA: { hand: { at: [0.05, 0.98, 0.12], pole: [1, -0.6, 0] } }, RA: { hand: { at: [-0.05, 0.98, 0.12], pole: [-1, -0.6, 0] } } }) },
+     steps: [step("down", 2, "On descend", "On descend, buste droit", "down"), step("up", 1, "On monte", "On pousse dans les talons", "up")]
+   },
+   "Soulevé de terre roumain avec charge": {
+     load: "both", camera: { yaw: 1.4, dist: 4.1 }, start: "up", thumb: "down",
+     poses: { up: STAND(0.12, 4),
+       down: merge(STAND(0.12, 4), { pelvis: { p: [0, "auto", -0.16], r: [62, 0, 0] }, head: -12, LA: { ang: [62, 6, 0, 5] }, RA: { ang: [62, 6, 0, 5] } }) },
+     steps: [step("down", 2.5, "On bascule", "Fesses en arrière, dos plat", "down"), step("up", 1.5, "On remonte", "On serre les fessiers", "up")]
+   },
+   "Développé épaules assis": {
+     load: "both", camera: { yaw: 0.5, dist: 3.8, ty: 1.05 }, props: ["chair"], start: "down", thumb: "up",
+     poses: {
+       down: merge(L5_SEAT, { LA: { hand: { at: [0.27, 1.12, -0.28], pole: [1, -1, 0] } }, RA: { hand: { at: [-0.27, 1.12, -0.28], pole: [-1, -1, 0] } } }),
+       up: merge(L5_SEAT, { LA: { hand: { at: [0.17, 1.58, -0.34], pole: [1, 0, 0] } }, RA: { hand: { at: [-0.17, 1.58, -0.34], pole: [-1, 0, 0] } } })
+     },
+     steps: [step("up", 1.5, "On pousse", "On pousse vers le plafond", "up"), step("down", 2.5, "Descente lente", "On redescend", "down")]
+   },
+   "Fente avec charge": {
+     load: "both", sides: "blocks", firstSide: "R", sideWord: "jambe", camera: { yaw: 1.15, dist: 4.4, tz: 0.45 }, start: "up", thumb: "down",
+     poses: { up: STAND(0.1, 0),
+       down: merge(STAND(0.1, 0), { pelvis: { p: [0, 0.55, 0.54], r: [0, 0, 0] }, spine: [0, 0, 0], L: { foot: { at: [0.1, 0, 1.06], yaw: 0 } }, R: { foot: { at: [-0.1, 0, 0.12], yaw: 0, lift: 40 } } }) },
+     steps: [step("down", 2, "On descend", "On descend", "down"), step("up", 1, "On revient", "On pousse, on revient", "up")]
+   },
+   "Hip thrust lesté": {
+     load: "both", camera: { yaw: 1.3, pitch: 0.2, dist: 3.9, ty: 0.4, tz: 0.1 }, props: ["chair"], chair: { z: -0.2 }, start: "down", thumb: "up",
+     poses: {
+       down: { pelvis: { p: [0, 0.2, -0.02], r: [-62, 0, 0] }, spine: [0, 0, 0], head: 25, L: { foot: { at: [0.15, 0, 0.5], yaw: 5 } }, R: { foot: { at: [-0.15, 0, 0.5], yaw: -5 } },
+               LA: { ang: [5, 22, 0, 10] }, RA: { ang: [5, 22, 0, 10] } },
+       up: { pelvis: { p: [0, 0.47, 0.0], r: [-88, 0, 0] }, spine: [0, 0, 0], head: 30, L: { foot: { at: [0.15, 0, 0.5], yaw: 5 } }, R: { foot: { at: [-0.15, 0, 0.5], yaw: -5 } },
+             LA: { ang: [5, 22, 0, 10] }, RA: { ang: [5, 22, 0, 10] } }
+     },
+     steps: [step("up", 1.5, "On monte", "On pousse dans les talons", "up"), step("up", 1.5, "On serre", "On serre les fessiers", "hold"), step("down", 2.5, "Descente lente", "On redescend", "down")]
+   },
+
+   // ── Bibliothèque, lot 6 : matériel de la maison (bâton, ballon, serviette, bouteilles) et poids du corps ──
+   "Élévation du bâton bras tendus": {
+     tool: "stick", noIso: true, camera: { yaw: 0.55, dist: 4.1, ty: 1.1 }, start: "down", thumb: "up",
+     poses: { down: merge(STAND(0.11, 6), { LA: { hand: { at: [0.3, 0.88, 0.26], pole: [1, -0.3, 0] } }, RA: { hand: { at: [-0.3, 0.88, 0.26], pole: [-1, -0.3, 0] } } }),
+              up: merge(STAND(0.11, 6), { LA: { hand: { at: [0.3, 1.98, 0.06], pole: [1, 0, 0] } }, RA: { hand: { at: [-0.3, 1.98, 0.06], pole: [-1, 0, 0] } } }) },
+     steps: [step("up", 2, "On monte le bâton", "On monte, bras tendus", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 2, "On redescend", "On redescend", "down")]
+   },
+   "Rotation du buste bâton sur les épaules": {
+     tool: "stickBack", sides: "alternate", noIso: true, camera: { yaw: 0.35, pitch: 0.55, dist: 3.9, ty: 1.2 }, start: "mid", thumb: "turn",
+     poses: { mid: merge(STAND(0.15, 8), { LA: BACK_HAND(1), RA: BACK_HAND(-1) }),
+              turn: merge(STAND(0.15, 8), { spine: [2, 0, 38], head: 0, LA: BACK_HAND(1), RA: BACK_HAND(-1) }) },
+     steps: [step("turn", 2, "On tourne le buste", "On tourne, le bassin reste face", "up"), step("mid", 2, "Retour au centre", "Retour au centre", "down")]
+   },
+   "Good morning au bâton": {
+     tool: "stickBack", camera: { yaw: 0.85, pitch: 0.18, dist: 4.0, ty: 0.95 }, start: "up", thumb: "down",
+     poses: { up: merge(STAND(0.12, 6), { LA: BACK_HAND(1), RA: BACK_HAND(-1) }),
+              down: merge(STAND(0.12, 6), { pelvis: { p: [0, "auto", -0.14], r: [55, 0, 0] }, spine: [8, 0, 0], head: -20, LA: BACK_HAND(1), RA: BACK_HAND(-1) }) },
+     steps: [step("down", 2.5, "On bascule en avant", "Dos droit, on bascule", "down"), step("up", 1.5, "On se redresse", "On serre les fessiers, on remonte", "up")]
+   },
+   "Serrage de ballon entre les genoux": {
+     tool: "ballKnees", camera: { yaw: 0.45, dist: 3.6, ty: 0.7 }, props: ["chair"], start: "rest", thumb: "sq",
+     poses: { rest: merge(SEAT, { L: { foot: { at: [0.13, 0, 0.16], yaw: 4 } }, R: { foot: { at: [-0.13, 0, 0.16], yaw: -4 } }, LA: { ang: [4, 12, 0, 40] }, RA: { ang: [4, 12, 0, 40] } }),
+              sq: merge(SEAT, { L: { foot: { at: [0.11, 0, 0.16], yaw: 2 } }, R: { foot: { at: [-0.11, 0, 0.16], yaw: -2 } }, LA: { ang: [4, 12, 0, 40] }, RA: { ang: [4, 12, 0, 40] } }) },
+     steps: [step("sq", 1, "On serre", "On serre le ballon", "up"), step("sq", 4, "On tient", "On tient", "hold"), step("rest", 2, "On relâche", "On relâche", "down")]
+   },
+   "Pont avec ballon entre les genoux": {
+     tool: "ballKnees", camera: { yaw: 1.2, pitch: 0.38, dist: 3.4, ty: 0.25, tz: 0 }, start: "down", thumb: "up",
+     poses: { down: merge(BRIDGE_DOWN, { L: { foot: { at: [0.11, 0, 0.74], yaw: 0, pole: [0.05, 1, 0] } }, R: { foot: { at: [-0.11, 0, 0.74], yaw: 0, pole: [-0.05, 1, 0] } } }),
+              up: merge(BRIDGE_UP, { L: { foot: { at: [0.11, 0, 0.74], yaw: 0, pole: [0.05, 1, 0] } }, R: { foot: { at: [-0.11, 0, 0.74], yaw: 0, pole: [-0.05, 1, 0] } } }) },
+     steps: [step("up", 1.5, "On monte", "On monte en serrant le ballon", "up"), step("up", 2, "On tient", "On tient", "hold"), step("down", 3, "Descente lente", "On descend lentement", "down")]
+   },
+   "Squat ballon bras tendus": {
+     tool: "ball", camera: { yaw: 0.75, dist: 4.1 }, start: "up", thumb: "down",
+     poses: { up: merge(STAND(0.15, 12), { LA: { hand: { at: [0.12, 1.2, 0.3], pole: [1, -0.6, 0] } }, RA: { hand: { at: [-0.12, 1.2, 0.3], pole: [-1, -0.6, 0] } } }),
+              down: merge(STAND(0.15, 12), L5_SQ_DOWN, { LA: { hand: { at: [0.12, 1.08, 0.58], pole: [1, 0, 0] } }, RA: { hand: { at: [-0.12, 1.08, 0.58], pole: [-1, 0, 0] } } }) },
+     steps: [step("down", 2, "On descend, bras devant", "On descend, on tend les bras", "down"), step("up", 1, "On remonte", "On pousse dans les talons", "up")]
+   },
+   "Tirage serviette au-dessus de la tête": {
+     tool: "towel", camera: { yaw: 0.35, dist: 4.0, ty: 1.2 }, start: "up", thumb: "down",
+     poses: { up: merge(STAND(0.12, 6), { LA: { hand: { at: [0.42, 1.98, 0.05], pole: [1, 0, 0] } }, RA: { hand: { at: [-0.42, 1.98, 0.05], pole: [-1, 0, 0] } } }),
+              down: merge(STAND(0.12, 6), { LA: { hand: { at: [0.46, 1.52, -0.02], pole: [1, -1, -0.3] } }, RA: { hand: { at: [-0.46, 1.52, -0.02], pole: [-1, -1, -0.3] } } }) },
+     steps: [step("down", 1.5, "On tire vers le bas", "On tire, coudes vers les côtes", "down"), step("down", 1, "On serre", "On serre les omoplates", "hold"), step("up", 2, "On remonte", "On remonte", "up")]
+   },
+   "Écartement de serviette bras tendus": {
+     tool: "towel", camera: { yaw: 0.55, dist: 3.9, ty: 1.15 }, start: "rest", thumb: "pull",
+     poses: { rest: merge(STAND(0.12, 6), { LA: { hand: { at: [0.22, 1.38, 0.55], pole: [1, -0.5, 0] } }, RA: { hand: { at: [-0.22, 1.38, 0.55], pole: [-1, -0.5, 0] } } }),
+              pull: merge(STAND(0.12, 6), { LA: { hand: { at: [0.27, 1.38, 0.55], pole: [1, -0.5, 0] } }, RA: { hand: { at: [-0.27, 1.38, 0.55], pole: [-1, -0.5, 0] } } }) },
+     steps: [step("pull", 1, "On tire", "On tire sur la serviette", "up"), step("pull", 5, "On tient", "On tient, les omoplates se serrent", "hold"), step("rest", 2, "On relâche", "On relâche", "down")]
+   },
+   "Élévation frontale avec bouteilles": {
+     load: "both", camera: { yaw: 1.0, dist: 4.0 }, start: "down", thumb: "up",
+     poses: { down: STAND(0.11, 6), up: merge(STAND(0.11, 6), { LA: { ang: [88, 8, 0, 6] }, RA: { ang: [88, 8, 0, 6] } }) },
+     steps: [step("up", 1.5, "On monte devant", "On monte devant soi", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 2.5, "Descente lente", "On redescend", "down")]
+   },
+   "Squat et développé avec bouteilles": {
+     load: "both", camera: { yaw: 0.7, dist: 4.2, ty: 1.0 }, start: "down", thumb: "up",
+     poses: { down: merge(STAND(0.15, 12), L5_SQ_DOWN, { LA: { ang: [30, 30, 0, 135] }, RA: { ang: [30, 30, 0, 135] } }),
+              up: merge(STAND(0.15, 12), { LA: { ang: [172, 14, 0, 6] }, RA: { ang: [172, 14, 0, 6] } }) },
+     steps: [step("up", 1.5, "On pousse vers le haut", "On remonte et on pousse", "up"), step("down", 2, "On redescend en squat", "On redescend", "down")]
+   },
+   "Marche du fermier sur place": {
+     load: "both", timed: { seconds: 40 }, noIso: true, camera: { yaw: 1.1, dist: 4.1 }, start: "up", thumb: "kL",
+     poses: { up: merge(STAND(0.11, 4), { LA: { ang: [2, 9, 0, 4] }, RA: { ang: [2, 9, 0, 4] } }),
+       kL: merge(STAND(0.11, 4), { L: { ang: [40, 3, 0, 50, 0] }, LA: { ang: [2, 9, 0, 4] }, RA: { ang: [2, 9, 0, 4] } }),
+       kR: merge(STAND(0.11, 4), { R: { ang: [40, 3, 0, 50, 0] }, LA: { ang: [2, 9, 0, 4] }, RA: { ang: [2, 9, 0, 4] } }) },
+     steps: [step("kL", 0.6, "On marche, buste droit", null, "up"), step("up", 0.4, "On marche, buste droit", null, "down"), step("kR", 0.6, "On marche, buste droit", null, "up"), step("up", 0.4, "On marche, buste droit", null, "down")]
+   },
+   "Relevé de jambe tendue couché": {
+     sides: "blocks", sideWord: "jambe", camera: { yaw: 1.25, pitch: 0.35, dist: 3.5, ty: 0.25, tz: 0.1 }, start: "down", thumb: "up",
+     poses: { down: merge(BRIDGE_DOWN, { L: { ang: [0, 4, 0, 0, -10] } }),
+              up: merge(BRIDGE_DOWN, { L: { ang: [42, 4, 0, 0, -10] } }) },
+     steps: [step("up", 1.5, "On monte la jambe tendue", "On monte, genou tendu", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 2.5, "Descente lente", "On redescend", "down")]
+   },
+   "Talons-fesses debout": {
+     sides: "blocks", sideWord: "jambe", camera: { yaw: 1.4, dist: 4.0, ty: 0.85 }, props: ["wall"], start: "down", thumb: "up",
+     poses: { down: merge(STAND(0.1, 0), WALL_HANDS, { pelvis: { p: [0, "auto", 0.06], r: [6, 0, 0] } }),
+              up: merge(STAND(0.1, 0), WALL_HANDS, { pelvis: { p: [0, "auto", 0.06], r: [6, 0, 0] }, L: { ang: [-4, 3, 0, 105, -10] } }) },
+     steps: [step("up", 1.5, "Le talon monte vers la fesse", "Le talon monte vers la fesse", "up"), step("down", 2.5, "Descente lente", "On redescend", "down")]
+   },
+   "Toucher d'épaule en planche": {
+     timed: { seconds: 30 }, sides: "alternate", noIso: true, camera: { yaw: 1.0, pitch: 0.3, dist: 3.9, ty: 0.35, tz: 0 }, start: "hold", thumb: "tap",
+     poses: { hold: L3_PLANK,
+              tap: merge(L3_PLANK, { LA: { hand: { at: [-0.12, 0.62, 0.3], pole: [0.6, 0.3, -0.7] } } }) },
+     steps: [step("tap", 1, "On touche l'épaule opposée", "Main sur l'épaule, le bassin ne bouge pas", "up"), step("hold", 1, "Main au sol", null, "down")]
+   },
+   "Crunch inversé": {
+     camera: { yaw: 1.2, pitch: 0.35, dist: 3.5, ty: 0.3, tz: 0 }, start: "down", thumb: "up",
+     poses: { down: { pelvis: { p: [0, 0.12, 0], r: [-90, 0, 0] }, spine: [0, 0, 0], head: 0, L: { ang: [90, 3, 0, 90, 0] }, R: { ang: [90, 3, 0, 90, 0] }, LA: { hand: { at: [0.3, 0.05, 0.25], pole: [1, 0.4, 0] } }, RA: { hand: { at: [-0.3, 0.05, 0.25], pole: [-1, 0.4, 0] } } },
+              up: { pelvis: { p: [0, 0.17, -0.04], r: [-118, 0, 0] }, spine: [-10, 0, 0], head: 0, L: { ang: [100, 3, 0, 105, 0] }, R: { ang: [100, 3, 0, 105, 0] }, LA: { hand: { at: [0.3, 0.05, 0.25], pole: [1, 0.4, 0] } }, RA: { hand: { at: [-0.3, 0.05, 0.25], pole: [-1, 0.4, 0] } } } },
+     steps: [step("up", 1.5, "Les genoux vers la poitrine", "Le bassin s'enroule", "up"), step("down", 2.5, "Descente lente", "On redescend lentement", "down")]
+   },
+   "Fente arrière et montée de genou": {
+     sides: "blocks", sideWord: "jambe", labelSwap: true, camera: { yaw: 1.15, dist: 4.4, tz: -0.2 }, start: "up", thumb: "knee",
+     poses: { up: STAND(0.1, 0),
+       down: merge(STAND(0.1, 0), { pelvis: { p: [0, 0.55, -0.4], r: [0, 0, 0] }, spine: [4, 0, 0], L: { foot: { at: [0.1, 0, -0.82], yaw: 0, lift: 40 } }, R: { foot: { at: [-0.1, 0, 0.12], yaw: 0 } },
+         LA: { ang: [40, 7, 0, 80] }, RA: { ang: [-20, 7, 0, 80] } }),
+       knee: merge(STAND(0.1, 0), { L: { ang: [88, 3, 0, 90, 0] }, LA: { ang: [-20, 7, 0, 80] }, RA: { ang: [40, 7, 0, 80] } }) },
+     steps: [step("down", 2, "On recule et on descend", "On recule, on descend", "down"), step("knee", 1, "Genou vers le haut", "On remonte, genou haut", "up"), step("up", 1, "On repose le pied", null, "down")]
+   },
+
+   // ── Bibliothèque, lot 7 : exercices ludiques et créatifs ──
+   "Squat ballon dans le dos contre le mur": {
+     tool: "ballBack", camera: { yaw: 1.35, dist: 4.1 }, props: ["wallBack"], start: "up", thumb: "down",
+     poses: { up: merge(STAND(0.12, 6), { pelvis: { p: [0, "auto", -0.3], r: [0, 0, 0] }, spine: [0, 0, 0] }, ARMS_FWD),
+              down: merge(STAND(0.12, 6), { pelvis: { p: [0, 0.58, -0.3], r: [0, 0, 0] }, spine: [0, 0, 0], head: 0, L: { foot: { at: [0.12, 0, 0.16], yaw: 6 } }, R: { foot: { at: [-0.12, 0, 0.16], yaw: -6 } } }, ARMS_FWD) },
+     steps: [step("down", 2, "On descend, le ballon roule", "On descend, le ballon roule dans le dos", "down"), step("up", 1.5, "On remonte", "On pousse dans les talons", "up")]
+   },
+   "Marche talon-pointe livre sur la tête": {
+     tool: "book", timed: { seconds: 30 }, noIso: true, camera: { yaw: 1.1 }, start: "up", thumb: "hold",
+     poses: { up: STAND(0.1, 0),
+       hold: merge(STAND(0.1, 0), { L: { foot: { at: [0.0, 0, 0.4], yaw: 0 } }, R: { foot: { at: [-0.0, 0, 0.12], yaw: 0 } }, pelvis: { p: [0, "auto", 0.14], r: [0, 0, 0] } }, L4_ARMS_OUT),
+       hold2: merge(STAND(0.1, 0), { R: { foot: { at: [-0.0, 0, 0.4], yaw: 0 } }, L: { foot: { at: [0.0, 0, 0.12], yaw: 0 } }, pelvis: { p: [0, "auto", 0.14], r: [0, 0, -2] } }, L4_ARMS_OUT) },
+     steps: [step("hold", 1.2, "Un pied devant l'autre", null, "hold"), step("hold2", 1.2, "Le livre ne tombe pas", null, "hold")]
+   },
+   "Le bûcheron avec ballon": {
+     tool: "ball", sides: "blocks", sideWord: "côté", noIso: true, camera: { yaw: 0.3, dist: 4.3, ty: 1.0 }, start: "high", thumb: "low",
+     poses: { high: merge(STAND(0.17, 10), { spine: [-4, 0, 18], LA: { hand: { at: [0.42, 1.78, 0.26], pole: [1, 0, 0] } }, RA: { hand: { at: [0.22, 1.82, 0.26], pole: [-1, 0, 0] } } }),
+              low: merge(STAND(0.17, 10), { pelvis: { p: [0, 0.74, -0.1], r: [12, 0, 0] }, spine: [22, 0, -28], head: -10,
+                LA: { hand: { at: [-0.12, 0.52, 0.42], pole: [1, -0.5, 0] } }, RA: { hand: { at: [-0.33, 0.5, 0.36], pole: [-1, -0.5, 0] } } }) },
+     steps: [step("low", 1.5, "On descend en diagonale", "On descend en diagonale vers le genou", "down"), step("high", 1.5, "On remonte en haut", "On remonte, bras tendus", "up")]
+   },
+   "Le boxeur": {
+     timed: { seconds: 30 }, noIso: true, camera: { yaw: 0.9, dist: 4.0, ty: 1.05 }, start: "guard", thumb: "pL",
+     poses: { guard: merge(STAND(0.16, 12), { pelvis: { p: [0, 0.9, 0], r: [4, 0, 0] }, LA: { hand: { at: [0.13, 1.42, 0.22], pole: [1, -1, 0] } }, RA: { hand: { at: [-0.13, 1.42, 0.22], pole: [-1, -1, 0] } } }),
+              pL: merge(STAND(0.16, 12), { pelvis: { p: [0, 0.9, 0], r: [4, 0, 0] }, spine: [2, 0, -12], LA: { hand: { at: [0.06, 1.42, 0.66], pole: [1, -0.4, 0] } }, RA: { hand: { at: [-0.13, 1.42, 0.22], pole: [-1, -1, 0] } } }),
+              pR: merge(STAND(0.16, 12), { pelvis: { p: [0, 0.9, 0], r: [4, 0, 0] }, spine: [2, 0, 12], RA: { hand: { at: [-0.06, 1.42, 0.66], pole: [-1, -0.4, 0] } }, LA: { hand: { at: [0.13, 1.42, 0.22], pole: [1, -1, 0] } } }) },
+     steps: [step("pL", 0.35, "On frappe", null, "up"), step("guard", 0.3, "Garde haute", null, "down"), step("pR", 0.35, "On frappe", null, "up"), step("guard", 0.3, "Garde haute", null, "down")]
+   },
+   "Le nageur": {
+     timed: { seconds: 30 }, noIso: true, camera: { yaw: 0.95, pitch: 0.5, dist: 3.4, ty: 0.15, tz: 0.25 }, start: "a", thumb: "a",
+     poses: { a: merge(L3_PRONE, { spine: [-8, 0, 0], head: -18, L: { ang: [-12, 4, 0, 0, -60] }, R: { ang: [-2, 4, 0, 0, -60] },
+                LA: { hand: { at: [0.42, 0.34, 1.0], pole: [1, 0.2, 0] } }, RA: { hand: { at: [-0.3, 0.3, -0.12], pole: [-1, 0.3, 0] } } }),
+              b: merge(L3_PRONE, { spine: [-8, 0, 0], head: -18, R: { ang: [-12, 4, 0, 0, -60] }, L: { ang: [-2, 4, 0, 0, -60] },
+                RA: { hand: { at: [-0.42, 0.34, 1.0], pole: [-1, 0.2, 0] } }, LA: { hand: { at: [0.3, 0.3, -0.12], pole: [1, 0.3, 0] } } }) },
+     steps: [step("b", 0.8, "On nage, bras tendus", null, "up"), step("a", 0.8, "On nage, bras tendus", null, "up")]
+   },
+   "Le grimpeur debout": {
+     timed: { seconds: 30 }, noIso: true, camera: { yaw: 1.0, dist: 4.2, ty: 1.05 }, start: "a", thumb: "a",
+     poses: { a: merge(STAND(0.11, 4), { R: { ang: [70, 3, 0, 80, 0] }, LA: { hand: { at: [0.2, 2.02, 0.12], pole: [1, 0, 0] } }, RA: { hand: { at: [-0.22, 1.3, 0.18], pole: [-1, -1, 0] } } }),
+              b: merge(STAND(0.11, 4), { L: { ang: [70, 3, 0, 80, 0] }, RA: { hand: { at: [-0.2, 2.02, 0.12], pole: [-1, 0, 0] } }, LA: { hand: { at: [0.22, 1.3, 0.18], pole: [1, -1, 0] } } }) },
+     steps: [step("b", 0.6, "On grimpe", null, "up"), step("a", 0.6, "On grimpe", null, "up")]
+   },
+   "Position du skieur": {
+     timed: { seconds: 30 }, camera: { yaw: 1.3, dist: 4.1 }, start: "up", thumb: "hold",
+     poses: { up: STAND(0.13, 8),
+              hold: merge(STAND(0.13, 8), { pelvis: { p: [0, 0.74, -0.22], r: [32, 0, 0] }, spine: [8, 0, 0], head: -18, LA: { ang: [55, 10, 0, 35] }, RA: { ang: [55, 10, 0, 35] } }) }
+   },
+   "Passage genou au sol": {
+     sides: "blocks", sideWord: "genou", labelSwap: true, noIso: true, camera: { yaw: 1.4, dist: 4.2, ty: 0.7 }, start: "up", thumb: "kneel",
+     poses: { up: STAND(0.13, 0), kneel: merge(L4_KNEEL, { LA: { ang: [20, 10, 0, 30] }, RA: { ang: [20, 10, 0, 30] } }) },
+     steps: [step("kneel", 2.5, "On pose un genou au sol", "On pose doucement un genou au sol", "down"), step("kneel", 1, "On s'installe", null, "hold"), step("up", 2, "On se relève", "On se relève en poussant sur la jambe avant", "up")]
+   },
+   "Le chef d'orchestre": {
+     timed: { seconds: 30 }, sides: "blocks", sideWord: "pied", noIso: true, camera: { yaw: 0.6, dist: 4.1, ty: 1.0 }, start: "a", thumb: "a",
+     poses: { a: { pelvis: { p: [0, "auto", 0], r: [0, 0, 0] }, spine: [2, 0, 0], head: 0, R: { foot: { at: [-0.1, 0, 0.12], yaw: 0 } }, L: { ang: [35, 3, 0, 70, 0] }, LA: { ang: [150, 30, 0, 12] }, RA: { ang: [40, 70, 0, 12] } },
+              b: { pelvis: { p: [0, "auto", 0], r: [0, 0, 0] }, spine: [2, 0, 0], head: 0, R: { foot: { at: [-0.1, 0, 0.12], yaw: 0 } }, L: { ang: [35, 3, 0, 70, 0] }, RA: { ang: [150, 30, 0, 12] }, LA: { ang: [40, 70, 0, 12] } } },
+     steps: [step("b", 1.2, "Les bras dirigent, la jambe tient", null, "up"), step("a", 1.2, "Les bras dirigent, la jambe tient", null, "up")]
+   },
+   "Superman serviette": {
+     tool: "towel", camera: { yaw: 0.95, pitch: 0.5, dist: 3.4, ty: 0.15, tz: 0.25 }, start: "up", thumb: "pull",
+     poses: { up: merge(L3_PRONE, { spine: [-8, 0, 0], head: -18, LA: { hand: { at: [0.42, 0.34, 1.0], pole: [1, 0.2, 0] } }, RA: { hand: { at: [-0.42, 0.34, 1.0], pole: [-1, 0.2, 0] } } }),
+              pull: merge(L3_PRONE, { spine: [-10, 0, 0], head: -18, LA: { hand: { at: [0.44, 0.32, 0.52], pole: [1, 0.3, -1] } }, RA: { hand: { at: [-0.44, 0.32, 0.52], pole: [-1, 0.3, -1] } } }) },
+     steps: [step("pull", 1.5, "On tire vers les épaules", "On tire la serviette, coudes vers les côtes", "down"), step("up", 1.5, "On retend les bras", "On retend les bras", "up")]
+   },
+   "Squat sumo ballon au sol": {
+     tool: "ball", camera: { yaw: 0.45, dist: 4.0 }, start: "up", thumb: "down",
+     poses: { up: merge(STAND(0.26, 42), { LA: { hand: { at: [0.11, 1.16, 0.3], pole: [1, -0.6, 0] } }, RA: { hand: { at: [-0.11, 1.16, 0.3], pole: [-1, -0.6, 0] } } }),
+              down: merge(STAND(0.26, 42), { pelvis: { p: [0, 0.56, -0.08], r: [8, 0, 0] }, spine: [28, 0, 0], head: -14, LA: { hand: { at: [0.11, 0.16, 0.26], pole: [1, 0, 0] } }, RA: { hand: { at: [-0.11, 0.16, 0.26], pole: [-1, 0, 0] } } }) },
+     steps: [step("down", 2, "Le ballon touche le sol", "On descend, le ballon touche le sol", "down"), step("up", 1, "On remonte", "On remonte, fessiers serrés", "up")]
+   },
+   "Rotation ballon assis": {
+     tool: "ball", sides: "alternate", noIso: true, camera: { yaw: 0.3, pitch: 0.2, dist: 3.7, ty: 0.85 }, props: ["chair"], start: "mid", thumb: "turn",
+     poses: { mid: merge(SEAT, { LA: { hand: { at: [0.11, 0.98, 0.0], pole: [1, -0.6, 0] } }, RA: { hand: { at: [-0.11, 0.98, 0.0], pole: [-1, -0.6, 0] } } }),
+              turn: merge(SEAT, { spine: [6, 0, 40], LA: { hand: { at: [0.316, 0.98, -0.155], pole: [1, -0.6, 0] } }, RA: { hand: { at: [0.147, 0.98, -0.014], pole: [-1, -0.6, 0] } } }) },
+     steps: [step("turn", 1.5, "On tourne le buste", "On tourne, le bassin reste face", "up"), step("mid", 1.5, "Retour au centre", "Retour au centre", "down")]
+   },
+   "Élévation des talons bras au plafond": {
+     camera: { yaw: 1.2, dist: 4.1, ty: 1.1 }, start: "down", thumb: "up",
+     poses: { down: merge(STAND(0.09, 0), { LA: { ang: [170, 10, 0, 5] }, RA: { ang: [170, 10, 0, 5] } }),
+              up: lifted(merge(STAND(0.09, 0), { LA: { ang: [172, 10, 0, 5] }, RA: { ang: [172, 10, 0, 5] } }), 35) },
+     steps: [step("up", 1.5, "On se grandit", "On monte sur la pointe des pieds", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 2, "Descente lente", "On redescend", "down")]
+   },
+   "Fente avant et rotation ballon": {
+     tool: "ball", sides: "blocks", sideWord: "jambe", noIso: true, camera: { yaw: 0.9, dist: 4.5, tz: 0.45 }, start: "up", thumb: "down",
+     poses: { up: merge(STAND(0.1, 0), { LA: { hand: { at: [0.11, 1.16, 0.3], pole: [1, -0.6, 0] } }, RA: { hand: { at: [-0.11, 1.16, 0.3], pole: [-1, -0.6, 0] } } }),
+              down: merge(STAND(0.1, 0), { pelvis: { p: [0, 0.55, 0.54], r: [0, 0, 0] }, spine: [0, 0, 30], L: { foot: { at: [0.1, 0, 1.06], yaw: 0 } }, R: { foot: { at: [-0.1, 0, 0.12], yaw: 0, lift: 40 } },
+                LA: { hand: { at: [0.25, 0.98, 0.753], pole: [1, -0.6, 0] } }, RA: { hand: { at: [0.06, 0.98, 0.863], pole: [-1, -0.6, 0] } } }) },
+     steps: [step("down", 2, "On descend et on tourne", "On descend en fente, on tourne vers la jambe avant", "down"), step("up", 1.5, "On revient", "On revient au centre", "up")]
+   },
+
+    "Squat bilatéral": {
+      camera: { yaw: 0.65 }, start: "up", thumb: "down",
+      poses: {
+        up: STAND(0.13, 12),
+        // Flexion de genou ≈ 90°, talons au sol, rachis neutre, genoux dans l'axe des pieds
+        // 90° de flexion de hanche (cuisse / tronc) et 90° de flexion de genou, talons au sol, genoux dans l'axe des pieds
+        down: merge(STAND(0.13, 12), { pelvis: { p: [0, 0.657, -0.222], r: [13, 0, 0] }, spine: [12, 0, 0], head: -14,
+                                        LA: { ang: [80, 6, 0, 0] }, RA: { ang: [80, 6, 0, 0] } })
+      },
+      steps: [step("down", 2, "On descend", "On descend", "down"),
+              step("up", 1, "On monte", "On monte, on expire", "up")],
+      stepsS4: [step("down", 2, "On descend", "On descend", "down"),   // variante S4 : pause 2 s en bas
+                step("down", 2, "Pause en bas", "Pause", "hold"),
+                step("up", 1, "On monte", "On monte, on expire", "up")]
+    },
+
+    "Fentes avant unilatérales": {
+      sides: "blocks", firstSide: "R", sideWord: "jambe", camera: { yaw: 1.15, dist: 4.4, tz: 0.45 }, start: "up", thumb: "down",
+      poses: {
+        up: STAND(0.1, 0),
+        // Grand pas avant : 90° de flexion aux deux genoux, genou avant au-dessus du pied, genou arrière proche du sol, buste droit
+        down: merge(STAND(0.1, 0), { pelvis: { p: [0, 0.55, 0.54], r: [0, 0, 0] }, spine: [0, 0, 0],
+          L: { foot: { at: [0.1, 0, 1.06], yaw: 0 } },
+          R: { foot: { at: [-0.1, 0, 0.12], yaw: 0, lift: 40 } } })
+      },
+      steps: [step("down", 2, "On descend", "On descend", "down"),
+              step("up", 1, "On revient", "On pousse, on revient", "up")]
+    },
+
+    "Pont de hanche": {
+      camera: { yaw: 1.2, pitch: 0.38, dist: 3.4, ty: 0.25, tz: 0 }, start: "down", thumb: "up",
+      poses: { down: BRIDGE_DOWN, up: BRIDGE_UP },
+      steps: [step("up", 1.5, "On monte", "On monte", "up"),
+              step("up", 2, "On tient", "On tient", "hold"),
+              step("down", 3, "Descente lente", "On descend lentement", "down")]
+    },
+
+    "Pont ischio-jambiers talons sur chaise": {
+      // Talons sur l'assise d'une chaise, genoux légèrement fléchis ; on décolle le bassin jusqu'à l'alignement
+      camera: { yaw: 1.25, pitch: 0.35, dist: 3.7, ty: 0.35, tz: 0.3 }, props: ["chair"], chair: { z: 0.78, turn: true },
+      start: "down", thumb: "up",
+      poses: {
+        down: merge({ pelvis: { p: [0, 0.12, 0.2], r: [-90, 0, 0] }, spine: [0, 0, 0], head: 0,
+                      L: { foot: { at: [0.12, 0.643, 1.048], yaw: 0, lift: -70, pole: [0.1, 1, 0] } },
+                      R: { foot: { at: [-0.12, 0.643, 1.048], yaw: 0, lift: -70, pole: [-0.1, 1, 0] } } }, SUPINE_HANDS),
+        up:   merge({ pelvis: { p: [0, 0.376, 0.128], r: [-121.5, 0, 0] }, spine: [0, 0, 0], head: 31,
+                      L: { foot: { at: [0.12, 0.643, 1.048], yaw: 0, lift: -70, pole: [0.1, 1, 0] } },
+                      R: { foot: { at: [-0.12, 0.643, 1.048], yaw: 0, lift: -70, pole: [-0.1, 1, 0] } } }, SUPINE_HANDS)
+      },
+      steps: [step("up", 1.5, "On monte", "On pousse dans les talons", "up"),
+              step("up", 2, "On tient", "On tient", "hold"),
+              step("down", 3, "Descente lente", "On descend lentement", "down")]
+    },
+
+    "Élévation des talons": {
+      camera: { yaw: 1.3 }, props: ["wall"], start: "down", thumb: "up",
+      poses: {
+        down: merge(STAND(0.09, 0), { LA: { hand: { at: [0.2, 1.32, 0.5], pole: [0.5, -1, -0.3] } },
+                                      RA: { hand: { at: [-0.2, 1.32, 0.5], pole: [-0.5, -1, -0.3] } } })
+      },
+      steps: [step("up", 2, "On monte", "On monte", "up"),
+              step("up", 1, "On tient", "On tient", "hold"),
+              step("down", 3, "Descente lente", "On descend lentement", "down")]
+    },
+
+    "Step-up sur marche": {
+      isoAfter: 1, // isométrique en haut, en appui sur la jambe posée sur la marche
+      sides: "alternate", camera: { yaw: 1.0 }, props: ["step"], start: "floor", thumb: "place",
+      poses: {
+        floor: merge(STAND(0.1, 0), { pelvis: { p: [0, "auto", -0.02], r: [0, 0, 0] } }),
+        place: merge(STAND(0.1, 0), { pelvis: { p: [0, "auto", 0.02], r: [4, 0, 0] }, spine: [6, 0, 0],
+          L: { foot: { at: [0.1, 0.18, 0.4], yaw: 0 } } }),
+        top: merge(STAND(0.1, 0), { pelvis: { p: [0, "auto", 0.3], r: [0, 0, 0] },
+          L: { foot: { at: [0.1, 0.18, 0.4], yaw: 0 } }, R: { foot: { at: [-0.1, 0.18, 0.4], yaw: 0 } } })
+      },
+      steps: [step("place", 1, "Pied sur la marche", "Pied sur la marche", "up"),
+              step("top", 2, "On monte", "On pousse sur la jambe", "up"),
+              step("place", 3, "Descente contrôlée", "On redescend doucement", "down"),
+              step("floor", 1, "Pied au sol", null, "down")]
+    },
+
+    "Chaise contre le mur": {
+      camera: { yaw: 1.35 }, props: ["wallBack"], start: "up", thumb: "hold",
+      timed: { byWeek: [30, 45, 60, 60] },
+      poses: {
+        up: merge(STAND(0.1, 0), { pelvis: { p: [0, "auto", -0.44], r: [0, 0, 0] }, spine: [0, 0, 0] }),
+        // 90° de flexion de hanches et de genoux, dos plaqué au mur, genoux au-dessus des chevilles
+        hold: merge(STAND(0.1, 0), { pelvis: { p: [0, 0.51, -0.44], r: [0, 0, 0] }, spine: [0, 0, 0], head: 0,
+          LA: { hand: { at: [0.13, 0.6, -0.18], pole: [1, -0.3, -0.5] } }, RA: { hand: { at: [-0.13, 0.6, -0.18], pole: [-1, -0.3, -0.5] } } })
+      }
+    },
+
+    "Squat sumo": {
+      camera: { yaw: 0.45 }, start: "up", thumb: "down",
+      poses: {
+        up: merge(STAND(0.26, 42), { LA: { ang: [30, 12, 0, 100] }, RA: { ang: [30, 12, 0, 100] } }),
+        // Genoux dans l'axe des orteils, bassin en légère rétroversion
+        down: merge(STAND(0.26, 42), { pelvis: { p: [0, 0.62, -0.06], r: [2, 0, 0] }, spine: [12, 0, 0], head: -8,
+                                        LA: { ang: [40, 12, 0, 100] }, RA: { ang: [40, 12, 0, 100] } })
+      },
+      steps: [step("down", 2, "On descend", "On descend", "down"),
+              step("up", 1, "On monte", "On monte, fessiers serrés", "up")]
+    },
+
+    /* ── J2 — Membres supérieurs ── */
+    "Rotation externe d'épaule": {
+      // Allongé sur le côté gauche, bras du dessus (droit) : coude fléchi à 90° collé au flanc, charge dans la main
+      // Les deux épaules : 15 épaule droite (allongé sur le côté gauche), puis 15 épaule gauche
+      sides: "blocks", snapSideChange: true, load: "R", sideWord: "épaule", labelSwap: true, camera: { yaw: 0.05, pitch: 0.3, dist: 3.1, ty: 0.28 }, start: "down", thumb: "up",
+      poses: {
+        down: { pelvis: { p: [0, 0.2, 0], r: [0, 0, -90] }, spine: [0, 0, 0], head: 0,
+                L: { ang: [30, 0, 0, 60, 0] }, R: { ang: [30, 0, 0, 60, 0] },
+                LA: { ang: [168, 0, 0, 20] }, RA: { ang: [0, 4, -50, 90] } },
+        up:   { pelvis: { p: [0, 0.2, 0], r: [0, 0, -90] }, spine: [0, 0, 0], head: 0,
+                L: { ang: [30, 0, 0, 60, 0] }, R: { ang: [30, 0, 0, 60, 0] },
+                LA: { ang: [168, 0, 0, 20] }, RA: { ang: [0, 4, 75, 90] } }
+      },
+      steps: [step("up", 1.5, "On ouvre", "On ouvre", "up"), step("down", 3, "Descente lente", "On redescend lentement", "down")]
+    },
+
+    "Pompes sur genoux": {
+      // Corps aligné tête-hanches-genoux, mains un peu plus larges que les épaules, coudes à 45° du tronc
+      camera: { yaw: 1.25, pitch: 0.25, dist: 3.5, ty: 0.3, tz: 0.45 }, start: "up", thumb: "down",
+      poses: {
+        up:   { pelvis: { p: [0, 0.309, 0.367], r: [56.4, 0, 0] }, spine: [0, 0, 0], head: 0,
+                L: { ang: [0, 5, 0, 100, -30] }, R: { ang: [0, 5, 0, 100, -30] },
+                LA: { hand: { at: [0.27, 0.047, 0.84], pole: [0.7, 0.3, -0.7] } }, RA: { hand: { at: [-0.27, 0.047, 0.84], pole: [-0.7, 0.3, -0.7] } } },
+        down: { pelvis: { p: [0, 0.167, 0.428], r: [76.7, 0, 0] }, spine: [0, 0, 0], head: 0,
+                L: { ang: [0, 5, 0, 100, -30] }, R: { ang: [0, 5, 0, 100, -30] },
+                LA: { hand: { at: [0.27, 0.047, 0.84], pole: [0.7, 0.3, -0.7] } }, RA: { hand: { at: [-0.27, 0.047, 0.84], pole: [-0.7, 0.3, -0.7] } } }
+      },
+      steps: [step("down", 3, "Descente lente", "On descend", "down"), step("up", 1, "On pousse", "On pousse", "up")]
+    },
+
+    "Dips sur chaise": {
+      // Mains sur le bord de la chaise, dos proche du siège, coudes fléchis jusqu'à 90° maximum
+      camera: { yaw: 1.3, pitch: 0.18, dist: 3.9, ty: 0.55, tz: 0.1 }, props: ["chair"], start: "up", thumb: "down",
+      poses: {
+        up:   { pelvis: { p: [0, 0.51, 0.0], r: [0, 0, 0] }, spine: [0, 0, 0], head: 0,
+                L: { foot: { at: [0.12, 0, 0.62], yaw: 0 } }, R: { foot: { at: [-0.12, 0, 0.62], yaw: 0 } },
+                LA: { hand: { at: [0.2, 0.49, -0.17], pole: [0.25, 0, -1] } }, RA: { hand: { at: [-0.2, 0.49, -0.17], pole: [-0.25, 0, -1] } } },
+        down: { pelvis: { p: [0, 0.27, 0.1], r: [0, 0, 0] }, spine: [0, 0, 0], head: 0,
+                L: { foot: { at: [0.12, 0, 0.62], yaw: 0 } }, R: { foot: { at: [-0.12, 0, 0.62], yaw: 0 } },
+                LA: { hand: { at: [0.2, 0.49, -0.17], pole: [0.25, 0, -1] } }, RA: { hand: { at: [-0.2, 0.49, -0.17], pole: [-0.25, 0, -1] } } }
+      },
+      steps: [step("down", 2, "On descend", "On descend", "down"), step("up", 1, "On pousse", "On pousse", "up")]
+    },
+
+    "Pike push-up": {
+      // V inversé, fessiers en l'air ; les coudes fléchissent pour amener le crâne entre les mains
+      // S1–S2 : sur les genoux (hanches au-dessus des genoux) ; à partir de S3 : sur les pieds
+      easyUntil: 2, camera: { yaw: 1.4, pitch: 0.2, dist: 3.7, ty: 0.45, tz: 0.1 }, start: "up", thumb: "down",
+      poses: {
+        upK:   { pelvis: { p: [0, 0.506, -0.1], r: [105, 0, 0] }, spine: [0, 0, 0], head: 0,
+                 L: { ang: [105, 3, 0, 90, -60] }, R: { ang: [105, 3, 0, 90, -60] },
+                 LA: { hand: { at: [0.24, 0.047, 0.8], pole: [0.6, 0.4, -0.7] } }, RA: { hand: { at: [-0.24, 0.047, 0.8], pole: [-0.6, 0.4, -0.7] } } },
+        downK: { pelvis: { p: [0, 0.447, 0.12], r: [120, 0, 0] }, spine: [0, 0, 0], head: 0,
+                 L: { ang: [90, 3, 0, 60, -60] }, R: { ang: [90, 3, 0, 60, -60] },
+                 LA: { hand: { at: [0.24, 0.047, 0.8], pole: [0.6, 0.4, -0.7] } }, RA: { hand: { at: [-0.24, 0.047, 0.8], pole: [-0.6, 0.4, -0.7] } } },
+        up:   { pelvis: { p: [0, 0.86, -0.03], r: [140, 0, 0] }, spine: [0, 0, 0], head: 0,
+                L: { foot: { at: [0.12, 0, -0.46], yaw: 0, lift: 35 } }, R: { foot: { at: [-0.12, 0, -0.46], yaw: 0, lift: 35 } },
+                LA: { hand: { at: [0.24, 0.047, 0.6], pole: [0.6, 0.4, -0.7] } }, RA: { hand: { at: [-0.24, 0.047, 0.6], pole: [-0.6, 0.4, -0.7] } } },
+        down: { pelvis: { p: [0, 0.78, 0.06], r: [152, 0, 0] }, spine: [0, 0, 0], head: 0,
+                L: { foot: { at: [0.12, 0, -0.46], yaw: 0, lift: 35 } }, R: { foot: { at: [-0.12, 0, -0.46], yaw: 0, lift: 35 } },
+                LA: { hand: { at: [0.24, 0.047, 0.6], pole: [0.6, 0.4, -0.7] } }, RA: { hand: { at: [-0.24, 0.047, 0.6], pole: [-0.6, 0.4, -0.7] } } }
+      },
+      steps: [step("down", 2, "On descend", "On descend", "down"), step("up", 1, "On pousse", "On pousse", "up")]
+    },
+
+    "Superman en Y et en W": {
+      // Décubitus ventral. Série A : bras en Y, on élève bras et jambes. Série B : bras en W, omoplates rapprochées
+      variants: ["Y", "W"], variantBy: "serie", camera: { yaw: 0.95, pitch: 0.5, dist: 3.4, ty: 0.15, tz: 0.25 }, start: "down", thumb: "up",
+      poses: {
+        down:  { pelvis: { p: [0, 0.12, 0], r: [90, 0, 0] }, spine: [0, 0, 0], head: -12,
+                 L: { ang: [0, 4, 0, 0, -60] }, R: { ang: [0, 4, 0, 0, -60] },
+                 LA: { hand: { at: [0.47, 0.06, 0.98], pole: [1, -0.2, 0] } }, RA: { hand: { at: [-0.47, 0.06, 0.98], pole: [-1, -0.2, 0] } } },
+        up:    { pelvis: { p: [0, 0.12, 0], r: [90, 0, 0] }, spine: [-8, 0, 0], head: -18,
+                 L: { ang: [-14, 4, 0, 0, -60] }, R: { ang: [-14, 4, 0, 0, -60] },
+                 LA: { hand: { at: [0.47, 0.36, 1.0], pole: [1, 0.2, 0] } }, RA: { hand: { at: [-0.47, 0.36, 1.0], pole: [-1, 0.2, 0] } } },
+        downW: { pelvis: { p: [0, 0.12, 0], r: [90, 0, 0] }, spine: [0, 0, 0], head: -12,
+                 L: { ang: [0, 4, 0, 0, -60] }, R: { ang: [0, 4, 0, 0, -60] },
+                 LA: { hand: { at: [0.42, 0.06, 0.78], pole: [1, -0.3, -0.3] } }, RA: { hand: { at: [-0.42, 0.06, 0.78], pole: [-1, -0.3, -0.3] } } },
+        upW:   { pelvis: { p: [0, 0.12, 0], r: [90, 0, 0] }, spine: [-6, 0, 0], head: -16,
+                 L: { ang: [0, 4, 0, 0, -60] }, R: { ang: [0, 4, 0, 0, -60] },
+                 LA: { hand: { at: [0.42, 0.24, 0.74], pole: [0.8, 0.6, -0.4] } }, RA: { hand: { at: [-0.42, 0.24, 0.74], pole: [-0.8, 0.6, -0.4] } } }
+      },
+      steps: [step("up", 1, "On lève", "On lève", "up"), step("up", 2, "On tient", "On tient", "hold"), step("down", 1.5, "On repose", "On repose", "down")]
+    },
+
+    /* ── J3 — Gainage rachidien ── */
+    "Plank — gainage avant-bras": {
+      // Appui avant-bras et orteils, corps aligné, pas de cambrure ni de fessiers relevés
+      timed: { byWeek: [30, 30, 35, 40] }, camera: { yaw: 1.3, pitch: 0.22, dist: 3.9, ty: 0.25, tz: -0.1 }, start: "rest", thumb: "hold",
+      poses: {
+        rest: merge({ pelvis: { p: [0, 0.12, 0.055], r: [65.4, 0, 0] }, spine: [0, 0, 0], head: 0,
+                      L: { ang: [-24.6, 4, 0, 0, -60] }, R: { ang: [-24.6, 4, 0, 0, -60] } }, FOREARMS),
+        hold: merge({ pelvis: { p: [0, 0.25, 0.015], r: [81.3, 0, 0] }, spine: [0, 0, 0], head: 0,
+                      L: { ang: [0, 4, 0, 0, -10] }, R: { ang: [0, 4, 0, 0, -10] } }, FOREARMS)
+      }
+    },
+
+    "Gainage frontal sur genoux": {
+      // Version facile de la planche : appui avant-bras et genoux, corps aligné des épaules aux genoux
+      timed: { byWeek: [20, 20, 25, 30] }, camera: { yaw: 1.3, pitch: 0.22, dist: 3.7, ty: 0.25, tz: -0.1 }, start: "rest", thumb: "hold",
+      poses: {
+        rest: merge({ pelvis: { p: [0, 0.13, 0.03], r: [62, 0, 0] }, spine: [0, 0, 0], head: 0,
+                      L: { ang: [-20, 4, 0, 40, -50] }, R: { ang: [-20, 4, 0, 40, -50] } }, FOREARMS),
+        hold: merge({ pelvis: { p: [0, 0.215, 0.04], r: [69, 0, 0] }, spine: [0, 0, 0], head: 0,
+                      L: { ang: [0, 4, 0, 21, -45] }, R: { ang: [0, 4, 0, 21, -45] } }, FOREARMS)
+      }
+    },
+
+    "Dead bug": {
+      // Dos au sol, bras tendus au plafond, hanches et genoux à 90° ; on abaisse bras droit et jambe gauche
+      sides: "alternate", sideWord: "jambe", camera: { yaw: 1.15, pitch: 0.4, dist: 3.4, ty: 0.3, tz: 0 }, start: "up", thumb: "down",
+      poses: {
+        up:   { pelvis: { p: [0, 0.12, 0], r: [-90, 0, 0] }, spine: [0, 0, 0], head: 0,
+                L: { ang: [90, 3, 0, 90, 0] }, R: { ang: [90, 3, 0, 90, 0] }, LA: { ang: [90, 6, 0, 0] }, RA: { ang: [90, 6, 0, 0] } },
+        down: { pelvis: { p: [0, 0.12, 0], r: [-90, 0, 0] }, spine: [0, 0, 0], head: 0,
+                L: { ang: [12, 3, 0, 4, 0] }, R: { ang: [90, 3, 0, 90, 0] }, LA: { ang: [90, 6, 0, 0] }, RA: { ang: [168, 6, 0, 0] } }
+      },
+      steps: [step("down", 2, "On allonge", "On allonge", "down"), step("up", 2, "On revient", "On revient", "up")]
+    },
+
+    "Side plank sur genoux": {
+      // Sur le côté, appui avant-bras et genou du dessous ; hanches levées jusqu'à l'alignement épaule-hanche-genou
+      sides: "blocks", snapSideChange: true, timed: { byWeek: [20, 20, 30, 30] },
+      camera: { yaw: 0.05, pitch: 0.25, dist: 3.4, ty: 0.3 }, start: "rest", thumb: "hold",
+      poses: {
+        rest: { pelvis: { p: [0, 0.221, 0], r: [0, 0, -82] }, spine: [0, 0, 0], head: 0,
+                L: { ang: [0, 0, 0, 90, 0] }, R: { ang: [0, 0, 0, 90, 0] },
+                LA: { hand: { at: [0.514, 0.047, 0.26], pole: [0.2, -1, -0.3] } }, RA: { ang: [0, 8, 0, 30] } },
+        hold: { pelvis: { p: [0, 0.324, 0], r: [0, 0, -67.2] }, spine: [0, 0, 0], head: 0,
+                L: { ang: [0, 0, 0, 90, 0] }, R: { ang: [0, 0, 0, 90, 0] },
+                LA: { hand: { at: [0.528, 0.047, 0.26], pole: [0.2, -1, -0.3] } }, RA: { ang: [0, 8, 0, 30] } }
+      }
+    },
+
+    "Crunch abdominal contrôlé": {
+      // Dos au sol, genoux fléchis, mains croisées sur la poitrine ; épaules décollées à 30° maximum
+      camera: { yaw: 1.3, pitch: 0.3, dist: 3.3, ty: 0.3, tz: -0.1 }, start: "down", thumb: "up",
+      poses: {
+        down: merge({ pelvis: { p: [0, 0.12, 0], r: [-90, 0, 0] }, spine: [0, 0, 0], head: 0,
+                      LA: { ang: [22, -42, 0, 138] }, RA: { ang: [22, -42, 0, 138] } }, SUPINE_FEET),
+        up:   merge({ pelvis: { p: [0, 0.12, 0], r: [-90, 0, 0] }, spine: [30, 0, 0], head: 10,
+                      LA: { ang: [22, -42, 0, 138] }, RA: { ang: [22, -42, 0, 138] } }, SUPINE_FEET)
+      },
+      steps: [step("up", 1, "On monte", "On monte, on expire", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 3, "Descente lente", "On descend", "down")]
+    },
+
+    "Portefeuille (V-up)": {
+      // Allongé sur le dos, bras tendus derrière la tête ; jambes tendues et buste se lèvent ensemble, les mains rejoignent les pieds
+      camera: { yaw: 1.4, pitch: 0.25, dist: 3.6, ty: 0.3, tz: 0.1 }, start: "down", thumb: "up",
+      poses: {
+        down: { pelvis: { p: [0, 0.12, 0], r: [-90, 0, 0] }, spine: [0, 0, 0], head: 0,
+                L: { ang: [12, 3, 0, 0, -20] }, R: { ang: [12, 3, 0, 0, -20] },
+                LA: { ang: [170, 8, 0, 0] }, RA: { ang: [170, 8, 0, 0] } },
+        up:   { pelvis: { p: [0, 0.12, 0], r: [-90, 0, 0] }, spine: [50, 0, 0], head: 12,
+                L: { ang: [62, 3, 0, 0, -20] }, R: { ang: [62, 3, 0, 0, -20] },
+                LA: { ang: [62, 8, 0, 0] }, RA: { ang: [62, 8, 0, 0] } }
+      },
+      steps: [step("up", 1.5, "On monte", "On monte, on expire", "up"), step("down", 2, "Descente lente", "On descend lentement", "down")]
+    },
+
+    "Superman quadrupédique en gainage": {
+      // À quatre pattes, dos plat : main droite et jambe gauche tendues, tenues ; puis main gauche et jambe droite
+      timed: { byWeek: [30, 45, 60, 60] }, sides: "blocks", snapSideChange: false,
+      holdSay: { L: "Main droite et jambe gauche", R: "Main gauche et jambe droite" },
+      camera: { yaw: 0.85, pitch: 0.3, dist: 3.8, ty: 0.45, tz: 0.15 }, start: "rest", thumb: "hold",
+      poses: {
+        rest: QUAD,
+        hold: merge(QUAD, { RA: { hand: { at: [-0.205, 0.64, 1.03], pole: [0, 1, 0] } }, L: { ang: [-10, 0, 0, 0, -20] } })
+      }
+    },
+
+    "Ciseaux et vélo": {
+      // Allongé sur le dos, jambes levées : ciseaux (battements haut-bas jambes tendues) puis vélo (pédalage), en alternance toutes les 5 s
+      timed: { byWeek: [30, 45, 60, 60] },
+      cues: (function () { var c = []; for (var t = 0; t < 60; t += 5) c.push(t % 10 === 0 ? { at: t, label: "Ciseaux", say: "Ciseaux" } : { at: t, label: "Vélo", say: "Vélo" }); return c; })(),
+      camera: { yaw: 1.35, pitch: 0.25, dist: 3.6, ty: 0.3, tz: 0.15 }, start: "sA", thumb: "bA",
+      poses: (function () {
+        var base = merge({ pelvis: { p: [0, 0.12, 0], r: [-90, 0, 0] }, spine: [0, 0, 0], head: 8 }, SUPINE_HANDS);
+        function legs(l, r) { return merge(base, { L: { ang: l }, R: { ang: r } }); }
+        return {
+          sA: legs([60, 3, 0, 0, -25], [30, 3, 0, 0, -25]), sB: legs([30, 3, 0, 0, -25], [60, 3, 0, 0, -25]),
+          bA: legs([95, 3, 0, 100, -10], [45, 3, 0, 15, -20]), bB: legs([70, 3, 0, 45, -15], [70, 3, 0, 60, -15]),
+          bC: legs([45, 3, 0, 15, -20], [95, 3, 0, 100, -10]), bD: legs([70, 3, 0, 60, -15], [70, 3, 0, 45, -15])
+        };
+      })(),
+      steps: (function () {
+        var a = [];
+        for (var i = 0; i < 4; i++) { a.push(step("sA", 0.625, "Ciseaux", null, "up")); a.push(step("sB", 0.625, "Ciseaux", null, "down")); }
+        for (var j = 0; j < 2; j++) ["bA", "bB", "bC", "bD"].forEach(function (k) { a.push(step(k, 0.625, "Vélo", null, "up")); });
+        return a;
+      })()
+    },
+
+    "Bird-dog": {
+      // À quatre pattes, dos plat ; on étend le bras gauche et la jambe droite, bassin horizontal
+      sides: "alternate", camera: { yaw: 0.85, pitch: 0.3, dist: 3.8, ty: 0.45, tz: 0.15 }, start: "down", thumb: "up",
+      poses: {
+        down: QUAD,
+        up: merge(QUAD, { LA: { hand: { at: [0.205, 0.64, 1.03], pole: [0, 1, 0] } }, R: { ang: [-10, 0, 0, 0, -20] } })
+      },
+      steps: [step("up", 2, "On allonge", "On allonge", "up"), step("up", 3, "On tient", "On tient", "hold"), step("down", 2, "On revient", "On revient", "down")]
+    },
+
+    /* ── J4 — Fessiers et bassin ── */
+    "Donkey kick": {
+      // À quatre pattes ; la cuisse monte vers le plafond, genou à 90°, sans rotation du bassin
+      sides: "blocks", camera: { yaw: 1.3, pitch: 0.25, dist: 3.8, ty: 0.45, tz: 0.1 }, start: "down", thumb: "up",
+      poses: { down: QUAD, up: merge(QUAD, { L: { ang: [-18, 3, 0, 90, 0] } }) },
+      steps: [step("up", 1, "On monte", "On monte", "up"), step("up", 1, "On serre", "On serre", "hold"), step("down", 2, "Descente lente", "On redescend", "down")]
+    },
+
+    "Clamshell": {
+      // Sur le côté, hanches à 45° et genoux à 90° ; le genou du dessus s'ouvre, pieds joints, bassin immobile
+      sides: "blocks", snapSideChange: true, camera: { yaw: 0.05, pitch: 0.35, dist: 3.1, ty: 0.28 }, start: "down", thumb: "up",
+      poses: {
+        down: { pelvis: { p: [0, 0.2, 0], r: [0, 0, -90] }, spine: [0, 0, 0], head: 0,
+                L: { ang: [45, 0, 0, 90, 0] }, R: { ang: [45, 0, 0, 90, 0] }, LA: { ang: [168, 0, 0, 20] }, RA: { ang: [60, 0, 0, 60] } },
+        up:   { pelvis: { p: [0, 0.2, 0], r: [0, 0, -90] }, spine: [0, 0, 0], head: 0,
+                L: { ang: [45, 0, 0, 90, 0] }, R: { ang: [45, 30, 33, 90, 0] }, LA: { ang: [168, 0, 0, 20] }, RA: { ang: [60, 0, 0, 60] } }
+      },
+      steps: [step("up", 1, "On ouvre", "On ouvre", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 2, "On referme", "On referme", "down")]
+    },
+
+    "Abduction hanche debout": {
+      // Debout, main sur le mur ; la jambe tendue s'écarte à 30-40° sans incliner le tronc
+      sides: "blocks", camera: { yaw: 0.12, pitch: 0.12, dist: 4.1, ty: 0.85 }, props: ["wallSide"], start: "down", thumb: "up",
+      poses: {
+        down: { pelvis: { p: [0, "auto", 0], r: [0, 0, 0] }, spine: [0, 0, 0], head: 0,
+                R: { foot: { at: [-0.1, 0, 0.12], yaw: 0 } }, L: { ang: [0, 3, 0, 0, 0] },
+                RA: { hand: { at: [-0.52, 1.1, 0.05], pole: [-0.3, -1, -0.4] } }, LA: { ang: [4, 7, 0, 10] } },
+        up:   { pelvis: { p: [0, "auto", 0], r: [0, 0, 0] }, spine: [0, 0, 0], head: 0,
+                R: { foot: { at: [-0.1, 0, 0.12], yaw: 0 } }, L: { ang: [0, 35, 0, 0, 0] },
+                RA: { hand: { at: [-0.52, 1.1, 0.05], pole: [-0.3, -1, -0.4] } }, LA: { ang: [4, 7, 0, 10] } }
+      },
+      steps: [step("up", 1.5, "On monte", "On monte", "up"), step("down", 3, "Descente lente", "On redescend", "down")]
+    },
+
+    "Pont fessier unilatéral": {
+      // Pont de hanche sur une jambe, l'autre tendue à l'horizontale, bassin horizontal
+      sides: "blocks", camera: { yaw: 1.2, pitch: 0.38, dist: 3.4, ty: 0.25, tz: 0 }, start: "down", thumb: "up",
+      poses: {
+        down: merge(BRIDGE_DOWN, { L: { ang: [45, 0, 0, 0, 0] } }),
+        up:   merge(BRIDGE_UP, { L: { ang: [-20, 0, 0, 0, 0] } })
+      },
+      steps: [step("up", 1.5, "On monte", "On monte", "up"), step("up", 2, "On tient", "On tient", "hold"), step("down", 3, "Descente lente", "On descend", "down")]
+    },
+
+    /* ── J5 — Global fonctionnel ── */
+    "Squat + élévation bras": {
+      // Descente en squat, remontée avec les deux bras jusqu'à la verticale
+      timed: { seconds: 40 }, camera: { yaw: 0.65 }, start: "rest", thumb: "up",
+      poses: {
+        rest: STAND(0.13, 12),
+        down: merge(STAND(0.13, 12), { pelvis: { p: [0, 0.657, -0.222], r: [13, 0, 0] }, spine: [12, 0, 0], head: -14,
+                                        LA: { ang: [30, 8, 0, 20] }, RA: { ang: [30, 8, 0, 20] } }),
+        up: merge(STAND(0.13, 12), { LA: { ang: [176, 8, 0, 0] }, RA: { ang: [176, 8, 0, 0] } })
+      },
+      steps: [step("down", 2, "On descend", "On descend", "down"), step("up", 2, "On monte, bras en haut", "On monte", "up")]
+    },
+
+    "Inchworm et pompes": {
+      // Mains au sol, on avance jusqu'en planche, 2 pompes, on revient en marchant, redressement lent
+      timed: { seconds: 40 }, camera: { yaw: 1.4, pitch: 0.2, dist: 4.8, ty: 0.55, tz: 0.7 }, start: "stand", thumb: "plank",
+      poses: {
+        stand: merge(STAND(0.12, 0), { LA: { hand: { at: [0.23, 0.9, 0.03], pole: [0.3, 0, -1] } }, RA: { hand: { at: [-0.23, 0.9, 0.03], pole: [-0.3, 0, -1] } } }),
+        fold:  merge(STAND(0.12, 0), { pelvis: { p: [0, 0.87, -0.1], r: [95, 0, 0] }, spine: [55, 0, 0], head: 20,
+                 LA: { hand: { at: [0.22, 0.047, 0.38], pole: [0.3, 0.5, -1] } }, RA: { hand: { at: [-0.22, 0.047, 0.38], pole: [-0.3, 0.5, -1] } } }),
+        plank: merge(PLANK_FEET, { pelvis: { p: [0, 0.426, 0.976], r: [70.8, 0, 0] }, spine: [0, 0, 0], head: 0,
+                 LA: { hand: { at: [0.24, 0.047, 1.44], pole: [0.6, 0.3, -0.7] } }, RA: { hand: { at: [-0.24, 0.047, 1.44], pole: [-0.6, 0.3, -0.7] } } }),
+        push:  merge(PLANK_FEET, { pelvis: { p: [0, 0.243, 1.018], r: [83.3, 0, 0] }, spine: [0, 0, 0], head: 0,
+                 LA: { hand: { at: [0.24, 0.047, 1.44], pole: [0.6, 0.3, -0.7] } }, RA: { hand: { at: [-0.24, 0.047, 1.44], pole: [-0.6, 0.3, -0.7] } } })
+      },
+      steps: [step("fold", 2, "Mains au sol", "Mains au sol", "down"), step("plank", 3, "On avance les mains", "On avance les mains", "down"),
+              step("push", 2, "Pompe", "Une", "down"), step("plank", 1, "On pousse", null, "up"),
+              step("push", 2, "Pompe", "Deux", "down"), step("plank", 1, "On pousse", null, "up"),
+              step("fold", 3, "On revient", "On revient", "up"), step("stand", 2, "On se redresse", "On se redresse lentement", "up")]
+    },
+
+    "Fente latérale avec toucher sol": {
+      // Grand pas latéral, genou porteur fléchi, la main opposée vient toucher le sol
+      timed: { seconds: 40 }, sides: "alternate", sideWord: "jambe", camera: { yaw: 0.2, pitch: 0.15, dist: 4.4, ty: 0.7 }, start: "up", thumb: "down",
+      poses: {
+        up:   merge(STAND(0.1, 0), { RA: { hand: { at: [-0.23, 0.9, 0.03], pole: [-0.3, 0, -1] } }, LA: { ang: [4, 7, 0, 10] } }),
+        down: merge(STAND(0.1, 0), { pelvis: { p: [0.42, 0.6, -0.05], r: [30, 0, 0] }, spine: [35, 0, 12], head: -10,
+                L: { foot: { at: [0.85, 0, 0.14], yaw: 15 } }, R: { foot: { at: [-0.1, 0, 0.12], yaw: 0 } },
+                RA: { hand: { at: [0.55, 0.06, 0.42], pole: [-0.3, 0.4, -1] } }, LA: { ang: [30, 25, 0, 20] } })
+      },
+      steps: [step("down", 2, "On descend", "On descend", "down"), step("up", 1.5, "On revient", "On revient", "up")]
+    },
+
+    "Burpee modifié sans saut": {
+      // Mains au sol, on recule en planche, 2 s de gainage, on ramène les pieds, remontée lente
+      timed: { seconds: 40 }, camera: { yaw: 1.35, pitch: 0.2, dist: 4.6, ty: 0.55, tz: -0.15 }, start: "stand", thumb: "plank",
+      poses: {
+        stand: merge(STAND(0.13, 8), { LA: { hand: { at: [0.23, 0.9, 0.03], pole: [0.3, 0, -1] } }, RA: { hand: { at: [-0.23, 0.9, 0.03], pole: [-0.3, 0, -1] } } }),
+        squat: merge(STAND(0.13, 8), { pelvis: { p: [0, 0.45, -0.15], r: [35, 0, 0] }, spine: [30, 0, 0], head: -20,
+                 LA: { hand: { at: [0.22, 0.047, 0.42], pole: [0.3, 0.3, -1] } }, RA: { hand: { at: [-0.22, 0.047, 0.42], pole: [-0.3, 0.3, -1] } } }),
+        plank: { pelvis: { p: [0, 0.426, -0.043], r: [70.8, 0, 0] }, spine: [0, 0, 0], head: 0,
+                 L: { foot: { at: [0.12, 0, -0.9], yaw: 0, lift: 70 } }, R: { foot: { at: [-0.12, 0, -0.9], yaw: 0, lift: 70 } },
+                 LA: { hand: { at: [0.22, 0.047, 0.42], pole: [0.6, 0.3, -0.7] } }, RA: { hand: { at: [-0.22, 0.047, 0.42], pole: [-0.6, 0.3, -0.7] } } }
+      },
+      steps: [step("squat", 2, "Mains au sol", "Mains au sol", "down"), step("plank", 1.5, "Pieds en arrière", "Pieds en arrière", "down"),
+              step("plank", 2, "Gainage", "On tient", "hold"), step("squat", 1.5, "Pieds vers les mains", "Pieds vers les mains", "up"),
+              step("stand", 2, "On se relève", "On se relève lentement", "up")]
+    },
+
+    "Équilibre unipodal": {
+      // Sur un pied, yeux ouverts 20 s puis yeux fermés 20 s, bras légèrement écartés
+      timed: { seconds: 40 }, sides: "blocks", sideWord: "pied", camera: { yaw: 1.0 }, start: "up", thumb: "hold",
+      cues: [{ at: 0, label: "Yeux ouverts", say: "Yeux ouverts" }, { at: 20, label: "Yeux fermés", say: "Ferme les yeux" }],
+      poses: {
+        up:   { pelvis: { p: [0, "auto", 0], r: [0, 0, 0] }, spine: [2, 0, 0], head: 0,
+                R: { foot: { at: [-0.1, 0, 0.12], yaw: 0 } }, L: { ang: [0, 3, 0, 0, 0] }, LA: { ang: [4, 7, 0, 10] }, RA: { ang: [4, 7, 0, 10] } },
+        hold: { pelvis: { p: [0, "auto", 0], r: [0, 0, 0] }, spine: [2, 0, 0], head: 0,
+                R: { foot: { at: [-0.1, 0, 0.12], yaw: 0 } }, L: { ang: [35, 3, 0, 70, 0] }, LA: { ang: [10, 35, 0, 15] }, RA: { ang: [10, 35, 0, 15] } }
+      }
+    }
+  };
+  EX["Rotation externe épaule"] = EX["Rotation externe d'épaule"];
+  EX["Fentes avant alternées"] = EX["Fentes avant unilatérales"];
+  (function () { // talons levés : avant-pied fixe, talons décollés
+    var t = EX["Élévation des talons"].poses;
+    t.up = JSON.parse(JSON.stringify(t.down));
+    t.up.L.foot.lift = 38; t.up.R.foot.lift = 38;
+  })();
+
+  /* ════════════════ 2. RYTHME : répétitions, côtés, durées ════════════════ */
+  function info(name, repsLabel, week) {
+    var def = EX[name] || {}, label = repsLabel || "";
+    var n = parseInt((label.match(/\d+/) || ["12"])[0], 10);
+    var perSide = /par (jambe|côté)/i.test(label);
+    if (def.timed || /seconde/i.test(label)) {
+      var s = def.timed && def.timed.byWeek ? def.timed.byWeek[Math.min(3, Math.max(0, (week || 1) - 1))]
+            : def.timed && def.timed.seconds ? def.timed.seconds : n;
+      var fromDef = !!(def.timed && (def.timed.byWeek || def.timed.seconds));
+      if (fromDef && window.KineLevel) s = KineLevel.adjSec(name, s);   // palier propre au patient
+      return { mode: "timed", seconds: s, fromDef: fromDef, cues: def.cues || null,
+               sides: perSide || def.sides === "blocks" ? "blocks" : def.sides === "alternate" ? "alternate" : null };
+    }
+    var sides = perSide ? (def.sides || "alternate") : null;
+    return { mode: "reps", reps: perSide ? n * 2 : n, perSide: perSide ? n : 0, sides: sides };
+  }
+
+  /* Phases isométriques (consigne du kiné) :
+     · exercice bilatéral : 2 par série, à la moitié (arrondie en dessous) et à la dernière répétition,
+       on tient autant de secondes que le numéro de la répétition (12 rép. : 6 s à la 6e, 12 s à la 12e) ;
+     · exercice d'un côté puis de l'autre : 1 par côté, à la dernière répétition (8 par jambe : 8 s).
+     Pas sur les exercices en durée (chaise, planche, circuit J5). Maintien dans la position la plus difficile. */
+  function isoFor(name, rep, inf) {
+    var def = EX[name];
+    if (!def || def.noIso || def.timed || !inf || inf.mode !== "reps") return 0;
+    if (inf.perSide) {
+      var k = inf.perSide;
+      if (inf.sides === "blocks") return rep === k || rep === 2 * k ? k : 0;
+      return rep === 2 * k - 1 || rep === 2 * k ? k : 0;
+    }
+    var n = inf.reps, h = Math.floor(n / 2);
+    if (rep === n) return n;
+    return h >= 1 && rep === h ? h : 0;
+  }
+  function isoText(name, repsLabel, week) {
+    var inf = info(name, repsLabel, week);
+    if (!EX[name] || EX[name].noIso || inf.mode !== "reps") return "";
+    if (inf.perSide) return "isométrique de " + inf.perSide + " s à la dernière répétition de chaque côté";
+    var n = inf.reps, h = Math.floor(n / 2);
+    return "isométrique de " + h + " s à la " + h + "e répétition et de " + n + " s à la " + n + "e";
+  }
+  function isoTotal(name, repsLabel, week) {
+    var inf = info(name, repsLabel, week);
+    if (!EX[name] || EX[name].noIso || inf.mode !== "reps") return 0;
+    return inf.perSide ? 2 * inf.perSide : inf.reps + Math.floor(inf.reps / 2);
+  }
+
+  function plan(name, rep, inf, week) {
+    var def = EX[name];
+    var base = def && def.steps ? (week >= 4 && def.stepsS4 ? def.stepsS4 : def.steps)
+      : [step(0, 2, "On descend", "On descend", "down"), step(0, 1, "On monte", "On monte", "up")];
+    var side = "L", announce = null;
+    if (inf && inf.sides === "alternate") side = rep % 2 === 1 ? "L" : "R";
+    var first = def && def.firstSide === "R" ? "R" : "L", other = first === "R" ? "L" : "R";
+    var word = def && def.sideWord ? def.sideWord + " " : "";
+    // « pied droit », « côté droit », mais « jambe droite »
+    var DROIT = /^(pied|côté|bras) $/.test(word) ? "droit" : "droite", DROIT_C = !word ? "droit" : DROIT;
+    if (inf && inf.sides === "blocks" && inf.perSide) {
+      side = rep <= inf.perSide ? first : other;
+      if (rep === inf.perSide + 1) announce = "Change de côté. " + (word ? word.charAt(0).toUpperCase() + word.slice(1) : "Côté ") + (side === "L" ? "gauche" : DROIT_C);
+    }
+    var shown = def && def.labelSwap ? (side === "L" ? "R" : "L") : side; // côté qui travaille
+    if (announce && def && def.labelSwap) announce = "Change de côté. " + (word ? word.charAt(0).toUpperCase() + word.slice(1) : "Côté ") + (shown === "L" ? "gauche" : DROIT_C);
+    var sideTxt = inf && inf.sides ? ", " + word + (shown === "L" ? "gauche" : DROIT) : "";
+    var sideSay = inf && inf.sides === "blocks" && rep === 1 ? (word ? word.charAt(0).toUpperCase() + word.slice(1) : "Côté ") + (shown === "L" ? "gauche" : DROIT_C) + ". " : "";
+    var vIdx = def && def.variantBy === "serie" ? ((inf && inf.serie) || 1) - 1 : rep - 1;
+    var variant = def && def.variants ? def.variants[vIdx % def.variants.length] : null;
+    var steps = base.map(function (s, i) {
+      var pose = variant && def.poses && def.poses[s.pose + variant] ? s.pose + variant : s.pose;
+      if (def && def.easyUntil && (week || 1) <= def.easyUntil && def.poses[pose + "K"]) pose = pose + "K";
+      return { pose: pose, dur: s.dur, kind: s.kind, say: i === 0 && sideSay ? sideSay + (s.say || "") : s.say, side: side,
+               label: s.label + (variant ? ", " + variant : "") + sideTxt };
+    });
+    var iso = isoFor(name, rep, inf);
+    // Plafond atteint : tempo lent, pause de 2 s dans la position la plus difficile
+    if (!iso && steps.length && inf && inf.mode === "reps" && window.KineLevel && KineLevel.tempo(name)) {
+      var at0 = def && def.isoAfter != null ? def.isoAfter : 0, r0 = steps[at0], nx0 = steps[at0 + 1];
+      var pause = { pose: r0.pose, dur: 2, kind: "hold", side: side, say: rep === 1 ? "Pause 2 secondes" : null, label: "Pause" };
+      if (nx0 && nx0.kind === "hold" && nx0.pose === r0.pose) nx0.dur = Math.max(nx0.dur, 2);
+      else steps.splice(at0 + 1, 0, pause);
+    }
+    if (iso && steps.length) {
+      var at = def && def.isoAfter != null ? def.isoAfter : 0, ref = steps[at];
+      var hold = { pose: ref.pose, dur: iso, kind: "hold", iso: iso, side: side,
+                   say: "Isométrique, on tient " + iso + " secondes", label: "Tiens" };
+      var nx = steps[at + 1];
+      if (nx && nx.kind === "hold" && nx.pose === ref.pose) steps[at + 1] = hold; // remplace le maintien habituel
+      else steps.splice(at + 1, 0, hold);
+    }
+    return { announce: announce, side: side, iso: iso, steps: steps };
+  }
+
+  /* ════════════════ 3. RENDU 3D ════════════════ */
+  var AVATAR = {
+    name: ["COACH", "YASS"], title: "KinéForce",
+    skin: "#B07A52", hair: "#2E1F16", fade: "#6E4F3C", shirt: "#F6F6F3", print: "#2A6FC4",
+    pants: "#2F3238", shoes: "#FAFAFA", sole: "#B8BEC2", lips: "#B0645A", eyes: "#1B1410"
+  };
+  /* T-shirt : neutre (« Coach Yass ») par défaut ; avec le nom du kiné quand il l'a choisi (ou quand le patient est relié à lui) */
+  var teePaint = null;
+  function teeApply(v) {
+    if (v && v.length && String(v[0] || v[1] || "").trim()) { AVATAR.name = [String(v[0] || "").toUpperCase().slice(0, 14), String(v[1] || "").toUpperCase().slice(0, 14)]; AVATAR.title = "Kinésithérapeute"; }
+    else { AVATAR.name = ["COACH", "YASS"]; AVATAR.title = "KinéForce"; }
+    if (teePaint) teePaint();
+  }
+  try { var tee0 = JSON.parse(localStorage.getItem("kf-tee") || "null"); if (tee0) teeApply(tee0); } catch (e) {}
+  var LEN = { thigh: 0.44, shank: 0.42, upper: 0.28, fore: 0.26, hipX: 0.095, shX: 0.205, shY: 0.49 };
+
+  var loading = null;
+  function loadThree() {
+    if (window.THREE) return Promise.resolve();
+    if (loading) return loading;
+    loading = new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = THREE_URL; s.crossOrigin = "anonymous"; s.async = true;
+      s.onload = resolve; s.onerror = function () { loading = null; reject(); };
+      document.head.appendChild(s);
+    });
+    return loading;
+  }
+  window.addEventListener("load", function () {
+    var go = function () { loadThree().catch(function () {}); };
+    if ("requestIdleCallback" in window) requestIdleCallback(go, { timeout: 4000 }); else setTimeout(go, 1500);
+  });
+
+  var R = null, API = null, lostGL = false, curName = null, lastSigns = null;
+  function rebuild() {
+    lostGL = false;
+    var c = host, n = curName, sg = lastSigns;
+    if (raf) cancelAnimationFrame(raf); raf = 0; host = null;
+    if (R) { try { if (R.canvas.parentNode) R.canvas.parentNode.removeChild(R.canvas); R.renderer.dispose(); } catch (e) {} }
+    R = null; SIGN_TEX = {};
+    if (c && n && c.isConnected) { API.show(c, n); if (sg) API.signs(sg); }
+  }
+  function build() {
+    var T = window.THREE;
+    var canvas = document.createElement("canvas");
+    canvas.setAttribute("aria-label", "Démonstration animée de l'exercice");
+    canvas.style.cssText = "display:block;width:min(320px,82vw);aspect-ratio:1/1;touch-action:pan-y;cursor:grab;";
+    var renderer;
+    try { renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true }); } catch (e) { return null; }
+    // Le téléphone peut couper la 3D (mémoire pleine, appli en arrière-plan) : on reconstruit l'avatar au lieu de laisser une image figée
+    canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); lostGL = true; }, false);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, navigator.deviceMemory && navigator.deviceMemory <= 3 ? 1.5 : 2));   // petits téléphones : image un peu moins fine, beaucoup moins de mémoire
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+    renderer.outputEncoding = T.sRGBEncoding;
+    renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
+
+    var scene = new T.Scene();
+    var camera = new T.PerspectiveCamera(32, 1, 0.1, 50);
+    scene.add(new T.HemisphereLight(0xffffff, 0x9fb3b0, 0.8));
+    var sun = new T.DirectionalLight(0xffffff, 0.8);
+    sun.position.set(1.5, 3.2, 2); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 4; sun.shadow.bias = -0.0004;
+    sun.shadow.camera.left = -1.4; sun.shadow.camera.right = 1.4; sun.shadow.camera.top = 1.4; sun.shadow.camera.bottom = -1.4;
+    scene.add(sun);
+    var fill = new T.DirectionalLight(0xffffff, 0.35); fill.position.set(-2, 1.5, -1); scene.add(fill);
+    // lumière de contour bleutée, derrière : la silhouette se détache du fond sombre
+    var rim = new T.DirectionalLight(0x9fdcff, 0.55); rim.position.set(-0.8, 2.2, -2.6); scene.add(rim);
+    var ground = new T.Mesh(new T.CircleGeometry(1.4, 48), new T.ShadowMaterial({ opacity: 0.28 }));
+    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+    var ring = new T.Mesh(new T.RingGeometry(0.62, 0.64, 64), new T.MeshBasicMaterial({ color: 0x3d8ef0, transparent: true, opacity: 0.25 }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.001; scene.add(ring);
+    // Sol de studio : un disque clair qui s'estompe sur les bords, et une ombre de contact douce sous Yass (il « pèse » sur le sol)
+    function radial(stops, size) {
+      var c = document.createElement("canvas"); c.width = c.height = size || 256; var g = c.getContext("2d"), r = c.width / 2, gr = g.createRadialGradient(r, r, 0, r, r, r);
+      stops.forEach(function (st) { gr.addColorStop(st[0], st[1]); }); g.fillStyle = gr; g.fillRect(0, 0, c.width, c.width);
+      var t = new T.CanvasTexture(c); return t;
+    }
+    var podium = new T.Mesh(new T.CircleGeometry(1.05, 64), new T.MeshBasicMaterial({ map: radial([[0, "rgba(255,255,255,0.55)"], [0.55, "rgba(236,241,255,0.35)"], [1, "rgba(236,241,255,0)"]]), transparent: true, depthWrite: false }));
+    podium.rotation.x = -Math.PI / 2; podium.position.y = -0.002; podium.renderOrder = -2; scene.add(podium);
+    var contact = new T.Mesh(new T.CircleGeometry(0.5, 48), new T.MeshBasicMaterial({ map: radial([[0, "rgba(20,28,48,0.42)"], [0.45, "rgba(20,28,48,0.18)"], [1, "rgba(20,28,48,0)"]]), transparent: true, depthWrite: false }));
+    contact.rotation.x = -Math.PI / 2; contact.position.y = 0.0015; contact.renderOrder = -1; scene.add(contact);
+
+    var lin = function (c) { return new T.Color(c).convertSRGBToLinear(); };
+    var mat = function (c, r) { return new T.MeshStandardMaterial({ color: lin(c), roughness: r || 0.85, side: T.DoubleSide }); };
+    var M = { skin: mat(AVATAR.skin, 0.62), hair: mat(AVATAR.hair, 0.9), fade: mat(AVATAR.fade), pants: mat(AVATAR.pants, 0.92),
+              shirt: mat(AVATAR.shirt, 0.8), shoes: mat(AVATAR.shoes, 0.55), sole: mat(AVATAR.sole, 0.7), lips: mat(AVATAR.lips, 0.6),
+              eyes: mat(AVATAR.eyes, 0.3), mouth: mat("#5E1B1B", 0.9), white: mat("#F4F1EC", 0.4), prop: mat("#8FA3B8", 0.7), wall: mat("#C9D4DF", 0.95),
+              load: new T.MeshStandardMaterial({ color: lin("#7cc4ff"), roughness: 0.2, transparent: true, opacity: 0.75 }),
+              cap: mat("#2b6bd1"), wood: mat("#9a6b43", 0.75), trim: mat(AVATAR.print, 0.8),
+              iron: mat("#2A2E35", 0.5), steel: mat("#B9C2CC", 0.3), pad: mat("#353B45", 0.75) };
+    var XB = new T.MeshBasicMaterial({ color: 0xF2FBFF }), XBONES = [];
+    var XSKIN = new T.MeshBasicMaterial({ color: 0x6FD3FF, transparent: true, opacity: 0.16, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending });
+    function xbone(geo, parent, x, y, z) { var o = new T.Mesh(geo, XB); o.position.set(x || 0, y || 0, z || 0); o.visible = false; parent.add(o); XBONES.push(o); return o; }
+    function mesh(geo, m, parent) { var o = new T.Mesh(geo, m); o.castShadow = true; o.receiveShadow = true; parent.add(o); return o; }
+    function ball(r, m, parent) { return mesh(new T.SphereGeometry(r, 24, 16), m, parent); }
+    function bone(r, len, m, parent) { var o = mesh(new T.CylinderGeometry(r, r, len, 20), m, parent); o.position.y = -len / 2; return o; }
+    // Membre fuselé (plus large en haut, galbe du muscle) au lieu d'un tube droit
+    function limb(r0, r1, len, m, parent, bulgeAt, bulge) {
+      var pts = [], n = 10;
+      for (var i = 0; i <= n; i++) {
+        var t = i / n, r = r0 + (r1 - r0) * t;
+        r *= 1 + (bulge || 0) * Math.exp(-Math.pow((t - (bulgeAt || 0.35)) / 0.22, 2));
+        pts.push(new T.Vector2(r, -t * len));
+      }
+      // os du membre (radio) : caché, visible seulement en mode « rayons X »
+      var rb = Math.min(r0, r1) * 0.36, bn = new T.Mesh(new T.CylinderGeometry(rb, rb * 0.9, len * 0.9, 12), XB);
+      bn.position.y = -len / 2; bn.visible = false; parent.add(bn); XBONES.push(bn);
+      [0.06, 0.94].forEach(function (f) { var e = new T.Mesh(new T.SphereGeometry(rb * 1.7, 14, 10), XB); e.position.y = -len * f; e.visible = false; parent.add(e); XBONES.push(e); });
+      return mesh(new T.LatheGeometry(pts, 24), m, parent);
+    }
+    function group(parent, x, y, z) { var g = new T.Group(); g.position.set(x || 0, y || 0, z || 0); parent.add(g); return g; }
+    // os d'un segment, visibles seulement en mode « rayons X »
+    function xlimb(r0, r1, len, parent) {
+      var rb = Math.min(r0, r1) * 0.36, bn = new T.Mesh(new T.CylinderGeometry(rb, rb * 0.9, len * 0.9, 12), XB);
+      bn.position.y = -len / 2; bn.visible = false; parent.add(bn); XBONES.push(bn);
+      [0.06, 0.94].forEach(function (f) { var e = new T.Mesh(new T.SphereGeometry(rb * 1.7, 14, 10), XB); e.position.y = -len * f; e.visible = false; parent.add(e); XBONES.push(e); });
+    }
+    /* Peau continue d'un bras ou d'une jambe : un seul volume de l'épaule au poignet (de la hanche à la cheville),
+       qui se plie au coude et au genou et se raccorde au buste ou au bassin, au lieu de tubes et de boules emboîtés.
+       top : point haut en position de repos (bras et jambes tendus vers le bas) ; prof(y) : rayon à la hauteur y
+       (y relatif au point haut, négatif vers le bas) ; wts(y) : poids des trois os [parent, segment haut, segment bas]. */
+    var SKINS = [], SEG = 28, RINGS = 64;
+    function skinTube(top, len, prof, wts, bones, material, colorAt) {
+      var n = (SEG + 1) * (RINGS + 1), P = new Float32Array(n * 3), UV = new Float32Array(n * 2), SI = new Float32Array(n * 4), SW = new Float32Array(n * 4), C = colorAt ? new Float32Array(n * 3) : null, idx = [];
+      for (var j = 0; j <= RINGS; j++) {
+        var y = -len * j / RINGS, r = prof(y), w = wts(y), col = colorAt ? colorAt(y) : null;
+        for (var i = 0; i <= SEG; i++) {
+          var k = j * (SEG + 1) + i, ph = i / SEG * Math.PI * 2;
+          P[k * 3] = top.x + r * Math.sin(ph); P[k * 3 + 1] = top.y + y; P[k * 3 + 2] = top.z + r * Math.cos(ph);
+          UV[k * 2] = i / SEG; UV[k * 2 + 1] = 1 - j / RINGS;
+          SI[k * 4] = 0; SI[k * 4 + 1] = 1; SI[k * 4 + 2] = 2; SI[k * 4 + 3] = 0;
+          SW[k * 4] = w[0]; SW[k * 4 + 1] = w[1]; SW[k * 4 + 2] = w[2]; SW[k * 4 + 3] = 0;
+          if (C) { C[k * 3] = col.r; C[k * 3 + 1] = col.g; C[k * 3 + 2] = col.b; }
+          if (j < RINGS && i < SEG) { var a = k, b = k + 1, c2 = k + SEG + 1, d = k + SEG + 2; idx.push(a, c2, b, b, c2, d); }
+        }
+      }
+      var geo = new T.BufferGeometry();
+      geo.setAttribute("position", new T.BufferAttribute(P, 3)); geo.setAttribute("uv", new T.BufferAttribute(UV, 2));
+      geo.setAttribute("skinIndex", new T.BufferAttribute(SI, 4)); geo.setAttribute("skinWeight", new T.BufferAttribute(SW, 4));
+      if (C) geo.setAttribute("color", new T.BufferAttribute(C, 3));
+      geo.setIndex(idx); geo.computeVertexNormals();
+      var N = geo.attributes.normal;   // couture : même normale de part et d'autre
+      for (var jj = 0; jj <= RINGS; jj++) { var k0 = jj * (SEG + 1), k1 = k0 + SEG, nx = N.getX(k0) + N.getX(k1), ny = N.getY(k0) + N.getY(k1), nz = N.getZ(k0) + N.getZ(k1), l = Math.hypot(nx, ny, nz) || 1; N.setXYZ(k0, nx / l, ny / l, nz / l); N.setXYZ(k1, nx / l, ny / l, nz / l); }
+      var sm = new T.SkinnedMesh(geo, material); sm.castShadow = true; sm.receiveShadow = true; sm.frustumCulled = false;
+      SKINS.push({ mesh: sm, bones: bones });
+      return sm;
+    }
+    function sstep(e0, e1, x) { var t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); }
+    function bump(y, c, w) { return Math.exp(-Math.pow((y - c) / w, 2)); }
+
+    // Logo KinéForce : K penché (même dessin que sur le t-shirt du Yass réaliste), tracé en vectoriel
+    var K_PTS = [[0, 1], [0.28, 0], [0.5, 0], [0.4, 0.36], [0.86, 0], [1.12, 0], [0.56, 0.5], [0.92, 1], [0.66, 1], [0.42, 0.62], [0.32, 0.72], [0.24, 1]];
+    function drawK(g, x, y, h, color, sx) {   // x, y : coin haut gauche ; h : hauteur ; sx : étirement horizontal
+      var w = h * (sx || 1); g.fillStyle = color; g.beginPath();
+      K_PTS.forEach(function (pt, i) { var px = x + pt[0] * w, py = y + pt[1] * h; if (i) g.lineTo(px, py); else g.moveTo(px, py); });
+      g.closePath(); g.fill();
+    }
+    // T-shirt imprimé
+    var sc = document.createElement("canvas"); sc.width = 1024; sc.height = 512;
+    var shirtTex = new T.CanvasTexture(sc); shirtTex.encoding = T.sRGBEncoding; shirtTex.anisotropy = 4;
+    function paintShirt() {
+      var g = sc.getContext("2d"), font = "Outfit, system-ui, sans-serif";
+      g.fillStyle = AVATAR.shirt; g.fillRect(0, 0, 1024, 512);
+      g.fillStyle = AVATAR.print; g.textAlign = "center";
+      // devant : logo sur la poitrine, côté cœur (gauche de Yass)
+      drawK(g, 818, 92, 50, AVATAR.print);
+      g.font = "800 13px " + font; g.fillText("KINÉFORCE", 849, 160);
+      // dos : grand logo ; avec le nom du kiné quand il l'a choisi
+      if (AVATAR.title === "Kinésithérapeute") {
+        g.font = "700 34px " + font; g.fillText(AVATAR.name[0], 256, 112);
+        g.font = "700 56px " + font; g.fillText(AVATAR.name[1], 256, 172);
+        g.font = "400 20px " + font; g.fillText(AVATAR.title, 256, 204);
+      } else {
+        drawK(g, 210, 70, 90, AVATAR.print);
+        g.font = "800 24px " + font; g.fillText("KINÉFORCE", 262, 196);
+      }
+      shirtTex.needsUpdate = true;
+    }
+    teePaint = paintShirt; paintShirt(); if (document.fonts) document.fonts.ready.then(paintShirt);
+
+    /* Squelette : bassin, puis colonne, puis tête / épaules, puis coudes ; bassin, puis hanches, puis genoux, puis chevilles */
+    var pelvis = group(scene); pelvis.rotation.order = "YXZ";
+    // Bassin : un seul volume lisse, un peu plus étroit que le bas du t-shirt pour que celui-ci le recouvre entièrement
+    var oldTrunk = [];   // anciennes pièces du tronc (tube du t-shirt, bassin, fessiers) : remplacées par une peau continue, gardées cachées
+    var pm = mesh(new T.CylinderGeometry(0.14, 0.15, 0.15, 32), M.pants, pelvis); pm.scale.z = 0.64; pm.position.y = 0.0; oldTrunk.push(pm);
+    var seat = mesh(new T.SphereGeometry(1, 32, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), M.pants, pelvis);   // dessous arrondi, entre les cuisses
+    seat.scale.set(0.15, 0.06, 0.099); seat.position.y = -0.075; oldTrunk.push(seat);
+    var spine = group(pelvis); spine.rotation.order = "YXZ";
+    var shirtGeo = new T.CylinderGeometry(0.2, 0.184, 0.55, 40, 18, false, Math.PI / 2);
+    // Buste galbé (au lieu d'un tube droit) : taille un peu plus fine, poitrine et dos qui s'élargissent vers les épaules,
+    // poitrine légèrement bombée devant, dos plus plat ; mêmes coordonnées de texture, donc l'impression du t-shirt ne bouge pas
+    (function () {
+      var pa = shirtGeo.attributes.position;
+      var W = [[-0.275, 0.198], [-0.2, 0.19], [-0.1, 0.182], [0.0, 0.188], [0.1, 0.2], [0.18, 0.21], [0.275, 0.212]];
+      var F = [[-0.275, 0.136], [-0.1, 0.126], [0.05, 0.136], [0.14, 0.152], [0.21, 0.148], [0.275, 0.134]];
+      var B = [[-0.275, 0.14], [-0.1, 0.128], [0.05, 0.126], [0.16, 0.134], [0.275, 0.13]];
+      var at = function (tab, y) { for (var j = 1; j < tab.length; j++) if (y <= tab[j][0]) { var a = tab[j - 1], b = tab[j], u = (y - a[0]) / (b[0] - a[0]); u = u * u * (3 - 2 * u); return a[1] + (b[1] - a[1]) * u; } return tab[tab.length - 1][1]; };
+      for (var i = 0; i < pa.count; i++) {
+        var x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), r = Math.hypot(x, z) || 1, cx = x / r, cz = z / r;
+        var dep = cz >= 0 ? at(F, y) : at(B, y);
+        pa.setXYZ(i, cx * at(W, y), y, cz * dep);
+      }
+      shirtGeo.computeVertexNormals();
+    })();
+    var shirt = mesh(shirtGeo, new T.MeshStandardMaterial({ map: shirtTex, roughness: 0.85, side: T.DoubleSide }), spine);
+    shirt.userData.base = shirt.geometry.attributes.position.array.slice();
+    shirt.scale.z = 1; shirt.position.y = 0.245; oldTrunk.push(shirt);
+    var chestTop = mesh(new T.SphereGeometry(0.2, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), M.shirt, spine);
+    chestTop.scale.set(1.06, 0.24, 0.66); chestTop.position.y = 0.52; oldTrunk.push(chestTop);
+    var neckM = mesh(new T.CylinderGeometry(0.056, 0.066, 0.12, 24), M.skin, spine); neckM.position.set(0, 0.585, 0.004); neckM.rotation.x = 0.06;
+    // dessous du t-shirt : fond sombre, on ne voit plus l'intérieur blanc du tube (pont, gainage, vue d'en bas)
+
+    var hem = mesh(new T.TorusGeometry(0.185, 0.012, 8, 40), M.shirt, spine); // ourlet : le bas du t-shirt est net
+    hem.rotation.x = Math.PI / 2; hem.scale.set(1, 0.72, 1); hem.position.y = -0.03; hem.name = "hem"; oldTrunk.push(hem);
+    var collar = mesh(new T.TorusGeometry(0.058, 0.011, 10, 36), mat("#E4E7EC", 0.9), spine); // col côtelé
+    collar.rotation.x = Math.PI / 2; collar.scale.set(1.1, 0.86, 1); collar.position.y = 0.566;
+
+    var head = group(spine, 0, 0.72, 0);
+    ball(0.12, M.skin, head).scale.set(0.92, 1.08, 1);
+    // Visage vivant : yeux qui clignent, sourcils qui bougent, bouche qui suit la voix et qui sourit (animés dans frame())
+    var FACE = { eyes: [], brows: [], open: 0, smile: 0.35, brow: 0, frown: 0, goal: { smile: 0.35, brow: 0, frown: 0 }, until: 0, blinkAt: 0, blink: 0 };
+    [-1, 1].forEach(function (side) {
+      var ear = ball(0.03, M.skin, head); ear.position.set(side * 0.112, 0, -0.005); ear.scale.set(0.45, 1, 0.8);
+      var eye = ball(0.013, M.eyes, head); eye.position.set(side * 0.04, 0.018, 0.108); FACE.eyes.push(eye);
+      var brow = mesh(new T.BoxGeometry(0.042, 0.009, 0.012), M.hair, head);
+      brow.position.set(side * 0.041, 0.047, 0.11); brow.rotation.z = side * -0.12; brow.userData.side = side; FACE.brows.push(brow);
+      mesh(new T.BoxGeometry(0.01, 0.06, 0.03), M.hair, head).position.set(side * 0.104, -0.002, 0.03);
+    });
+    var nose = ball(0.019, M.skin, head); nose.position.set(0, -0.008, 0.12); nose.scale.set(0.8, 1, 1.1);
+    var hairTop = mesh(new T.SphereGeometry(0.1245, 40, 16, 0, Math.PI * 2, 0, Math.PI * 0.4), M.hair, head);
+    hairTop.scale.set(0.95, 1.1, 1.03); hairTop.rotation.x = -0.32; hairTop.position.y = 0.006;
+    var fadeCap = mesh(new T.SphereGeometry(0.1215, 40, 16, Math.PI / 2 + 0.95, Math.PI * 2 - 1.9, 0, Math.PI * 0.52), M.fade, head);
+    fadeCap.scale.set(0.95, 1.095, 1.02); fadeCap.rotation.x = -0.45;
+    var q1 = ball(0.07, M.hair, head); q1.scale.set(1.45, 0.42, 1.15); q1.position.set(0.018, 0.118, 0.035); q1.rotation.set(0.15, 0, -0.28);
+    var q2 = ball(0.045, M.hair, head); q2.scale.set(1.3, 0.45, 1); q2.position.set(-0.045, 0.108, 0.07); q2.rotation.z = -0.35;
+    mesh(new T.SphereGeometry(0.1235, 40, 16, Math.PI / 2 - 1.45, 2.9, Math.PI * 0.56, Math.PI * 0.36), M.hair, head).scale.set(0.93, 1.09, 1.02);
+    mesh(new T.BoxGeometry(0.05, 0.012, 0.012), M.hair, head).position.set(0, -0.036, 0.121);
+    // bouche : intérieur sombre qui s'ouvre, lèvre du bas qui descend, coins qui remontent quand Yass sourit
+    var mouth = group(head, 0, -0.054, 0.121);
+    var inner = ball(0.012, M.mouth, mouth); inner.scale.set(1.25, 0.05, 0.4); inner.position.set(0, -0.003, 0.0015);
+    var teeth = mesh(new T.BoxGeometry(0.015, 0.0035, 0.004), M.white, mouth); teeth.position.set(0, -0.0012, 0.004); teeth.visible = false;
+    var lipU = mesh(new T.BoxGeometry(0.021, 0.0062, 0.011), M.lips, mouth); lipU.position.z = 0.003;
+    var lipD = mesh(new T.BoxGeometry(0.019, 0.0058, 0.011), M.lips, mouth); lipD.position.set(0, -0.002, 0.003);
+    var corners = [-1, 1].map(function (side) { var c = mesh(new T.BoxGeometry(0.009, 0.0055, 0.011), M.lips, mouth); c.position.set(side * 0.0135, 0, 0.0025); c.userData.side = side; return c; });
+    FACE.teeth = teeth;
+    FACE.inner = inner; FACE.lipU = lipU; FACE.lipD = lipD; FACE.corners = corners;
+
+    var armSkins = [], legSkins = [], trunkRef = null;
+    function makeArm(side) {
+      var sh = group(spine, side * LEN.shX, LEN.shY, 0); sh.rotation.order = "XZY";
+      var el = group(sh, 0, -LEN.upper, 0);
+      xlimb(0.058, 0.043, LEN.upper, sh); xlimb(0.048, 0.032, LEN.fore, el);
+      ball(0.04, M.skin, el);   // remplit le pli du coude quand le bras se plie
+      armSkins.push({ side: side, sh: sh, el: el });
+      // main : paume aplatie et pouce, à la place d'une boule
+      var hand = group(el, 0, -LEN.fore, 0); hand.scale.setScalar(1.12);
+      var palm = ball(0.043, M.skin, hand); palm.scale.set(0.82, 0.82, 0.5); palm.position.y = -0.022;
+      [-0.0165, -0.0055, 0.0055, 0.0165].forEach(function (fx, i) {
+        var L0 = [0.03, 0.036, 0.034, 0.027][side > 0 ? i : 3 - i];
+        var f = group(hand, fx, -0.052, 0.002); f.rotation.x = 0.28 + i * 0.03;
+        mesh(new T.CylinderGeometry(0.0072, 0.0068, L0, 10), M.skin, f).position.y = -L0 / 2;
+        ball(0.0069, M.skin, f).position.y = -L0;
+      });
+      var thumb = ball(0.016, M.skin, hand); thumb.scale.set(0.9, 1.7, 0.9); thumb.position.set(side * -0.028, -0.014, 0.012); thumb.rotation.z = side * 0.5;
+      var load = new T.Group(); load.position.y = -LEN.fore; el.add(load); load.visible = false;
+      // charge tenue : bouteille d'eau (par défaut), haltère ou kettlebell, selon l'exercice (loadKind)
+      var kinds = { bottle: group(load), dumbbell: group(load), kettlebell: group(load) };
+      var bottle = mesh(new T.CylinderGeometry(0.036, 0.036, 0.19, 20), M.load, kinds.bottle); bottle.rotation.z = Math.PI / 2;
+      var cap = mesh(new T.CylinderGeometry(0.016, 0.016, 0.03, 12), M.cap, kinds.bottle); cap.rotation.z = Math.PI / 2; cap.position.x = 0.11;
+      var grip = mesh(new T.CylinderGeometry(0.015, 0.015, 0.15, 14), M.steel, kinds.dumbbell); grip.rotation.z = Math.PI / 2;
+      [-1, 1].forEach(function (k) {
+        var plate = mesh(new T.CylinderGeometry(0.052, 0.052, 0.05, 24), M.iron, kinds.dumbbell); plate.rotation.z = Math.PI / 2; plate.position.x = k * 0.1;
+        var rim = mesh(new T.CylinderGeometry(0.045, 0.045, 0.012, 24), M.steel, kinds.dumbbell); rim.rotation.z = Math.PI / 2; rim.position.x = k * 0.131;
+      });
+      var kbH = mesh(new T.TorusGeometry(0.045, 0.011, 10, 28, Math.PI), M.iron, kinds.kettlebell); kbH.rotation.z = Math.PI; kbH.position.y = 0.0;
+      var kbB = ball(0.082, M.iron, kinds.kettlebell); kbB.position.y = -0.105; kbB.scale.set(1, 0.95, 1);
+      var kbF = mesh(new T.CylinderGeometry(0.05, 0.05, 0.012, 20), M.iron, kinds.kettlebell); kbF.position.y = -0.18;
+      kinds.ball = group(load); mesh(new T.SphereGeometry(0.034, 18, 12), new T.MeshStandardMaterial({ color: 0xD8E64A, roughness: 0.7 }), kinds.ball).position.set(0, -0.03, 0.03);   // balle de tennis tenue dans la main
+      load.userData.kinds = kinds;
+      // pancarte (vrai/faux) : un manche tenu dans la main, le panneau au-dessus ; cachée par défaut
+      var sign = new T.Group(); sign.position.y = -0.03; hand.add(sign); sign.visible = false;
+      var stick = mesh(new T.CylinderGeometry(0.0085, 0.0085, 0.14, 10), new T.MeshStandardMaterial({ color: 0xB78650, roughness: 0.8 }), sign); stick.position.y = 0.03;
+      var board = new T.Mesh(new T.PlaneGeometry(0.30, 0.2), new T.MeshBasicMaterial({ transparent: true, side: T.DoubleSide, toneMapped: false })); board.position.y = 0.4; sign.add(board);
+      return { side: side, sh: sh, el: el, hand: hand, load: load, sign: sign, board: board };
+    }
+    // Jogging : bande claire sur le côté extérieur de chaque jambe
+    function pantsTex(u, logo) {
+      // u : côté extérieur de la jambe ; le petit K blanc est sur l'avant de la cuisse gauche, près de la hanche
+      var c = document.createElement("canvas"); c.width = 512; c.height = 512; var g = c.getContext("2d");
+      g.fillStyle = AVATAR.pants; g.fillRect(0, 0, 512, 512);
+      if (logo) drawK(g, Math.round((u - 0.11) * 512), 82, 30, "#F2F4F7", 1.75);   // la texture est plus étirée en hauteur : K élargi pour rester droit
+      var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.wrapS = T.RepeatWrapping; t.anisotropy = 4; return t;
+    }
+    var pantsSide = { "1": new T.MeshStandardMaterial({ map: pantsTex(0.25, true), roughness: 0.92, side: T.DoubleSide }),
+                      "-1": new T.MeshStandardMaterial({ map: pantsTex(0.75, false), roughness: 0.92, side: T.DoubleSide }) };
+    var waist = mesh(new T.TorusGeometry(0.15, 0.016, 8, 40), mat("#2C2F35", 0.9), pelvis); // ceinture élastique
+    waist.rotation.x = Math.PI / 2; waist.scale.set(0.95, 0.66, 1); waist.position.y = 0.04; waist.visible = false;   // caché sous le t-shirt
+    function makeLeg(side) {
+      var hip = group(pelvis, side * LEN.hipX, 0, 0); hip.rotation.order = "XZY";
+      var knee = group(hip, 0, -LEN.thigh, 0);
+      xlimb(0.088, 0.062, LEN.thigh, hip); xlimb(0.063, 0.047, LEN.shank, knee);
+      ball(0.056, M.pants, knee);   // remplit le pli du genou
+      var ankle = group(knee, 0, -LEN.shank, 0);
+      legSkins.push({ side: side, hip: hip, knee: knee });
+      ball(0.05, M.pants, ankle);
+      var cuff = mesh(new T.CylinderGeometry(0.049, 0.05, 0.035, 24), mat("#2A2C31", 0.95), knee); cuff.position.y = -LEN.shank + 0.03;   // revers côtelé du jogging
+      // basket : semelle arrondie, dessus bombé, bande bleue au talon
+      var sole = mesh(new T.CylinderGeometry(1, 1, 1, 32), M.sole, ankle); sole.scale.set(0.056, 0.026, 0.142); sole.position.set(0, -0.077, 0.055);
+      var upper = mesh(new T.SphereGeometry(1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), M.shoes, ankle); upper.scale.set(0.053, 0.072, 0.13); upper.position.set(0, -0.064, 0.05);
+      var heel = ball(1, M.trim, ankle); heel.scale.set(0.034, 0.028, 0.02); heel.position.set(0, -0.05, -0.068);
+      [-1, 1].forEach(function (sd) { // bande bleue sur chaque flanc de la chaussure
+        var st = ball(1, M.trim, ankle); st.scale.set(0.005, 0.016, 0.062); st.position.set(sd * 0.05, -0.062, 0.06); st.rotation.x = -0.28;
+      });
+      var tongue = ball(1, M.shoes, ankle); tongue.scale.set(0.03, 0.02, 0.05); tongue.position.set(0, -0.012, 0.075); tongue.rotation.x = 0.5;
+      return { side: side, hip: hip, knee: knee, ankle: ankle };
+    }
+    var legs = { L: makeLeg(1), R: makeLeg(-1) };
+    var arms = { L: makeArm(1), R: makeArm(-1) };
+    (function () {
+      scene.updateMatrixWorld(true);
+      var wp = function (g) { var v = new T.Vector3(); g.getWorldPosition(v); return v; };
+      var cSkin = new T.Color(AVATAR.skin).convertSRGBToLinear(), cShirt = new T.Color(AVATAR.shirt).convertSRGBToLinear(), cTrim = new T.Color("#E4E7EC").convertSRGBToLinear();
+      var armMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.66, side: T.DoubleSide, skinning: true });
+      var UA = LEN.upper, FA = LEN.fore, TOPA = 0.035;
+      // bras : épaule arrondie (dans la manche), manche, bord bleu, biceps, coude, avant-bras, poignet
+      var armProf = function (y) {
+        var yr = y + TOPA;   // hauteur par rapport à l'articulation de l'épaule
+        if (yr > -0.02) return 0.066 * Math.sqrt(Math.max(0.0, 1 - Math.pow((yr + 0.02) / 0.056, 2))) + 0.003;
+        if (yr > -0.112) return 0.069 - 0.004 * (yr + 0.02) / -0.092;
+        if (yr > -0.124) return 0.065 - 0.009 * sstep(-0.112, -0.124, yr);
+        if (yr > -UA) return 0.047 + 0.011 * bump(yr, -0.17, 0.07) + 0.004 * sstep(-UA + 0.06, -0.13, yr);
+        return 0.031 + 0.013 * sstep(-UA - FA, -UA - 0.03, yr) + 0.007 * bump(yr, -UA - 0.06, 0.05);
+      };
+      var armW = function (y) {
+        var yr = y + TOPA, wEl = sstep(-UA + 0.045, -UA - 0.045, yr), wPar = 1 - sstep(0.03, -0.075, yr);
+        wPar = Math.min(wPar, 1 - wEl); return [wPar, Math.max(0, 1 - wPar - wEl), wEl];
+      };
+      var armCol = function (y) { var yr = y + TOPA; return yr > -0.104 ? cShirt : yr > -0.119 ? cTrim : cSkin; };
+      armSkins.forEach(function (a) {
+        var t = wp(a.sh); t.y += TOPA;
+        var m = skinTube(t, TOPA + UA + FA - 0.005, armProf, armW, [spine, a.sh, a.el], armMat, armCol); scene.add(m);
+      });
+      // jambes : haut de cuisse (sous le t-shirt), cuisse, genou, mollet, cheville
+      var TH = LEN.thigh, SH2 = LEN.shank, TOPL = 0.035;
+      var legProf = function (y) {
+        var yr = y + TOPL;
+        if (yr > -0.04) return 0.088 * Math.sqrt(Math.max(0, 1 - Math.pow((yr + 0.04) / 0.078, 2))) * 0.85 + 0.088 * 0.15;   // haut de cuisse arrondi, qui reste dans le bassin
+        if (yr > -TH) return 0.064 + 0.026 * sstep(-TH + 0.02, 0.0, yr) + 0.006 * bump(yr, -0.16, 0.08);
+        return 0.048 + 0.016 * sstep(-TH - SH2 + 0.04, -TH - 0.02, yr) + 0.009 * bump(yr, -TH - 0.13, 0.07);
+      };
+      var legW = function (y) {
+        var yr = y + TOPL, wKn = sstep(-TH + 0.05, -TH - 0.05, yr), wPar = 1 - sstep(0.0, -0.1, yr);
+        wPar = Math.min(wPar, 1 - wKn); return [wPar, Math.max(0, 1 - wPar - wKn), wKn];
+      };
+      legSkins.forEach(function (l) {
+        var t = wp(l.hip); t.y += TOPL;
+        var lm = new T.MeshStandardMaterial({ map: pantsSide[l.side].map, roughness: 0.92, side: T.DoubleSide, skinning: true });
+        var m = skinTube(t, TOPL + TH + SH2 - 0.02, legProf, legW, [pelvis, l.hip, l.knee], lm); scene.add(m);
+      });
+      // Tronc d'un seul tenant : bassin et fessiers (jogging), taille, poitrine, épaules et départ du cou (t-shirt).
+      // Une seule peau qui se plie entre le bassin et le dos ; les cuisses en sortent directement (plus de boule sous le t-shirt).
+      var tab = function (tb, y) { if (y <= tb[0][0]) return tb[0][1]; for (var j = 1; j < tb.length; j++) if (y <= tb[j][0]) { var a = tb[j - 1], b = tb[j], u = (y - a[0]) / (b[0] - a[0]); u = u * u * (3 - 2 * u); return a[1] + (b[1] - a[1]) * u; } return tb[tb.length - 1][1]; };
+      var TW = [[-0.085, 0.168], [-0.03, 0.186], [0.05, 0.183], [0.15, 0.19], [0.3, 0.204], [0.42, 0.212], [0.47, 0.212], [0.51, 0.19], [0.545, 0.12], [0.57, 0.075], [0.59, 0.062]];
+      var TF = [[-0.085, 0.098], [-0.03, 0.124], [0.05, 0.127], [0.15, 0.13], [0.3, 0.15], [0.42, 0.148], [0.47, 0.13], [0.52, 0.1], [0.56, 0.066], [0.59, 0.056]];
+      var TB = [[-0.085, 0.112], [-0.055, 0.13], [0.0, 0.13], [0.08, 0.12], [0.2, 0.125], [0.35, 0.135], [0.45, 0.128], [0.5, 0.11], [0.56, 0.066], [0.59, 0.056]];
+      var Y0 = -0.13, Y1 = 0.59, HEM = -0.062, RT = 96, n = (SEG + 1) * (RT + 1);
+      var P = new Float32Array(n * 3), UV = new Float32Array(n * 2), SI = new Float32Array(n * 4), SW = new Float32Array(n * 4), idxS = [], idxP = [];
+      for (var j = 0; j <= RT; j++) {
+        var y = Y0 + (Y1 - Y0) * j / RT, cap = y < -0.085 ? Math.sqrt(Math.max(0, 1 - Math.pow((-0.085 - y) / 0.05, 2))) : 1;
+        var lip = 0.005 * bump(y, HEM + 0.008, 0.008), w = tab(TW, y) * cap + lip, f = tab(TF, y) * cap + lip, b = tab(TB, y) * cap + lip;
+        var ws = sstep(0.02, 0.17, y);
+        for (var i = 0; i <= SEG; i++) {
+          var k = j * (SEG + 1) + i, th = Math.PI / 2 + i / SEG * Math.PI * 2, c = Math.cos(th), d = f * (1 + c) / 2 + b * (1 - c) / 2;
+          P[k * 3] = w * Math.sin(th); P[k * 3 + 1] = y; P[k * 3 + 2] = d * c;
+          UV[k * 2] = i / SEG; UV[k * 2 + 1] = Math.max(0, Math.min(1, (y + 0.03) / 0.55));
+          // fessiers et haut des hanches attachés aussi à la cuisse de leur côté (comme le grand fessier, du bassin au fémur) :
+          // quand la hanche se plie, la fesse s'étire et suit la cuisse au lieu de rester en boule
+          var xs = w * Math.sin(th), wh = 0.5 * sstep(HEM + 0.07, -0.12, y) * (0.45 + 0.55 * (1 - c) / 2), sx = Math.max(-1, Math.min(1, xs / 0.1));
+          SI[k * 4] = 0; SI[k * 4 + 1] = 1; SI[k * 4 + 2] = 2; SI[k * 4 + 3] = 3;   // au centre, les deux cuisses à parts égales
+          SW[k * 4] = 1 - ws - wh; SW[k * 4 + 1] = ws; SW[k * 4 + 2] = wh * (0.5 + 0.5 * sx); SW[k * 4 + 3] = wh * (0.5 - 0.5 * sx);
+          if (j < RT && i < SEG) { var dst = y + (Y1 - Y0) / RT / 2 < HEM ? idxP : idxS; dst.push(k, k + SEG + 1, k + 1, k + 1, k + SEG + 1, k + SEG + 2); }
+        }
+      }
+      var tg = new T.BufferGeometry();
+      tg.setAttribute("position", new T.BufferAttribute(P, 3)); tg.setAttribute("uv", new T.BufferAttribute(UV, 2));
+      tg.setAttribute("skinIndex", new T.BufferAttribute(SI, 4)); tg.setAttribute("skinWeight", new T.BufferAttribute(SW, 4));
+      tg.setIndex(idxS.concat(idxP)); tg.addGroup(0, idxS.length, 0); tg.addGroup(idxS.length, idxP.length, 1);
+      tg.computeVertexNormals();
+      var trunk = new T.SkinnedMesh(tg, [new T.MeshStandardMaterial({ map: shirtTex, roughness: 0.85, side: T.DoubleSide, skinning: true }),
+                                         new T.MeshStandardMaterial({ color: lin(AVATAR.pants), roughness: 0.92, side: T.DoubleSide, skinning: true })]);
+      trunk.castShadow = true; trunk.receiveShadow = true; trunk.frustumCulled = false; scene.add(trunk);
+      trunk.userData.base = P.slice();
+      SKINS.push({ mesh: trunk, bones: [pelvis, spine, legs.L.hip, legs.R.hip] });
+      trunkRef = trunk;
+      oldTrunk.forEach(function (o) { o.visible = false; o.castShadow = false; });
+      SKINS.forEach(function (o) { o.mesh.bind(new T.Skeleton(o.bones), o.mesh.matrixWorld); });
+    })();
+    // Squelette du tronc et du crâne (mode « rayons X »)
+    for (var vi = 0; vi < 10; vi++) xbone(new T.BoxGeometry(0.036, 0.034, 0.03), spine, 0, 0.03 + vi * 0.057, -0.05);
+    [0.47, 0.41, 0.35, 0.29, 0.23].forEach(function (ry, ri) { var rib = xbone(new T.TorusGeometry(0.13 - ri * 0.004, 0.009, 6, 32, Math.PI * 1.6), spine, 0, ry, 0); rib.rotation.set(Math.PI / 2, 0, Math.PI * 0.7); rib.scale.set(1, 0.68, 1); });
+    var clav = xbone(new T.CylinderGeometry(0.012, 0.012, 0.32, 8), spine, 0, 0.53, 0.01); clav.rotation.z = Math.PI / 2;
+    var pb = xbone(new T.TorusGeometry(0.105, 0.024, 8, 28), pelvis, 0, -0.02, 0); pb.rotation.x = Math.PI / 2 - 0.3; pb.scale.set(1, 0.62, 1);
+    xbone(new T.SphereGeometry(0.098, 20, 14), head, 0, 0.014, -0.004).scale.set(0.9, 1.05, 1);
+    xbone(new T.BoxGeometry(0.08, 0.03, 0.06), head, 0, -0.07, 0.04);
+    var XBODY = []; pelvis.traverse(function (o) { if (o.isMesh && XBONES.indexOf(o) < 0 && o.visible) XBODY.push(o); });
+    // peaux articulées : leur propre matériau « rayons X » (qui suit les os), distinct de celui des pièces fixes
+    var XSKIN_SK = XSKIN.clone(); XSKIN_SK.skinning = true;
+    SKINS.forEach(function (o) { o.mesh.userData.xskin = XSKIN_SK; XBODY.push(o.mesh); });
+
+    var props = {
+      step: mesh(new T.BoxGeometry(0.7, 0.18, 0.34), M.prop, scene),
+      wall: mesh(new T.BoxGeometry(1.2, 2.1, 0.05), M.wall, scene),
+      wallBack: mesh(new T.BoxGeometry(1.2, 2.1, 0.05), M.wall, scene),
+      chair: new T.Group(),
+      wallSide: mesh(new T.BoxGeometry(0.05, 2.1, 1.2), M.wall, scene),
+      table: new T.Group(),
+      cushion: mesh(new T.BoxGeometry(0.42, 0.08, 0.36), M.prop, scene),
+      roller: new T.Group(),
+      bench: new T.Group(),
+      floorTowel: null   // serviette posée au sol (créée plus bas, avec la texture éponge)
+    };
+    // Banc de musculation : assise rembourrée à 45 cm, dans l'axe du corps (z) par défaut
+    scene.add(props.bench);
+    mesh(new T.BoxGeometry(0.3, 0.07, 1.15), M.pad, props.bench).position.set(0, 0.415, 0);
+    [-0.45, 0.45].forEach(function (z) {
+      mesh(new T.BoxGeometry(0.26, 0.04, 0.05), M.steel, props.bench).position.set(0, 0.36, z);
+      mesh(new T.BoxGeometry(0.05, 0.34, 0.05), M.steel, props.bench).position.set(0, 0.18, z);
+      mesh(new T.BoxGeometry(0.34, 0.03, 0.06), M.steel, props.bench).position.set(0, 0.015, z);
+    });
+    // Rouleau de massage : mousse bleu nuit, rainures plus claires ; couché sur le côté (axe X) par défaut
+    scene.add(props.roller);
+    (function () {
+      var foam = mat("#3A46C8", 0.88), groove = mat("#6E7BF0", 0.8), spin = new T.Group(); spin.rotation.z = Math.PI / 2; props.roller.add(spin);
+      mesh(new T.CylinderGeometry(0.075, 0.075, 0.9, 28, 1), foam, spin);
+      for (var gi = -3; gi <= 3; gi++) { var rg = mesh(new T.TorusGeometry(0.0755, 0.006, 6, 28), groove, spin); rg.rotation.x = Math.PI / 2; rg.position.y = gi * 0.12; }
+      props.roller.userData.spin = spin;
+    })();
+    // Table solide (tirage inversé) : plateau à 74 cm, bord avant en z = 0
+    scene.add(props.table);
+    mesh(new T.BoxGeometry(1.1, 0.04, 0.8), M.wood, props.table).position.set(0, 0.74, -0.38);
+    [[-0.5, -0.04], [0.5, -0.04], [-0.5, -0.74], [0.5, -0.74]].forEach(function (c) {
+      mesh(new T.BoxGeometry(0.05, 0.72, 0.05), M.wood, props.table).position.set(c[0], 0.36, c[1]);
+    });
+    props.cushion.position.set(-0.1, 0.04, 0.05);
+    props.wallSide.position.set(-0.62, 1.05, 0.05);
+    scene.add(props.chair);
+    mesh(new T.BoxGeometry(0.5, 0.05, 0.42), M.wood, props.chair).position.set(0, 0.425, -0.36);
+    [[-0.22, -0.17], [0.22, -0.17], [-0.22, -0.55], [0.22, -0.55]].forEach(function (c) {
+      mesh(new T.BoxGeometry(0.035, 0.42, 0.035), M.wood, props.chair).position.set(c[0], 0.2, c[1]);
+    });
+    mesh(new T.BoxGeometry(0.5, 0.45, 0.035), M.wood, props.chair).position.set(0, 0.67, -0.56);
+    // Téléphone posé pour la caméra (tutoriel d'installation) : sur un tabouret à hauteur de taille, ou au sol calé contre un livre,
+    // avec le champ de vision de la caméra (pyramide transparente) dirigé vers Yass
+    // Presse à cuisses inclinée : assise, dossier incliné et rails (le plateau suit les pieds)
+    props.legPress = new T.Group(); scene.add(props.legPress);
+    mesh(new T.BoxGeometry(0.5, 0.08, 0.42), M.pad, props.legPress).position.set(0, 0.36, -0.22);
+    var lpBack = mesh(new T.BoxGeometry(0.5, 0.8, 0.08), M.pad, props.legPress); lpBack.position.set(0, 0.47, -0.62); lpBack.rotation.x = -1.08;
+    mesh(new T.BoxGeometry(0.62, 0.3, 1.0), M.iron, props.legPress).position.set(0, 0.15, -0.35);
+    [-0.36, 0.36].forEach(function (x) {   // rails à 40° le long desquels glisse le plateau
+      var rl = mesh(new T.BoxGeometry(0.05, 0.05, 1.05), M.steel, props.legPress); rl.position.set(x, 0.7, 0.38); rl.rotation.x = -0.62;
+      mesh(new T.BoxGeometry(0.05, 0.32, 0.05), M.iron, props.legPress).position.set(x, 0.16, 0.0);
+      mesh(new T.CylinderGeometry(0.025, 0.025, 0.3, 10), M.steel, props.legPress).position.set(x * 0.85, 0.42, -0.2);
+    });
+    // Machine à cuisses (leg extension, leg curl) : siège et dossier rembourrés, poignées, colonne de charges sur le côté
+    props.legMachine = new T.Group(); scene.add(props.legMachine);
+    mesh(new T.BoxGeometry(0.5, 0.1, 0.46), M.pad, props.legMachine).position.set(0, 0.42, -0.34);
+    var lmB = mesh(new T.BoxGeometry(0.5, 0.62, 0.1), M.pad, props.legMachine); lmB.position.set(0, 0.82, -0.56); lmB.rotation.x = -0.1;
+    var lmT = new T.Group(); props.legMachine.add(lmT); props.legMachine.userData.thigh = lmT;   // boudin qui bloque les cuisses (leg curl)
+    var lmTr = mesh(new T.CylinderGeometry(0.05, 0.05, 0.5, 16), M.pad, lmT); lmTr.position.set(0, 0.67, -0.06); lmTr.rotation.z = Math.PI / 2;
+    mesh(new T.BoxGeometry(0.04, 0.3, 0.04), M.steel, lmT).position.set(0.3, 0.55, -0.06);
+    mesh(new T.BoxGeometry(0.08, 0.38, 0.08), M.iron, props.legMachine).position.set(0, 0.19, -0.36);
+    mesh(new T.BoxGeometry(0.08, 0.7, 0.08), M.iron, props.legMachine).position.set(0, 0.55, -0.64);
+    mesh(new T.BoxGeometry(0.62, 0.04, 0.7), M.iron, props.legMachine).position.set(0, 0.02, -0.4);
+    mesh(new T.BoxGeometry(0.16, 1.25, 0.3), M.iron, props.legMachine).position.set(-0.52, 0.63, -0.5);
+    [-0.3, 0.3].forEach(function (x) { var hd = mesh(new T.CylinderGeometry(0.018, 0.018, 0.22, 10), M.steel, props.legMachine); hd.position.set(x, 0.47, -0.27); hd.rotation.x = Math.PI / 2; });
+    // Poste de tirage vertical : siège, boudins sur les cuisses, montant et potence avec la poulie haute
+    props.latTower = new T.Group(); scene.add(props.latTower);
+    mesh(new T.BoxGeometry(0.46, 0.1, 0.42), M.pad, props.latTower).position.set(0, 0.42, -0.34);
+    mesh(new T.BoxGeometry(0.08, 0.38, 0.08), M.iron, props.latTower).position.set(0, 0.19, -0.34);
+    mesh(new T.BoxGeometry(0.16, 2.55, 0.16), M.iron, props.latTower).position.set(0, 1.27, -0.78);
+    mesh(new T.BoxGeometry(0.12, 0.1, 0.55), M.iron, props.latTower).position.set(0, 2.5, -0.53);
+    mesh(new T.BoxGeometry(0.7, 0.04, 0.9), M.iron, props.latTower).position.set(0, 0.02, -0.5);
+    var ltw = mesh(new T.CylinderGeometry(0.06, 0.06, 0.04, 16), M.steel, props.latTower); ltw.position.set(0, 2.42, -0.3); ltw.rotation.z = Math.PI / 2;
+    mesh(new T.BoxGeometry(0.05, 0.62, 0.05), M.iron, props.latTower).position.set(0, 0.33, 0.1);
+    var ltk = mesh(new T.CylinderGeometry(0.05, 0.05, 0.5, 16), M.pad, props.latTower); ltk.position.set(0, 0.66, 0.06); ltk.rotation.z = Math.PI / 2;
+    // Colonne de poulie : montant, poulie réglable en hauteur (d.pulley = { x, z, h })
+    props.pulley = new T.Group(); scene.add(props.pulley);
+    mesh(new T.BoxGeometry(0.14, 2.2, 0.14), M.iron, props.pulley).position.set(0, 1.1, 0);
+    mesh(new T.BoxGeometry(0.5, 0.04, 0.5), M.iron, props.pulley).position.set(0, 0.02, 0);
+    props.pulley.userData.wheel = mesh(new T.CylinderGeometry(0.05, 0.05, 0.04, 16), M.steel, props.pulley);
+    // Banc à lombaires à 45° : appui sous les hanches, cale-pieds et boudin sur les talons
+    props.hyperBench = new T.Group(); scene.add(props.hyperBench);
+    var hbPad = mesh(new T.BoxGeometry(0.46, 0.09, 0.34), M.pad, props.hyperBench); hbPad.position.set(0, 0.6, 0.15); hbPad.rotation.x = -Math.PI / 4;
+    var hbFoot = mesh(new T.BoxGeometry(0.42, 0.04, 0.3), M.iron, props.hyperBench); hbFoot.position.set(0, 0.07, -0.5); hbFoot.rotation.x = Math.PI / 4;
+    var hbRoll = mesh(new T.CylinderGeometry(0.045, 0.045, 0.42, 14), M.pad, props.hyperBench); hbRoll.position.set(0, 0.2, -0.47); hbRoll.rotation.z = Math.PI / 2;
+    [-0.27, 0.27].forEach(function (x) {
+      var rl = mesh(new T.BoxGeometry(0.05, 0.05, 1.12), M.steel, props.hyperBench); rl.position.set(x, 0.32, -0.16); rl.rotation.x = -Math.PI / 4;
+      mesh(new T.BoxGeometry(0.05, 0.36, 0.05), M.iron, props.hyperBench).position.set(x, 0.18, 0.2);
+    });
+    mesh(new T.BoxGeometry(0.62, 0.04, 1.0), M.iron, props.hyperBench).position.set(0, 0.02, -0.15);
+    // Vélo d'appartement : selle à 88 cm, guidon devant, volant d'inertie, manivelle et pédales (axe du pédalier en z = 0.12)
+    props.bike = new T.Group(); scene.add(props.bike);
+    (function () {
+      var B = props.bike, blk = mat("#1F2A3D", 0.6), red = mat("#3341E0", 0.5);
+      mesh(new T.BoxGeometry(0.5, 0.04, 0.08), M.iron, B).position.set(0, 0.02, -0.42);
+      mesh(new T.BoxGeometry(0.5, 0.04, 0.08), M.iron, B).position.set(0, 0.02, 0.5);
+      mesh(new T.BoxGeometry(0.07, 0.07, 0.95), blk, B).position.set(0, 0.1, 0.04);
+      var post = mesh(new T.BoxGeometry(0.06, 0.82, 0.06), blk, B); post.position.set(0, 0.44, -0.24); post.rotation.x = -0.25;
+      mesh(new T.BoxGeometry(0.2, 0.05, 0.28), M.pad, B).position.set(0, 0.86, -0.32);
+      var col = mesh(new T.BoxGeometry(0.06, 0.95, 0.06), blk, B); col.position.set(0, 0.55, 0.4); col.rotation.x = 0.22;
+      mesh(new T.BoxGeometry(0.46, 0.035, 0.035), M.steel, B).position.set(0, 1.03, 0.52);
+      var fly = mesh(new T.CylinderGeometry(0.22, 0.22, 0.05, 28), red, B); fly.position.set(0, 0.3, 0.42); fly.rotation.z = Math.PI / 2;
+      var hub = mesh(new T.CylinderGeometry(0.05, 0.05, 0.14, 14), M.steel, B); hub.position.set(0, 0.34, 0.12); hub.rotation.z = Math.PI / 2;
+      [-1, 1].forEach(function (sg) { var cr = mesh(new T.BoxGeometry(0.02, 0.34, 0.03), M.steel, B); cr.position.set(sg * 0.09, 0.34, 0.12); cr.rotation.x = sg > 0 ? 0.6 : 0.6 + Math.PI; });
+    })();
+    // Traîneau : patins, plateau chargé de disques, deux montants pour pousser
+    props.sled = new T.Group(); scene.add(props.sled);
+    [-0.26, 0.26].forEach(function (x) {
+      var sk = mesh(new T.BoxGeometry(0.06, 0.04, 0.8), M.steel, props.sled); sk.position.set(x, 0.02, 0.12);
+      var po = mesh(new T.CylinderGeometry(0.022, 0.022, 1.05, 12), M.steel, props.sled); po.position.set(x, 0.56, -0.2); po.rotation.x = -0.18;
+    });
+    mesh(new T.BoxGeometry(0.62, 0.05, 0.62), M.iron, props.sled).position.set(0, 0.07, 0.15);
+    [0.12, 0.17].forEach(function (y2, k) { var pl = mesh(new T.CylinderGeometry(0.22 - k * 0.04, 0.22 - k * 0.04, 0.04, 26), M.iron, props.sled); pl.position.set(0, y2, 0.15); });
+    mesh(new T.CylinderGeometry(0.025, 0.025, 0.3, 10), M.steel, props.sled).position.set(0, 0.3, 0.15);
+    props.camStand = new T.Group(); scene.add(props.camStand);
+    var csStool = new T.Group(); props.camStand.add(csStool);
+    mesh(new T.BoxGeometry(0.34, 0.04, 0.34), M.wood, csStool).position.set(0, 0.8, 0);
+    [[-0.14, -0.14], [0.14, -0.14], [-0.14, 0.14], [0.14, 0.14]].forEach(function (c) { mesh(new T.BoxGeometry(0.035, 0.8, 0.035), M.wood, csStool).position.set(c[0], 0.4, c[1]); });
+    var csBook = mesh(new T.BoxGeometry(0.16, 0.035, 0.22), new T.MeshStandardMaterial({ color: lin("#3D8EF0"), roughness: 0.7 }), props.camStand);
+    var csPhone = new T.Group(); props.camStand.add(csPhone);
+    mesh(new T.BoxGeometry(0.075, 0.15, 0.009), M.iron, csPhone);
+    mesh(new T.PlaneGeometry(0.066, 0.138), new T.MeshBasicMaterial({ color: lin("#4B5BFF") }), csPhone).position.set(0, 0, 0.0047);
+    var csCam = mesh(new T.SphereGeometry(0.006, 10, 8), new T.MeshBasicMaterial({ color: lin("#111111") }), csPhone); csCam.position.set(0, 0.06, 0.0055);
+    var csCone = mesh(new T.ConeGeometry(1, 1, 4, 1, true), new T.MeshBasicMaterial({ color: lin("#19C3A0"), transparent: true, opacity: 0.06, side: T.DoubleSide, depthWrite: false }), props.camStand);
+    csCone.geometry.translate(0, -0.5, 0); csCone.geometry.rotateX(-Math.PI / 2); csCone.geometry.rotateZ(Math.PI / 4); csCone.rotation.order = "YXZ";   // sommet au téléphone, base vers +z
+    csCone.castShadow = false; csCone.receiveShadow = false;
+    csCone.add(new T.LineSegments(new T.EdgesGeometry(csCone.geometry), new T.LineBasicMaterial({ color: lin("#19C3A0"), transparent: true, opacity: 0.75 })));
+    props.camStand.userData = { stool: csStool, book: csBook, phone: csPhone, cone: csCone };
+    props.wallBack.position.set(0, 1.05, -0.585);
+    props.step.position.set(0, 0.09, 0.42);
+    props.wall.position.set(0, 1.05, 0.585);
+    for (var k in props) if (props[k]) props[k].visible = false;
+
+    var view = { yaw: 0.6, yawGoal: 0.6 }, drag = null;
+    canvas.addEventListener("pointerdown", function (e) { drag = e.clientX; });
+    window.addEventListener("pointermove", function (e) { if (drag === null) return; view.yawGoal -= (e.clientX - drag) * 0.012; drag = e.clientX; });
+    window.addEventListener("pointerup", function () { drag = null; });
+    window.addEventListener("pointercancel", function () { drag = null; });
+
+    var bandMat = new T.MeshStandardMaterial({ color: lin("#f2994a"), roughness: 0.55 }), bands = [], bandKnots = [];
+    var cableMat = new T.MeshStandardMaterial({ color: lin("#9AA3AD"), roughness: 0.35, metalness: 0.5 });
+    for (var bi = 0; bi < 2; bi++) {
+      var bm = mesh(new T.CylinderGeometry(0.014, 0.014, 1, 12), bandMat, scene); bm.visible = false; bands.push(bm);
+      var kn = mesh(new T.SphereGeometry(0.03, 12, 10), M.prop, scene); kn.visible = false; bandKnots.push(kn);
+    }
+    // Serviette : tissu éponge (petites boucles), deux bandes claires près des bouts et une frange
+    var towelTex = function (base, stripe, roll) {
+      var c = document.createElement("canvas"); c.width = 128; c.height = 256; var g = c.getContext("2d");
+      g.fillStyle = base; g.fillRect(0, 0, 128, 256);
+      for (var i = 0; i < 2600; i++) { g.fillStyle = Math.random() < 0.5 ? "rgba(255,255,255,0.10)" : "rgba(0,0,0,0.07)"; g.fillRect(Math.random() * 128, Math.random() * 256, 2, 2); }
+      if (roll) { g.strokeStyle = "rgba(0,0,0,0.16)"; g.lineWidth = 5; for (var k = -256; k < 256; k += 26) { g.beginPath(); g.moveTo(0, k); g.lineTo(128, k + 128); g.stroke(); } }
+      g.fillStyle = stripe; [26, 38, 218, 230].forEach(function (y) { g.fillRect(0, y, 128, 6); });
+      g.fillStyle = "rgba(255,255,255,0.75)"; for (var x = 2; x < 128; x += 6) { g.fillRect(x, 0, 2, 9); g.fillRect(x, 247, 2, 9); }
+      var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t;
+    };
+    // Serviette tenue : bande souple, légèrement creusée en son milieu et aux bords roulés
+    var towelGeo = function () {
+      var gq = new T.BoxGeometry(0.22, 1, 0.014, 8, 30, 1), p = gq.attributes.position;
+      for (var i = 0; i < p.count; i++) { var x = p.getX(i), y = p.getY(i); p.setZ(i, p.getZ(i) + 0.035 * Math.sin(Math.PI * (y + 0.5)) + 0.18 * x * x + 0.004 * Math.sin(y * 40)); }
+      gq.computeVertexNormals(); return gq;
+    };
+    props.floorTowel = (function () {
+      var gq = new T.BoxGeometry(1, 0.012, 1, 12, 1, 18), p = gq.attributes.position;
+      for (var i = 0; i < p.count; i++) { var x = p.getX(i), z = p.getZ(i); if (p.getY(i) > 0) p.setY(i, p.getY(i) + 0.004 * Math.sin(x * 23 + z * 9) + 0.003 * Math.sin(z * 31)); }
+      gq.computeVertexNormals();
+      var tx = towelTex("#7FB2E0", "#FFFFFF"); tx.rotation = Math.PI / 2; tx.center.set(0.5, 0.5);
+      return mesh(gq, new T.MeshStandardMaterial({ map: tx, roughness: 1 }), scene);
+    })(); props.floorTowel.visible = false;
+    // Balle de tennis (sous le pied), serviette roulée (sous les orteils), croix de scotch au sol (sauts en croix)
+    props.tball = mesh(new T.SphereGeometry(0.033, 20, 14), mat("#D8E64A", 0.7), scene); props.tball.visible = false;
+    props.towelRoll = mesh(new T.CylinderGeometry(0.024, 0.024, 0.2, 18), towelMat0(), scene); props.towelRoll.rotation.z = Math.PI / 2; props.towelRoll.visible = false;
+    props.floorCross = new T.Group(); scene.add(props.floorCross); props.floorCross.visible = false;
+    (function () { var tape = mat("#3341E0", 0.8); mesh(new T.BoxGeometry(0.9, 0.006, 0.035), tape, props.floorCross).position.y = 0.003; mesh(new T.BoxGeometry(0.035, 0.006, 0.9), tape, props.floorCross).position.y = 0.003; })();
+    function towelMat0() { return new T.MeshStandardMaterial({ map: towelTex("#7FB2E0", "#FFFFFF"), roughness: 1 }); }
+    var towelMat = new T.MeshStandardMaterial({ map: towelTex("#7FB2E0", "#FFFFFF"), roughness: 1, side: T.DoubleSide });
+    // Accessoires tenus : bâton (manche à balai), serviette, ballon
+    var tools = {
+      stick: mesh(new T.CylinderGeometry(0.014, 0.014, 1, 12), M.wood, scene),
+      towel: mesh(towelGeo(), towelMat, scene),
+      towelRoll: mesh(new T.CylinderGeometry(0.034, 0.034, 1, 16, 1), new T.MeshStandardMaterial({ map: towelTex("#7FB2E0", "#FFFFFF", true), roughness: 1 }), scene),
+      ball: mesh(new T.SphereGeometry(0.11, 24, 18), new T.MeshStandardMaterial({ color: lin("#FF6B4A"), roughness: 0.5 }), scene),
+      book: mesh(new T.BoxGeometry(0.17, 0.035, 0.23), new T.MeshStandardMaterial({ color: lin("#3D8EF0"), roughness: 0.7 }), scene),
+      // Salle de sport : barre (avec disques), barre de tirage, plateau de presse, boudins des machines à cuisses
+      barbell: (function () {
+        var g = new T.Group(); scene.add(g);
+        mesh(new T.CylinderGeometry(0.013, 0.013, 1.9, 14), M.steel, g);
+        [-1, 1].forEach(function (sd) {
+          mesh(new T.CylinderGeometry(0.025, 0.025, 0.1, 14), M.steel, g).position.y = sd * 0.62;
+          var p1 = mesh(new T.CylinderGeometry(0.21, 0.21, 0.045, 28), M.iron, g); p1.position.y = sd * 0.7;
+          var p2 = mesh(new T.CylinderGeometry(0.15, 0.15, 0.035, 24), M.pad, g); p2.position.y = sd * 0.75;
+        });
+        return g;
+      })(),
+      latbar: (function () {
+        var g = new T.Group(); scene.add(g);
+        mesh(new T.CylinderGeometry(0.014, 0.014, 1.1, 12), M.steel, g);
+        [-1, 1].forEach(function (sd) { var h = mesh(new T.CylinderGeometry(0.02, 0.02, 0.14, 12), M.pad, g); h.position.y = sd * 0.48; });
+        return g;
+      })(),
+      legPlate: mesh(new T.BoxGeometry(0.62, 0.03, 0.42), M.iron, scene),
+      lever: mesh(new T.CylinderGeometry(0.02, 0.02, 1, 10), M.steel, scene),
+      landmine: (function () { var g = new T.Group(); scene.add(g); var bar = mesh(new T.CylinderGeometry(0.014, 0.014, 1, 12), M.steel, g); bar.name = "bar";
+        var pl = mesh(new T.CylinderGeometry(0.17, 0.17, 0.04, 26), M.iron, g); pl.name = "plate"; var sv = mesh(new T.CylinderGeometry(0.025, 0.025, 0.2, 12), M.steel, g); sv.name = "sleeve";
+        var an = mesh(new T.BoxGeometry(0.16, 0.06, 0.16), M.iron, g); an.name = "anchor"; return g; })(),
+      pad: (function () { var g = new T.Group(); scene.add(g); var c = mesh(new T.CylinderGeometry(0.055, 0.055, 0.44, 18), M.pad, g); c.rotation.z = Math.PI / 2; mesh(new T.CylinderGeometry(0.012, 0.012, 0.5, 8), M.steel, g).rotation.z = Math.PI / 2; return g; })()
+    };
+    for (var tk in tools) tools[tk].visible = false;
+    // Plots de couleur posés au sol (exercices réactifs) : couleur et place données par l'exercice
+    var cones = [];
+    for (var ci = 0; ci < 4; ci++) {
+      var cg = new T.Group(); scene.add(cg); cg.visible = false;
+      var cm = new T.MeshStandardMaterial({ color: lin("#FF4D5E"), roughness: 0.55 });
+      mesh(new T.ConeGeometry(0.07, 0.26, 24), cm, cg).position.y = 0.14;
+      mesh(new T.BoxGeometry(0.2, 0.014, 0.2), cm, cg).position.y = 0.007;
+      cg.userData.mat = cm; cones.push(cg);
+    }
+    var bandLoops = [];
+    for (var bl = 0; bl < 4; bl++) { var lp = mesh(new T.TorusGeometry(1, 0.26, 10, 28), bandMat, scene); lp.visible = false; bandLoops.push(lp); }
+    return { T: T, canvas: canvas, renderer: renderer, scene: scene, camera: camera, floor: [ground, ring, podium, contact], contact: contact, pelvis: pelvis, spine: spine, shirt: shirt, hem: hem, cones: cones, curveNow: 0, xb: XBONES, xbody: XBODY, xskin: XSKIN,
+             head: head, face: FACE, legs: legs, arms: arms, trunk: trunkRef, props: props, view: view, bands: bands, bandKnots: bandKnots, bandLoops: bandLoops, tools: tools, bandMat: bandMat, cableMat: cableMat };
+  }
+
+  /* ── Cinématique ── */
+  var D2R = Math.PI / 180;
+  function V(a) { return new R.T.Vector3(a[0], a[1], a[2]); }
+  function localize(g, worldQ) {
+    var pq = new R.T.Quaternion(); g.parent.getWorldQuaternion(pq);
+    g.quaternion.copy(pq.invert().multiply(worldQ));
+  }
+  // Chaîne à deux segments : amène l'extrémité sur la cible, genou / coude orienté vers `pole`
+  function ik2(upper, lower, target, a, b, pole, isArm) {
+    var T = R.T, P = new T.Vector3(); upper.getWorldPosition(P);
+    var d = target.clone().sub(P), D = Math.min(Math.max(d.length(), 0.001), (a + b) * 0.999); d.normalize();
+    var alpha = Math.acos(Math.max(-1, Math.min(1, (a * a + D * D - b * b) / (2 * a * D))));
+    var pp = pole.clone().sub(d.clone().multiplyScalar(pole.dot(d)));
+    if (pp.lengthSq() < 1e-6) pp = new T.Vector3(0, 0, 1).sub(d.clone().multiplyScalar(d.z));
+    pp.normalize();
+    var dirA = d.clone().multiplyScalar(Math.cos(alpha)).add(pp.clone().multiplyScalar(Math.sin(alpha)));
+    var inner = Math.acos(Math.max(-1, Math.min(1, (a * a + b * b - D * D) / (2 * a * b))));
+    var y = dirA.clone().negate(), z = isArm ? pp.clone().negate() : pp.clone();
+    z.sub(y.clone().multiplyScalar(z.dot(y))).normalize();
+    var x = new T.Vector3().crossVectors(y, z);
+    localize(upper, new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x, y, z)));
+    lower.rotation.set(isArm ? -(Math.PI - inner) : Math.PI - inner, 0, 0);
+    upper.updateMatrixWorld(true);
+  }
+  function footQuat(yaw, lift) {
+    return new R.T.Quaternion().setFromEuler(new R.T.Euler((lift || 0) * D2R, (yaw || 0) * D2R, 0, "YXZ"));
+  }
+  function ankleFromBall(f) {
+    return V(f.at).sub(new R.T.Vector3(0, -0.09, 0.12).applyQuaternion(footQuat(f.yaw, f.lift)));
+  }
+
+  // Hauteur du bassin quand elle vaut "auto" : la jambe la plus contrainte est presque tendue
+  function autoY(p) {
+    var py = 9;
+    ["L", "R"].forEach(function (s) {
+      var f = p[s] && p[s].foot; if (!f) return;
+      var a = ankleFromBall(f), hx = (s === "L" ? 1 : -1) * LEN.hipX;
+      var dx = a.x - hx, dz = a.z - p.pelvis.p[2], reach = (LEN.thigh + LEN.shank) * 0.9985;
+      py = Math.min(py, a.y + Math.sqrt(Math.max(0.01, reach * reach - dx * dx - dz * dz)));
+    });
+    return py + (p.pelvis.dy || 0);   // dy : bassin abaissé depuis la position « auto » (créateur d'exercice)
+  }
+  function withY(p) {
+    if (p.pelvis.p[1] !== "auto") return p;
+    var q = JSON.parse(JSON.stringify(p)); q.pelvis.p[1] = autoY(p); return q;
+  }
+
+  function clampR(v, lo, hi) { v = v || 0; return v < lo ? lo : v > hi ? hi : v; }
+  var TOE_DF = 30;   // flexion dorsale maximale de la cheville quand on est sur l'avant-pied
+  // Butée souple : identique dans la norme, puis freine et ne dépasse jamais la norme de plus de m degrés
+  function soft(v, lim, m) {
+    v = v || 0; m = m || 5;
+    if (v > lim[1]) return lim[1] + m * (1 - Math.exp(-(v - lim[1]) / m));
+    if (v < lim[0]) return lim[0] - m * (1 - Math.exp(-(lim[0] - v) / m));
+    return v;
+  }
+  function sstepA(e0, e1, x) { var t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); }
+  // Fait tourner le plan du coude / du genou autour de la ligne racine-cible jusqu'à ce que la rotation lue soit dans sa butée souple
+  function swivel(upper, lower, target, a, b, pole, isArm, read, lim, w) {
+    var r0 = read(), want = r0 + w * (soft(r0, lim) - r0);
+    if (w <= 0 || Math.abs(want - r0) < 0.3) return;
+    var T = R.T, P = new T.Vector3(); upper.getWorldPosition(P);
+    var d = target.clone().sub(P).normalize();
+    var at = function (phi) { var pl = pole.clone().applyAxisAngle(d, phi * D2R); ik2(upper, lower, target, a, b, pl, isArm); return read(); };
+    // Recherche bornée autour de la pose prévue : on garde le plus petit écart, au plus près de l'orientation d'origine
+    var M = Math.min(180, 3 * Math.abs(want - r0) + 15), best = 0, bf = Math.abs(r0 - want), cost = function (ph, v) { return Math.abs(v - want) + 0.05 * Math.abs(ph); };
+    bf = cost(0, r0);
+    for (var k = -12; k <= 12; k++) { if (!k) continue; var ph = M * k / 12, v = at(ph), e = cost(ph, v); if (e < bf) { bf = e; best = ph; } }
+    var st = M / 12;
+    for (var it = 0; it < 6; it++) {   // affinage par dichotomie autour du meilleur point
+      st /= 2;
+      var pa = best - st, pb = best + st, ea = cost(pa, at(pa)), eb = cost(pb, at(pb));
+      if (ea < bf) { bf = ea; best = pa; } if (eb < bf) { bf = eb; best = pb; }
+    }
+    at(best);
+  }
+  function solveLegs(p, c) {
+    var T = R.T;
+    ["L", "R"].forEach(function (s) {
+      var g = R.legs[s], L = p[s] || {}, sg = g.side;
+      if (L.foot) {
+        var f = L.foot, yaw = (f.yaw || 0) * D2R;
+        var pole = f.pole ? V(f.pole) : new T.Vector3(Math.sin(yaw), 0.05, Math.cos(yaw));
+        ik2(g.hip, g.knee, ankleFromBall(f), LEN.thigh, LEN.shank, pole, false);
+        g.knee.updateMatrixWorld(true);
+        if ((f.lift || 0) > 0) {
+          // Appui sur l'avant-pied (talon levé) : le pied pivote autour de l'avant-pied (articulation des orteils)
+          // et le talon monte autant qu'il faut pour que la cheville ne dépasse pas son amplitude de flexion dorsale
+          for (var it = 0; it < 3; it++) {
+            var qk0 = new T.Quaternion(); g.knee.getWorldQuaternion(qk0);
+            var up0 = new T.Vector3(0, 1, 0).applyQuaternion(qk0), ft0 = new T.Vector3(0, 0, 1).applyQuaternion(footQuat(f.yaw, f.lift));
+            var df = 90 - up0.angleTo(ft0) / D2R; if (df <= TOE_DF + 0.5) break;
+            f = { at: f.at, yaw: f.yaw, pole: f.pole, lift: Math.min(150, f.lift + (df - TOE_DF)) };
+            ik2(g.hip, g.knee, ankleFromBall(f), LEN.thigh, LEN.shank, pole, false); g.knee.updateMatrixWorld(true);
+          }
+        }
+        // Rotation du fémur ramenée dans son amplitude : le genou tourne autour de la ligne hanche-cheville, le pied ne bouge pas
+        swivel(g.hip, g.knee, ankleFromBall(f), LEN.thigh, LEN.shank, pole, false, function () { return hipJCS(g, sg).rotation; }, ROM.hanche.rotation, sstepA(80, 65, Math.abs(hipJCS(g, sg).abduction)));   // non définie cuisse à l'horizontale sur le côté
+        localize(g.ankle, footQuat(f.yaw, f.lift));
+        // Cheville : au-delà de son amplitude, le pied s'arrête en butée (pied sur une machine, étirement)
+        g.knee.updateMatrixWorld(true);
+        var qk1 = new T.Quaternion(); g.knee.getWorldQuaternion(qk1);
+        var sh1 = new T.Vector3(0, 1, 0).applyQuaternion(qk1), ft1 = new T.Vector3(0, 0, 1).applyQuaternion(footQuat(f.yaw, f.lift));
+        var df1 = 90 - sh1.angleTo(ft1) / D2R, dfs = soft(df1, ROM.cheville.dorsiflexion);
+        if (Math.abs(dfs - df1) > 0.2) {   // on tourne le pied vers la jambe (ou à l'opposé) dans leur plan commun
+          var nA = new T.Vector3().crossVectors(ft1, sh1).normalize();
+          localize(g.ankle, new T.Quaternion().setFromAxisAngle(nA, (dfs - df1) * D2R).multiply(footQuat(f.yaw, f.lift)));
+        }
+      } else {
+        var a = L.ang || [0, 0, 0, 0, 0];
+        var HR = ROM.hanche;   // butées souples : on peut dépasser la norme de 5° au plus
+        g.hip.rotation.set(-soft(a[0] + c, HR.flexion) * D2R, sg * soft(a[2], HR.rotation) * D2R, sg * soft(a[1], HR.abduction) * D2R);
+        g.knee.rotation.set(clampR(a[3], -5, 150) * D2R, 0, 0);          // butées : pas d'hyperextension au-delà de 5°
+        g.ankle.rotation.set(-clampR(a[4] || 0, -55, 45) * D2R, 0, 0);   // flexion plantaire 55°, flexion dorsale 45°
+      }
+    });
+  }
+  function applyPose(p) {
+    var T = R.T, py = p.pelvis.p[1];
+    if (py === "auto") py = autoY(p);
+    R.pelvis.position.set(p.pelvis.p[0], py, p.pelvis.p[2]);
+    R.pelvis.rotation.set(p.pelvis.r[0] * D2R, p.pelvis.r[1] * D2R, p.pelvis.r[2] * D2R);
+    var sp = p.spine || [0, 0, 0];
+    var TR = ROM.tronc, CO = ROM.cou;   // butées souples du tronc et du cou
+    R.spine.rotation.set(soft(sp[0], TR.flexion) * D2R, soft(sp[2], TR.rotation) * D2R, soft(sp[1], TR.inclinaison) * D2R);
+    R.head.rotation.set(soft(p.head, CO.flexion) * D2R, soft(p.headY, CO.rotation) * D2R, soft(p.headZ, CO.inclinaison) * D2R);
+    // Courbure du dos : + = cyphose (dos rond), − = lordose (dos creux)
+    var cv = p.curve || 0, tw = sp[2] * D2R;
+    // Rotation du buste : le bas du t-shirt reste face au bassin (sinon il tourne avec les épaules et laisse dépasser le bassin)
+    if (Math.abs(cv - R.curveNow) > 0.002 || Math.abs(tw - (R.twistNow || 0)) > 0.002) {
+      var pos = R.shirt.geometry.attributes.position, b = R.shirt.userData.base, zs = R.shirt.scale.z;
+      for (var i = 0; i < pos.count; i++) {
+        var y = b[i * 3 + 1], u = y / 0.275, x = b[i * 3], z = (b[i * 3 + 2] - cv * 0.095 * (1 - u * u)) * zs;
+        var wt = Math.min(1, Math.max(0, (0.06 - y) / 0.335)), a = -tw * wt * wt, ca = Math.cos(a), sa = Math.sin(a);
+        pos.setX(i, x * ca + z * sa); pos.setZ(i, (-x * sa + z * ca) / zs);
+      }
+      pos.needsUpdate = true; R.shirt.geometry.computeVertexNormals(); R.curveNow = cv; R.twistNow = tw;
+      R.hem.rotation.set(Math.PI / 2, 0, tw);
+      if (R.trunk) {   // la peau du tronc suit le dos rond (cyphose) ou creux (lordose) ; la rotation, elle, passe par les os
+        var tp = R.trunk.geometry.attributes.position, tb = R.trunk.userData.base;
+        for (var ti = 0; ti < tp.count; ti++) { var ty = tb[ti * 3 + 1], tu = (ty - 0.245) / 0.275; tp.setZ(ti, tb[ti * 3 + 2] - (Math.abs(tu) < 1 ? cv * 0.095 * (1 - tu * tu) : 0)); }
+        tp.needsUpdate = true; R.trunk.geometry.computeVertexNormals();
+      }
+    }
+    R.pelvis.updateMatrixWorld(true);
+
+    var hasIK = !!((p.L && p.L.foot) || (p.R && p.R.foot)), c = 0;
+    if (hasIK) solveLegs(p, 0);
+    // Bassin qui bascule (comme chez un vrai patient) quand la hanche arrive en bout d'amplitude :
+    // antéversion quand la cuisse part loin derrière (fente), rétroversion quand elle monte très haut (posture de l'enfant).
+    // Le buste garde son orientation : c'est le bas du dos qui se creuse ou s'arrondit.
+    var HF = ROM.hanche.flexion, fl = -999, ex = 999;
+    ["L", "R"].forEach(function (s) {
+      var L = p[s] || {}, v = L.foot ? hipJCS(R.legs[s], R.legs[s].side).flexion : (L.ang || [0])[0];
+      fl = Math.max(fl, v); ex = Math.min(ex, v);
+    });
+    if (ex < HF[0] && fl < HF[1]) c = Math.min(HF[0] - ex, HF[1] - fl, 25);
+    else if (fl > HF[1] && ex > HF[0]) c = -Math.min(fl - HF[1], ex - HF[0], 30);
+    if (c) {
+      R.pelvis.quaternion.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), c * D2R));
+      R.spine.rotation.x -= c * D2R;
+      R.pelvis.updateMatrixWorld(true);
+    }
+    if (c || !hasIK) solveLegs(p, c);
+    ["L", "R"].forEach(function (s) {
+      var g = R.arms[s], A = p[s + "A"] || {}, sg = g.side;
+      if (A.hand) {
+        var tgt = V(A.hand.at), pl = V(A.hand.pole || [sg, -1, -0.5]);
+        if (A.hand.sp || A.hand.pv) {   // main repérée sur le buste (bâton sur les épaules) ou sur le bassin (mains sur les hanches) : elle le suit
+          var ref = A.hand.sp ? R.spine : R.pelvis;
+          ref.updateMatrixWorld(true); tgt = ref.localToWorld(tgt);
+          var qs = new R.T.Quaternion(); ref.getWorldQuaternion(qs); pl.applyQuaternion(qs);
+        }
+        ik2(g.sh, g.el, tgt, LEN.upper, LEN.fore, pl, true);
+        // Rotation de l'humérus ramenée dans son amplitude : le coude tourne autour de la ligne épaule-main, la main ne bouge pas.
+        // Non définie bras tendu (seule la paume la montre) ni bras au zénith : on n'y touche pas.
+        var el = -g.el.rotation.x / D2R, w = sstepA(10, 25, el) * sstepA(160, 140, shoulderISB(g, sg).elevation);
+        // Côté rotation externe, pas de butée tant que l'omoplate n'est pas modélisée : derrière la nuque (barre, mains derrière la tête),
+        // c'est elle qui donne le reste du mouvement chez un vrai patient.
+        if (w > 0) swivel(g.sh, g.el, tgt, LEN.upper, LEN.fore, pl, true, function () { return shoulderISB(g, sg).rotation; }, [ROM.epaule.rotation[0], 999], w);
+      } else {
+        var a = A.ang || [0, 0, 0, 0];
+        g.sh.rotation.set(-a[0] * D2R, sg * a[2] * D2R, sg * a[1] * D2R);
+        g.el.rotation.set(-clampR(a[3], 0, 150) * D2R, 0, 0);   // coude : 0 à 150°
+        var si = shoulderISB(g, sg), wr = sstepA(10, 25, clampR(a[3], 0, 150)) * sstepA(160, 140, si.elevation);
+        var rw = si.rotation + wr * (soft(si.rotation, [ROM.epaule.rotation[0], 999]) - si.rotation);   // même règle que bras guidé par la main
+        if (Math.abs(rw - si.rotation) > 0.2) g.sh.quaternion.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), sg * (rw - si.rotation) * D2R));
+      }
+      // poignet (facultatif) : flexion / extension et rotation de l'avant-bras ; 0 par défaut
+      if (g.hand) g.hand.rotation.set(-(A.wrist || 0) * D2R, (A.roll || 0) * D2R * sg, 0);
+    });
+    hangKB();
+    updateBands();
+  }
+
+  /* ══════════ Squelette anatomique : repères articulaires (JCS, au sens de l'ISB) et amplitudes normales ══════════
+     Chaque articulation a trois vecteurs : e1 = axe de flexion-extension, fixé au segment proximal (médio-latéral) ;
+     e3 = axe longitudinal du segment distal (rotation) ; e2 = e3 × e1, axe « flottant » d'abduction-adduction.
+     Les angles se lisent dans cet ordre (flexion, puis abduction, puis rotation : décomposition de Grood et Suntay),
+     donc ce sont des angles cliniques, quel que soit le moyen de poser le membre (angles ou cible de la main / du pied). */
+  var ROM = {   // amplitudes normales de l'adulte (AAOS ; Norkin et White), en degrés
+    hanche:   { flexion: [-20, 125], abduction: [-30, 45], rotation: [-45, 45] },
+    genou:    { flexion: [-5, 145] },
+    cheville: { dorsiflexion: [-55, 45] },              // en charge (fente, squat) ; négatif = flexion plantaire
+    epaule:   { elevation: [0, 180], rotation: [-80, 90] },   // ISB : plan d'élévation (0° = abduction, 90° = flexion), élévation, rotation axiale
+    coude:    { flexion: [0, 150] },
+    tronc:    { flexion: [-30, 95], inclinaison: [-35, 35], rotation: [-45, 45] },   // thoraco-lombaire, par rapport au bassin
+    cou:      { flexion: [-60, 50], inclinaison: [-45, 45], rotation: [-80, 80] }
+  };
+  function eul(g, order) { return new R.T.Euler().setFromQuaternion(g.quaternion, order); }
+  function rd(x) { return Math.round(x * 180 / Math.PI); }
+  // Épaule (ISB, humérus / thorax) : plan d'élévation, élévation, puis rotation axiale = torsion de l'humérus autour
+  // de son axe long, mesurée par rapport au plus court chemin depuis le bras pendant (pas de blocage au-delà de 90°)
+  function swingTwist(q, axis) {   // part de la rotation de q autour de axis (vecteur unitaire), en radians
+    var p = axis.x * q.x + axis.y * q.y + axis.z * q.z, w = q.w;
+    var a = 2 * Math.atan2(p, w); if (a > Math.PI) a -= 2 * Math.PI; if (a < -Math.PI) a += 2 * Math.PI; return a;
+  }
+  function shoulderISB(a, sg) {
+    var T = R.T, q = a.sh.quaternion, h = new T.Vector3(0, -1, 0).applyQuaternion(q);   // axe de l'humérus dans le repère du thorax
+    var elev = Math.acos(Math.max(-1, Math.min(1, -h.y))), plane = Math.atan2(h.z, sg * h.x);
+    var sw = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, -1, 0), h), tw = sw.clone().invert().multiply(q);
+    // Rotation axiale au sens de l'ISB (séquence Y-X-Y) : torsion depuis le bras pendant, moins le plan d'élévation (paradoxe de Codman).
+    // Bras le long du corps, le plan n'a pas de sens : la correction s'efface (sin² de l'élévation). + = rotation externe
+    var rot = sg * swingTwist(tw, new T.Vector3(0, 1, 0)) + plane * Math.pow(Math.sin(elev), 2);
+    rot = Math.atan2(Math.sin(rot), Math.cos(rot));
+    return { plan: rd(plane), elevation: rd(elev), rotation: rd(rot) };
+  }
+  // Hanche (hanche / bassin) : angles cliniques, sans blocage tant que la cuisse ne sort pas à 90° sur le côté ; + = rotation externe
+  function hipJCS(g, sg) {
+    // Grood et Suntay : flexion autour de l'axe transversal du bassin, puis abduction (axe flottant), puis rotation autour du fémur
+    var e = eul(g.hip, "XZY");
+    return { flexion: -rd(e.x), abduction: sg * rd(e.z), rotation: sg * rd(e.y) };
+  }
+  // Angles cliniques de la pose affichée, lus dans les repères articulaires
+  function jcs() {
+    var T = R.T, out = {}, e;
+    R.pelvis.updateMatrixWorld(true);
+    e = eul(R.spine, "YXZ"); out.tronc = { flexion: rd(e.x), inclinaison: rd(e.z), rotation: rd(e.y) };
+    e = eul(R.head, "XYZ"); out.cou = { flexion: rd(e.x), inclinaison: rd(e.z), rotation: rd(e.y) };
+    ["L", "R"].forEach(function (s) {
+      var g = R.legs[s], a = R.arms[s], sg = g.side, o = {};
+      o.hanche = hipJCS(g, sg);
+      e = eul(g.knee, "XZY"); o.genou = { flexion: rd(e.x) };
+      var qk = new T.Quaternion(), qa = new T.Quaternion(); g.knee.getWorldQuaternion(qk); g.ankle.getWorldQuaternion(qa);
+      var shank = new T.Vector3(0, -1, 0).applyQuaternion(qk), foot = new T.Vector3(0, 0, 1).applyQuaternion(qa);
+      o.cheville = { dorsiflexion: 90 - rd(shank.clone().negate().angleTo(foot)) };
+      o.epaule = shoulderISB(a, sg);
+      e = eul(a.el, "XZY"); o.coude = { flexion: -rd(e.x) };
+      out[s] = o;
+    });
+    return out;
+  }
+  // Ce qui sort des amplitudes normales (tolérance de quelques degrés)
+  function romCheck(j, tol) {
+    var bad = [], chk = function (where, joint, vals) {
+      var lim = ROM[joint]; if (!lim) return;
+      for (var k in vals) { var L = lim[k]; if (L && (vals[k] < L[0] - tol || vals[k] > L[1] + tol)) bad.push({ cote: where, art: joint, mvt: k, val: vals[k], min: L[0], max: L[1] }); }
+    };
+    chk("", "tronc", j.tronc); chk("", "cou", j.cou);
+    ["L", "R"].forEach(function (s) {
+      for (var jt in j[s]) {
+        var v = j[s][jt];
+        if (jt === "epaule" && (v.elevation > 150 || (j[s].coude && j[s].coude.flexion < 30))) v = { elevation: v.elevation };   // rotation axiale : non définie bras au zénith (paradoxe de Codman), et bras tendu elle ne se voit qu'à l'orientation de la main
+        if (jt === "hanche" && Math.abs(v.abduction) > 75) v = { abduction: v.abduction };   // idem cuisse à l'horizontale sur le côté
+        chk(s, jt, v);
+      }
+    });
+    return bad;
+  }
+  // Vecteurs des repères articulaires dessinés sur Yass (rouge e1 flexion, bleu e2 abduction, vert e3 rotation)
+  var axesOn = false, AXES = null;
+  function buildAxes() {
+    var T = R.T, list = [];
+    var joints = [[R.pelvis, R.spine, 0.18], [R.spine, R.head, 0.12]];
+    ["L", "R"].forEach(function (s) {
+      var g = R.legs[s], a = R.arms[s];
+      joints.push([R.pelvis, g.hip, 0.16], [g.hip, g.knee, 0.14], [g.knee, g.ankle, 0.1], [R.spine, a.sh, 0.13], [a.sh, a.el, 0.11]);
+    });
+    joints.forEach(function (jt) {
+      var mk = function (col, L) { var h = new T.ArrowHelper(new T.Vector3(1, 0, 0), new T.Vector3(), L, col, L * 0.28, L * 0.16); h.traverse(function (o) { if (o.material) { o.material.depthTest = false; o.material.transparent = true; } o.renderOrder = 10; }); R.scene.add(h); return h; };
+      list.push({ prox: jt[0], dist: jt[1], e1: mk(0xff3b3b, jt[2]), e2: mk(0x3b8bff, jt[2] * 0.8), e3: mk(0x2fd47a, jt[2]) });
+    });
+    return list;
+  }
+  function updateAxes() {
+    if (!AXES) return;
+    var T = R.T;
+    AXES.forEach(function (a) {
+      a.e1.visible = a.e2.visible = a.e3.visible = axesOn; if (!axesOn) return;
+      var p = new T.Vector3(), qp = new T.Quaternion(), qd = new T.Quaternion();
+      a.dist.getWorldPosition(p); a.prox.getWorldQuaternion(qp); a.dist.getWorldQuaternion(qd);
+      var e1 = new T.Vector3(1, 0, 0).applyQuaternion(qp).normalize();
+      var e3 = new T.Vector3(0, a.dist === R.spine || a.dist === R.head ? 1 : -1, 0).applyQuaternion(qd).normalize();
+      var e2 = new T.Vector3().crossVectors(e3, e1); if (e2.lengthSq() < 1e-6) e2.set(0, 0, 1); e2.normalize();
+      [["e1", e1], ["e2", e2], ["e3", e3]].forEach(function (k) { a[k[0]].position.copy(p); a[k[0]].setDirection(k[1]); });
+    });
+  }
+
+  /* ── Élastique : une bande tendue entre deux points (main, cheville, genou ou point fixe) ── */
+  var bandDef = null, bandSide = "L";
+  // Un point d'accroche : soit fixe [x, y, z], soit autour d'un membre (main, genou, cheville).
+  // Autour d'un membre, l'élastique fait une boucle qui entoure le membre, orientée selon son axe.
+  function bandEnd(spec, side) {
+    var T = R.T;
+    if (Array.isArray(spec)) return { p: new T.Vector3(side === "R" ? -spec[0] : spec[0], spec[1], spec[2]) };
+    var s = spec.charAt(0), part = spec.charAt(1); if (side === "R") s = s === "L" ? "R" : "L";
+    var w = function (g) { var v = new T.Vector3(); g.getWorldPosition(v); return v; }, a, b, r, back;
+    if (part === "H") {
+      var arm = R.arms[s], hq = new T.Quaternion(); arm.el.getWorldQuaternion(hq);
+      a = w(arm.el); b = new T.Vector3(0, -LEN.fore, 0).applyQuaternion(hq).add(a); r = 0.042; back = 0.05;
+    } else if (part === "K") { a = w(R.legs[s].hip); b = w(R.legs[s].knee); r = 0.074; back = 0.1; }
+    else { a = w(R.legs[s].knee); b = w(R.legs[s].ankle); r = 0.052; back = 0.06; }
+    var axis = b.clone().sub(a).normalize();
+    return { c: b.clone().sub(axis.clone().multiplyScalar(back)), axis: axis, r: r };
+  }
+  function edge(e, toward) {
+    if (!e.c) return e.p;
+    var v = toward.clone().sub(e.c), along = e.axis.clone().multiplyScalar(v.dot(e.axis)); v.sub(along);
+    if (v.lengthSq() < 1e-6) v.set(1, 0, 0);
+    return e.c.clone().add(v.normalize().multiplyScalar(e.r));
+  }
+  function updateTools() {
+    if (!R || !R.tools) return;
+    var tool = bandDef && bandDef.tool, T = R.T, Y = new T.Vector3(0, 1, 0);
+    for (var k in R.tools) R.tools[k].visible = false;
+    if (!tool) return;
+    var w = function (g) { var v = new T.Vector3(); g.getWorldPosition(v); return v; };
+    if (tool === "ballBack" || tool === "book") {
+      var q = new T.Quaternion(), m0 = tool === "book" ? R.tools.book : R.tools.ball;
+      if (tool === "book") { R.head.getWorldQuaternion(q); var hp = w(R.head).add(new T.Vector3(0, 0.27, 0.0).applyQuaternion(q)); m0.position.copy(hp); m0.quaternion.copy(q); }
+      else { R.spine.getWorldQuaternion(q); var sp = w(R.spine).add(new T.Vector3(0, 0.1, -0.2).applyQuaternion(q)); m0.position.copy(sp); m0.scale.set(1, 1, 1); }
+      m0.visible = true; return;
+    }
+    if (tool === "stickBack") {   // bâton posé sur le haut du dos, derrière la nuque : il suit le buste
+      var qb = new T.Quaternion(), st = R.tools.stick; R.spine.getWorldQuaternion(qb);
+      st.position.copy(R.spine.localToWorld(new T.Vector3(0, 0.5, -0.12)));
+      st.quaternion.copy(qb).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), Math.PI / 2));
+      st.scale.set(1, 1.25, 1); st.visible = true; return;
+    }
+    if (tool === "landmine") {   // barre ancrée au sol devant, l'autre bout dans la main (un disque près de la main)
+      var lm = R.tools.landmine, hE = bandEnd(bandDef.landmineHand || "RH", "L"); hE = hE.c || hE.p;
+      var A0 = new T.Vector3().fromArray(bandDef.landmine || [0, 0.03, 1.8]), dir0 = hE.clone().sub(A0), L0 = dir0.length() + 0.12; dir0.normalize();
+      var qm = new T.Quaternion().setFromUnitVectors(Y, dir0), bar0 = lm.getObjectByName("bar"), pl0 = lm.getObjectByName("plate"), sv0 = lm.getObjectByName("sleeve"), an0 = lm.getObjectByName("anchor");
+      lm.position.set(0, 0, 0); lm.quaternion.identity();
+      bar0.position.copy(A0.clone().add(dir0.clone().multiplyScalar(L0 / 2))); bar0.scale.set(1, L0, 1); bar0.quaternion.copy(qm);
+      var pp = A0.clone().add(dir0.clone().multiplyScalar(L0 - 0.38)); pl0.position.copy(pp); pl0.quaternion.copy(qm);
+      sv0.position.copy(A0.clone().add(dir0.clone().multiplyScalar(L0 - 0.3))); sv0.quaternion.copy(qm);
+      an0.position.copy(A0); lm.visible = true; return;
+    }
+    if (tool === "cane") {   // canne tenue dans la main droite, posée au sol un peu devant
+      var cH = bandEnd("RH", "L"); cH = cH.c || cH.p;
+      var foot = new T.Vector3(cH.x, 0, cH.z + 0.1), cd = cH.clone().sub(foot), cl = Math.max(0.1, cd.length()), cs = R.tools.stick;
+      cs.position.copy(cH.clone().add(foot).multiplyScalar(0.5)); cs.scale.set(1.4, cl, 1.4); cs.quaternion.setFromUnitVectors(Y, cd.normalize()); cs.visible = true; return;
+    }
+    if (tool === "ballKnees") {
+      var b = R.tools.ball, kL = w(R.legs.L.knee), kR = w(R.legs.R.knee);
+      b.visible = true; b.position.copy(kL.add(kR).multiplyScalar(0.5)); b.scale.set(0.8, 0.8, 0.8);
+      return;
+    }
+    if (tool === "barBack" || tool === "barHips") {   // barre posée sur le haut du dos (squat) ou sur les hanches (hip thrust)
+      var qq = new T.Quaternion(), bb = R.tools.barbell, src = tool === "barBack" ? R.spine : R.pelvis; src.getWorldQuaternion(qq);
+      bb.position.copy(src.localToWorld(tool === "barBack" ? new T.Vector3(0, 0.44, -0.15) : new T.Vector3(0, -0.02, 0.17)));
+      bb.quaternion.copy(qq).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), Math.PI / 2));
+      bb.visible = true; return;
+    }
+    if (tool === "legPlate" || tool === "padFront" || tool === "padBack") {
+      var aL = w(R.legs.L.ankle), aR = w(R.legs.R.ankle), kL2 = w(R.legs.L.knee), kR2 = w(R.legs.R.knee);
+      var am = aL.clone().add(aR).multiplyScalar(0.5), km = kL2.clone().add(kR2).multiplyScalar(0.5), sh = am.clone().sub(km).normalize();
+      if (tool === "legPlate") {   // plateau de la presse : à plat sous les semelles (suit aussi la cheville pour les mollets)
+        var feetK = bandDef.plateFoot ? [bandDef.plateFoot] : ["L", "R"], sp0 = new T.Vector3(), nr = new T.Vector3(), lp = R.tools.legPlate;
+        feetK.forEach(function (fk) {
+          var an = R.legs[fk].ankle, qa = new T.Quaternion(); an.getWorldQuaternion(qa);
+          sp0.add(an.localToWorld(new T.Vector3(0, -0.105, 0.06))); nr.add(new T.Vector3(0, -1, 0).applyQuaternion(qa));
+        });
+        sp0.multiplyScalar(1 / feetK.length); nr.normalize();
+        if (bandDef.plateBall) {   // mollets à la presse : le plateau reste perpendiculaire aux jambes, sous l'avant des pieds
+          sp0.set(0, 0, 0); feetK.forEach(function (fk) { sp0.add(R.legs[fk].ankle.localToWorld(new T.Vector3(0, -0.1, 0.13))); }); sp0.multiplyScalar(1 / feetK.length);
+          nr = sp0.clone().sub(w(R.legs.L.hip).add(w(R.legs.R.hip)).multiplyScalar(0.5)).normalize();
+        }
+        if (bandDef.plateFoot) {   // une seule jambe : le plateau reste centré sur la machine
+          var hm = w(R.legs.L.hip).add(w(R.legs.R.hip)).multiplyScalar(0.5), pq0 = new T.Quaternion(); R.pelvis.getWorldQuaternion(pq0);
+          var sx = new T.Vector3(1, 0, 0).applyQuaternion(pq0); sp0.add(sx.multiplyScalar(hm.clone().sub(sp0).dot(sx)));
+        }
+        lp.position.copy(sp0.add(nr.clone().multiplyScalar(0.015))); lp.quaternion.setFromUnitVectors(Y, nr); lp.visible = true; return;
+      }
+      var pq = new T.Quaternion(); R.pelvis.getWorldQuaternion(pq);
+      var fw = new T.Vector3(0, 0, 1).applyQuaternion(pq), side = new T.Vector3(1, 0, 0).applyQuaternion(pq);
+      var nrm = fw.clone().sub(sh.clone().multiplyScalar(fw.dot(sh))).normalize().multiplyScalar(tool === "padFront" ? 1 : -1);
+      var pd = R.tools.pad; pd.position.copy(am.clone().sub(sh.clone().multiplyScalar(0.07)).add(nrm.multiplyScalar(0.075)));
+      pd.quaternion.setFromUnitVectors(new T.Vector3(1, 0, 0), side.normalize()); pd.visible = true;
+      if (bandDef && bandDef.lever) {   // bras de levier de la machine : de l'axe du genou au boudin
+        var pv = km.clone().add(side.clone().multiplyScalar(0.3)), pe = pd.position.clone().add(side.clone().multiplyScalar(0.25)), lv = R.tools.lever, ldir = pe.clone().sub(pv);
+        lv.position.copy(pv.clone().add(pe).multiplyScalar(0.5)); lv.scale.set(1, Math.max(0.05, ldir.length()), 1); lv.quaternion.setFromUnitVectors(Y, ldir.normalize()); lv.visible = true;
+      }
+      return;
+    }
+    var A = bandEnd("LH", "L"), B = bandEnd("RH", "L"); A = A.c || A.p; B = B.c || B.p;
+    var mid = A.clone().add(B).multiplyScalar(0.5), dir = B.clone().sub(A), len = Math.max(0.01, dir.length());
+    if (tool === "barbell" || tool === "latbar") { var bm = R.tools[tool]; bm.visible = true; bm.position.copy(mid); bm.quaternion.setFromUnitVectors(Y, dir.normalize()); return; }
+    var m = R.tools[tool === "ball" ? "ball" : tool]; if (!m) return;
+    m.visible = true; m.position.copy(mid);
+    if (tool === "ball") { m.scale.set(1, 1, 1); return; }
+    m.scale.set(1, tool === "stick" ? Math.max(1.15, len + 0.45) : len + 0.1, 1);
+    m.quaternion.setFromUnitVectors(Y, dir.normalize());
+  }
+  function updateBands() {
+    if (!R || !R.bands) return;
+    updateTools();
+    var list = (bandDef && bandDef.bands) || [], Z = new R.T.Vector3(0, 0, 1), Y = new R.T.Vector3(0, 1, 0);
+    R.pelvis.updateMatrixWorld(true);
+    R.bands.forEach(function (m, i) {
+      var b = list[i], loops = [R.bandLoops[2 * i], R.bandLoops[2 * i + 1]];
+      m.visible = !!b; R.bandKnots[i].visible = false; loops[0].visible = loops[1].visible = false;
+      if (!b) return;
+      var E = [bandEnd(b[0], bandSide), bandEnd(b[1], bandSide)];
+      var ref = [E[0].c || E[0].p, E[1].c || E[1].p];
+      var A = edge(E[0], ref[1]), B = edge(E[1], ref[0]);
+      var dir = B.clone().sub(A), len = Math.max(0.01, dir.length());
+      var cab = !!(bandDef && bandDef.cable);   // poulie : câble fin et sombre, poignée dans la main
+      m.material = cab ? R.cableMat : R.bandMat;
+      m.position.copy(A.clone().add(B).multiplyScalar(0.5)); m.scale.set(cab ? 0.45 : 1, len, cab ? 0.45 : 1);
+      m.quaternion.setFromUnitVectors(Y, dir.normalize());
+      E.forEach(function (e, k) {
+        if (e.c && cab) { R.bandKnots[i].visible = true; R.bandKnots[i].position.copy(e.c); }
+        else if (e.c) { var L0 = loops[k]; L0.visible = true; L0.position.copy(e.c); L0.scale.set(e.r, e.r, e.r); L0.quaternion.setFromUnitVectors(Z, e.axis); }
+        else { R.bandKnots[i].visible = true; R.bandKnots[i].position.copy(e.p); }
+      });
+    });
+  }
+
+
+  /* ── Poses : miroir (côté droit) et interpolation ── */
+  function mirror(p) {
+    var m = JSON.parse(JSON.stringify(p));
+    var sw = function (a, b) { var t = m[a]; m[a] = m[b]; m[b] = t; };
+    sw("L", "R"); sw("LA", "RA");
+    m.pelvis.p[0] = -m.pelvis.p[0]; m.pelvis.r[1] = -m.pelvis.r[1]; m.pelvis.r[2] = -m.pelvis.r[2];
+    if (m.spine) { m.spine[1] = -m.spine[1]; m.spine[2] = -m.spine[2]; }
+    if (m.headY) m.headY = -m.headY; if (m.headZ) m.headZ = -m.headZ;
+    ["L", "R", "LA", "RA"].forEach(function (k) {
+      var e = m[k]; if (!e) return;
+      var t = e.foot || e.hand;
+      if (t) { t.at[0] = -t.at[0]; if (t.pole) t.pole[0] = -t.pole[0]; if (e.foot) t.yaw = -(t.yaw || 0); }
+    });
+    return m;
+  }
+  function lerp(a, b, k) {
+    if (typeof a === "number" && typeof b === "number") return a + (b - a) * k;
+    if (Array.isArray(a) && Array.isArray(b)) return a.map(function (v, i) { return lerp(v, b[i], k); });
+    if (a && b && typeof a === "object") {
+      var o = {}, key;
+      for (key in b) o[key] = key in a ? lerp(a[key], b[key], k) : (typeof b[key] === "number" ? b[key] * k : b[key]);
+      for (key in a) if (!(key in b) && typeof a[key] === "number") o[key] = a[key] * (1 - k);
+      return o;
+    }
+    return k < 0.5 ? a : b;
+  }
+  function blend(a, b, k) {
+    var bothAuto = a.pelvis.p[1] === "auto" && b.pelvis.p[1] === "auto";
+    // Hauteur du bassin convertie en nombre pour que la descente soit progressive
+    // (avant : la hauteur restait « auto » pendant tout le mouvement, donc jambes tendues jusqu'au dernier instant)
+    var p = lerp(withY(a), withY(b), k);
+    ["L", "R"].forEach(function (s) { // un pied qui se déplace se lève (passe au-dessus de la marche)
+      var fa = a[s] && a[s].foot, fb = b[s] && b[s].foot;
+      if (fa && fb && Math.hypot(fa.at[0] - fb.at[0], fa.at[1] - fb.at[1], fa.at[2] - fb.at[2]) > 0.05)
+        p[s].foot.at[1] += 4 * k * (1 - k) * 0.13;
+    });
+    if (bothAuto) p.pelvis.p[1] = "auto";
+    return p;
+  }
+
+  /* ── Lecture ── */
+  var def = null, current = null, tween = null, raf = 0, host = null, paused = false, lastNow = 0, curSide = "L";
+  function curWeek() { try { return window.KineProgress ? KineProgress.week() : 1; } catch (e) { return 1; } }
+  function startPose(d) { return d.easyUntil && curWeek() <= d.easyUntil && d.poses[d.start + "K"] ? d.start + "K" : d.start; }
+  function placeProps(d) {
+    if (!R) return;
+    var c = (d && d.chair) || { z: 0, turn: false };
+    R.props.chair.rotation.y = c.turn ? Math.PI : 0; R.props.chair.position.z = c.z || 0;
+    var ro = R.props.roller, rc = d && d.roller;
+    if (ro) { if (rc) { var rp = rc.p || [0, 0.075, 0]; ro.position.set(rp[0] * (curSideSign || 1), rp[1] == null ? 0.075 : rp[1], rp[2]); ro.rotation.set(0, rc.along === "z" ? Math.PI / 2 : (rc.yaw || 0) * D2R * (curSideSign || 1), 0); } }
+    // banc et marche placés par l'exercice (créateur) : { x, z, along: "x" pour un banc en travers }
+    var sgn = curSideSign || 1, bc = (d && d.bench) || { x: 0, z: -0.2 }, be = R.props.bench;
+    var pu = R.props.pulley, pc = d && d.pulley;
+    if (pu && pc) { pu.position.set((pc.x || 0) * sgn, 0, pc.z || 0); var wh = pu.userData.wheel; wh.position.set(0, pc.h || 1, 0.09 * (pc.z > 0 ? -1 : 1)); wh.rotation.z = Math.PI / 2; }
+    var lpr = R.props.legPress, lc = d && d.legPress; if (lpr && lc) lpr.position.set(0, 0, lc.z || 0);
+    if (R.props.legMachine) R.props.legMachine.userData.thigh.visible = !!(d && d.legMachine && d.legMachine.thigh);
+    var sld = R.props.sled, sc = d && d.sled; if (sld) sld.position.set(0, 0, sc ? sc.z || 0 : 0);
+    var cst = R.props.camStand, cs = d && d.camStand;
+    if (cst && cs) {
+      var u = cst.userData, floor = !!cs.floor, cx = (cs.x || 0) * sgn, cz = cs.z || 0, ph = floor ? 0.1 : 0.9;
+      cst.position.set(cx, 0, cz); u.stool.visible = !floor; u.book.visible = floor;
+      var yaw = Math.atan2(-cx, -cz);   // le téléphone regarde Yass (au centre)
+      u.phone.position.set(0, floor ? 0.075 : ph, 0); u.phone.rotation.set(floor ? -0.12 : 0, yaw, floor ? Math.PI / 2 : 0, "YXZ");   // au sol : téléphone à l'horizontale (paysage)
+      u.book.position.set(-Math.sin(yaw) * 0.06, 0.02, -Math.cos(yaw) * 0.06); u.book.rotation.y = yaw;
+      var dd = Math.hypot(cx, cz) - 0.15, hh = 1.0;   // le champ de vision s'arrête juste derrière Yass
+      u.cone.visible = cs.cone !== false;
+      var aim = floor ? 0.3 : 0.95;
+      u.cone.scale.set(dd * (floor ? 0.62 : 0.4), dd * (floor ? 0.4 : 0.62), dd); u.cone.position.set(0, floor ? 0.08 : ph + 0.05, 0);
+      u.cone.rotation.set(-Math.atan2(aim - (floor ? 0.08 : ph), dd), yaw, 0, "YXZ");
+    }
+    var tbl = R.props.table, tp = d && d.tablePos; if (tbl) { tbl.position.set(0, 0, tp ? tp.z || 0 : 0); tbl.rotation.y = tp && tp.turn ? Math.PI : 0; }
+    var tb = d && d.tball; if (R.props.tball && tb) R.props.tball.position.set((tb.x || 0) * sgn, 0.033, tb.z || 0);
+    var tr = d && d.towelRoll; if (R.props.towelRoll && tr) R.props.towelRoll.position.set((tr.x || 0) * sgn, tr.y || 0.024, tr.z || 0);
+    var fc = d && d.floorCross; if (R.props.floorCross && fc) R.props.floorCross.position.set((fc.x || 0) * sgn, 0, fc.z || 0);
+    var ft = (d && d.floorTowel) || { x: 0, z: 0.3 }; if (R.props.floorTowel) { R.props.floorTowel.position.set((ft.x || 0) * sgn, 0.006, ft.z || 0); R.props.floorTowel.scale.set(ft.w || 0.36, 1, ft.l || 0.6); }
+    if (be) { be.position.set((bc.x || 0) * sgn, 0, bc.z || 0); be.rotation.set(0, bc.along === "x" ? Math.PI / 2 : 0, 0); }
+    var stp = d && d.stepAt; R.props.step.position.set(stp ? (stp.x || 0) * sgn : 0, 0.09, stp ? stp.z || 0 : 0.42); R.props.step.rotation.set(0, stp && stp.along === "z" ? Math.PI / 2 : 0, 0);
+  }
+  var curSideSign = 1, rollPrev = null;
+  // Le rouleau tourne sous le corps quand celui-ci glisse dessus
+  function rollSpin() {
+    var ro = R.props.roller; if (!ro || !ro.visible) { rollPrev = null; return; }
+    var v = new R.T.Vector3(); R.pelvis.getWorldPosition(v);
+    var along = def && def.roller && def.roller.along === "z", q = along ? v.x : v.z;
+    if (rollPrev != null) ro.userData.spin.rotation.x += (q - rollPrev) / 0.075 * 0.5 * (along ? 1 : -1);
+    rollPrev = q;
+  }
+  // Plots de couleur : seulement pour les exercices qui en ont
+  function syncCones(d) {
+    if (R && R.cones) R.cones.forEach(function (g, i) {
+      var c = d && d.cones && d.cones[i];
+      g.visible = !!c; if (!c) return;
+      g.position.set(c.at[0], 0, c.at[1]); g.userData.mat.color.copy(new R.T.Color(c.hex).convertSRGBToLinear());
+    });
+  }
+  function showLoad(d, side) {
+    if (!R) return;
+    placeProps(d);
+    syncCones(d);
+    curSideSign = side === "R" ? -1 : 1; placeProps(d);
+    R.props.wallSide.position.x = d && d.wallSideX != null ? d.wallSideX * (side === "R" ? -1 : 1) : side === "R" ? 0.62 : -0.62;
+    if (R.props.cushion) R.props.cushion.position.x = side === "R" ? 0.1 : -0.1;
+    bandDef = d; bandSide = side === "R" ? "R" : "L";
+    var both = d && d.load === "both";
+    var arm = d && d.load && !both ? (side === "R" ? (d.load === "R" ? "L" : "R") : d.load) : null;
+    R.arms.L.load.visible = both || arm === "L"; R.arms.R.load.visible = both || arm === "R";
+    var kind = (d && d.loadKind) || "bottle";
+    ["L", "R"].forEach(function (s) { var ks = R.arms[s].load.userData.kinds; if (ks) for (var k in ks) ks[k].visible = k === kind; });
+  }
+  // Un bras ou une jambe décrit par des angles d'un côté et par une cible de l'autre ne peut pas être
+  // interpolé directement : on interpole alors les rotations des articulations (plus de saut d'une pose à l'autre).
+  var LIMB_BONES = { L: ["hip", "knee", "ankle"], R: ["hip", "knee", "ankle"], LA: ["sh", "el"], RA: ["sh", "el"] };
+  function boneOf(limb, b) { return limb.length === 2 ? R.arms[limb.charAt(0)][b] : R.legs[limb][b]; }
+  function grab(limbs) { var o = {}; limbs.forEach(function (l) { o[l] = LIMB_BONES[l].map(function (b) { return boneOf(l, b).quaternion.clone(); }); }); return o; }
+  function mismatch(a, b) {
+    var out = [];
+    ["L", "R"].forEach(function (s) { var fa = !!(a[s] && a[s].foot), fb = !!(b[s] && b[s].foot); if (fa !== fb) out.push(s); });
+    ["LA", "RA"].forEach(function (s) { var ha = !!(a[s] && a[s].hand), hb = !!(b[s] && b[s].hand); if (ha !== hb) out.push(s); });
+    return out;
+  }
+  function limbTween(from, to) {
+    if (!R) return null;
+    var list = mismatch(from, to); if (!list.length) return null;
+    var f = grab(list);                      // ce qui est affiché maintenant
+    applyPose(to); var t = grab(list);       // la pose d'arrivée
+    applyPose(from);
+    return { list: list, from: f, to: t };
+  }
+  // La kettlebell pend toujours vers le sol, quelle que soit la position du bras
+  function hangKB() {
+    var T = R.T;
+    ["L", "R"].forEach(function (s) {
+      var g = R.arms[s], kb = g.load.userData.kinds && g.load.userData.kinds.kettlebell;
+      if (!kb || !g.load.visible || !kb.visible) return;
+      g.el.updateMatrixWorld(true); var qk = new T.Quaternion(); g.load.getWorldQuaternion(qk);
+      var py = new T.Quaternion(); R.pelvis.getWorldQuaternion(py); var e = new T.Euler().setFromQuaternion(py, "YXZ");
+      kb.quaternion.copy(qk.invert().multiply(new T.Quaternion().setFromEuler(new T.Euler(0, e.y, 0))));
+    });
+  }
+  function blendLimbs(L, k) {
+    L.list.forEach(function (l) {
+      LIMB_BONES[l].forEach(function (b, i) { boneOf(l, b).quaternion.copy(L.from[l][i]).slerp(L.to[l][i], k); });
+    });
+    R.pelvis.updateMatrixWorld(true);
+    hangKB();
+    updateBands();
+  }
+  // Accélération et freinage doux (sinus) : moins de « temps mort » en haut et en bas qu'avec la courbe précédente,
+  // le mouvement s'enchaîne d'une répétition à l'autre ; durée de chaque étape inchangée
+  var easeInOut = function (x) { return 0.5 - 0.5 * Math.cos(Math.PI * x); };
+  /* ── Mouvement plus naturel : les parties du corps ne partent pas toutes en même temps.
+     Les bras arrivent un peu avant le bassin, la tête suit avec un léger retard. Les poses de départ
+     et d'arrivée et la durée de chaque étape restent exactement les mêmes. ── */
+  function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function overlap(p, tw, k) {
+    var kA = easeInOut(clamp01(k / 0.86)), kH = easeInOut(clamp01((k - 0.08) / 0.92)), skip = tw.limbs ? tw.limbs.list : [];
+    ["LA", "RA"].forEach(function (s) {
+      var a = tw.from[s], b = tw.to[s];
+      if (!a || !b || skip.indexOf(s) >= 0 || !!a.hand !== !!b.hand) return;
+      p[s] = lerp(a, b, kA);
+    });
+    ["head", "headY", "headZ"].forEach(function (h) { if (h in tw.from || h in tw.to) p[h] = lerp(tw.from[h] || 0, tw.to[h] || 0, kH); });
+  }
+  /* Debout, immobile ou presque : léger transfert du poids d'un pied sur l'autre (les pieds restent plantés au sol) */
+  function sway(p, now) {
+    if (!p || !p.pelvis || !p.L || !p.R || !p.L.foot || !p.R.foot) return p;
+    var r = p.pelvis.r, y = p.pelvis.p[1];
+    if (Math.abs(r[0]) > 20 || Math.abs(r[2]) > 20 || (y !== "auto" && y < 0.85)) return p;   // seulement debout
+    if (tween && tween.to !== tween.from && Math.abs(withY(tween.to).pelvis.p[1] - withY(tween.from).pelvis.p[1]) > 0.02) return p;   // pas pendant une montée ou une descente
+    var t = now / 1000, w = Math.sin(t * Math.PI * 2 / 5.5);
+    var q = {}; for (var key in p) q[key] = p[key];
+    q.pelvis = { p: [p.pelvis.p[0] + w * 0.007, y, p.pelvis.p[2]], r: [r[0], r[1], r[2] - w * 1.1], dy: p.pelvis.dy };
+    q.spine = [(p.spine || [0, 0, 0])[0], (p.spine || [0, 0, 0])[1] + w * 1.0, (p.spine || [0, 0, 0])[2]];
+    return q;
+  }
+
+  /* ── Vie : respiration (épaules et poitrine), petits mouvements de tête, regard qui se déplace ;
+     ajoutés par-dessus la pose de l'exercice, assez discrets pour ne jamais changer le mouvement montré ── */
+  var REDUCED = false; try { REDUCED = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  function lifeTick(now) {
+    if (REDUCED || !R.spine || !R.head) return;
+    var t = now / 1000, br = Math.sin(t * Math.PI * 2 / 4.2), F = R.face, talk = F ? F.open : 0;
+    R.spine.rotation.x += br * 0.006;
+    if (R.shirt) R.shirt.scale.x = 1 + br * 0.008;
+    var calm = 1 - Math.min(1, talk * 2) * 0.6;   // quand il parle, il regarde davantage vers nous
+    R.head.rotation.y += (Math.sin(t * 0.37) * 0.045 + Math.sin(t * 0.91) * 0.015) * calm;
+    R.head.rotation.x += Math.sin(t * 0.53 + 1) * 0.02 * calm - talk * 0.03;
+    if (F && F.eyes) {
+      if (!F.gazeAt || now > F.gazeAt) { F.gx = (Math.random() - 0.5) * 0.006 * calm; F.gy = (Math.random() - 0.5) * 0.003 * calm; F.gazeAt = now + 1200 + Math.random() * 2800; }
+      F.ex = (F.ex || 0) + ((F.gx || 0) - (F.ex || 0)) * 0.35; F.ey = (F.ey || 0) + ((F.gy || 0) - (F.ey || 0)) * 0.35;
+      F.eyes.forEach(function (e, i) { e.position.x = (i ? 1 : -1) * 0.04 + F.ex; e.position.y = 0.018 + F.ey; });
+    }
+    if (R.contact && R.pelvis) {
+      var p = new R.T.Vector3(); R.pelvis.getWorldPosition(p);
+      R.contact.position.x = p.x; R.contact.position.z = p.z;
+      var hh = Math.max(0, Math.min(1, p.y / 1.0)); R.contact.scale.setScalar(0.8 + 0.5 * (1 - hh)); R.contact.material.opacity = 0.55 + 0.45 * (1 - Math.abs(hh - 0.95));
+    }
+  }
+  /* ── Visage : clignements, sourire, sourcils, bouche synchronisée sur la voix ── */
+  function faceTick(now) {
+    var F = R.face; if (!F) return;
+    if (F.until && now > F.until) { F.goal = { smile: 0.35, brow: 0, frown: 0 }; F.until = 0; }
+    var k = 0.12; F.smile += (F.goal.smile - F.smile) * k; F.brow += (F.goal.brow - F.brow) * k; F.frown += (F.goal.frown - F.frown) * k;
+    // clignement toutes les 2,5 à 6 secondes (parfois double), 130 ms
+    if (!F.blinkAt) F.blinkAt = now + 1500 + Math.random() * 3000;
+    if (now > F.blinkAt) { F.blink = now; F.blinkAt = now + 2500 + Math.random() * 3500; if (Math.random() < 0.15) F.blinkAt = now + 260; }
+    var bk = F.blink && now - F.blink < 130 ? Math.sin((now - F.blink) / 130 * Math.PI) : 0;
+    F.eyes.forEach(function (e) { e.scale.y = 1 - 0.85 * bk; });
+    F.brows.forEach(function (b) { var sd = b.userData.side; b.position.y = 0.047 + F.brow * 0.007 - F.frown * 0.003; b.rotation.z = sd * (-0.12 + F.frown * 0.3 - F.brow * 0.08); });
+    // ouverture de la bouche : niveau de la voix (lissé), sinon un mouvement de syllabes si la voix du téléphone parle
+    var lv = 0;
+    try { lv = typeof window.kfVoiceLevel === "function" ? window.kfVoiceLevel() : 0; } catch (e) {}
+    if (!lv && window.speechSynthesis && speechSynthesis.speaking) lv = 0.25 + 0.25 * Math.abs(Math.sin(now / 95)) * (0.6 + 0.4 * Math.sin(now / 410));
+    F.open += (Math.min(1, lv) - F.open) * (lv > F.open ? 0.55 : 0.3);
+    var o = F.open, sm = F.smile * (1 - o * 0.6);
+    F.inner.scale.y = 0.05 + o * 0.85; F.inner.position.y = -0.003 - o * 0.0055;
+    F.lipD.position.y = -0.002 - o * 0.0125; F.lipU.position.y = o * 0.0015;
+    F.teeth.visible = o > 0.18; F.teeth.position.y = -0.0012 - o * 0.001;
+    F.corners.forEach(function (c) { var sd = c.userData.side; c.rotation.z = sd * sm * 0.55; c.position.y = sm * 0.0026 - o * 0.0045; c.position.x = sd * (0.0135 + sm * 0.0008 - o * 0.002); });
+  }
+  // Expression du moment : « joie » (grand sourire, sourcils levés), « attention » (sourcils froncés), « neutre »
+  function faceSet(kind, ms) {
+    if (!R || !R.face) return;
+    var G = { joie: { smile: 1, brow: 1, frown: 0 }, attention: { smile: 0, brow: 0, frown: 1 }, surpris: { smile: 0.2, brow: 1.4, frown: 0 }, neutre: { smile: 0.35, brow: 0, frown: 0 } }[kind] || null;
+    if (!G) return; R.face.goal = G; R.face.until = ms ? performance.now() + ms : 0;
+  }
+  var lastW = 0, lastH = 0;
+  function frame(now) {
+    if (lostGL) { rebuild(); return; }
+    raf = requestAnimationFrame(frame);
+    // le cadre a changé de taille (clavier ouvert, rotation…) : on recale l'image pour ne pas écraser l'avatar
+    var cw = R.canvas.clientWidth, ch = R.canvas.clientHeight;
+    // (on vérifie aussi la taille réelle de l'image : une vignette prise entre-temps ne doit jamais laisser Yass étiré)
+    if (cw && ch && (cw !== lastW || ch !== lastH || R.canvas.width !== Math.floor(cw * R.renderer.getPixelRatio()) || R.canvas.height !== Math.floor(ch * R.renderer.getPixelRatio()))) { lastW = cw; lastH = ch; resize(); }
+    if (paused && tween) tween.start += now - lastNow; // figé pendant la pause
+    lastNow = now;
+    if (tween) {
+      var k = Math.max(0, Math.min(1, (now - tween.start) / tween.dur)); // borné : pas d'extrapolation au-delà des poses
+      tween.kNow = easeInOut(k);
+      current = blend(tween.from, tween.to, tween.kNow);
+      if (!REDUCED && k < 1) overlap(current, tween, k);
+      if (k >= 1) { current = tween.to; tween.kNow = 1; if (tween.limbs) { applyPose(current); } tween = null; }
+    }
+    applyPose(REDUCED ? current : sway(current, now));
+    if (tween && tween.limbs) blendLimbs(tween.limbs, tween.kNow);
+    var v = R.view;
+    v.yaw += (v.yawGoal - v.yaw) * 0.12;
+    placeCamera(def, v.yaw);
+    rollSpin();
+    lifeTick(now);
+    faceTick(now);
+    if (R.signOn) orientSigns(v.yaw);
+    if (axesOn) updateAxes();
+    R.renderer.render(R.scene, R.camera);
+    if (anglesOn) drawAngles();
+  }
+
+  /* ── Pancartes Vrai / Faux : toujours droites, tournées vers la caméra ; celle mise en avant grossit et se colore ── */
+  var SIGN_TEX = {};
+  function signTex(k, on) {
+    var key = k + (on ? 1 : 0); if (SIGN_TEX[key]) return SIGN_TEX[key];
+    var c = document.createElement("canvas"); c.width = 360; c.height = 240; var g = c.getContext("2d");
+    var col = k === "V" ? "#12A586" : "#E5484D";
+    g.fillStyle = on ? col : "#FFFFFF"; g.strokeStyle = col; g.lineWidth = 16;
+    var r = 34, w = 360, h = 240, x = 8, y = 8, W = w - 16, H = h - 16;
+    g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + W, y, x + W, y + H, r); g.arcTo(x + W, y + H, x, y + H, r); g.arcTo(x, y + H, x, y, r); g.arcTo(x, y, x + W, y, r); g.closePath(); g.fill(); g.stroke();
+    var ink = on ? "#FFFFFF" : col; g.strokeStyle = ink; g.lineWidth = 20; g.lineCap = "round"; g.lineJoin = "round"; g.beginPath();
+    if (k === "V") { g.moveTo(140, 92); g.lineTo(172, 122); g.lineTo(226, 62); } else { g.moveTo(150, 56); g.lineTo(210, 116); g.moveTo(210, 56); g.lineTo(150, 116); }
+    g.stroke();
+    g.fillStyle = ink; g.font = "800 66px Bricolage, Figtree, system-ui, sans-serif"; g.textAlign = "center"; g.fillText(k === "V" ? "VRAI" : "FAUX", 180, 202);
+    var t = new R.T.CanvasTexture(c); t.anisotropy = 4; if (R.T.sRGBEncoding) t.encoding = R.T.sRGBEncoding; SIGN_TEX[key] = t; return t;
+  }
+  function orientSigns(yaw) {
+    var T = R.T, q = new T.Quaternion(), qy = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), yaw);
+    ["L", "R"].forEach(function (s) {
+      var a = R.arms[s]; if (!a.sign.visible) return;
+      a.sign.parent.getWorldQuaternion(q); a.sign.quaternion.copy(q.invert().multiply(qy));
+      var goal = a.hi ? 1.15 : 0.8; a.sc = (a.sc || goal) + (goal - (a.sc || goal)) * 0.25; a.board.scale.set(a.sc, a.sc, 1);
+      a.board.position.y = 0.05 + 0.09 * a.sc;
+    });
+  }
+  /* ── Vrais angles mesurés sur l'avatar, dessinés par-dessus (arcs + valeurs) ── */
+  var anglesOn = (function () { try { return localStorage.getItem("kf-angles") === "1"; } catch (e) { return false; } })(), angleSvg = null, angleJoints = [];
+  var JOINT_LABEL = { hip: "Hanche", knee: "Genou", elbow: "Coude", shoulder: "Épaule" };
+  function jointGeo(side) {
+    var T = R.T, w = function (g) { var v = new T.Vector3(); g.getWorldPosition(v); return v; };
+    var q = new T.Quaternion(); R.spine.getWorldQuaternion(q);
+    var up = new T.Vector3(0, 1, 0).applyQuaternion(q);
+    var g = R.legs[side], a = R.arms[side];
+    var H = w(g.hip), K = w(g.knee), A = w(g.ankle), S = w(a.sh), E = w(a.el);
+    var hq = new T.Quaternion(); a.el.getWorldQuaternion(hq);
+    var Hn = new T.Vector3(0, -LEN.fore, 0).applyQuaternion(hq).add(E);
+    var Up = H.clone().add(up.clone().multiplyScalar(0.35)); // repère du tronc au-dessus de la hanche
+    var Dn = S.clone().add(up.clone().multiplyScalar(-0.35)); // repère du tronc sous l'épaule
+    var deg = function (a1, b1) { return Math.round(a1.angleTo(b1) * 180 / Math.PI); };
+    return {
+      hip: { o: H, a: Up, b: K, v: 180 - deg(Up.clone().sub(H), K.clone().sub(H)) },
+      knee: { o: K, a: H, b: A, v: 180 - deg(H.clone().sub(K), A.clone().sub(K)) },
+      shoulder: { o: S, a: Dn, b: E, v: deg(Dn.clone().sub(S), E.clone().sub(S)) },
+      elbow: { o: E, a: S, b: Hn, v: 180 - deg(S.clone().sub(E), Hn.clone().sub(E)) }
+    };
+  }
+  function pickJoints(d) { // articulations qui bougent vraiment dans l'exercice (amplitude ≥ 25°)
+    var names = Object.keys(d.poses), min = {}, max = {};
+    if (d.easyUntil) { var useK = curWeek() <= d.easyUntil; names = names.filter(function (n) { var k = /K$/.test(n) && d.poses[n.slice(0, -1)]; return useK ? (k || !d.poses[n + "K"]) : !k; }); }
+    names.forEach(function (n) {
+      if (!d.poses[n] || !d.poses[n].pelvis) return;
+      applyPose(d.poses[n]); R.pelvis.updateMatrixWorld(true);
+      ["L", "R"].forEach(function (sd) { var j = jointGeo(sd); for (var k in j) { var key = k + sd; min[key] = Math.min(min[key] == null ? 999 : min[key], j[k].v); max[key] = Math.max(max[key] == null ? -999 : max[key], j[k].v); } });
+    });
+    if (current) applyPose(current);
+    var range = function (k) { return Math.max(max[k + "L"] - min[k + "L"], max[k + "R"] - min[k + "R"]); }; // amplitude d'un même côté
+    return ["hip", "knee", "shoulder", "elbow"].filter(function (k) { return range(k) >= 25; })
+      .sort(function (x, y) { return range(y) - range(x); }).slice(0, 2); // les 2 qui bougent le plus
+  }
+  function drawAngles() {
+    if (!angleSvg || !host) return;
+    var W = R.canvas.clientWidth, Hh = R.canvas.clientHeight; if (!W) return;
+    R.pelvis.updateMatrixWorld(true); R.camera.updateMatrixWorld(true);
+    var pr = function (v) { var c = v.clone().project(R.camera); return [(c.x + 1) / 2 * W, (1 - c.y) / 2 * Hh, c.z]; };
+    var gL = jointGeo("L"), gR = jointGeo("R");
+    var html = "", placed = [];
+    angleJoints.forEach(function (k) {
+      var jL = gL[k], jR = gR[k], j = pr(jL.o)[2] <= pr(jR.o)[2] ? jL : jR; // côté le plus proche de la caméra
+      var o = pr(j.o), a = pr(j.a), b = pr(j.b), r = 26;
+      var a1 = Math.atan2(a[1] - o[1], a[0] - o[0]), a2 = Math.atan2(b[1] - o[1], b[0] - o[0]);
+      var d = a2 - a1; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+      var p1 = [o[0] + r * Math.cos(a1), o[1] + r * Math.sin(a1)], p2 = [o[0] + r * Math.cos(a1 + d), o[1] + r * Math.sin(a1 + d)];
+      if (Math.abs(j.v) < 12) return; // articulation quasi tendue : rien à montrer
+      var mid = a1 + d / 2, lx = o[0] + (r + 34) * Math.cos(mid), ly = o[1] + (r + 34) * Math.sin(mid);
+      placed.forEach(function (q) { if (Math.abs(q[0] - lx) < 70 && Math.abs(q[1] - ly) < 18) ly = q[1] + (ly >= q[1] ? 18 : -18); });
+      placed.push([lx, ly]);
+      html += "<line x1='" + o[0] + "' y1='" + o[1] + "' x2='" + a[0] + "' y2='" + a[1] + "' class='ka-seg'/><line x1='" + o[0] + "' y1='" + o[1] + "' x2='" + b[0] + "' y2='" + b[1] + "' class='ka-seg'/>" +
+        "<path d='M" + p1[0] + " " + p1[1] + " A" + r + " " + r + " 0 0 " + (d > 0 ? 1 : 0) + " " + p2[0] + " " + p2[1] + "' class='ka-arc'/>" +
+        "<circle cx='" + o[0] + "' cy='" + o[1] + "' r='4' class='ka-dot'/>" +
+        "<text x='" + lx + "' y='" + ly + "' class='ka-txt'>" + JOINT_LABEL[k] + " " + Math.max(0, Math.round(j.v)) + "°</text>";
+    });
+    angleSvg.setAttribute("viewBox", "0 0 " + W + " " + Hh);
+    angleSvg.innerHTML = html;
+  }
+  function attachAngleSvg() {
+    if (!host) return;
+    if (!angleSvg) {
+      angleSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      angleSvg.setAttribute("class", "ka-angles"); angleSvg.setAttribute("aria-hidden", "true");
+      var st = document.createElement("style");
+      st.textContent = ".ka-host{position:relative}.ka-angles{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}" +
+        ".ka-seg{stroke:rgba(255,255,255,.55);stroke-width:2;stroke-dasharray:4 4}.ka-arc{fill:none;stroke:#FFC56B;stroke-width:3}.ka-dot{fill:#FFC56B}" +
+        ".ka-txt{fill:#fff;font:700 13px system-ui,sans-serif;text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:rgba(0,0,0,.65);stroke-width:4px}";
+      document.head.appendChild(st);
+    }
+    host.classList.add("ka-host");
+    if (angleSvg.parentNode !== host) host.appendChild(angleSvg);
+    angleSvg.style.display = anglesOn ? "" : "none";
+  }
+  function placeCamera(d0, yaw) {
+    var c = d0.camera || {};
+    var d = c.dist || 4.1, pitch = c.pitch || 0.15, ty = c.ty != null ? c.ty : 0.88, tz = c.tz || 0, tx = (c.tx || 0) * (curSideSign || 1);
+    R.camera.position.set(tx + d * Math.sin(yaw) * Math.cos(pitch), ty + d * Math.sin(pitch), tz + d * Math.cos(yaw) * Math.cos(pitch));
+    R.camera.lookAt(tx, ty, tz);
+  }
+  function resize() {
+    var w = R.canvas.clientWidth, h = R.canvas.clientHeight;
+    if (!w || !h) return;
+    R.renderer.setSize(w, h, false); R.camera.aspect = w / h; R.camera.updateProjectionMatrix();
+  }
+
+  API = window.KineAvatar = {
+    face: function (kind, ms) { faceSet(kind, ms); },
+    info: info,
+    holdSay: function (name, side) { var d = EX[name]; return d && d.holdSay ? d.holdSay[side === "R" ? "R" : "L"] : null; },
+    plan: plan, isoFor: isoFor, isoText: isoText, isoTotal: isoTotal,
+    // Nom imprimé sur le t-shirt : [prénom, nom] ou null pour le t-shirt neutre ; gardé sur l'appareil
+    setShirt: function (v) { var c = v && v.length && String(v[0] || v[1] || "").trim() ? [String(v[0] || ""), String(v[1] || "")] : null; try { if (c) localStorage.setItem("kf-tee", JSON.stringify(c)); else localStorage.removeItem("kf-tee"); } catch (e) {} teeApply(c); },
+    shirt: function () { try { return JSON.parse(localStorage.getItem("kf-tee") || "null"); } catch (e) { return null; } },
+    supports: function (name) { return !!(EX[name] && EX[name].poses); },
+    hasSteps: function (name) { return !!(EX[name] && EX[name].steps); },
+    // Mouvements supplémentaires (échauffements, étirements) déclarés par kine-routines.js
+    register: function (name, d) { EX[name] = d; },
+    _def: function (name) { return EX[name]; },
+    lib: { merge: merge, STAND: STAND, feet: feet, step: step, QUAD: QUAD, FOREARMS: FOREARMS,
+           SUPINE_FEET: SUPINE_FEET, SUPINE_HANDS: SUPINE_HANDS, BRIDGE_DOWN: BRIDGE_DOWN,
+           SEAT: SEAT, SIDE: SIDE, CROSS: CROSS, WALL_HANDS: WALL_HANDS, lifted: lifted, L3_PRONE: L3_PRONE, L3_PRONE_W: L3_PRONE_W, ARMS_RELAXED: ARMS_RELAXED },
+    startOf: function (name) { var d = EX[name]; return d && d.poses ? startPose(d) : null; },
+
+    show: function (container, name) {
+      var d = EX[name];
+      if (!d || !d.poses || !window.THREE) { loadThree().catch(function () {}); return false; }
+      if (!R) { R = build(); if (!R) return false; }
+      if (host !== container && R.signOn) API.signs(null);   // les pancartes du Vrai/Faux ne suivent pas Yass ailleurs
+      curName = name;
+      if (host === container && def === d && raf && R.canvas.parentNode === container) return true;
+      var start = d.poses[startPose(d)], keep = def === d && current;
+      if (!start || !start.pelvis) return false;   // définition incomplète : pas d'avatar plutôt qu'un plantage
+      var near = current && def && def !== d && Math.abs((withY(current).pelvis.p[1]) - (withY(start).pelvis.p[1])) < 0.3 && !d.props && !(def && def.props);
+      if (!keep) {
+        if (near) { var from0 = current; def = d; tween = { from: from0, to: start, start: performance.now(), dur: 550, kNow: 0, limbs: limbTween(from0, start) }; }
+        else { def = d; current = start; tween = null; }
+        curSide = "L";
+      }
+      showLoad(d, curSide);
+      for (var k in R.props) R.props[k].visible = (d.props || []).indexOf(k) >= 0;
+      R.view.yaw = R.view.yawGoal = d.camera && d.camera.yaw != null ? d.camera.yaw : 0.6;
+      container.innerHTML = ""; container.appendChild(R.canvas); host = container;
+      angleJoints = pickJoints(d);
+      resize(); attachAngleSvg();
+      if (!raf) raf = requestAnimationFrame(frame);
+      return true;
+    },
+
+    // L'avatar atteint la pose de l'étape en exactement `dur` secondes
+    step: function (s) {
+      if (!def || !raf || !s || !s.pose || !def.poses[s.pose]) return;
+      var to = def.poses[s.pose], side = s.side === "R" ? "R" : "L";
+      var dur = def.snapSideChange && side !== curSide ? 0.05 : s.dur;
+      if (def.camFlip && side !== curSide && R) { var y0 = def.camera && def.camera.yaw != null ? def.camera.yaw : 0.6; R.view.yawGoal = side === "R" ? -y0 : y0; }   // la caméra passe du côté qui travaille
+      curSide = side; showLoad(def, side);
+      var target = side === "R" ? mirror(to) : to;
+      tween = { from: current, to: target, start: performance.now(), dur: Math.max(0.05, dur) * 1000, kNow: 0, limbs: dur > 0.06 ? limbTween(current, target) : null };
+    },
+
+    pause: function (on) { paused = !!on; },
+    host: function () { return host; },
+    built: function () { return !!R; },
+    // Libère la 3D d'un Yass qui n'est plus affiché (mémoire du téléphone) ; elle se recrée toute seule au prochain affichage
+    release: function () {
+      if (!R || host) return false;
+      if (raf) cancelAnimationFrame(raf); raf = 0;
+      try { R.renderer.dispose(); if (R.renderer.forceContextLoss) R.renderer.forceContextLoss(); } catch (e) {}
+      R = null; SIGN_TEX = {}; lastW = lastH = 0; lostGL = false;
+      return true;
+    },
+    // Pancartes : signs({ L: "V", R: "F", hi: "V" }) ; signs(null) les range
+    signs: function (o) {
+      if (!R) return;
+      R.signOn = !!o; lastSigns = o ? JSON.parse(JSON.stringify(o)) : null;
+      ["L", "R"].forEach(function (s) {
+        var a = R.arms[s], k = o && o[s];
+        a.sign.visible = !!k; if (!k) return;
+        a.hi = o.hi === k; var m = a.board.material, t = signTex(k, a.hi);
+        if (m.map !== t) { m.map = t; m.needsUpdate = true; }
+      });
+    },
+    // Position des mains à l'écran (fractions 0..1 du cadre), pour y accrocher des objets en HTML (pancartes…)
+    hands: function () {
+      if (!R || !R.arms) return null;
+      var T = R.T, o = {};
+      ["L", "R"].forEach(function (s) { var v = new T.Vector3(); R.arms[s].load.getWorldPosition(v); v.project(R.camera); o[s] = { x: (v.x + 1) / 2, y: (1 - v.y) / 2 }; });
+      return o;
+    },
+    // Mode « rayons X » : le corps devient translucide et les os apparaissent
+    xray: function (on) {
+      if (!R || !R.xb) return;
+      on = !!on; if (!!R.xrOn === on) return; R.xrOn = on;
+      R.xbody.forEach(function (o) { if (on) { o.userData.mat0 = o.material; o.material = o.userData.xskin || R.xskin; o.castShadow = false; } else if (o.userData.mat0) { o.material = o.userData.mat0; o.castShadow = true; } });
+      R.xb.forEach(function (o) { o.visible = on; });
+    },
+    angleJoints: function () { return angleJoints.slice(); },
+    angles: function (on) {
+      if (on === undefined) return anglesOn;
+      anglesOn = !!on; try { localStorage.setItem("kf-angles", anglesOn ? "1" : "0"); } catch (e) {}
+      attachAngleSvg(); if (!anglesOn && angleSvg) angleSvg.innerHTML = "";
+      return anglesOn;
+    },
+
+    // Vue de profil pour contrôler les amplitudes : image + position des articulations à l'écran
+    debugView: function (name, poseName, side, px, fromPose, k, natural) {
+      var d = EX[name]; if (!d || !d.poses || !window.THREE) return null;
+      if (!R) { R = build(); if (!R) return null; }
+      var size = px || 700, T = R.T;
+      for (var k0 in R.props) R.props[k0].visible = (d.props || []).indexOf(k0) >= 0;
+      var p = d.poses[poseName]; if (side === "R") p = mirror(p);
+      if (fromPose) { var f0 = d.poses[fromPose]; if (side === "R") f0 = mirror(f0); p = blend(f0, p, k); }
+      bandDef = d; bandSide = side === "R" ? "R" : "L";
+      applyPose(p); R.pelvis.updateMatrixWorld(true);
+      R.renderer.setSize(size, size, false); R.camera.aspect = 1; R.camera.updateProjectionMatrix();
+      var c = d.camera || {}, ty = c.ty != null ? c.ty : 0.8, tz = c.tz || 0, dist = (c.dist || 4.1) * 0.9;
+      if (natural) placeCamera(d, c.yaw != null ? c.yaw : 0.6); else { R.camera.position.set(dist, ty + 0.05, tz); R.camera.lookAt(0, ty, tz); }
+      R.camera.updateMatrixWorld(true);
+      R.renderer.render(R.scene, R.camera);
+      var pt = function (g) { var v = new T.Vector3(); g.getWorldPosition(v); v.project(R.camera); return [(v.x + 1) / 2 * size, (1 - v.y) / 2 * size]; };
+      var sh = new T.Vector3(); R.arms.L.sh.getWorldPosition(sh); sh.x = 0; var shp = sh.clone().project(R.camera);
+      var legs = {};
+      ["L", "R"].forEach(function (s2) { legs[s2] = { hip: pt(R.legs[s2].hip), knee: pt(R.legs[s2].knee), ankle: pt(R.legs[s2].ankle) }; });
+      var armsPts = {};
+      ["L", "R"].forEach(function (s2) {
+        var a = R.arms[s2], hq = new T.Quaternion(); a.el.getWorldQuaternion(hq);
+        var E = new T.Vector3(); a.el.getWorldPosition(E);
+        var Hn = new T.Vector3(0, -LEN.fore, 0).applyQuaternion(hq).add(E), S = new T.Vector3(); a.sh.getWorldPosition(S);
+        var q3 = function (v) { var c = v.clone().project(R.camera); return [(c.x + 1) / 2 * size, (1 - c.y) / 2 * size]; };
+        armsPts[s2] = { sh: q3(S), el: q3(E), hand: q3(Hn) };
+      });
+      showLoad(d, side === "R" ? "R" : "L");
+      R.renderer.render(R.scene, R.camera);
+      var url = R.canvas.toDataURL("image/png");
+      if (def) { for (var k2 in R.props) R.props[k2].visible = (def.props || []).indexOf(k2) >= 0; showLoad(def, curSide); applyPose(current); }
+      if (host) resize();
+      return { img: url, legs: legs, arms: armsPts, shoulder: [(shp.x + 1) / 2 * size, (1 - shp.y) / 2 * size] };
+    },
+
+    // Contrôle 3D d'une pose (outil de mise au point) : positions des articulations, du rouleau, et rendu sous un angle libre
+    _pose3d: function (name, poseName, side, cam, px) {
+      var d = EX[name]; if (!d || !d.poses || !window.THREE) return null;
+      if (!R) { R = build(); if (!R) return null; }
+      var T = R.T, p = d.poses[poseName]; if (side === "R") p = mirror(p);
+      for (var k0 in R.props) R.props[k0].visible = (d.props || []).indexOf(k0) >= 0;
+      var d0 = def; def = d; showLoad(d, side === "R" ? "R" : "L"); applyPose(p); R.pelvis.updateMatrixWorld(true); R.scene.updateMatrixWorld(true);
+      var W = function (g, lx, ly, lz) { var v = new T.Vector3(lx || 0, ly || 0, lz || 0); g.localToWorld(v); return [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)]; };
+      var out = { pelvis: W(R.pelvis), chest: W(R.spine, 0, 0.3, 0), neck: W(R.spine, 0, LEN.shY, 0), head: W(R.head, 0, 0.12, 0) };
+      ["L", "R"].forEach(function (s2) {
+        var g = R.legs[s2], a = R.arms[s2];
+        out[s2] = { hip: W(g.hip), knee: W(g.knee), ankle: W(g.ankle), toe: W(g.ankle, 0, -0.06, 0.17) };
+        out[s2 + "A"] = { sh: W(a.sh), el: W(a.el), hand: W(a.el, 0, -LEN.fore, 0) };
+      });
+      var ro = R.props.roller; if (ro && ro.visible) { var spin = ro.userData.spin; out.roller = { a: W(spin, 0, -0.45, 0), b: W(spin, 0, 0.45, 0), r: 0.075 }; }
+      var img = null;
+      if (cam) {
+        var size = px || 420; R.renderer.setSize(size, size, false); R.camera.aspect = 1; R.camera.updateProjectionMatrix();
+        var c = cam, dd = c.dist || 3.4, yw = c.yaw || 0, pt = c.pitch || 0.2, ty = c.ty != null ? c.ty : 0.4, tz = c.tz || 0, tx = c.tx || 0;
+        R.camera.position.set(tx + dd * Math.sin(yw) * Math.cos(pt), ty + dd * Math.sin(pt), tz + dd * Math.cos(yw) * Math.cos(pt)); R.camera.lookAt(tx, ty, tz);
+        if (c.bare) R.floor.forEach(function (m) { m.visible = false; });   // sans sol ni cercle (images détourées)
+        R.renderer.render(R.scene, R.camera); img = R.canvas.toDataURL("image/png");
+        if (c.bare) R.floor.forEach(function (m) { m.visible = true; });
+      }
+      def = d0; if (def) { for (var k2 in R.props) R.props[k2].visible = (def.props || []).indexOf(k2) >= 0; showLoad(def, curSide); applyPose(current); }
+      lastW = 0; if (host) resize();
+      out.img = img; return out;
+    },
+    // Ajustement d'une pose sur des points filmés (créateur par caméra) : position des articulations d'une pose brute,
+    // sans rendu. _fitEnd() remet l'avatar affiché dans son état.
+    _joints: function (p, d) {
+      if (!window.THREE) return null;
+      if (!R) { R = build(); if (!R) return null; }
+      var T = R.T; bandDef = d || null; applyPose(p); R.pelvis.updateMatrixWorld(true);
+      var W = function (g, lx, ly, lz) { var v = new T.Vector3(lx || 0, ly || 0, lz || 0); g.localToWorld(v); return [v.x, v.y, v.z]; };
+      var out = { pelvis: W(R.pelvis), neck: W(R.spine, 0, LEN.shY, 0), head: W(R.head, 0, 0.12, 0) };
+      ["L", "R"].forEach(function (s2) {
+        var g = R.legs[s2], a = R.arms[s2];
+        out[s2] = { hip: W(g.hip), knee: W(g.knee), ankle: W(g.ankle), toe: W(g.ankle, 0, -0.06, 0.17) };
+        out[s2 + "A"] = { sh: W(a.sh), el: W(a.el), hand: W(a.el, 0, -LEN.fore, 0) };
+      });
+      return out;
+    },
+    _fitEnd: function () { if (!R) return; bandDef = def; if (def) showLoad(def, curSide); if (current) applyPose(current); },
+    LEN: LEN,
+    // Mesure des angles articulaires d'une pose (contrôle des amplitudes)
+    // Contrôle qualité : genou qui ne pointe pas dans l'axe du pied (rotation de hanche anormale) — pour les tests
+    _audit: function () {
+      if (!R) { R = build(); if (!R) return null; }
+      var T = R.T, out = [], w = function (g) { var v = new T.Vector3(); g.getWorldPosition(v); return v; };
+      Object.keys(EX).forEach(function (name) {
+        var d = EX[name]; if (!d || !d.poses || name.indexOf("__") === 0) return;
+        Object.keys(d.poses).forEach(function (pn) {
+          ["L", "R"].forEach(function (sd) {
+            var p = d.poses[pn]; if (sd === "R") p = mirror(p);
+            try { def = d; applyPose(p); } catch (e) { return; }
+            R.pelvis.updateMatrixWorld(true);
+            ["L", "R"].forEach(function (s2) {
+              var g = R.legs[s2], H = w(g.hip), K = w(g.knee), A = w(g.ankle);
+              var axis = A.clone().sub(H).normalize(), thigh = K.clone().sub(H), shank = A.clone().sub(K);
+              var flex = Math.round(thigh.angleTo(shank) * 180 / Math.PI);
+              if (flex < 20) return;
+              // Rotation de la cuisse : axe de flexion du genou comparé à l'axe gauche-droite du bassin, autour de la cuisse
+              var tq = new T.Quaternion(), pq = new T.Quaternion(); g.knee.getWorldQuaternion(tq); R.pelvis.getWorldQuaternion(pq);
+              var th = thigh.clone().normalize();
+              var hx = new T.Vector3(1, 0, 0).applyQuaternion(tq), px = new T.Vector3(1, 0, 0).applyQuaternion(pq);
+              hx.sub(th.clone().multiplyScalar(hx.dot(th))); px.sub(th.clone().multiplyScalar(px.dot(th)));
+              if (hx.length() < 1e-4 || px.length() < 1e-4) return;
+              var dev = Math.round(hx.angleTo(px) * 180 / Math.PI); if (dev > 90) dev = 180 - dev;
+              if (dev > 40) out.push({ ex: name, pose: pn, side: sd, leg: s2, flex: flex, dev: dev });
+              // Genou qui part vers l'arrière ou vers le haut par rapport à l'avant du bassin (pli à l'envers)
+              var mid = H.clone().add(A).multiplyScalar(0.5), kd = K.clone().sub(mid); kd.sub(axis.clone().multiplyScalar(kd.dot(axis)));
+              var pf = new T.Vector3(0, 0, 1).applyQuaternion(pq); pf.sub(axis.clone().multiplyScalar(pf.dot(axis)));
+              if (kd.length() > 1e-4 && pf.length() > 1e-4) { var back = Math.round(kd.angleTo(pf) * 180 / Math.PI); if (back > 100) out.push({ ex: name, pose: pn, side: sd, leg: s2, flex: flex, dev: "arrière " + back }); }
+            });
+          });
+        });
+      });
+      return out;
+    },
+    // Angles cliniques (repères articulaires) d'une pose, ou de la pose affichée
+    jcs: function (name, poseName, side) {
+      if (!R || !window.THREE) return null;
+      if (!name) return jcs();
+      var d = EX[name]; if (!d || !d.poses || !d.poses[poseName]) return null;
+      var p = d.poses[poseName]; if (side === "R") p = mirror(p);
+      applyPose(p); var j = jcs(); if (def && current) applyPose(current); return j;
+    },
+    rom: function () { return JSON.parse(JSON.stringify(ROM)); },
+    // Vecteurs des repères articulaires affichés sur Yass
+    axes: function (on) { if (!R) return; axesOn = !!on; if (axesOn && !AXES) AXES = buildAxes(); updateAxes(); },
+    // Contrôle : poses de tous les exercices qui sortent des amplitudes normales
+    _romAudit: function (tol) {
+      if (!R) { if (!window.THREE) return null; R = build(); if (!R) return null; }
+      var out = [];
+      Object.keys(EX).forEach(function (name) {
+        var d = EX[name]; if (!d || !d.poses) return;
+        Object.keys(d.poses).forEach(function (pn) {
+          ["L", "R"].forEach(function (sd) {
+            var p = d.poses[pn]; if (!p || !p.pelvis) return; if (sd === "R") p = mirror(p);
+            try { applyPose(p); } catch (e) { return; }
+            romCheck(jcs(), tol == null ? 5 : tol).forEach(function (b) { b.ex = name; b.pose = pn; b.side = sd; out.push(b); });
+          });
+        });
+      });
+      if (def && current) applyPose(current);
+      return out;
+    },
+    measure: function (name, poseName, side) {
+      var d = EX[name]; if (!d || !d.poses || !window.THREE) return null;
+      if (!R) { R = build(); if (!R) return null; }
+      var p = d.poses[poseName]; if (side === "R") p = mirror(p);
+      applyPose(p); R.pelvis.updateMatrixWorld(true);
+      var T = R.T, w = function (g) { var v = new T.Vector3(); g.getWorldPosition(v); return v; };
+      var q = new T.Quaternion(); R.spine.getWorldQuaternion(q);
+      var up = new T.Vector3(0, 1, 0).applyQuaternion(q), fwd = new T.Vector3(0, 0, 1).applyQuaternion(q);
+      var deg = function (a, b) { return Math.round(a.angleTo(b) * 180 / Math.PI); };
+      var out = { tronc: Math.round(Math.acos(Math.max(-1, Math.min(1, up.y))) * 180 / Math.PI) };
+      ["L", "R"].forEach(function (s2) {
+        var g = R.legs[s2], H = w(g.hip), K = w(g.knee), A = w(g.ankle);
+        var thigh = K.clone().sub(H), shank = A.clone().sub(K);
+        var hip = deg(thigh, up.clone().negate()) * (thigh.dot(fwd) >= 0 ? 1 : -1);
+        var aq = new T.Quaternion(); g.ankle.getWorldQuaternion(aq);
+        var foot = new T.Vector3(0, 0, 1).applyQuaternion(aq);
+        out[s2] = { hanche: hip, genou: deg(thigh, shank), cheville: 90 - deg(shank.clone().negate(), foot),
+                    genouSol: Math.round((K.y - 0.066) * 100) + " cm" };
+      });
+      ["L", "R"].forEach(function (s2) {
+        var a = R.arms[s2], S = w(a.sh), E = w(a.el);
+        var hq = new T.Quaternion(); a.el.getWorldQuaternion(hq);
+        var Hn = new T.Vector3(0, -LEN.fore, 0).applyQuaternion(hq).add(E);
+        var upper = E.clone().sub(S), fore = Hn.clone().sub(E);
+        out[s2].coude = deg(upper, fore);
+        out[s2].avantBrasVertical = deg(fore, new T.Vector3(0, 1, 0));
+        out[s2].brasTronc = deg(upper, up.clone().negate());
+      });
+      if (def) applyPose(current);
+      return out;
+    },
+
+    // Image fixe de l'exercice (vignette de l'aperçu), sans perturber l'animation en cours
+    snapshot: function (name, size) {
+      var d = EX[name];
+      if (!d || !d.poses || !window.THREE) { loadThree().catch(function () {}); return null; }
+      if (!R) { R = build(); if (!R) return null; }
+      var px = size || 160;
+      for (var k in R.props) R.props[k].visible = (d.props || []).indexOf(k) >= 0;
+      syncCones(d);
+      var th = d.thumb || d.start; if (d.easyUntil && curWeek() <= d.easyUntil && d.poses[th + "K"]) th = th + "K";
+      var bd0 = bandDef, bs0 = bandSide; bandDef = d; bandSide = "L";
+      applyPose(d.poses[th]);
+      R.renderer.setSize(px, px, false); R.camera.aspect = 1; R.camera.updateProjectionMatrix();
+      placeCamera(d, d.camera && d.camera.yaw != null ? d.camera.yaw : 0.6);
+      R.renderer.render(R.scene, R.camera);
+      var url = R.canvas.toDataURL("image/png");
+      if (def) { for (var k2 in R.props) R.props[k2].visible = (def.props || []).indexOf(k2) >= 0; }
+      syncCones(def);
+      bandDef = bd0; bandSide = bs0;
+      if (host) resize();
+      return url;
+    },
+
+    hide: function () {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0; host = null; tween = null; paused = false; lastSigns = null;
+      if (R && R.signOn) API.signs(null);
+      if (R && R.canvas.parentNode) R.canvas.parentNode.removeChild(R.canvas);
+    }
+  };
+})();

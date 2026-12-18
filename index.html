@@ -1,0 +1,2940 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light" class="lu">
+<head>
+<meta charset="UTF-8">
+<script>
+/* Mode démonstration (adresse terminée par « ?demo ») : les vraies données de ce téléphone sont mises de côté,
+   la démo travaille avec des patients fictifs, et tout revient à la sortie (ou au prochain lancement normal).
+   Rien n'est effacé tant que la copie de côté n'est pas faite. Rien n'est envoyé au serveur pendant la démo. */
+(function () {
+  var LS; try { LS = window.localStorage; } catch (e) { return; }
+  function keys() { var a = []; for (var i = 0; i < LS.length; i++) a.push(LS.key(i)); return a; }
+  function restore() {
+    var bk = LS.getItem("kf-demo-backup"); if (bk == null) { LS.removeItem("kf-demo-on"); return; }
+    var o = JSON.parse(bk);
+    keys().forEach(function (k) { if (k !== "kf-demo-backup" && k !== "kf-demo-on") LS.removeItem(k); });
+    Object.keys(o).forEach(function (k) { LS.setItem(k, o[k]); });
+    LS.removeItem("kf-demo-backup"); LS.removeItem("kf-demo-on");
+  }
+  try {
+    var want = /[?&]demo\b/.test(location.search), on = LS.getItem("kf-demo-on") === "1";
+    if (want && !on) {
+      var bk = {}; keys().forEach(function (k) { bk[k] = LS.getItem(k); });
+      LS.setItem("kf-demo-backup", JSON.stringify(bk));
+      Object.keys(bk).forEach(function (k) { LS.removeItem(k); });
+      LS.setItem("kf-demo-on", "1"); on = true; window.__kfDemoNew = true;
+    } else if (!want && on) { restore(); on = false; }
+    window.__kfDemo = on;
+  } catch (e) { window.__kfDemo = false; }
+  if (!window.__kfDemo) return;
+  document.documentElement.classList.add("kf-demo");
+  // Les fonctions Firebase posées plus tard par la page sont ignorées : la démo fournit les siennes (kine-demo.js)
+  ["fbUser", "fbCab", "fbPat", "fbStat", "fbReport", "fbPushSave", "fbPushDelete", "fbSetProgramme", "fbStats", "fbBugs", "fbBugDel", "fbSignOut"].forEach(function (n) {
+    Object.defineProperty(window, n, { configurable: true, get: function () { var A = window.__kfDemoApi; return A ? A[n] : (n === "fbUser" ? null : undefined); }, set: function () {} });
+  });
+})();
+</script>
+<script>
+/* Démarrage : thème appliqué tout de suite, et la page reste cachée derrière un écran de démarrage
+   tant que la nouvelle interface n'est pas dessinée (sinon l'ancienne apparaît une fraction de seconde) */
+(function(){var d=document.documentElement;try{d.setAttribute('data-theme','light');d.classList.add('lu');}catch(e){}
+d.classList.add('kf-boot');window.__kfT0=Date.now();try{if(localStorage.getItem('kf-role')==='kine')d.classList.add('kf-kmode');}catch(e){}setTimeout(function(){d.classList.remove('kf-boot');},4000);})();
+</script>
+<script src="assets/js/kine-fiable.js"></script>
+<style>
+html.kf-boot{background:#0B0F17}
+html.kf-boot[data-theme="light"]{background:#F0F4F8}
+html.kf-boot body{visibility:hidden}
+#kf-splash{visibility:visible;position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  background:radial-gradient(120% 70% at 50% 38%,#FFFFFF 0,#F6F8FB 55%,#E9EEFF 100%);font-family:"Bricolage","Figtree",system-ui,-apple-system,sans-serif;overflow:hidden;transition:opacity .45s ease,transform .45s ease}
+#kf-splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
+#kf-splash .sp-mark{position:relative;width:104px;height:104px;margin-bottom:22px}
+#kf-splash .sp-ring{position:absolute;inset:0;border-radius:30px;border:3px solid #19C3A0;opacity:0;animation:spRing 1s 1s ease-out 2}
+#kf-splash .sp-ring.b{animation-delay:1.14s;border-color:#4B5BFF}
+#kf-splash .sp-tile{position:absolute;inset:0;border-radius:30px;background:linear-gradient(150deg,#5B6BFF,#3341E0);box-shadow:0 22px 40px -18px rgba(51,65,224,.7);transform:scale(0);animation:spPop .6s cubic-bezier(.3,1.6,.5,1) forwards,spBeat .42s 1s ease-out}
+#kf-splash .sp-tile svg{position:absolute;inset:0;width:100%;height:100%}
+#kf-splash .sp-k{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:120;stroke-dashoffset:120;animation:spDraw .5s .3s ease-out forwards}
+#kf-splash .sp-k.b{animation-delay:.48s}
+#kf-splash .sp-ecg{width:200px;height:30px;margin-top:10px}
+#kf-splash .sp-pulse{fill:none;stroke:#19C3A0;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:280;stroke-dashoffset:280;animation:spDraw .7s .8s linear forwards}
+#kf-splash .sp-name{font-weight:800;font-size:34px;letter-spacing:-.04em;color:#0F1D2E;display:flex}
+#kf-splash .sp-name span{display:inline-block;opacity:0;transform:translateY(14px);animation:spUp .45s cubic-bezier(.2,1.3,.4,1) forwards}
+#kf-splash .sp-name .f{color:#3341E0}
+#kf-splash .sp-sub{margin-top:8px;font:500 14px/1.3 "Figtree",system-ui,sans-serif;color:#66768C;opacity:0;animation:spFade .4s 1.2s forwards}
+#kf-splash .sp-yass{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:8px;height:min(30vh,240px);background-repeat:no-repeat;background-position:0 0;transform:translateY(130%);
+  animation:spYass .55s .8s cubic-bezier(.25,1.4,.45,1) forwards,spFrames 1s 1.2s steps(var(--n)) forwards}
+#kf-splash .sp-yass.jump{animation:spYass .55s .8s cubic-bezier(.25,1.4,.45,1) forwards,spFrames 1s 1.2s steps(var(--n)) forwards,spJump .4s 1.3s cubic-bezier(.3,0,.5,1) 2}
+#kf-splash .sp-yass.pump{animation:spYass .55s .8s cubic-bezier(.25,1.4,.45,1) forwards,spFrames .95s 1.2s steps(var(--n)) forwards,spPump .45s 1.5s ease-in-out 2}
+@keyframes spFrames{to{background-position:100% 0}}
+@keyframes spJump{0%,100%{translate:0 0}45%{translate:0 -26px}}
+@keyframes spPump{50%{scale:1.05}}
+#kf-splash .sp-bar{position:absolute;left:50%;bottom:calc(46px + env(safe-area-inset-bottom,0px));width:120px;height:4px;margin-left:-60px;border-radius:4px;background:#E3E8EF;overflow:hidden}
+#kf-splash .sp-bar i{position:absolute;inset:0;width:40%;border-radius:4px;background:#4B5BFF;animation:spLoad 1s ease-in-out infinite}
+@keyframes spPop{to{transform:scale(1)}}
+@keyframes spBeat{0%{transform:scale(1)}18%{transform:scale(1.12)}34%{transform:scale(.98)}52%{transform:scale(1.16)}100%{transform:scale(1)}}
+@keyframes spDraw{to{stroke-dashoffset:0}}
+@keyframes spRing{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.55)}}
+@keyframes spUp{to{opacity:1;transform:none}}
+@keyframes spFade{to{opacity:1}}
+@keyframes spYass{to{transform:translateY(0)}}
+@keyframes spLoad{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){#kf-splash *{animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>KinéForce — Yasser Ladraa</title>
+<!-- Firebase SDKs -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, signInAnonymously, linkWithPopup, signInWithCredential, linkWithCredential, EmailAuthProvider, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, limit, serverTimestamp, getDocs, where, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCI7fwNeTl-2kYNnlpjr0IatLvQbppsUgg",
+  authDomain: "programme-kine.firebaseapp.com",
+  projectId: "programme-kine",
+  storageBucket: "programme-kine.firebasestorage.app",
+  messagingSenderId: "492247358462",
+  appId: "1:492247358462:web:4ede31dc5cfeb6fadc7eaf"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const provider = new GoogleAuthProvider();
+const ADMIN_EMAIL = "yasser59100@gmail.com";
+
+// ── AUTH STATE ──
+onAuthStateChanged(auth, function(user) {
+  if (user) {
+    window.fbUser = {
+      uid: user.uid,
+      name: user.displayName || user.email.split("@")[0],
+      email: user.email,
+      photo: user.photoURL,
+      isAdmin: user.email === ADMIN_EMAIL && user.emailVerified === true
+    };
+    onFbLogin();
+  } else {
+    window.fbUser = null;
+    onFbLogout();
+  }
+  // Espace kiné : visible et ouvert seulement avec le compte du kiné (le serveur le vérifie aussi pour les données)
+  document.documentElement.classList.toggle("kf-kine", !!(window.fbUser && window.fbUser.isAdmin));
+  window.dispatchEvent(new Event("kf-auth"));
+});
+
+// ── GOOGLE SIGN IN ──
+window.signInWithGoogle = async function() {
+  try {
+    provider.setCustomParameters({ prompt: "select_account" });
+    await signInWithPopup(auth, provider);
+  } catch(e) {
+    console.error("Google sign-in error:", e);
+    var err = document.getElementById("modal-error");
+    if (err) { err.textContent = "Erreur de connexion Google. Réessaie."; err.style.display = "block"; }
+  }
+};
+
+// ── RAPPORTS DE BUGS (anonymes) ──
+window.fbReport = function (d) { d.t = serverTimestamp(); return addDoc(collection(db, "bugs"), d); };
+// Statistiques d'usage anonymes (numéro au hasard renouvelé chaque mois, aucun nom) : écriture seule, lues par le kiné
+window.fbStat = function (d) { d.t = serverTimestamp(); return addDoc(collection(db, "stats"), d); };
+window.fbStats = async function (days) { const since = new Date(Date.now() - (days || 30) * 864e5); const q = query(collection(db, "stats"), where("t", ">=", since), orderBy("t", "desc"), limit(3000)); const s = await getDocs(q); return s.docs.map(function (x) { return x.data(); }); };
+window.fbBugs = async function () { const q = query(collection(db, "bugs"), orderBy("t", "desc"), limit(60)); const s = await getDocs(q); return s.docs.map(function (x) { var o = x.data(); o.id = x.id; return o; }); };
+window.fbBugDel = function (id) { return deleteDoc(doc(db, "bugs", id)); };
+if (window.KineFiable && KineFiable.flush) setTimeout(function () { KineFiable.flush(); }, 0);
+
+// ── SIGN OUT ──
+window.fbSignOut = async function() {
+  try { localStorage.removeItem("kf-cab-cache"); } catch (e) {}
+  await signOut(auth);
+};
+
+// ── PROGRAMME OFFICIEL : contenu des exercices, publié par le kiné, lu par tous (aucune donnée patient) ──
+window.fbGetProgramme = async function() {
+  var snap = await getDoc(doc(db, "programme", "officiel"));
+  return snap.exists() ? snap.data() : null;
+};
+// Suivi en direct : chaque téléphone ouvert reçoit le programme dès que le kiné publie (une seule lecture du document)
+window.fbWatchProgramme = function(cb) {
+  return onSnapshot(doc(db, "programme", "officiel"), function(snap) { cb(snap.exists() ? snap.data() : null); }, function() {});
+};
+window.fbSetProgramme = async function(data) {
+  if (!window.fbUser || !window.fbUser.isAdmin) throw new Error("admin");
+  await setDoc(doc(db, "programme", "officiel"), data);
+};
+// ── NOTIFICATIONS DU JOUR : abonnement (adresse technique du téléphone, heure, fuseau ; aucune donnée de santé) ──
+window.fbPushKey = async function() {
+  var snap = await getDoc(doc(db, "config", "push"));
+  return snap.exists() ? snap.data().publicKey : null;
+};
+window.fbPushSave = async function(id, data) { await setDoc(doc(db, "push", id), data); };
+window.fbPushDelete = async function(id) { await deleteDoc(doc(db, "push", id)); };
+// ── SUIVI AU CABINET ──
+// Côté kiné (compte Google du kiné) : ses patients, identifiés par un pseudonyme, leurs bilans et leurs séances.
+// Côté patient : un accès anonyme séparé (2e instance, sans toucher au compte Google de la Communauté),
+// ouvert avec le code donné par le kiné, en lecture seule sur son propre suivi.
+const CAB = "patients";
+function cabRef(pid) { return doc(db, CAB, pid); }
+function cabRows(snap) { return snap.docs.map(function (x) { var o = x.data(); o.id = x.id; return o; }); }
+function cabNeedKine() { if (!window.fbUser || !window.fbUser.isAdmin) throw new Error("kine"); }
+// Nom du kiné sur le t-shirt de Yass (choisi dans l'espace kiné) : recopié sur la fiche, le téléphone du patient l'affiche
+function cabTee() { try { var t = JSON.parse(localStorage.getItem("kf-tee") || "null"); return t && t.length ? [String(t[0] || "").slice(0, 14), String(t[1] || "").slice(0, 14)] : null; } catch (e) { return null; } }
+window.fbCab = {
+  // Patients, avec les 2 derniers résumés de la semaine (séances et douleur à la maison)
+  list: async function () {
+    cabNeedKine();
+    var rows = cabRows(await getDocs(collection(db, CAB)));
+    // Les 5 lectures de chaque patient partent en même temps (avant : l'une après l'autre, 5 allers-retours par patient)
+    var n = new Date(), ym = n.getFullYear() + "-" + ("0" + (n.getMonth() + 1)).slice(-2), ds = ym + "-" + ("0" + n.getDate()).slice(-2);
+    var soft = function (pr, dflt) { return pr.then(function (v) { return v; }, function () { return dflt; }); };
+    await Promise.all(rows.map(function (p) {
+      return Promise.all([
+        // les 2 derniers résumés de la semaine (séances et douleur à la maison)
+        soft(getDocs(query(collection(db, CAB, p.id, "maison"), orderBy("w", "desc"), limit(2))).then(cabRows), []),
+        soft(getDocs(query(collection(db, CAB, p.id, "msgs"), orderBy("t", "desc"), limit(5))).then(function (s) { return cabRows(s).map(function (x) { return { txt: x.txt, t: x.t && x.t.toMillis ? x.t.toMillis() : 0, p: x.p || null }; }); }), []),
+        // hôpital : ce que le patient a déclaré aujourd'hui (document du mois du journal, un seul document)
+        p.parcours ? soft(getDoc(doc(db, CAB, p.id, "journal", ym)).then(function (js) { return js.exists() && js.data().r ? (js.data().r[ds] || null) : null; }), null) : Promise.resolve(undefined),
+        // téléphone relié ou non (un seul document suffit)
+        soft(getDocs(query(collection(db, CAB, p.id, "membres"), limit(1))).then(function (s) { return s.size; }), null),
+        // réponses aux questionnaires et tests (pour signaler les nouvelles)
+        soft(getDocs(query(collection(db, CAB, p.id, "quest"), where("fini", ">", ""))).then(function (s) { return cabRows(s).map(function (x) { return { q: x.q, fini: x.fini, score: x.score, tf: x.tf && x.tf.toMillis ? x.tf.toMillis() : 0 }; }); }), [])
+      ]).then(function (r) { p.maison = r[0]; p.msgs = r[1]; if (p.parcours) p.ce = r[2]; p.membres = r[3]; p.qdone = r[4]; });
+    }));
+    return rows;
+  },
+  // Journal de quelques mois d'un patient (bilan anonyme pour le service hospitalier)
+  journalMonths: async function (pid, ids) {
+    cabNeedKine();
+    var r = await Promise.all(ids.map(function (id) { return getDoc(doc(db, CAB, pid, "journal", id)).then(function (s) { if (!s.exists()) return null; var o = s.data(); o.id = id; return o; }, function () { return null; }); }));
+    return r.filter(Boolean);
+  },
+  // Demandes d'accès des patients (nom et prénom) : lues seulement par le kiné, effacées après 30 jours
+  demandes: async function () {
+    cabNeedKine();
+    var rows = cabRows(await getDocs(collection(db, "demandes"))), old = Date.now() - 30 * 864e5, out = [];
+    for (const d of rows) { var t = d.t && d.t.toDate ? d.t.toDate().getTime() : Date.now(); if (t < old) { try { await deleteDoc(doc(db, "demandes", d.id)); } catch (e) {} } else out.push(d); }
+    return out.sort(function (a, b) { return (b.t && b.t.seconds || 0) - (a.t && a.t.seconds || 0); });
+  },
+  // Accepter : la fiche est créée en pseudonyme, le téléphone du patient est relié, le nom complet est effacé
+  accept: async function (uid, data) {
+    cabNeedKine();
+    data.kine = window.fbUser.uid; data.cree = serverTimestamp(); if (cabTee()) data.tee = cabTee();
+    var r = await addDoc(collection(db, CAB), data);
+    await setDoc(doc(db, CAB, r.id, "membres", uid), { code: "demande", t: serverTimestamp() });
+    await setDoc(doc(db, "liens", uid), { pid: r.id, t: serverTimestamp() });
+    await deleteDoc(doc(db, "demandes", uid));
+    return r.id;
+  },
+  // Notifications des nouvelles demandes sur l'appareil du kiné
+  pushSave: async function (id, sub) { cabNeedKine(); await setDoc(doc(db, "kinepush", id), { sub: sub, t: serverTimestamp() }); },
+  pushDel: async function (id) { cabNeedKine(); await deleteDoc(doc(db, "kinepush", id)); },
+  refuse: async function (uid) { cabNeedKine(); await setDoc(doc(db, "liens", uid), { non: true, t: serverTimestamp() }); await deleteDoc(doc(db, "demandes", uid)); },
+  get: async function (pid) {
+    cabNeedKine();
+    var p = await getDoc(cabRef(pid)); if (!p.exists()) return null;
+    var o = p.data(); o.id = pid;
+    var r = await Promise.all([
+      getDocs(query(collection(db, CAB, pid, "bilans"), orderBy("d", "desc"), limit(40))),
+      getDocs(query(collection(db, CAB, pid, "seances"), orderBy("d", "desc"), limit(60))),
+      getDocs(query(collection(db, CAB, pid, "maison"), orderBy("w", "desc"), limit(8))),
+      getDocs(collection(db, CAB, pid, "membres")),
+      getDocs(query(collection(db, CAB, pid, "notes"), limit(60))),
+      getDocs(collection(db, CAB, pid, "journal")).catch(function () { return { docs: [] }; }),
+      getDocs(collection(db, CAB, pid, "quest")).catch(function () { return { docs: [] }; }),
+      getDocs(query(collection(db, CAB, pid, "msgs"), orderBy("t", "desc"), limit(30))).catch(function () { return { docs: [] }; })]);
+    o.msgs = cabRows(r[7]).map(function (x) { return { txt: x.txt, t: x.t && x.t.toMillis ? x.t.toMillis() : 0, p: x.p || null }; });
+    o.bilans = cabRows(r[0]); o.seances = cabRows(r[1]); o.maison = cabRows(r[2]); o.membres = r[3].size; o.notes = cabRows(r[4]); o.journal = cabRows(r[5]); o.quest = cabRows(r[6]);
+    // Dernière fois que le téléphone du patient a reçu sa fiche (accusé de réception)
+    o.vu = 0; r[3].docs.forEach(function (m) { var v = m.data().vu; if (v && v.toMillis && v.toMillis() > o.vu) o.vu = v.toMillis(); });
+    o.quest.forEach(function (x) { if (x.t && x.t.toMillis) x.tms = x.t.toMillis(); });
+    return o;
+  },
+  create: async function (data) { cabNeedKine(); data.kine = window.fbUser.uid; data.cree = serverTimestamp(); if (cabTee()) data.tee = cabTee(); var r = await addDoc(collection(db, CAB), data); return r.id; },
+  save: async function (pid, data) { cabNeedKine(); data.maj = serverTimestamp(); if (cabTee()) data.tee = cabTee(); await setDoc(cabRef(pid), data, { merge: true }); },
+  // Nom du kiné sur le t-shirt : recopié tout de suite sur toutes les fiches (null : t-shirt neutre)
+  teeAll: async function (tee) { cabNeedKine(); var rows = await getDocs(collection(db, CAB)); await Promise.all(rows.docs.map(function (d) { return setDoc(d.ref, { tee: tee || null, maj: serverTimestamp() }, { merge: true }); })); },
+  bilan: async function (pid, id, data) { cabNeedKine(); if (id) await setDoc(doc(db, CAB, pid, "bilans", id), data); else id = (await addDoc(collection(db, CAB, pid, "bilans"), data)).id; await setDoc(cabRef(pid), { maj: serverTimestamp() }, { merge: true }); return id; },
+  bilanDel: async function (pid, id) { cabNeedKine(); await deleteDoc(doc(db, CAB, pid, "bilans", id)); },
+  seance: async function (pid, data) { cabNeedKine(); var r = await addDoc(collection(db, CAB, pid, "seances"), data); await setDoc(cabRef(pid), { maj: serverTimestamp() }, { merge: true }); return r.id; },
+  // Notes du kiné sur une séance : jamais lues par le patient
+  note: async function (pid, id, data) { cabNeedKine(); await setDoc(doc(db, CAB, pid, "notes", id), data); },
+  seanceDel: async function (pid, id) { cabNeedKine(); await deleteDoc(doc(db, CAB, pid, "seances", id)); },
+  // Code d'accès du patient : 6 caractères sans ambiguïté, valable 14 jours, à usage unique
+  code: async function (pid) {
+    cabNeedKine();
+    var A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", c = "", rnd = new Uint32Array(6); crypto.getRandomValues(rnd);
+    for (var i = 0; i < 6; i++) c += A[rnd[i] % A.length];
+    var exp = new Date(Date.now() + 14 * 864e5);
+    await setDoc(doc(db, "codes", c), { pid: pid, kine: window.fbUser.uid, exp: exp });
+    await setDoc(cabRef(pid), { code: c, codeExp: exp }, { merge: true });
+    return c;
+  },
+  // Questionnaires envoyés au patient : il y répond sur son téléphone, les réponses reviennent dans la fiche
+  questSend: async function (pid, data) { cabNeedKine(); data.t = serverTimestamp(); var r = await addDoc(collection(db, CAB, pid, "quest"), data); await setDoc(cabRef(pid), { maj: serverTimestamp() }, { merge: true }); return r.id; },
+  questDel: async function (pid, id) { cabNeedKine(); await deleteDoc(doc(db, CAB, pid, "quest", id)); },
+  // Photos des bilans (angles annotés, cicatrice, œdème…) : réduites, gardées dans la fiche, vues seulement par le kiné
+  photo: async function (pid, data) { cabNeedKine(); data.t = serverTimestamp(); var r = await addDoc(collection(db, CAB, pid, "photos"), data); return r.id; },
+  photos: async function (pid) { cabNeedKine(); return cabRows(await getDocs(query(collection(db, CAB, pid, "photos"), orderBy("d", "desc"), limit(60)))); },
+  photoDel: async function (pid, id) { cabNeedKine(); await deleteDoc(doc(db, CAB, pid, "photos", id)); },
+  // Modèles de séance du kiné (listes d'exercices réutilisables d'un patient à l'autre)
+  modeles: async function () { cabNeedKine(); return cabRows(await getDocs(collection(db, "modeles"))).sort(function (a, b) { return String(a.nom).localeCompare(String(b.nom), "fr"); }); },
+  modeleSave: async function (data) { cabNeedKine(); data.t = serverTimestamp(); var r = await addDoc(collection(db, "modeles"), data); return r.id; },
+  modeleDel: async function (id) { cabNeedKine(); await deleteDoc(doc(db, "modeles", id)); },
+  // Signal pour la notification au patient (traité par l'envoi automatique, toutes les 15 minutes)
+  ping: async function (pid, k) { cabNeedKine(); await setDoc(cabRef(pid), { ping: { k: k, at: Date.now() } }, { merge: true }); },
+  remove: async function (pid) {
+    cabNeedKine();
+    for (const sub of ["bilans", "seances", "maison", "membres", "notes", "journal", "quest", "photos", "notif"]) { var s = await getDocs(collection(db, CAB, pid, sub)); for (const d of s.docs) await deleteDoc(d.ref); }
+    var p = await getDoc(cabRef(pid)); if (p.exists() && p.data().code) { try { await deleteDoc(doc(db, "codes", p.data().code)); } catch (e) {} }
+    await deleteDoc(cabRef(pid));
+  }
+};
+const cabApp = initializeApp(firebaseConfig, "cabinet"), cabAuth = getAuth(cabApp), cabDb = getFirestore(cabApp);
+async function cabAnon() { if (cabAuth.currentUser) return cabAuth.currentUser; if (cabAuth.authStateReady) await cabAuth.authStateReady(); if (cabAuth.currentUser) return cabAuth.currentUser; return (await signInAnonymously(cabAuth)).user; }
+window.fbPat = {
+  join: async function (code) {
+    code = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    var u = await cabAnon();
+    var c = await getDoc(doc(cabDb, "codes", code));
+    if (!c.exists()) throw new Error("code");
+    var d = c.data(); if (d.exp && d.exp.toDate && d.exp.toDate() < new Date()) throw new Error("expire");
+    await setDoc(doc(cabDb, CAB, d.pid, "membres", u.uid), { code: code, t: serverTimestamp() });
+    try { await deleteDoc(doc(cabDb, "codes", code)); } catch (e) {}
+    return d.pid;
+  },
+  get: async function (pid) {
+    await cabAnon();
+    var p = await getDoc(doc(cabDb, CAB, pid)); if (!p.exists()) return null;
+    var o = p.data(); o.id = pid;
+    var r = await Promise.all([
+      getDocs(query(collection(cabDb, CAB, pid, "bilans"), orderBy("d", "desc"), limit(40))),
+      getDocs(query(collection(cabDb, CAB, pid, "seances"), orderBy("d", "desc"), limit(60))),
+      getDocs(collection(cabDb, CAB, pid, "quest")).catch(function () { return { docs: [] }; })]);
+    o.bilans = cabRows(r[0]); o.seances = cabRows(r[1]); o.quest = cabRows(r[2]);
+    return o;
+  },
+  // Ses photos de bilan (avant / après), chargées seulement quand l'onglet les affiche
+  photos: async function (pid) { await cabAnon(); return cabRows(await getDocs(query(collection(cabDb, CAB, pid, "photos"), orderBy("d", "desc"), limit(60)))); },
+  // Notifications de son kiné : l'adresse technique du téléphone, rangée dans sa fiche
+  notifSave: async function (pid, id, sub) { await cabAnon(); await setDoc(doc(cabDb, CAB, pid, "notif", id), { sub: sub, t: serverTimestamp() }); },
+  notifDel: async function (pid, id) { await cabAnon(); await deleteDoc(doc(cabDb, CAB, pid, "notif", id)); },
+  // Message du patient à son kiné (court, une fiche = une conversation lue par le kiné)
+  msgSend: async function (pid, txt, extra) {
+    await cabAnon(); var d = { txt: String(txt).slice(0, 500), t: serverTimestamp() };
+    if (extra && typeof extra === "object") { var q = {}, n = 0; Object.keys(extra).forEach(function (k) { var v = extra[k]; if (n < 12 && /^[a-z0-9]{1,8}$/.test(k) && (typeof v === "number" || (typeof v === "string" && v.length <= 24))) { q[k] = v; n++; } }); if (n) d.p = q; }
+    await addDoc(collection(cabDb, CAB, pid, "msgs"), d);
+  },
+  // Accusé de réception : le téléphone du patient note qu'il a reçu sa fiche à jour
+  seen: async function (pid) { var u = await cabAnon(); await setDoc(doc(cabDb, CAB, pid, "membres", u.uid), { vu: serverTimestamp() }, { merge: true }); },
+  // Demande d'accès sans code : prénom, nom, un mot facultatif
+  request: async function (data) { var u = await cabAnon(); await setDoc(doc(cabDb, "demandes", u.uid), { prenom: data.prenom, nom: data.nom, msg: data.msg || "", t: serverTimestamp() }); },
+  cancel: async function () { var u = await cabAnon(); await deleteDoc(doc(cabDb, "demandes", u.uid)); },
+  // Où en est la demande : acceptée (lien vers la fiche), refusée, en attente ou aucune
+  requestState: async function () {
+    var u = await cabAnon();
+    var l = await getDoc(doc(cabDb, "liens", u.uid));
+    if (l.exists()) { var d = l.data(); try { await deleteDoc(doc(cabDb, "liens", u.uid)); } catch (e) {} return d.pid ? { pid: d.pid } : { refused: true }; }
+    var q = await getDoc(doc(cabDb, "demandes", u.uid));
+    return q.exists() ? { pending: true } : { none: true };
+  },
+  // Compte Google rattaché au suivi : pour le retrouver sur un autre téléphone
+  google: function () { var u = cabAuth.currentUser; return u && !u.isAnonymous ? (u.email || "compte Google") : null; },
+  linkGoogle: async function (pid) {
+    var u = await cabAnon(), pv = new GoogleAuthProvider(); pv.setCustomParameters({ prompt: "select_account" });
+    try { if (u.isAnonymous) await linkWithPopup(u, pv); }
+    catch (e) {
+      // Ce compte Google est déjà rattaché à un suivi : on s'y connecte et on retrouve sa fiche
+      if (e && e.code === "auth/credential-already-in-use") { var c = GoogleAuthProvider.credentialFromError(e); await signInWithCredential(cabAuth, c); var a = await getDoc(doc(cabDb, "acces", cabAuth.currentUser.uid)); return a.exists() ? a.data().pid : null; }
+      throw e;
+    }
+    await setDoc(doc(cabDb, "acces", cabAuth.currentUser.uid), { pid: pid, t: serverTimestamp() });
+    return pid;
+  },
+  // Identifiant et mot de passe choisis dans l'appli (sans adresse e-mail réelle)
+  login: function () { var u = cabAuth.currentUser; if (!u) return null; var p = (u.providerData || []).filter(function (x) { return x.providerId === "password"; })[0]; return p && p.email ? p.email.split("@")[0] : null; },
+  linkLogin: async function (pid, ident, pwd) {
+    var u = await cabAnon(), email = ident + "@patients.kineforce.app";
+    await linkWithCredential(u, EmailAuthProvider.credential(email, pwd));
+    await setDoc(doc(cabDb, "acces", cabAuth.currentUser.uid), { pid: pid, t: serverTimestamp() });
+    return pid;
+  },
+  restoreLogin: async function (ident, pwd) {
+    var r = await signInWithEmailAndPassword(cabAuth, ident + "@patients.kineforce.app", pwd);
+    var a = await getDoc(doc(cabDb, "acces", r.user.uid));
+    return a.exists() ? a.data().pid : null;
+  },
+  // Journal des séances faites à la maison (avec l'accord du patient) : un document par mois, plus le carnet de salle
+  journalPut: async function (pid, id, data) { await cabAnon(); data.t = serverTimestamp(); await setDoc(doc(cabDb, CAB, pid, "journal", id), data); },
+  journalGet: async function (pid) { await cabAnon(); return cabRows(await getDocs(collection(cabDb, CAB, pid, "journal"))); },
+  restoreGoogle: async function () {
+    var pv = new GoogleAuthProvider(); pv.setCustomParameters({ prompt: "select_account" });
+    var r = await signInWithPopup(cabAuth, pv);
+    var a = await getDoc(doc(cabDb, "acces", r.user.uid));
+    return a.exists() ? a.data().pid : null;
+  },
+  // Réponses à un questionnaire du kiné (une seule fois par envoi)
+  questDone: async function (pid, id, data) { await cabAnon(); data.tf = serverTimestamp(); await setDoc(doc(cabDb, CAB, pid, "quest", id), data, { merge: true }); },
+  home: async function (pid, w, data) { await cabAnon(); data.w = w; data.t = serverTimestamp(); await setDoc(doc(cabDb, CAB, pid, "maison", w), data); }
+};
+window.dispatchEvent(new Event("kf-fb-ready"));
+
+
+</script>
+
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#F6F8FB">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+
+
+<script>var KFI = {"pause": "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M6 4h4v16H6zM14 4h4v16h-4z\"/></svg>", "moon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z\"/></svg>", "sun": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/></svg>", "user": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/></svg>", "userok": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"8\" r=\"4\"/><path d=\"M2 21a8 8 0 0 1 13-6.2M16 19l2 2 4-4\"/></svg>", "home": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/></svg>", "list": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5h16M4 12h16M4 19h10\"/></svg>", "chart": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 19V9M10 19V5M16 19v-7M22 19H2\"/></svg>", "users": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6\"/></svg>", "sound": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7\"/></svg>", "mute": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 9v6h4l5 4V5L8 9zM17 9l4 6M21 9l-4 6\"/></svg>", "trash": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13\"/></svg>", "heart": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z\"/></svg>", "thumb": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 11v9H4v-9zM7 11l4-7a2 2 0 0 1 3 2l-1 4h5a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 16.8 20H7\"/></svg>", "bell": "<svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0\"/></svg>", "app": "<svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"3\"/><path d=\"M11 18h2\"/></svg>", "award": "<svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"9\" r=\"6\"/><path d=\"M8.5 14L7 22l5-3 5 3-1.5-8\"/></svg>", "check": "<svg width=\"56\" height=\"56\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M7.5 12.5l3 3 6-6\"/></svg>", "wave": "<svg width=\"64\" height=\"64\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM9 10h.01M15 10h.01M8.5 14.5a4.5 4.5 0 0 0 7 0\"/></svg>", "activity": "<svg width=\"64\" height=\"64\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12h4l3-8 4 16 3-8h4\"/></svg>", "people": "<svg width=\"64\" height=\"64\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6\"/></svg>", "graph": "<svg width=\"64\" height=\"64\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 19V9M10 19V5M16 19v-7M22 19H2\"/></svg>"};</script>
+
+<link rel="stylesheet" href="assets/kine-app.css">
+<link rel="preload" href="assets/fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+<div id="kf-splash" aria-hidden="true">
+  <div class="sp-mark"><div class="sp-ring"></div><div class="sp-ring b"></div>
+    <div class="sp-tile"><svg viewBox="0 0 104 104"><path class="sp-k" d="M36 26v52"/><path class="sp-k b" d="M70 26 40 54"/><path class="sp-k b" d="M48 50 70 78"/></svg></div></div>
+  <div class="sp-name"><span style='animation-delay:0.55s'>K</span><span style='animation-delay:0.60s'>i</span><span style='animation-delay:0.64s'>n</span><span style='animation-delay:0.69s'>é</span><span class='f' style='animation-delay:0.73s'>F</span><span class='f' style='animation-delay:0.78s'>o</span><span class='f' style='animation-delay:0.82s'>r</span><span class='f' style='animation-delay:0.86s'>c</span><span class='f' style='animation-delay:0.91s'>e</span></div>
+  <svg class="sp-ecg" viewBox="0 0 200 30" aria-hidden="true"><path class="sp-pulse" d="M2 18h62l8-12 9 22 8-26 8 16h101"/></svg>
+  <div class="sp-sub">Ta rééducation, avec Yass</div>
+  <div class="sp-yass" id="sp-yass"></div>
+  <script>
+  /* Yass change de geste à chaque ouverture (jamais deux fois le même d'affilée) */
+  (function(){var A=[["salut",12,239,""],["joie",13,244,"jump"],["biceps",10,245,"pump"],["etire",12,244,""],["pouce",10,247,"pump"]],last=-1;
+    try{last=+localStorage.getItem('kf-sp-last');}catch(e){}
+    var i=Math.floor(Math.random()*A.length);if(i===last)i=(i+1+Math.floor(Math.random()*(A.length-1)))%A.length;
+    try{localStorage.setItem('kf-sp-last',String(i));}catch(e){}
+    var a=A[i],el=document.getElementById('sp-yass');
+    el.style.cssText='aspect-ratio:'+a[2]+'/300;background-image:url(assets/lumiere/yass-anim/'+a[0]+'.webp);background-size:'+(a[1]*100)+'% 100%;--n:'+(a[1]-1);
+    if(a[3])el.classList.add(a[3]);})();
+  </script>
+</div>
+<script>
+/* Écran d'ouverture : reste au moins le temps de son animation, puis s'efface quand l'appli est dessinée.
+   Au retour dans l'appli, si une nouvelle version est en ligne, il revient le temps de recharger. */
+(function(){
+  var sp=document.getElementById('kf-splash'),d=document.documentElement,done=false;
+  // Durée fixe (2,4 s depuis l'apparition de l'écran) : identique quel que soit le téléphone ; si l'appli n'est pas encore prête, on attend qu'elle le soit
+  var DUR=2400,T0=performance.now();
+  // Battement : deux pulsations, au moment où la ligne verte passe ses deux pics
+  function beat(){
+    if(document.hidden)return;
+    try{if(navigator.vibrate){navigator.vibrate([35,100,55]);return;}}catch(e){}
+    // iPhone : pas de vibration libre ; un interrupteur système donne un petit retour haptique quand le téléphone l'accepte
+    try{var lb=document.createElement('label'),cb=document.createElement('input');cb.type='checkbox';cb.setAttribute('switch','');lb.appendChild(cb);
+      lb.style.cssText='position:fixed;left:-99px;top:0;opacity:0;pointer-events:none';document.body.appendChild(lb);
+      lb.click();setTimeout(function(){lb.click();},140);setTimeout(function(){lb.remove();},600);}catch(e){}
+  }
+  setTimeout(beat,1000);
+  function hide(){if(done)return;done=true;var w=Math.max(0,DUR-(performance.now()-T0));
+    setTimeout(function(){sp.classList.add('out');setTimeout(function(){sp.style.display='none';},500);},w);}
+  new MutationObserver(function(){if(!d.classList.contains('kf-boot'))hide();}).observe(d,{attributes:true,attributeFilter:['class']});
+  setTimeout(hide,6000);
+  window.KineSplash={show:function(){done=true;sp.style.display='';sp.classList.remove('out');var c=sp.cloneNode(true);sp.parentNode.replaceChild(c,sp);sp=c;setTimeout(beat,1000);}};
+  function ver(cb){try{fetch('sw.js?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/VERSION = '([^']+)'/);cb(m&&m[1]);}).catch(function(){});}catch(e){}}
+  var mine=null,hiddenAt=0;
+  window.addEventListener('load',function(){ver(function(v){mine=v;window.KF_VERSION=v;});});
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden){hiddenAt=Date.now();return;}
+    if(!mine||Date.now()-hiddenAt<15000)return;
+    var so=document.getElementById('seq-overlay');if(so&&so.classList.contains('open'))return;   // jamais en pleine séance
+    ver(function(v){if(v&&v!==mine){window.KineSplash.show();
+      var go=function(){location.reload();};
+      if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update().then(function(){setTimeout(go,300);},go);else go();},go);else go();}});
+  });
+})();
+</script>
+
+<div class="topbar">
+  <div class="topbar-logo">KinéForce</div>
+  <div class="topbar-sub">· Yasser Ladraa, Kinésithérapeute</div>
+  <div class="topbar-spacer"></div>
+  <div class="topbar-actions">
+    <button class="icon-btn" id="dark-btn" onclick="toggleDark()" aria-label="Changer de thème"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  </div>
+</div>
+
+<div id="rest-timer">
+  <div class="timer-type-label" id="timer-label">Repos</div>
+  <div class="timer-ring-wrap">
+    <svg width="90" height="90" viewBox="0 0 90 90">
+      <circle class="t-bg" cx="45" cy="45" r="38"/>
+      <circle class="t-fg" id="t-fg" cx="45" cy="45" r="38" stroke-dasharray="238.76" stroke-dashoffset="0"/>
+    </svg>
+    <div class="timer-num" id="t-num">0:30</div>
+  </div>
+  <div class="timer-presets">
+    <button class="t-preset sel" onclick="setDur(30)">30s</button>
+    <button class="t-preset" onclick="setDur(60)">1min</button>
+    <button class="t-preset" onclick="setDur(90)">1:30</button>
+    <button class="t-preset" onclick="setDur(120)">2min</button>
+  </div>
+  <div class="timer-controls">
+    <button class="t-ctrl primary" id="t-pause" onclick="togglePause()" aria-label="Pause"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+    <button class="t-ctrl" onclick="closeTimer()">✕ Fermer</button>
+  </div>
+</div>
+
+<!-- PAGE ACCUEIL -->
+<div class="page active" id="page-home">
+<div class="content">
+  <div id="today-card"></div>
+</div>
+</div>
+
+<!-- PAGE GUIDE -->
+<div class="page" id="page-guide">
+<div class="content">
+</div>
+</div>
+
+<!-- PAGE SUIVI -->
+<div class="page" id="page-suivi">
+<div class="content">
+  <div class="streak-card">
+    <div class="streak-num" id="streak-num">0</div>
+    <div class="streak-info">
+      <h4 id="streak-title">Séances cette semaine</h4>
+      <p id="streak-sub">Commence ta première séance !</p>
+      <div class="streak-days" id="streak-days"></div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <h4>Évolution de l'effort ressenti</h4>
+    <div id="borg-chart"><div class="chart-empty">Les données apparaîtront après tes premières séances enregistrées.</div></div>
+  </div>
+
+  <div class="chart-card">
+    <h4>Séances par semaine</h4>
+    <div id="weekly-chart"><div class="chart-empty">Enregistre au moins 2 semaines pour voir l'évolution.</div></div>
+  </div>
+
+  <div class="sec-title">Mes badges</div>
+  <div class="badges-grid" id="badges-suivi"></div>
+
+  <div class="sec-title" style="margin-top:1.5rem">Enregistrer une séance</div>
+
+  <!-- QUICK LOG WIDGET -->
+  <div id="quick-log">
+    <!-- Step 1: Pick day -->
+    <div id="ql-step-1" class="ql-step">
+      <div class="ql-step-label">Quelle séance ?</div>
+      <div class="ql-day-grid">
+        <button class="ql-day-btn" style="--qlc:var(--blue)" onclick="qlPickDay('J1','Membres inférieurs','day0')">
+          <span class="ql-day-num">J1</span><span class="ql-day-name">Membres inférieurs</span>
+        </button>
+        <button class="ql-day-btn" style="--qlc:var(--teal)" onclick="qlPickDay('J2','Membres supérieurs','day1')">
+          <span class="ql-day-num">J2</span><span class="ql-day-name">Membres supérieurs</span>
+        </button>
+        <button class="ql-day-btn" style="--qlc:var(--amber)" onclick="qlPickDay('J3','Gainage rachis','day2')">
+          <span class="ql-day-num">J3</span><span class="ql-day-name">Gainage rachis</span>
+        </button>
+        <button class="ql-day-btn" style="--qlc:var(--purple)" onclick="qlPickDay('J4','Fessiers bassin','day3')">
+          <span class="ql-day-num">J4</span><span class="ql-day-name">Fessiers bassin</span>
+        </button>
+        <button class="ql-day-btn ql-wide" style="--qlc:var(--green)" onclick="qlPickDay('J5','Global fonctionnel','day4')">
+          <span class="ql-day-num">J5</span><span class="ql-day-name">Global fonctionnel</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 2: Borg -->
+    <div id="ql-step-2" class="ql-step" style="display:none">
+      <button class="ql-back" onclick="qlBack(1)">← Retour</button>
+      <div class="ql-step-label">Comment c'était ?</div>
+      <div class="ql-borg-grid">
+        <button class="ql-borg-btn" onclick="qlPickBorg(1)" style="--bc:#34d399;--bcd:rgba(52,211,153,0.12)">
+          <span class="ql-borg-emoji">1</span>
+          <span class="ql-borg-num">1</span>
+          <span class="ql-borg-lbl">Très facile</span>
+        </button>
+        <button class="ql-borg-btn" onclick="qlPickBorg(2)" style="--bc:#6ee7b7;--bcd:rgba(110,231,183,0.12)">
+          <span class="ql-borg-emoji">2</span>
+          <span class="ql-borg-num">2</span>
+          <span class="ql-borg-lbl">Facile</span>
+        </button>
+        <button class="ql-borg-btn" onclick="qlPickBorg(3)" style="--bc:#fcd34d;--bcd:rgba(252,211,77,0.12)">
+          <span class="ql-borg-emoji">3</span>
+          <span class="ql-borg-num">3</span>
+          <span class="ql-borg-lbl">Modéré</span>
+        </button>
+        <button class="ql-borg-btn" onclick="qlPickBorg(4)" style="--bc:#fb923c;--bcd:rgba(251,146,60,0.12)">
+          <span class="ql-borg-emoji">4</span>
+          <span class="ql-borg-num">4</span>
+          <span class="ql-borg-lbl">Difficile</span>
+        </button>
+        <button class="ql-borg-btn" onclick="qlPickBorg(5)" style="--bc:#f87171;--bcd:rgba(248,113,113,0.12)">
+          <span class="ql-borg-emoji">5</span>
+          <span class="ql-borg-num">5</span>
+          <span class="ql-borg-lbl">Épuisant</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 3: Completion -->
+    <div id="ql-step-3" class="ql-step" style="display:none">
+      <button class="ql-back" onclick="qlBack(2)">← Retour</button>
+      <div class="ql-step-label">Séance réalisée à...</div>
+      <div class="ql-completion-grid">
+        <button class="ql-comp-btn" onclick="qlPickCompletion(100,'Complète')">
+          <span class="ql-comp-pct">100%</span>
+          <span class="ql-comp-lbl">Toutes les séries</span>
+        </button>
+        <button class="ql-comp-btn" onclick="qlPickCompletion(75,'Presque')">
+          <span class="ql-comp-pct">75%</span>
+          <span class="ql-comp-lbl">Quelques séries réduites</span>
+        </button>
+        <button class="ql-comp-btn" onclick="qlPickCompletion(50,'Allégée')">
+          <span class="ql-comp-pct">50%</span>
+          <span class="ql-comp-lbl">Séance allégée</span>
+        </button>
+        <button class="ql-comp-btn" onclick="qlPickCompletion(25,'Courte')">
+          <span class="ql-comp-pct">25%</span>
+          <span class="ql-comp-lbl">Séance très courte</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 4: Notes (optional) + confirm -->
+    <div id="ql-step-4" class="ql-step" style="display:none">
+      <button class="ql-back" onclick="qlBack(3)">← Retour</button>
+      <div class="ql-step-label">Une remarque ? <span style="color:var(--text3);font-weight:400">(facultatif)</span></div>
+      <div class="ql-note-chips" id="ql-chips">
+        <button class="ql-chip" onclick="qlToggleChip(this,'Aucune douleur')">Aucune douleur</button>
+        <button class="ql-chip" onclick="qlToggleChip(this,'Légère fatigue')">Légère fatigue</button>
+        <button class="ql-chip" onclick="qlToggleChip(this,'Douleur genou')">Douleur genou</button>
+        <button class="ql-chip" onclick="qlToggleChip(this,'Douleur dos')">Douleur dos</button>
+        <button class="ql-chip" onclick="qlToggleChip(this,'Douleur épaule')">Douleur épaule</button>
+        <button class="ql-chip" onclick="qlToggleChip(this,'Très motivé')">Très motivé</button>
+        <button class="ql-chip" onclick="qlToggleChip(this,'Manque d energie')">Manque énergie</button>
+        <button class="ql-chip" onclick="qlToggleChip(this,'Progression ressentie')">Progression</button>
+      </div>
+      <textarea class="eval-textarea" id="ql-notes" placeholder="Autre remarque..." style="margin-top:10px;font-size:0.8rem"></textarea>
+      <div id="ql-summary" style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-md);padding:12px 14px;margin-top:12px;font-size:0.78rem;color:var(--text2);display:none"></div>
+      <button class="btn-primary" style="width:100%;margin-top:12px;justify-content:center" onclick="qlConfirm()">Enregistrer</button>
+    </div>
+
+    <!-- Success -->
+    <div id="ql-success" style="display:none;text-align:center;padding:2rem 1rem">
+      <div style="color:var(--green);margin-bottom:12px;display:flex;justify-content:center"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6"/></svg></div>
+      <div style="font-size:1.1rem;font-weight:800;color:var(--text);margin-bottom:6px">Séance enregistrée !</div>
+      <div style="font-size:0.78rem;color:var(--text2);margin-bottom:1.2rem" id="ql-success-msg"></div>
+      <button class="btn-secondary" onclick="qlReset()">Enregistrer une autre séance</button>
+    </div>
+  </div>
+
+  <div class="feedback-box" id="copy-fb"><strong>Copié !</strong> Ouvre l'app Notes, puis "Mon programme kiné", puis Appui long, puis Coller.</div>
+
+  <div class="sec-title">Historique des séances</div>
+  <div id="sessions-list"><p style="font-size:0.76rem;color:var(--text3);font-style:italic">Aucune séance enregistrée pour l'instant.</p></div>
+  <div id="clear-wrap" style="display:none;margin-top:0.5rem">
+    <button class="btn-secondary btn-danger" onclick="clearSessions()">Effacer l'historique</button>
+  </div>
+</div>
+</div>
+
+<!-- PAGE MA SÉANCE : le patient compose sa séance -->
+<div class="page" id="page-mes">
+<div class="content" id="mes-root"></div>
+</div>
+
+<div class="page" id="page-monkine"><div class="content" id="monkine-body"></div></div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="bnav-btn active" onclick="showPage('home')" id="bn-home"><span class="bnav-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><span>Aujourd'hui</span></button>
+  <button class="bnav-btn" onclick="showPage('guide')" id="bn-guide"><span class="bnav-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span><span>Exercices</span></button>
+  <button class="bnav-btn bnav-coach" onclick="showPage('mes');window.KineCompose&&KineCompose.tab()" id="bn-mes" aria-label="Ma séance"><span class="bnav-icon bnav-face" id="bn-mes-face"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="7" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></span><span>Ma séance</span></button>
+  <button class="bnav-btn" onclick="showPage('suivi')" id="bn-suivi"><span class="bnav-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span><span>Progrès</span></button>
+  <button class="bnav-btn" onclick="showPage('monkine')" id="bn-monkine"><span class="bnav-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v2a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="11" r="2"/></svg></span><span>Mon kiné</span></button>
+</nav>
+
+<div class="signature">Programme établi par <strong>Yasser Ladraa, Kinésithérapeute</strong>, Renforcement musculaire poids du corps, Cycle 4 semaines, Usage thérapeutique post-hospitalisation<span class="klg-foot">Ne remplace pas un avis médical. Arrête en cas de douleur vive. <button type="button" onclick="KineLegal.open('sante')">Santé et confidentialité</button></span></div>
+
+<script>
+// Early global stubs — ensure onclick handlers work before full script loads
+window.launchSeq = function(d) {
+  // Will be overridden by full definition below
+  if (typeof _launchSeq === 'function') { _launchSeq(d); }
+  else { setTimeout(function(){ if(typeof _launchSeq==='function') _launchSeq(d); }, 200); }
+};
+
+// ══ DARK MODE ══
+function toggleDark(){
+  var d=document.documentElement.getAttribute('data-theme')==='dark';
+  document.documentElement.setAttribute('data-theme',d?'light':'dark');
+  document.getElementById('dark-btn').innerHTML=d?KFI.moon:KFI.sun;
+  try{localStorage.setItem('kf-theme',d?'light':'dark');}catch(e){}
+}
+(function(){
+  try{
+    var t='light';
+    document.documentElement.setAttribute('data-theme',t);
+    document.addEventListener('DOMContentLoaded',function(){
+      var b=document.getElementById('dark-btn');
+      if(b) b.innerHTML=t==='dark'?KFI.moon:KFI.sun;
+    });
+  }catch(e){}
+})();
+
+// ══ NAVIGATION ══
+var pageMap={home:'bn-home',guide:'bn-guide',mes:'bn-mes',day0:null,day1:null,day2:null,day3:null,day4:null,suivi:'bn-suivi',monkine:'bn-monkine'};
+function showPage(id){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.bnav-btn').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('page-'+id).classList.add('active');
+  var bn=pageMap[id];
+  if(bn) document.getElementById(bn).classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='monkine'&&window.KineMonSuivi&&KineMonSuivi.page) KineMonSuivi.page(true);
+}
+
+// ══ TIMER ══
+var tInterval=null,tRemaining=0,tTotal=30,tPaused=false;
+var C=2*Math.PI*38;
+function launchTimer(secs,label){
+  if(tInterval) clearInterval(tInterval);
+  tTotal=secs; tRemaining=secs; tPaused=false;
+  document.getElementById('timer-label').textContent=label||'Repos';
+  document.getElementById('t-pause').innerHTML=KFI.pause;
+  document.getElementById('rest-timer').classList.add('open');
+  document.querySelectorAll('.t-preset').forEach(function(b){
+    b.classList.toggle('sel',(secs===30&&b.textContent==='30s')||(secs===60&&b.textContent==='1min')||(secs===90&&b.textContent==='1:30')||(secs===120&&b.textContent==='2min'));
+  });
+  updateTimerDisplay();
+  tInterval=setInterval(function(){
+    if(!tPaused){
+      tRemaining--;
+      updateTimerDisplay();
+      if(tRemaining<=0){
+        clearInterval(tInterval);tInterval=null;
+        var n=document.getElementById('t-num');
+        n.className='timer-num done';n.textContent='✓';
+        document.getElementById('t-fg').style.stroke='#34d399';
+        try{if(navigator.vibrate)navigator.vibrate([150,80,150]);}catch(e){}
+        setTimeout(function(){document.getElementById('rest-timer').classList.remove('open');},2200);
+      }
+    }
+  },1000);
+}
+function setDur(s){launchTimer(s);}
+function updateTimerDisplay(){
+  var m=Math.floor(tRemaining/60),s=tRemaining%60;
+  var el=document.getElementById('t-num');
+  el.textContent=m+':'+(s<10?'0':'')+s;
+  el.className='timer-num'+(tRemaining<=10?' warn':'');
+  var off=C*(1-(tRemaining/tTotal));
+  var fg=document.getElementById('t-fg');
+  fg.style.strokeDashoffset=off;
+  fg.style.stroke=tRemaining<=10?'#f59e0b':'#3d8ef0';
+}
+function togglePause(){
+  tPaused=!tPaused;
+  document.getElementById('t-pause').innerHTML=tPaused?'▶':KFI.pause;
+}
+function closeTimer(){
+  if(tInterval)clearInterval(tInterval);tInterval=null;
+  document.getElementById('rest-timer').classList.remove('open');
+}
+
+// ══ EXERCISE CHECKBOXES ══
+var exState={};
+function loadExState(){try{var s=localStorage.getItem('kf-ex');if(s)exState=JSON.parse(s);}catch(e){}}
+function saveExState(){try{localStorage.setItem('kf-ex',JSON.stringify(exState));}catch(e){}}
+function renderDay(day){
+  var total=7,done=0;
+  for(var i=0;i<total;i++){
+    var key=day+'-'+i;
+    var el=document.getElementById('ex-'+key);
+    var btn=el?el.querySelector('.ex-check-btn'):null;
+    if(exState[key]){if(el)el.classList.add('completed');if(btn){btn.classList.add('done');btn.textContent='✓';}done++;}
+    else{if(el)el.classList.remove('completed');if(btn){btn.classList.remove('done');btn.textContent='✓';}}
+  }
+  var pct=Math.round(done/total*100);
+  var p=document.getElementById('prog-'+day);
+  var c=document.getElementById('cnt-'+day);
+  var h=document.getElementById('hprog-'+day);
+  if(p)p.style.width=pct+'%';
+  if(c)c.textContent=done+'/'+total;
+  if(h)h.style.width=pct+'%';
+}
+function renderAllDays(){['day0','day1','day2','day3','day4'].forEach(renderDay);}
+
+// ══ SESSIONS ══
+var sessions=[],borgVal=null;
+var borgLabels=['','Très facile','Facile','Modéré','Difficile','Épuisant'];
+function loadSessions(){try{var s=localStorage.getItem('kf-sessions');if(s)sessions=JSON.parse(s);}catch(e){}}
+function saveSessions(){try{localStorage.setItem('kf-sessions',JSON.stringify(sessions));}catch(e){}}
+function clearSessions(){if(confirm('Effacer toutes les séances enregistrées ?')){sessions=[];saveSessions();renderAll();}}
+function fmtDate(d){try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});}catch(e){return d;}}
+
+function renderSessions(){
+  var list=document.getElementById('sessions-list');
+  var cw=document.getElementById('clear-wrap');
+  if(!sessions.length){list.innerHTML='<p style="font-size:0.76rem;color:var(--text3);font-style:italic">Aucune séance enregistrée pour l\'instant.</p>';if(cw)cw.style.display='none';return;}
+  if(cw)cw.style.display='block';
+  var borgC=['','#34d399','#6ee7b7','#fcd34d','#fb923c','#f87171'];
+  list.innerHTML=sessions.slice(0,20).map(function(s){
+    return '<div class="session-item">'
+      +'<div class="si-top"><div class="si-date">'+fmtDate(s.date)+'</div><div class="si-seance">'+s.seance+'</div></div>'
+      +'<div class="si-tags">'
+      +(s.semaine?'<span class="tag blue" style="font-size:0.7rem">'+s.semaine.replace('Semaine ','S').split(' ')[0]+'</span>':'')
+      +(s.borg?'<span class="tag" style="font-size:0.7rem;background:transparent;border-color:'+borgC[s.borg]+';color:'+borgC[s.borg]+'">Effort '+s.borg+', '+borgLabels[s.borg]+'</span>':'')
+      +(s.completion?'<span class="tag green" style="font-size:0.7rem">'+s.completion.split('—')[0].trim()+'</span>':'')
+      +'</div>'
+      +(s.notes?'<div class="si-note">'+s.notes+'</div>':'')
+      +'</div>';
+  }).join('');
+}
+
+// ══ CHARTS ══
+function renderBorgChart(){
+  var el=document.getElementById('borg-chart');
+  var data=sessions.filter(function(s){return s.borg;}).slice(0,12).reverse();
+  if(data.length<2){el.innerHTML='<div class="chart-empty">Enregistre au moins 2 séances avec un score d\'effort pour voir l\'évolution.</div>';return;}
+  var borgC=['','#34d399','#6ee7b7','#fcd34d','#fb923c','#f87171'];
+  var bars=data.map(function(s){
+    var h=Math.round((s.borg/5)*80);
+    return '<div class="bc-col"><div class="bc-val">'+s.borg+'</div><div class="bc-bar" style="height:'+h+'px;background:'+borgC[s.borg]+'" title="Effort '+s.borg+' sur 5"></div><div class="bc-label">'+fmtDate(s.date).replace(',','')+'</div></div>';
+  }).join('');
+  el.innerHTML='<div class="bar-chart">'+bars+'</div>'
+    +'<div class="chart-legend">'
+    +'<span class="legend-item"><span class="legend-dot" style="background:#34d399"></span>1–2 Cible</span>'
+    +'<span class="legend-item"><span class="legend-dot" style="background:#fcd34d"></span>3 Modéré</span>'
+    +'<span class="legend-item"><span class="legend-dot" style="background:#f87171"></span>4–5 Trop intense</span>'
+    +'</div>';
+}
+function renderWeeklyChart(){
+  var el=document.getElementById('weekly-chart');
+  if(sessions.length<3){el.innerHTML='<div class="chart-empty">Enregistre plus de séances pour voir les tendances.</div>';return;}
+  var weeks={};
+  sessions.forEach(function(s){
+    try{var d=new Date(s.date+'T12:00:00');var mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));var k=mon.toISOString().slice(0,10);weeks[k]=(weeks[k]||0)+1;}catch(e){}
+  });
+  var keys=Object.keys(weeks).sort().slice(-8);
+  if(keys.length<2){el.innerHTML='<div class="chart-empty">Données insuffisantes.</div>';return;}
+  var maxV=Math.max.apply(null,keys.map(function(k){return weeks[k];}));
+  var bars=keys.map(function(k){
+    var h=Math.round((weeks[k]/maxV)*80);
+    return '<div class="bc-col"><div class="bc-val">'+weeks[k]+'</div><div class="bc-bar" style="height:'+h+'px;background:var(--blue)"></div><div class="bc-label">'+k.slice(5)+'</div></div>';
+  }).join('');
+  el.innerHTML='<div class="bar-chart">'+bars+'</div>';
+}
+
+// ══ STREAK & HOME ══
+function renderStreak(){
+  var now=new Date();
+  var mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));mon.setHours(0,0,0,0);
+  var tw=sessions.filter(function(s){try{return new Date(s.date+'T12:00:00')>=mon;}catch(e){return false;}});
+  var n=tw.length;
+  document.getElementById('streak-num').textContent=n;
+  document.getElementById('streak-sub').textContent=n===0?'Commence ta première séance !':n<3?'Continue — objectif 5 séances':n<5?'Bonne progression':'Semaine complète';
+  var doneSet={};
+  tw.forEach(function(s){var m=(s.seance||'').match(/J(\d)/);if(m)doneSet['J'+m[1]]=true;});
+  document.getElementById('streak-days').innerHTML=['J1','J2','J3','J4','J5'].map(function(d){
+    return '<div class="s-day '+(doneSet[d]?'done':'empty')+'">'+d+'</div>';
+  }).join('');
+  kfTxt('stat-seances',sessions.length);
+  kfTxt('stat-streak',n);
+  var latestSem=sessions.length&&sessions[0].semaine?sessions[0].semaine.replace('Semaine ','S').split(' ')[0]:'S1';
+  kfTxt('stat-semaine',window.KineProgress ? "S" + KineProgress.week() : latestSem);
+}
+
+// ══ BADGES ══
+var BADGES=[
+  {id:'first',icon:KFI.award,name:'Première séance',desc:'Enregistre ton 1ère séance'},
+  {id:'streak3',icon:KFI.award,name:'3 séances/sem.',desc:'3 séances dans la même semaine'},
+  {id:'alldays',icon:KFI.award,name:'Semaine complète',desc:'J1→J5 en une semaine'},
+  {id:'week5',icon:KFI.award,name:'5 séances',desc:'5 séances enregistrées'},
+  {id:'week10',icon:KFI.award,name:'10 séances',desc:'10 séances enregistrées'},
+  {id:'week20',icon:KFI.award,name:'Cycle complet',desc:'20 séances enregistrées'},
+];
+function getEarnedBadges(){
+  var earned=[];
+  if(sessions.length>=1)earned.push('first');
+  if(sessions.length>=5)earned.push('week5');
+  if(sessions.length>=10)earned.push('week10');
+  if(sessions.length>=20)earned.push('week20');
+  var now=new Date();
+  var mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));mon.setHours(0,0,0,0);
+  var tw=sessions.filter(function(s){try{return new Date(s.date+'T12:00:00')>=mon;}catch(e){return false;}});
+  if(tw.length>=3)earned.push('streak3');
+  var ds={};tw.forEach(function(s){var m=(s.seance||'').match(/J(\d)/);if(m)ds['J'+m[1]]=true;});
+  if(Object.keys(ds).length>=5)earned.push('alldays');
+  return earned;
+}
+function checkBadges(){
+  var earned=getEarnedBadges();
+  try{localStorage.setItem('kf-badges',JSON.stringify(earned));}catch(e){}
+  renderBadges();
+}
+function renderBadges(){
+  var earned=getEarnedBadges();
+  var html=BADGES.map(function(b){
+    var e=earned.indexOf(b.id)>=0;
+    return '<div class="badge-item '+(e?'earned':'')+'" title="+b.desc+"><span class="badge-icon">'+b.icon+'</span><div class="badge-name">'+b.name+'</div></div>';
+  }).join('');
+  var bh=document.getElementById('badges-home');
+  var bs=document.getElementById('badges-suivi');
+  if(bh)bh.innerHTML=html;
+  if(bs)bs.innerHTML=html;
+}
+
+// ══ CONNEXION (compte Google du kiné seulement) ══
+function onFbLogin(){}
+function onFbLogout(){}
+
+// ══ EXPORT ══
+function buildSummary(){
+  var l=['=== MON PROGRAMME KINÉ — Yasser Ladraa ===',''];
+  sessions.forEach(function(s,i){
+    l.push('— Séance '+(sessions.length-i)+' —');
+    l.push('Date : '+fmtDate(s.date));
+    l.push('Type : '+(s.seance||'—'));
+    if(s.semaine)l.push('Cycle : '+s.semaine);
+    if(s.borg)l.push('Effort ressenti : '+s.borg+' sur 5, '+borgLabels[s.borg]);
+    if(s.completion)l.push('Réalisation : '+s.completion);
+    if(s.notes)l.push('Remarques : '+s.notes);
+    l.push('');
+  });
+  return l.join('\n');
+}
+function fallback(text,cb){
+  var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0;top:0;left:0';
+  document.body.appendChild(ta);ta.focus();ta.select();
+  try{document.execCommand('copy');cb();}catch(e){alert(text);}
+  document.body.removeChild(ta);
+}
+
+// ══ RENDER ALL ══
+function kfTxt(id,v){var e=document.getElementById(id);if(e)e.textContent=v;}
+function renderAll(){
+  renderSessions();renderBorgChart();renderWeeklyChart();renderStreak();renderBadges();renderAllDays();
+}
+
+// ══ INIT ══
+document.addEventListener('DOMContentLoaded',function(){
+  try{document.getElementById('s-date').valueAsDate=new Date();}catch(e){}
+  loadSessions();loadExState();
+  renderAll();
+  document.getElementById('t-fg').style.strokeDasharray=C;
+  document.getElementById('t-fg').style.strokeDashoffset=0;
+});
+</script>
+
+<div id="pwa-install-bar" style="display:none;position:fixed;bottom:72px;left:0;right:0;z-index:800;padding:0 12px;">
+  <div style="background:linear-gradient(135deg,#0f2744,#0a1628);border:1px solid #243547;border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 32px rgba(0,0,0,0.5);">
+    <span style="color:#6fb0ff;display:flex"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></span>
+    <div style="flex:1">
+      <div style="font-size:0.82rem;font-weight:700;color:#fff">Installer KinéForce</div>
+      <div style="font-size:0.76rem;color:rgba(255,255,255,0.45)">Accès rapide depuis ton écran d'accueil</div>
+    </div>
+    <button onclick="installPWA()" style="background:#3d8ef0;border:none;color:#fff;border-radius:8px;padding:7px 14px;font-size:0.75rem;font-weight:700;font-family:var(--font);cursor:pointer">Installer</button>
+    <button onclick="dismissInstall()" style="background:none;border:none;color:rgba(255,255,255,0.4);font-size:1.1rem;cursor:pointer;padding:4px">✕</button>
+  </div>
+</div>
+
+<div id="notif-bar" style="display:none;position:fixed;bottom:72px;left:0;right:0;z-index:800;padding:0 12px;">
+  <div style="background:linear-gradient(135deg,#0f2744,#0a1628);border:1px solid #243547;border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 32px rgba(0,0,0,0.5);">
+    <span style="color:#34d399;display:flex"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg></span>
+    <div style="flex:1">
+      <div style="font-size:0.82rem;font-weight:700;color:#fff">Rappels de séance</div>
+      <div style="font-size:0.76rem;color:rgba(255,255,255,0.45)">Recevoir une notification si tu n'as pas fait de séance depuis 2 jours</div>
+    </div>
+    <button onclick="requestNotifPermission()" style="background:#34d399;border:none;color:#fff;border-radius:8px;padding:7px 14px;font-size:0.75rem;font-weight:700;font-family:var(--font);cursor:pointer">Activer</button>
+    <button onclick="dismissNotif()" style="background:none;border:none;color:rgba(255,255,255,0.4);font-size:1.1rem;cursor:pointer;padding:4px">✕</button>
+  </div>
+</div>
+
+
+
+<!-- REP GUIDE OVERLAY -->
+<div id="rep-guide" data-state="ready">
+  <div class="v2-top">
+    <button class="v2-icon" onclick="closeRepGuide()" aria-label="Quitter l'exercice"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    <div class="v2-prog">
+      <div class="v2-prog-txt" id="rg-serie-info">Série 1 sur 3</div>
+      <div class="v2-prog-bar"><i id="rg2-prog-fill"></i></div>
+    </div>
+    <button class="v2-icon" id="rg2-sound" onclick="toggleSeqSound();rgSyncSound()" aria-label="Couper ou remettre le son"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7"></path></svg></button>
+  </div>
+  <div class="v2-title" id="rg-ex-name">Squat bilatéral</div>
+  <span id="rg-serie-badge" hidden></span>
+
+  <div class="v2-stage">
+    <div class="rg-phase-label up" id="rg-phase-label">Prêt ?</div>
+    <div id="rg-image-container"></div>
+    <button type="button" class="ka-toggle" aria-pressed="false" onclick="kfToggleAngles(this)">Angles</button>
+  </div>
+
+  <div class="v2-mid">
+    <div class="rg-timing-bar"><div class="rg-timing-fill" id="rg-timing-fill"></div></div>
+    <div class="v2-count"><span class="rg-rep-num" id="rg-rep-num">0</span><span class="rg-rep-total" id="rg-rep-total">/ 12</span></div>
+    <div class="rg-rep-dots" id="rg-rep-dots" hidden></div>
+    <div class="v2-cue" id="rg2-cue"></div>
+  </div>
+
+  <div class="v2-actions">
+    <button class="v2-primary" id="rg-main-btn" onclick="repGuideNext()">Démarrer</button>
+    <div class="v2-duo">
+      <button class="v2-btn" id="rg-pause-btn" onclick="rgTogglePause()" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"></path></svg> Pause</button>
+      <button class="v2-btn v2-pain" onclick="rgOpenPain()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 16H3zM12 10v4M12 17h.01"></path></svg> J'ai mal</button>
+    </div>
+    <button class="v2-link" id="rg-finish-btn" onclick="rgFinishNow()">Terminer la série maintenant</button>
+  </div>
+
+  <!-- Fenêtre douleur -->
+  <div id="rg-pain" role="dialog" aria-modal="true" aria-labelledby="rg-pain-title">
+    <div class="rg-pain-card">
+      <div class="rg-pain-head">
+        <h3 id="rg-pain-title">Tu as mal ?</h3>
+        <button class="rg-close-btn" onclick="rgClosePain(true)" aria-label="Fermer">✕</button>
+      </div>
+      <div id="rg-pain-coach"></div>
+      <p class="rg-pain-q rgp-zone">Où ?</p>
+      <div class="rg-chips rgp-zone" id="rg-pain-zones"></div>
+      <p class="rg-pain-q rgp-level">Intensité (1 = légère, 10 = maximale)</p>
+      <div class="rg-scale rgp-level" id="rg-pain-scale"></div>
+      <label class="rg-pain-sharp rgp-sharp-box"><input type="checkbox" id="rg-pain-sharp" onchange="rgPainUpdate()"> Douleur vive, dans l'articulation, ou inhabituelle</label>
+      <div class="rgp-sharp rgp-yn"><button type="button" onclick="rgPainSharp(true)">Oui</button><button type="button" onclick="rgPainSharp(false)">Non</button></div>
+      <button type="button" class="rgp-done rgp-edit" onclick="rgPainStep('zone')">Modifier mes réponses</button>
+      <div id="rg-pain-advice"></div>
+      <div id="rg-pain-actions"></div>
+      <p class="rg-pain-red"><strong>Urgence :</strong> malaise, douleur dans la poitrine ou essoufflement inhabituel : arrête tout et appelle le 15.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SEQUENTIAL MODE OVERLAY -->
+<div id="seq-overlay">
+  <div class="seq-header">
+    <button class="seq-close" onclick="closeSeq()" aria-label="Quitter la séance"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="seq-header-info">
+      <div class="seq-day-label" id="seq-day-label">Séance</div>
+      <div class="seq-ex-counter" id="seq-ex-counter">Exercice 1</div>
+      <div class="seq-progress-bar"><div class="seq-progress-fill" id="seq-progress-fill" style="width:0%"></div></div>
+    </div>
+    <button class="seq-sound-btn on" id="seq-sound-btn" onclick="toggleSeqSound()" title="Son / Voix" aria-label="Couper ou remettre le son"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7"/></svg></button>
+  </div>
+  <div class="seq-body" id="seq-body"></div>
+  <div class="seq-actions" id="seq-actions"></div>
+</div>
+
+<!-- ONBOARDING OVERLAY -->
+<div id="onboarding" style="display:none;position:fixed;inset:0;z-index:2000;background:var(--bg);flex-direction:column;">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1.5rem;text-align:center;gap:0;">
+    <div id="ob-icon" style="margin-bottom:1.2rem;color:var(--blue);display:flex;justify-content:center"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
+    <div id="ob-title" style="font-size:1.4rem;font-weight:800;color:var(--text);letter-spacing:-0.03em;margin-bottom:0.75rem;line-height:1.2"></div>
+    <div id="ob-desc" style="font-size:0.85rem;color:var(--text2);line-height:1.65;max-width:320px"></div>
+  </div>
+  <div style="padding:1.5rem;display:flex;flex-direction:column;gap:12px;align-items:center;">
+    <div style="display:flex;gap:6px;margin-bottom:4px" id="ob-dots"></div>
+    <button id="ob-next" onclick="obNext()" style="width:100%;max-width:320px;background:var(--blue);color:#fff;border:none;border-radius:16px;padding:14px;font-family:var(--font);font-size:0.9rem;font-weight:700;cursor:pointer">Suivant →</button>
+    <button onclick="finishOnboarding()" style="background:none;border:none;color:var(--text3);font-size:0.75rem;font-family:var(--font);cursor:pointer;padding:4px">Passer</button>
+  </div>
+</div>
+
+<script>
+// ── SERVICE WORKER ──
+if('serviceWorker' in navigator) {
+  var isGitHubPages = location.hostname.includes('github.io') || location.hostname.includes('kineforce');
+  if(isGitHubPages) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function(reg) {
+        try { var u = reg.update(); if (u && u.catch) u.catch(function () {}); } catch (e) {}   // réseau coupé : on réessaiera plus tard
+      }).catch(function(err) {
+        console.log('SW registration failed:', err);
+      });
+    });
+  }
+}
+
+// Nouvelle version installée : on recharge tout de suite (sauf en pleine séance)
+if ('serviceWorker' in navigator) {
+  var kfReloading = false, kfHadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', function() {
+    if (kfReloading || !kfHadController) return;
+    var busy = document.getElementById('seq-overlay') && document.getElementById('seq-overlay').classList.contains('open');
+    if (busy) return;
+    kfReloading = true;
+    if (window.KineSplash) KineSplash.show();
+    location.reload();
+  });
+}
+
+// ── PWA INSTALL PROMPT ──
+var deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', function(e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  var alreadyDismissed = localStorage.getItem('kf-install-dismissed');
+  if (!alreadyDismissed) {
+    setTimeout(function() {
+      document.getElementById('pwa-install-bar').style.display = 'block';
+    }, 3000);
+  }
+});
+function installPWA() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function(result) {
+    deferredPrompt = null;
+    document.getElementById('pwa-install-bar').style.display = 'none';
+    if (result.outcome === 'accepted') {
+      localStorage.setItem('kf-installed', '1');
+    }
+  });
+}
+function dismissInstall() {
+  document.getElementById('pwa-install-bar').style.display = 'none';
+  localStorage.setItem('kf-install-dismissed', '1');
+}
+window.addEventListener('appinstalled', function() {
+  document.getElementById('pwa-install-bar').style.display = 'none';
+  console.log('PWA installed');
+});
+
+// ── NOTIFICATIONS ──
+function checkNotifPrompt() {
+  if (!('Notification' in window)) return;
+  if (Notification.permission !== 'default') return;
+  var dismissed = localStorage.getItem('kf-notif-dismissed');
+  if (dismissed) return;
+  // Proposer les notifs après 2 visites
+  var visits = parseInt(localStorage.getItem('kf-visits') || '0') + 1;
+  localStorage.setItem('kf-visits', visits);
+  if (visits >= 2) {
+    setTimeout(function() {
+      if (document.getElementById('pwa-install-bar').style.display === 'none') {
+        document.getElementById('notif-bar').style.display = 'block';
+      }
+    }, 5000);
+  }
+}
+function requestNotifPermission() {
+  document.getElementById('notif-bar').style.display = 'none';
+  Notification.requestPermission().then(function(perm) {
+    if (perm === 'granted') {
+      localStorage.setItem('kf-notif', '1');
+      scheduleReminderCheck();
+      kfShowNotif('KinéForce', {
+        body: "Rappels activés ! On te retrouve pour ta prochaine séance.",
+        icon: 'icon-192.png'
+      });
+    }
+  });
+}
+function dismissNotif() {
+  document.getElementById('notif-bar').style.display = 'none';
+  localStorage.setItem('kf-notif-dismissed', '1');
+}
+// Android (Chrome) refuse « new Notification » depuis la page : on passe par le service worker
+function kfShowNotif(title, opts) {
+  try {
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+      navigator.serviceWorker.getRegistration().then(function(reg) {
+        if (reg && reg.showNotification) return reg.showNotification(title, opts);
+        try { new Notification(title, opts); } catch (e) {}
+      }).catch(function() {});
+      return;
+    }
+    new Notification(title, opts);
+  } catch (e) {}
+}
+function scheduleReminderCheck() {
+  // Vérifie si la dernière séance date de plus de 2 jours
+  var sessions = [];
+  try { sessions = JSON.parse(localStorage.getItem('kf-sessions') || '[]'); } catch(e) {}
+  if (!sessions.length) return;
+  var lastTs = sessions[0].ts || 0;
+  var daysSince = (Date.now() - lastTs) / (1000 * 60 * 60 * 24);
+  if (daysSince >= 2 && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+    kfShowNotif('KinéForce', {
+      body: "Ca fait " + Math.floor(daysSince) + " jours sans seance. Ton programme t'attend !",
+      icon: 'icon-192.png',
+      tag: 'reminder'
+    });
+  }
+}
+
+// ── ONBOARDING ──
+var obStep = 0;
+var obSlides = [
+  {
+    icon: "wave",
+    title: "Bienvenue dans KinéForce",
+    desc: "Ton programme de rééducation post-hospitalisation par Yasser Ladraa, kinésithérapeute. 5 séances, 4 semaines, progressif."
+  },
+  {
+    icon: "⏱",
+    title: "Le timer de repos",
+    desc: "Sous chaque exercice, appuie sur un bouton Timer pour lancer le chrono de repos. Le minuteur flottant vibre quand le temps est écoulé."
+  },
+  {
+    icon: "✓",
+    title: "Coche tes exercices",
+    desc: "La case verte en haut à droite de chaque exercice permet de suivre ton avancement en temps réel. La barre de progression se remplit automatiquement."
+  },
+  {
+    icon: "graph",
+    title: "Enregistre tes séances",
+    desc: "Après chaque séance, va dans Mon suivi pour noter ton effort ressenti (de 1 à 5). Tes graphiques de progression apparaissent dès la 2ème séance."
+  },
+  {
+    icon: "people",
+    title: "Mon kiné",
+    desc: "Dans l'onglet Mon kiné, retrouve ton suivi au cabinet : ton étape, tes bilans, la séance et les questionnaires que ton kiné t'envoie."
+  }
+];
+function renderOb() {
+  var s = obSlides[obStep];
+  document.getElementById('ob-icon').innerHTML = KFI[s.icon] || KFI.activity;
+  document.getElementById('ob-title').textContent = s.title;
+  document.getElementById('ob-desc').textContent = s.desc;
+  document.getElementById('ob-next').textContent = obStep < obSlides.length - 1 ? 'Suivant →' : 'Commencer';
+  var dots = document.getElementById('ob-dots');
+  dots.innerHTML = obSlides.map(function(_, i) {
+    return '<div style="width:' + (i===obStep?'20':'8') + 'px;height:8px;border-radius:4px;background:' + (i===obStep?'var(--blue)':'var(--border2)') + ';transition:all 0.3s"></div>';
+  }).join('');
+}
+function obNext() {
+  if (obStep < obSlides.length - 1) {
+    obStep++;
+    renderOb();
+  } else {
+    finishOnboarding();
+  }
+}
+function finishOnboarding() {
+  document.getElementById('onboarding').style.display = 'none';
+  localStorage.setItem('kf-onboarded', '1');
+  // Après onboarding, proposer les notifs
+  setTimeout(checkNotifPrompt, 1500);
+}
+
+// ── INIT PWA FEATURES ──
+document.addEventListener('DOMContentLoaded', function() {
+  // Onboarding au premier lancement
+  // L'ancienne présentation en diapositives est remplacée par la visite guidée de la mascotte
+  try { localStorage.setItem('kf-onboarded', '1'); } catch (e) {}
+  checkNotifPrompt();
+  scheduleReminderCheck();
+});
+
+// ═══════════════════════════════════════════════════════
+// MODE SÉANCE SÉQUENTIEL — SONS & VOIX
+// ═══════════════════════════════════════════════════════
+
+var seqSoundOn = true;
+var seqVoiceOn = true;
+var seqCurrentDay = null;
+var seqExIdx = 0;
+var seqSerieIdx = 0;
+var seqTotalSeries = 2;
+var seqTimerInterval = null;
+var seqTimerRemaining = 0;
+var seqTimerTotal = 30;
+var seqTimerPaused = false;
+var seqStartTime = 0;
+var seqCircumference = 2 * Math.PI * 54;
+
+// ── EXERCISE DATA ──
+var SEQ_DAYS = {
+  day0: {
+    label: "J1 — Membres inférieurs",
+    color: "var(--blue)",
+    exercises: [
+      { name: "Mobilisation articulaire progressive", phase: "warm", series: 1, repsLabel: "3 minutes", restAfter: 0,
+        desc: "Marche sur place croissante 50 s, flexions chevilles 25 s, leg swings 15 s de chaque côté, rotations genoux 25 s, squats dynamiques faible amplitude 25 s, rotations hanches 25 s.",
+        tip: "Étirements dynamiques uniquement — pas de maintien prolongé." },
+      { variant: "Variante S4 : Squat pause 2 sec en bas — augmente le temps sous tension", name: "Squat bilatéral", phase: "work", series: 3, repsLabel: "12 répétitions", restAfter: 90,
+        desc: "Pieds à largeur d'épaules, orteils légèrement ouverts. Descente lente jusqu'à 90°, talons au sol, dos neutre. Contraction fessière à la remontée.",
+        tip: "Amplitude réduite à 60° si douleur rotulienne.",
+        stop: "Arrêt si douleur vive au genou ou douleur lombaire." },
+      { variant: "Variante S4 : Fente avec dépôt complet du genou au sol", name: "Fentes avant unilatérales", phase: "work", series: 3, repsLabel: "8 répétitions par jambe", restAfter: 90,
+        desc: "Grand pas en avant, toujours avec la même jambe : 8 répétitions jambe droite, puis 8 jambe gauche. Descendre jusqu'à 90° de flexion des deux genoux, genou avant au-dessus du pied, genou arrière proche du sol, buste droit. Poussée sur la jambe avant pour revenir.",
+        tip: "Tenir un mur si équilibre précaire.",
+        stop: "Arrêt si douleur interne ou externe du genou." },
+      { name: "Chaise contre le mur", phase: "work", series: 3, repsLabel: "30 secondes", restAfter: 90,
+        desc: "Dos plaqué contre le mur, pieds écartés à la largeur des hanches et avancés d'environ 40 cm. Glisser jusqu'à 90° de flexion de hanches et de genoux, genoux au-dessus des chevilles. Tenir en respirant normalement : 30 s en semaine 1, 45 s en semaine 2, 1 min à partir de la semaine 3.",
+        tip: "Si c'est trop difficile, remonter légèrement pour réduire la flexion.",
+        stop: "Arrêt si douleur à l'avant du genou ou douleur lombaire." },
+      { name: "Pont ischio-jambiers talons sur chaise", phase: "work", series: 3, repsLabel: "12 répétitions", restAfter: 90,
+        desc: "Allongé sur le dos, talons posés sur l'assise d'une chaise, genoux légèrement fléchis, bras le long du corps. Pousser dans les talons pour décoller le bassin jusqu'à l'alignement épaules, hanches, genoux. Tenir 2 secondes en haut, descente lente 3 secondes. Cible les ischio-jambiers.",
+        tip: "Garder les talons appuyés sur la chaise sans pousser avec les orteils ; si crampe à l'arrière de la cuisse, fléchir un peu plus les genoux.",
+        stop: "Arrêt si douleur à l'arrière du genou ou douleur lombaire." },
+      { variant: "Variante S3–S4 : Unilatéral, ou légère flexion de genou pour cibler le soléaire", name: "Élévation des talons", phase: "work", series: 3, repsLabel: "15 répétitions", restAfter: 90,
+        desc: "Debout, pieds parallèles. Montée lente 2 secondes, tenir 1 seconde, descente excentrique 3 secondes. Amplitude maximale.", tip: "Monte bien sur la pointe des pieds, sans laisser les chevilles rouler vers l'extérieur.", stop: "Arrête si tu ressens une douleur vive dans le mollet ou le tendon d'Achille." },
+      { variant: "Variante S4 : Marche plus haute ou tempo excentrique 4 sec", name: "Step-up sur marche", phase: "work", series: 3, repsLabel: "10 répétitions par jambe", restAfter: 90,
+        desc: "Poser un pied sur une marche. Monter en poussant sur ce pied sans s'aider de la jambe libre. Descente contrôlée. Alterner les jambes.", tip: "Pousse avec la jambe posée sur la marche et garde le genou dans l'axe du pied.",
+        stop: "Arrêt si genou en valgus incontrôlé à la montée." },
+      { name: "Étirements membres inférieurs", phase: "cool", series: 1, repsLabel: "5 minutes", restAfter: 0,
+        desc: "Quadriceps debout 40 secondes de chaque côté, ischio-jambiers assis 40 secondes, mollets en fente basse 30 secondes, figure 4 décubitus 30 secondes, respiration diaphragmatique 2 minutes.",
+        tip: "Respiration lente et profonde. Inspirer 4 secondes, expirer 6 secondes." }
+    ]
+  },
+  day1: {
+    label: "J2 — Membres supérieurs",
+    color: "var(--teal)",
+    exercises: [
+      { name: "Mobilisation membres supérieurs", phase: "warm", series: 1, repsLabel: "3 minutes", restAfter: 0,
+        desc: "Pendules des bras en cercles progressifs 45 s, rétropulsion scapulaire 25 s, rotations dynamiques épaules 25 s, flexions extensions poignets et coudes 25 s, 10 pompes contre mur 1 min." },
+      { name: "Rotation externe d'épaule", phase: "work", series: 3, repsLabel: "15 répétitions par côté", restAfter: 90,
+        desc: "Allongé sur le côté, coude du bras du dessus collé au flanc, fléchi à 90 degrés. Lever l'avant-bras vers le plafond en rotation externe sans décoller le coude. Descente lente 3 secondes. Charge : un haltère de 1 kg ou une bouteille d'eau d'1 litre fait l'affaire.", tip: "Garde le coude collé au flanc : s'il décolle, la charge est trop lourde.",
+        stop: "Arrêt si douleur profonde dans l'épaule." },
+      { variant: "Variante S3–S4 : Pompes complètes sur orteils", name: "Pompes sur genoux", phase: "work", series: 3, repsLabel: "8 à 12 répétitions", restAfter: 90,
+        desc: "Mains légèrement plus larges que les épaules, corps aligné. Descente lente 3 secondes, coudes à 45 degrés du tronc. Remontée en 1 seconde.",
+        tip: "Version débutant : pompes contre un mur ou plan incliné.",
+        stop: "Arrêt si douleur au poignet ou à l'épaule." },
+      { variant: "Variante S3–S4 : Pieds plus éloignés (augmente la charge)", name: "Dips sur chaise", phase: "work", series: 3, repsLabel: "10 répétitions", restAfter: 90,
+        desc: "Mains sur le bord d'une chaise stable, bras tendus. Descendre en fléchissant les coudes jusqu'à 90 degrés maximum. Épaules basses et en arrière.", tip: "Garde les épaules basses, loin des oreilles, et descends doucement.",
+        stop: "Arrêt si douleur à l'arrière de l'épaule." },
+      { variant: "Variante S4 : Pieds surélevés sur une chaise", name: "Pike push-up", phase: "work", series: 3, repsLabel: "8 répétitions", restAfter: 90,
+        desc: "Semaines 1 et 2 : sur les genoux, hanches au-dessus des genoux, mains devant. À partir de la semaine 3 : position en V inversé sur les pieds, fessiers en l'air. Fléchir les coudes pour amener la tête entre les mains puis remonter. Travaille les deltoïdes comme un développé épaules.", tip: "Garde le dos long et descends lentement, la tête passe entre les mains.", stop: "Arrête si tu ressens une douleur vive dans l'épaule ou le poignet." },
+      { name: "Superman en Y et en W", phase: "work", series: 3, repsLabel: "12 répétitions", restAfter: 90,
+        desc: "Décubitus ventral. Série A bras en Y à 45 degrés, élever bras et jambes 2 secondes. Série B bras en W coudes fléchis, omoplates rapprochées. Alterner A et B.", stop: "Arrête si tu ressens une douleur dans le bas du dos ou dans le cou.",
+        tip: "La variante W cible les rhomboïdes et trapèzes, essentiels pour la posture." },
+      { name: "Étirements membres supérieurs", phase: "cool", series: 1, repsLabel: "5 minutes", restAfter: 0,
+        desc: "Pectoraux bras en croix 40 secondes, triceps coude derrière la tête 30 secondes, auto-agrandissement cervical 1 minute, position de l'enfant 1 minute, respiration abdominale 1 minute." }
+    ]
+  },
+  day2: {
+    label: "J3 — Gainage rachidien",
+    color: "var(--amber)",
+    exercises: [
+      { name: "Activation transverse et mobilisation", phase: "warm", series: 1, repsLabel: "3 minutes", restAfter: 0,
+        desc: "Respiration diaphragmatique avec activation du transverse au niveau du nombril. Respiration 1 min 10. Chat-vache à quatre pattes 56 s. Rotations de tronc assis 54 s.",
+        tip: "Mémorise cette activation du transverse, tu l'utiliseras sur tous les exercices suivants." },
+      { variant: "Variante S3–S4 : Crunch avec rotation — pointer un coude vers le genou opposé", name: "Crunch abdominal contrôlé", phase: "work", series: 3, repsLabel: "12 répétitions", restAfter: 60,
+        desc: "Décubitus dorsal, mains croisées sur la poitrine. Décoller les épaules à 30 degrés maximum, tenir 1 seconde, descente excentrique 3 secondes. Expirer à la montée.", stop: "Arrête si tu ressens une douleur dans le cou ou le bas du dos.",
+        tip: "Ne pas tirer sur la nuque." },
+      { name: "Portefeuille (V-up)", phase: "work", series: 2, repsLabel: "10 répétitions", restAfter: 60,
+        desc: "Allongé sur le dos, bras tendus derrière la tête, jambes tendues. Lever en même temps les jambes tendues et le buste pour que les mains viennent rejoindre les pieds au-dessus du ventre, comme un portefeuille qui se ferme. Redescendre lentement sans claquer au sol.",
+        tip: "Si c'est trop difficile, plier légèrement les genoux. Expirer en montant.",
+        stop: "Arrêt si douleur lombaire ou cervicale." },
+      { variant: "Variante S3–S4 : Allonger les leviers (jambe plus tendue)", name: "Dead bug", phase: "work", series: 3, repsLabel: "8 à 10 répétitions par côté", restAfter: 60,
+        desc: "Décubitus dorsal, bras tendus au plafond, hanches et genoux à 90 degrés. Abaisser simultanément le bras droit et la jambe gauche sans décoller le bas du dos. Alterner.", tip: "Va doucement : un petit mouvement bien contrôlé vaut mieux qu'un grand mouvement qui creuse le dos.",
+        stop: "Critère absolu : le bas du dos ne doit pas décoller." },
+      { name: "Superman quadrupédique en gainage", phase: "work", series: 2, repsLabel: "30 secondes par côté", restAfter: 60,
+        desc: "À quatre pattes, mains sous les épaules, genoux sous les hanches, dos plat, transverse activé. Tendre la main droite devant et la jambe gauche derrière, et tenir. Puis main gauche et jambe droite. 30 s de chaque côté en semaine 1, 45 s en semaine 2, 1 min à partir de la semaine 3.",
+        tip: "Le bassin reste strictement horizontal ; s'il tourne, lever moins haut.",
+        stop: "Arrêt si douleur lombaire." },
+      { name: "Superman en Y et en W", phase: "work", series: 3, repsLabel: "12 répétitions", restAfter: 90,
+        desc: "Décubitus ventral. Série A bras en Y à 45 degrés, élever bras et jambes 2 secondes. Série B bras en W coudes fléchis, omoplates rapprochées. Alterner A et B.", stop: "Arrête si tu ressens une douleur dans le bas du dos ou dans le cou.",
+        tip: "La variante W cible les rhomboïdes et trapèzes, essentiels pour la posture." },
+      { name: "Ciseaux et vélo", phase: "work", series: 2, repsLabel: "30 secondes", restAfter: 60,
+        desc: "Allongé sur le dos, bas du dos plaqué au sol, bras le long du corps, jambes levées. Alterner toutes les 5 secondes entre les ciseaux (battements jambes tendues de haut en bas) et le vélo (pédalage), dans l'axe du corps. 30 s en semaine 1, 45 s en semaine 2, 1 min à partir de la semaine 3.",
+        tip: "Plus les jambes sont basses, plus c'est difficile : remonter les jambes si le dos se décolle.",
+        stop: "Arrêt si le bas du dos se décolle ou si douleur lombaire." },
+      { variant: "Variante S4 : Plank avec soulèvement alterné d'un bras", name: "Plank — gainage avant-bras", phase: "work", series: 3, repsLabel: "30 à 45 secondes", restAfter: 60,
+        desc: "Appui sur avant-bras et orteils. Corps parfaitement aligné, pas de cambre lombaire, pas de fessiers relevés. Transverse activé. Respiration libre.", tip: "Serre les fessiers et le ventre, et regarde le sol entre tes mains.",
+        stop: "Arrêt à la perte d'alignement ou si douleur lombaire." },
+      { variant: "Plus facile : sur les genoux (bouton « − Plus facile » pendant la séance)", name: "Planche latérale complète", phase: "work", series: 3, repsLabel: "20 à 30 secondes par côté", restAfter: 60,
+        desc: "Sur le côté, appui sur l'avant-bras (coude sous l'épaule) et sur les pieds, jambes tendues. Monte les hanches jusqu'à aligner épaule, hanche et cheville, et tiens. Change de côté.",
+        stop: "Arrêt si douleur à l'épaule d'appui ou douleur lombaire." },
+      { name: "Étirements rachidiens et cohérence cardiaque", phase: "cool", series: 1, repsLabel: "5 minutes", restAfter: 0,
+        desc: "Cobra allongé 30 secondes, torsion lombaire 40 secondes de chaque côté, position de l'enfant 1 minute. Cohérence cardiaque: inspirer 5 secondes, expirer 5 secondes pendant 3 minutes." }
+    ]
+  },
+  day3: {
+    label: "J4 — Fessiers et bassin",
+    color: "var(--purple)",
+    exercises: [
+      { name: "Activation ceinture pelvienne", phase: "warm", series: 1, repsLabel: "3 minutes", restAfter: 0,
+        desc: "Cercles de hanches 50 s, abduction alternée contre mur 15 s de chaque côté, leg swings latéraux 15 s de chaque côté, rotations hanche décubitus 35 s, marche genoux hauts 35 s." },
+      { variant: "Variante S3–S4 : Pause 2 sec en bas", name: "Squat sumo", phase: "work", series: 3, repsLabel: "15 répétitions", restAfter: 90,
+        desc: "Pieds très écartés à 150 pour cent de la largeur des épaules, orteils à 45 degrés. Flexion genoux dans l'axe des orteils. Remontée par contraction fessiers et adducteurs.", tip: "Garde les genoux dans l'axe de tes orteils pendant toute la descente.", stop: "Arrête si tu ressens une douleur vive dans le genou ou dans l'aine." },
+      { variant: "Variante S4 : Jambe tendue (plus grand bras de levier)", name: "Donkey kick", phase: "work", series: 3, repsLabel: "15 répétitions par côté", restAfter: 90,
+        desc: "À quatre pattes, rachis horizontal. Élever la cuisse vers le plafond par extension de hanche pure sans rotation du bassin. Contraction maximale en position haute. Descente lente 2 secondes.", tip: "Le bassin reste face au sol : ne tourne pas le dos pour monter plus haut.",
+        stop: "Arrêt si douleur lombaire." },
+      { variant: "Variante S3–S4 : Pont unilatéral — une jambe tendue horizontale", name: "Pont de hanche", phase: "work", series: 3, repsLabel: "15 répétitions", restAfter: 90,
+        desc: "Décubitus dorsal, genoux à 90°, pieds à plat. Activer le transverse, décoller le bassin jusqu'à alignement épaules hanches genoux. Tenir 2 secondes en haut, descente lente 3 secondes.", stop: "Arrête si tu ressens une douleur dans le bas du dos ou une crampe qui ne passe pas.",
+        tip: "Le bas du dos ne doit pas se cambrer en position haute." },
+      { variant: "Variante S4 : Pied en l'air (pas d'appui au sol) ou bande élastique", name: "Clamshell", phase: "work", series: 3, repsLabel: "15 répétitions par côté", restAfter: 90,
+        desc: "Décubitus latéral, hanches fléchies à 45 degrés et genoux à 90 degrés, pieds joints. Ouvrir le genou supérieur vers le plafond comme une coquille. Bassin strictement immobile. Tenir 1 seconde. Exercice clé contre le valgus de genou.", tip: "Le bassin ne bascule pas en arrière : seul le genou s'ouvre.", stop: "Arrête si tu ressens une douleur pincée à l'avant de la hanche ou dans le bas du dos." },
+      { variant: "Variante S3–S4 : Réduire l'appui progressivement jusqu'à équilibre libre", name: "Abduction hanche debout", phase: "work", series: 3, repsLabel: "15 répétitions par côté", restAfter: 90,
+        desc: "Debout, appui léger sur un mur. Élever latéralement la jambe tendue à 30 à 40 degrés sans incliner le tronc. Descente excentrique 3 secondes.", stop: "Arrête si tu ressens une douleur vive dans la hanche ou le bas du dos.",
+        tip: "L'inclinaison latérale du tronc est la compensation la plus fréquente." },
+      { variant: "Variante S4 : Bras tendus dans le vide (déstabilisation)", name: "Pont fessier unilatéral", phase: "work", series: 3, repsLabel: "10 répétitions par côté", restAfter: 90,
+        desc: "Pont de hanche puis soulever une jambe tendue horizontalement. Toute la poussée vient du fessier de la jambe au sol. Maintenir le bassin horizontal. Tenir 2 secondes en haut.", tip: "Garde le bassin à plat : s'il bascule, repose la jambe et reprends.", stop: "Arrête si tu ressens une douleur dans le bas du dos ou à l'arrière de la cuisse." },
+      { name: "Étirements fessiers et iliopsoas", phase: "cool", series: 1, repsLabel: "5 minutes", restAfter: 0,
+        desc: "Figure 4 décubitus 45 secondes de chaque côté, fente basse iliopsoas 40 secondes, demi-grand écart adducteurs 40 secondes, respiration abdominale 1 minute." }
+    ]
+  },
+  day4: {
+    label: "J5 — Global fonctionnel",
+    circuit: true, // circuit : les exercices s'enchaînent, 40 s de travail, 20 s de transition, 2 min entre les tours
+    color: "var(--green)",
+    exercises: [
+      { name: "Échauffement global progressif", phase: "warm", series: 1, repsLabel: "3 minutes", restAfter: 0,
+        desc: "Marche genoux hauts 45 s, jumping jacks modérés 35 s, rotations complètes de bas en haut 1 min, 5 grandes respirations 40 s.",
+        tip: "Objectif : effort ressenti à 2 sur 5 en fin d'échauffement." },
+      { name: "Squat + élévation bras", phase: "work", series: 3, repsLabel: "40 secondes", restAfter: 120,
+        desc: "Descente en squat, remontée avec élévation coordonnée des deux bras jusqu'à la verticale. Mouvement fluide membres inférieurs et membres supérieurs.", tip: "Descends doucement, les talons restent bien au sol.", stop: "Arrête si tu ressens une douleur dans le genou ou le dos, ou un vertige." },
+      { name: "Inchworm et pompes", phase: "work", series: 3, repsLabel: "40 secondes", restAfter: 120,
+        desc: "Debout, poser les mains au sol, marcher jusqu'en position planche, 2 pompes, revenir en marchant, redressement lent. Transition sol debout essentielle.", tip: "Avance et recule lentement en gardant le ventre serré.", stop: "Arrête si tu ressens une douleur dans l'épaule, le poignet ou le bas du dos." },
+      { name: "Fente latérale avec toucher sol", phase: "work", series: 3, repsLabel: "40 secondes", restAfter: 120,
+        desc: "Grand pas latéral, plier le genou porteur, toucher le sol avec la main opposée. Coordination croisée. Alterner les côtés.", tip: "Pousse les fesses en arrière et laisse le genou suivre la direction du pied.", stop: "Arrête si tu ressens une douleur vive dans le genou ou dans l'aine." },
+      { name: "Burpee modifié sans saut", phase: "work", series: 3, repsLabel: "40 secondes", restAfter: 120,
+        desc: "Mains au sol, reculer en position planche, tenir 2 secondes de gainage, ramener les pieds, remontée lente. Rythme personnel, qualité prime sur vitesse.", stop: "Arrête si tu ressens une douleur dans l'épaule, le poignet ou le bas du dos, ou un vertige.",
+        tip: "Simule la capacité à se relever du sol, compétence fondamentale." },
+      { variant: "Variante S3–S4 : Surface instable (coussin plié) ou yeux fermés dès S2", name: "Équilibre unipodal", phase: "work", series: 3, repsLabel: "40 secondes par côté", restAfter: 120,
+        desc: "Tenir sur un pied, yeux ouverts 20 secondes puis yeux fermés 20 secondes. Oscillations douces des bras pour créer des déstabilisations controlées.", stop: "Arrête si tu perds l'équilibre au point de ne plus pouvoir te rattraper, ou si la douleur augmente.",
+        tip: "Très bénéfique pour la prévention des chutes." },
+      { name: "Étirements globaux et Savasana", phase: "cool", series: 1, repsLabel: "8 minutes", restAfter: 0,
+        desc: "Étirements corps entier 3 minutes, 30 secondes par groupe. Savasana: allongé sur le dos, relâchement progressif de bas en haut. Respiration libre. Prends conscience des sensations positives de la séance." }
+    ]
+  }
+};
+
+// ── AUDIO SYSTEM ──
+var audioCtx = null;
+// iPhone : par défaut le son de l'appli est coupé par le bouton silencieux. On le range dans la catégorie
+// « lecture » (comme une vidéo ou un podcast) pour que la voix de Yass s'entende même en mode silencieux.
+var kfSilentEl = null;
+function kfAudioPlayback() {
+  try { if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback"; } catch(e){}
+  if (navigator.audioSession || kfSilentEl || !/iphone|ipad|ipod/i.test(navigator.userAgent)) return;
+  try {   // anciens iPhone : un son muet en boucle bascule la page en mode « lecture »
+    kfSilentEl = document.createElement("audio");
+    kfSilentEl.setAttribute("playsinline", ""); kfSilentEl.setAttribute("x-webkit-airplay", "deny");
+    kfSilentEl.loop = true; kfSilentEl.preload = "auto"; kfSilentEl.src = "data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
+    var pr = kfSilentEl.play(); if (pr && pr.catch) pr.catch(function(){ kfSilentEl = null; });
+  } catch(e){ kfSilentEl = null; }
+}
+// Le son ne doit jamais « partir » : un téléphone peut couper ou figer le moteur audio (appli mise de côté, appel,
+// notification, caméra, casque débranché…). À chaque toucher, on vérifie qu'il tourne vraiment et, sinon, on le
+// recrée : c'est le seul moment où iPhone et Android acceptent de relancer le son.
+var kfAudioStale = false, kfAudioProbe = null;
+function kfAudioNew() {
+  var old = audioCtx; audioCtx = null;
+  try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ audioCtx = old; return; }
+  if (old && old.state !== "closed") { try { var q = old.close(); if (q && q.catch) q.catch(function(){}); } catch(e){} }
+  kfAudioProbe = null;
+}
+function kfAudioHeal() {
+  kfAudioPlayback();
+  var c = audioCtx; if (!c) return;
+  var now = performance.now(), frozen = false;
+  if (c.state === "running" && kfAudioProbe && now - kfAudioProbe.w > 1500 && c.currentTime - kfAudioProbe.t < (now - kfAudioProbe.w) / 4000) frozen = true;   // « en marche » mais l'horloge du son n'avance plus
+  if (c.state === "closed" || c.state === "interrupted" || kfAudioStale || frozen) { kfAudioStale = false; kfAudioNew(); c = audioCtx; }
+  if (c && c.state !== "running") { try { var r = c.resume(); if (r && r.catch) r.catch(function(){}); } catch(e){} }
+  try { var b = c.createBuffer(1, 1, 22050), s0 = c.createBufferSource(); s0.buffer = b; s0.connect(c.destination); s0.start(0); } catch(e){}   // un son vide joué pendant le toucher : le moteur est déverrouillé
+  kfAudioProbe = { w: now, t: c.currentTime };
+}
+["touchend", "click"].forEach(function (t) { document.addEventListener(t, kfAudioHeal, { capture: true, passive: true }); });
+var kfHiddenAt = 0;
+document.addEventListener("visibilitychange", function () {
+  if (document.hidden) { kfHiddenAt = Date.now(); if (kfSilentEl) { try { kfSilentEl.pause(); } catch(e){} kfSilentEl = null; } }
+  else if (audioCtx && Date.now() - kfHiddenAt > 1500) { kfAudioStale = true; try { var r = audioCtx.resume(); if (r && r.catch) r.catch(function(){}); } catch(e){} }   // retour dans l'appli : au prochain toucher, moteur neuf
+});
+window.addEventListener("pageshow", function (e) { if (e.persisted) kfAudioStale = true; });
+function getAudioCtx() {
+  kfAudioPlayback();
+  if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} }
+  return audioCtx;
+}
+
+function playBeep(freq, dur, vol, type) {
+  if (!seqSoundOn) return;
+  var ctx = getAudioCtx(); if (!ctx) return;
+  try {
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = type || "sine";
+    osc.frequency.value = freq || 440;
+    gain.gain.setValueAtTime(vol || 0.3, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (dur || 0.3));
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + (dur || 0.3));
+  } catch(e){}
+}
+
+function playStartBeep()  { playBeep(523, 0.15, 0.3); setTimeout(function(){ playBeep(659, 0.15, 0.3); }, 150); setTimeout(function(){ playBeep(784, 0.25, 0.35); }, 300); }
+function playEndBeep()    { playBeep(784, 0.15, 0.35); setTimeout(function(){ playBeep(659, 0.15, 0.3); }, 150); setTimeout(function(){ playBeep(523, 0.3, 0.4); }, 300); }
+function playTickBeep()   { playBeep(880, 0.05, 0.15, "square"); }
+function playDoneBeep()   { playBeep(523, 0.1, 0.3); setTimeout(function(){ playBeep(659, 0.1, 0.3); },100); setTimeout(function(){ playBeep(784, 0.1, 0.3); },200); setTimeout(function(){ playBeep(1047, 0.4, 0.4); },300); }
+
+// ── SPEECH SYNTHESIS ──
+var speechQueue = [];
+var isSpeaking = false;
+
+// ── VOIX ENREGISTRÉE (voix du kiné) ──
+// assets/voix/manifest.json associe chaque phrase (normalisée) à un petit fichier audio.
+// Une phrase est jouée avec les enregistrements si tous ses morceaux existent ; sinon, voix du téléphone.
+function kfNorm(t) { return String(t).normalize("NFC").toLowerCase().replace(/[’]/g, "'").replace(/[^a-zà-ÿœæç0-9' ]+/g, " ").replace(/\s+/g, " ").trim(); }
+var KFV = { map: null, buf: {}, raw: {}, dec: {}, lru: [], pending: {}, cur: null, base: "assets/voix/" };
+function kfvInit() {
+  if (KFV.map !== null) return;
+  KFV.map = {};
+  try {
+    fetch(KFV.base + "manifest.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (m) {
+        KFV.map = (m && m.clips) || {}; if (m && m.base) KFV.base = m.base;
+        if (!Object.keys(KFV.map).length) return;
+        setTimeout(function () { kfvPreloadAll("seance"); }, 6000);   // après l'ouverture, pour ne pas la ralentir     // tout ce qui se dit pendant une séance
+        // puis la mascotte, sauf en mode économie de données ou connexion lente (elle se charge alors à la demande)
+        var cn = navigator.connection || {};
+        if (!cn.saveData && !/2g|3g/.test(cn.effectiveType || "")) setTimeout(function () { kfvPreloadAll("mascotte"); }, 15000);
+      }).catch(function () {});
+  } catch (e) {}
+}
+function kfvResolve(text) {
+  if (!KFV.map) return null;
+  // morceaux séparés par la ponctuation ; on prend chaque fois la plus longue suite déjà enregistrée
+  var parts = String(text).split(/[.!?,;:]+/).map(kfNorm).filter(Boolean), out = [];
+  for (var i = 0; i < parts.length;) {
+    var hit = 0;
+    for (var j = parts.length; j > i; j--) { var k = parts.slice(i, j).join(" "); if (KFV.map[k]) { out.push(KFV.map[k]); hit = j; break; } }
+    if (!hit) {
+      // morceau jamais prononcé tel quel (ex. « 16 répétitions » après une progression) :
+      // on l'assemble mot à mot avec les plus longs bouts déjà enregistrés
+      var w = parts[i].split(" "), sub = [];
+      for (var a = 0; a < w.length;) {
+        var h2 = 0;
+        for (var b = w.length; b > a; b--) { var k2 = w.slice(a, b).join(" "); if (KFV.map[k2]) { sub.push(KFV.map[k2]); h2 = b; break; } }
+        if (!h2) return null;
+        a = h2;
+      }
+      out = out.concat(sub); hit = i + 1;
+    }
+    i = hit;
+  }
+  return out.length ? out : null;
+}
+// Les voix restent compressées en mémoire (quelques Mo) et ne sont décodées qu'au moment de parler.
+// Avant, tout était décodé d'avance : des centaines de Mo, de quoi faire couper le son ou la 3D sur un téléphone.
+var KFV_MAXDEC = 60;
+function kfvLoad(e, warm) {   // warm : on la met seulement dans le cache du téléphone (réponses de Yass), sans la garder en mémoire
+  if (KFV.raw[e.f] || KFV.pending[e.f]) return;
+  KFV.pending[e.f] = true;
+  fetch(KFV.base + e.f).then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+    .then(function (ab) { if (ab && !warm) KFV.raw[e.f] = ab; }).catch(function () {}).then(function () { delete KFV.pending[e.f]; });
+}
+function kfvDecode(e) {
+  if (KFV.buf[e.f] || KFV.dec[e.f] || !KFV.raw[e.f]) return;
+  var ctx = getAudioCtx(); if (!ctx) return;
+  KFV.dec[e.f] = true;
+  new Promise(function (ok, ko) { var p = ctx.decodeAudioData(KFV.raw[e.f].slice(0), ok, ko); if (p && p.catch) p.catch(ko); })
+    .then(function (b) {
+      KFV.buf[e.f] = b; KFV.lru.push(e.f);
+      while (KFV.lru.length > KFV_MAXDEC) { var old = KFV.lru.shift(); if (old !== e.f) delete KFV.buf[old]; }
+    }).catch(function () {}).then(function () { delete KFV.dec[e.f]; });
+}
+function kfvPreloadAll(group) {
+  if (!KFV.map) return;
+  var keys = Object.keys(KFV.map).filter(function (k) { return !group || (KFV.map[k].g || "seance") === group; }), i = 0;
+  (function batch() { for (var n = 0; n < 8 && i < keys.length; n++, i++) { var e0 = KFV.map[keys[i]]; kfvLoad(e0, (e0.g || "seance") === "mascotte"); } if (i < keys.length) setTimeout(batch, 300); })();
+}
+function kfvReady(ents) {
+  var ok = true;
+  ents.forEach(function (e) {
+    if (KFV.buf[e.f]) { var j = KFV.lru.indexOf(e.f); if (j >= 0) { KFV.lru.splice(j, 1); KFV.lru.push(e.f); } return; }
+    ok = false; if (KFV.raw[e.f]) kfvDecode(e); else kfvLoad(e);
+  });
+  return ok;
+}
+function kfvDur(ents) { var d = 0; ents.forEach(function (e, i) { d += (e.d || 1) + (i ? 0.08 : 0); }); return d; }
+function kfvPlay(ents, onend) {
+  var ctx = getAudioCtx(); if (!ctx) return false;
+  if (ctx.state !== "running") { try { var rp = ctx.resume(); if (rp && rp.catch) rp.catch(function () {}); } catch (e) {} }   // « interrupted » sur iPhone quand la caméra s'allume
+  var t = ctx.currentTime + 0.03, srcs = [];
+  ents.forEach(function (e, i) {
+    var src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = KFV.buf[e.f]; g.gain.value = 1; src.connect(g); g.connect(kfvTap(ctx));
+    src.start(t); t += KFV.buf[e.f].duration + 0.08; srcs.push(src);
+  });
+  var done = false;
+  srcs[srcs.length - 1].onended = function () { if (!done) { done = true; KFV.cur = null; onend(); } };
+  KFV.cur = { stop: function () { done = true; srcs.forEach(function (s) { try { s.stop(); } catch (e) {} }); KFV.cur = null; } };
+  return true;
+}
+function kfvStop() { if (KFV.cur) KFV.cur.stop(); }
+// Niveau de la voix (0 à 1), lu à chaque image par l'avatar pour ouvrir la bouche de Yass en rythme
+function kfvTap(ctx) {
+  if (KFV.an && KFV.an.context === ctx) return KFV.an;
+  try { KFV.an = ctx.createAnalyser(); KFV.an.fftSize = 512; KFV.an.smoothingTimeConstant = 0.2; KFV.an.connect(ctx.destination); KFV.anBuf = new Uint8Array(KFV.an.fftSize); return KFV.an; }
+  catch (e) { return ctx.destination; }
+}
+window.kfVoiceLevel = function () {
+  if (!KFV.cur || !KFV.an) return 0;
+  KFV.an.getByteTimeDomainData(KFV.anBuf); var sum = 0;
+  for (var i = 0; i < KFV.anBuf.length; i++) { var v = (KFV.anBuf[i] - 128) / 128; sum += v * v; }
+  var rms = Math.sqrt(sum / KFV.anBuf.length);
+  return rms < 0.02 ? 0 : Math.min(1, (rms - 0.02) * 5.5);
+};
+kfvInit();
+
+// La voix ne coupe jamais une phrase en cours : la suivante attend la fin.
+// Une consigne arrivée trop tard (déjà périmée) est abandonnée pour rester en rythme.
+// opt.ttl : durée de validité en ms (2,5 s par défaut) ; opt.now : priorité absolue (vide la file).
+// Priorités : 2 = consigne de rythme (« On descend », « On monte », numéros, 3-2-1) : jamais sacrifiée ;
+// 1 = annonces ; 0 = encouragements, qui s'effacent toujours devant une consigne de rythme.
+var kfCurPrio = 0;
+function speak(text, opt) {
+  if (!seqSoundOn || !seqVoiceOn) return;
+  kfFaceFor(text);
+  if ((!window.speechSynthesis && !(KFV.map && Object.keys(KFV.map).length)) || !text) return;
+  opt = opt || {};
+  var prio = opt.prio != null ? opt.prio : 1;
+  var item = { text: String(text), at: Date.now(), ttl: opt.ttl || (prio === 2 ? 1500 : 2500), prio: prio };
+  if (opt.now) speechQueue = [item];
+  else {
+    if (prio === 2) speechQueue = speechQueue.filter(function (q) { return q.prio === 2; });
+    speechQueue.push(item); if (speechQueue.length > 3) speechQueue.shift();
+  }
+  if (isSpeaking && prio === 2 && kfCurPrio < 2) {
+    // un encouragement ou une annonce encore en cours laisse la place à la consigne de rythme
+    clearTimeout(kfSpeechWatch); kfvStop(); if (window.speechSynthesis) window.speechSynthesis.cancel(); isSpeaking = false;
+    setTimeout(processSpeechQueue, 60);
+    return;
+  }
+  if (!isSpeaking) processSpeechQueue();
+}
+// L'expression de Yass suit ce qu'il dit : il sourit quand il félicite, fronce les sourcils sur une correction
+function kfFaceFor(text) {
+  if (!window.KineAvatar || !KineAvatar.face) return;
+  var t = String(text || "");
+  if (/bravo|super|parfait|génial|excellent|objectif atteint|très bien|bien joué|félicitations|tu l'as fait/i.test(t)) KineAvatar.face("joie", 2400);
+  else if (/attention|trop |ne laisse|ne te |ne bloque|ne creuse|évite|garde le|garde les/i.test(t)) KineAvatar.face("attention", 2000);
+}
+// Durée approximative d'une phrase prononcée (secondes)
+function kfSpeechDur(text) {
+  var ents = kfvResolve(text); if (ents) return kfvDur(ents) + 0.1;
+  return 0.3 + String(text).replace(/[^\wÀ-ÿ]/g, "").length * 0.072;
+}
+
+// Choix de la voix la plus naturelle disponible sur le téléphone :
+// voix « Premium » / « Améliorée » / neuronales d'abord, français de France de préférence.
+var kfVoiceCache = null;
+function kfBestVoice() {
+  if (kfVoiceCache) return kfVoiceCache;
+  var voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+  var best = null, bestScore = -1;
+  voices.forEach(function (v) {
+    var lang = (v.lang || "").toLowerCase().replace("_", "-");
+    if (lang.indexOf("fr") !== 0) return;
+    var n = (v.name || "") + " " + (v.voiceURI || ""), sc = 0;
+    if (lang === "fr-fr") sc += 20;
+    if (/premium/i.test(n)) sc += 60;
+    if (/enhanced|améliorée|amelioree|neural|natural|naturel/i.test(n)) sc += 45;
+    if (/google/i.test(n)) sc += 25;
+    if (/audrey|aurélie|aurelie|thomas|amélie|amelie|marie|denise|henri|vivienne|remy|rémy/i.test(n)) sc += 12;
+    if (/compact|eloquence|grandma|grandpa|shelley|sandy|rocko|reed|flo|eddy/i.test(n)) sc -= 40; // voix synthétiques datées
+    if (v.localService) sc += 3;
+    if (sc > bestScore) { bestScore = sc; best = v; }
+  });
+  if (best) kfVoiceCache = best;
+  return best;
+}
+if (window.speechSynthesis && "onvoiceschanged" in window.speechSynthesis) {
+  window.speechSynthesis.onvoiceschanged = function () { kfVoiceCache = null; };
+}
+
+// Banque de phrases : la voix varie ce qu'elle dit, sans répéter deux fois de suite la même
+var KF_LINES = {
+  start: ["On y va.", "C'est parti.", "Allez, en piste !", "Prêt ? On attaque.", "Top départ, en douceur.", "On s'y met, tranquillement."],
+  mid: ["Belle exécution.", "C'est propre, continue comme ça.", "Tu gères.", "On garde ce rythme, c'est parfait.", "Respire, ça roule.", "Très bien, le mouvement est contrôlé.", "Tu es dans le bon tempo.", "Joli, on continue."],
+  three: ["plus que trois", "encore trois, on lâche rien", "trois dernières, on finit fort", "plus que trois, tu y es presque"],
+  last: ["Dernière !", "La dernière, la plus belle.", "Dernière, on termine en beauté.", "Et la dernière !"],
+  isoMid: ["On tient, tu es solide.", "Respire, ne bloque pas.", "C'est là que le muscle travaille.", "Encore un peu, tu tiens bon.", "Solide comme un roc."],
+  holdMid: ["La moitié, on tient.", "Mi-temps ! Respire calmement.", "Déjà la moitié, bravo.", "Tu es solide, on continue."],
+  holdEnd: ["Plus que dix secondes.", "Dix secondes, on serre les dents.", "Dix dernières secondes, tu y es."],
+  serieDone: ["Terminé. Bravo !", "Et voilà, c'est bouclé !", "Terminé, joli travail.", "Fini ! Souffle un coup.", "Un de plus au compteur, bravo."],
+  restEnd: ["Allez !", "C'est reparti !", "On y retourne.", "Pause terminée, on repart."],
+  sessionEnd: ["Bravo ! Séance terminée. Prends une minute pour ton bilan.", "Et c'est fini ! Super séance. Prends une minute pour ton bilan.", "Séance bouclée, bravo à toi ! Prends une minute pour ton bilan."]
+};
+var kfLastLine = {};
+// Phrase de la catégorie qui tient dans « budget » secondes (null si aucune)
+function kfSayFit(cat, budget) {
+  var l = (KF_LINES[cat] || []).filter(function (t) { return kfSpeechDur(t) <= budget && t !== kfLastLine[cat]; });
+  if (!l.length) return null;
+  var pick = l[Math.floor(Math.random() * l.length)]; kfLastLine[cat] = pick; return pick;
+}
+function kfSay(cat) {
+  var l = KF_LINES[cat] || [""], pick;
+  do { pick = l[Math.floor(Math.random() * l.length)]; } while (l.length > 1 && pick === kfLastLine[cat]);
+  kfLastLine[cat] = pick;
+  return pick;
+}
+
+var kfSpeechWatch = null;
+function processSpeechQueue() {
+  clearTimeout(kfSpeechWatch);
+  var now = Date.now(), item = null;
+  while (speechQueue.length) {
+    var it = speechQueue.shift();
+    if (now - it.at <= it.ttl) { item = it; break; }   // les consignes périmées sont sautées
+  }
+  if (!item) { isSpeaking = false; return; }
+  isSpeaking = true; kfCurPrio = item.prio || 0;
+  var text = item.text, finished = false;
+  var next = function (delay) { if (finished) return; finished = true; clearTimeout(kfSpeechWatch); setTimeout(processSpeechQueue, delay); };
+  var ents = kfvResolve(text);
+  // Le fichier n'est pas encore chargé : on lui laisse un court instant plutôt que de changer de voix
+  // (une longue réponse de la mascotte peut attendre un peu plus : plusieurs fichiers à charger)
+  if (ents && !kfvReady(ents) && (item.waits || 0) < 24 && Date.now() - item.at < item.ttl - 400) {
+    item.waits = (item.waits || 0) + 1; if (item.prio < 2) item.ttl = Math.max(item.ttl, 3200);
+    speechQueue.unshift(item); finished = true;
+    kfSpeechWatch = setTimeout(processSpeechQueue, 60);   // le décodage d'une phrase prend quelques millisecondes
+    return;
+  }
+  if (ents && kfvReady(ents) && kfvPlay(ents, function () { next(90); })) {
+    kfSpeechWatch = setTimeout(function () { kfvStop(); next(0); }, (kfvDur(ents) + 2) * 1000);
+    return;
+  }
+  if (!window.speechSynthesis) { next(0); return; }
+  var utt = new SpeechSynthesisUtterance(text);
+  utt.lang = "fr-FR";
+  utt.rate = 0.96;   // débit posé, plus naturel
+  utt.pitch = 1.0;
+  utt.volume = 0.95;
+  var frVoice = kfBestVoice();
+  if (frVoice) { utt.voice = frVoice; utt.lang = frVoice.lang; }
+  utt.onend = function() { next(120); };
+  utt.onerror = function() { next(0); };
+  // Filet de sécurité : certains navigateurs n'envoient pas toujours « onend »
+  kfSpeechWatch = setTimeout(function () { next(0); }, (kfSpeechDur(text) * 1.8 + 2.5) * 1000);
+  window.speechSynthesis.speak(utt);
+}
+
+function stopSpeech() {
+  speechQueue = [];
+  isSpeaking = false;
+  clearTimeout(kfSpeechWatch);
+  kfvStop();
+  if (window.speechSynthesis) {
+    window.speechSynthesis.cancel();
+    // iOS sometimes needs a double cancel
+    setTimeout(function() {
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+    }, 50);
+  }
+}
+
+// Preload voices on iOS (must be triggered by user gesture)
+function preloadVoices() {
+  if (window.speechSynthesis) {
+    window.speechSynthesis.getVoices();
+    window.speechSynthesis.onvoiceschanged = function() { window.speechSynthesis.getVoices(); };
+  }
+}
+
+// ── SEQUENTIAL MODE STATE ──
+function toggleSeqSound() {
+  seqSoundOn = !seqSoundOn;
+  var btn = document.getElementById("seq-sound-btn");
+  btn.innerHTML = seqSoundOn ? KFI.sound : KFI.mute;
+  btn.classList.toggle("on", seqSoundOn);
+  if (!seqSoundOn) stopSpeech();
+}
+
+// Bouton son, toujours visible en haut à droite : coupe ou remet le son de toute l'appli (choix gardé),
+// et signale quand le téléphone a coupé le moteur audio — un toucher suffit alors à le relancer.
+var KineSon = (function () {
+  try { if (localStorage.getItem("kf-mute") === "1") seqSoundOn = false; } catch (e) {}
+  var btn = null, was = null;
+  function broken() { return seqSoundOn && audioCtx && audioCtx.state !== "running"; }
+  function sync() {
+    if (!btn) return;
+    if (was !== seqSoundOn) { was = seqSoundOn; try { localStorage.setItem("kf-mute", seqSoundOn ? "0" : "1"); } catch (e) {} }
+    var off = !seqSoundOn, bad = !off && broken();
+    btn.innerHTML = off ? KFI.mute : KFI.sound;
+    btn.classList.toggle("off", off); btn.classList.toggle("warn", !!bad);
+    btn.setAttribute("aria-label", off ? "Remettre le son" : bad ? "Le son est bloqué : touche pour le relancer" : "Couper le son");
+    var b2 = document.getElementById("seq-sound-btn"); if (b2) { b2.innerHTML = seqSoundOn ? KFI.sound : KFI.mute; b2.classList.toggle("on", seqSoundOn); }
+  }
+  function tap() {
+    var bad = broken();
+    if (bad) { kfAudioStale = true; kfAudioHeal(); }      // son bloqué : on le relance sans le couper
+    else { seqSoundOn = !seqSoundOn; if (!seqSoundOn) stopSpeech(); }
+    sync();
+    if (seqSoundOn) setTimeout(function () { playBeep(880, 0.12, 0.18); }, 60);   // petit « bip » : on entend tout de suite que ça marche
+    if (window.navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
+  }
+  function mount() {
+    if (btn || !document.body) return;
+    btn = document.createElement("button"); btn.type = "button"; btn.id = "kf-snd"; btn.className = "kf-snd";
+    btn.addEventListener("click", tap); document.body.appendChild(btn); sync();
+    setInterval(sync, 1500);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+  return { sync: sync };
+})();
+
+function _launchSeq(dayId) {
+  seqStartTime = Date.now();
+  preloadVoices();
+  kfvPreloadAll();
+  // Unlock AudioContext on user gesture
+  var ctx = getAudioCtx();
+  if (ctx && ctx.state === "suspended") ctx.resume();
+  seqCurrentDay = dayId;
+  seqExIdx = 0;
+  seqSerieIdx = 0;
+  seqSkipped = 0;
+  // Determine series count from localStorage
+  var s = []; try { s = JSON.parse(localStorage.getItem("kf-sessions")||"[]"); } catch(e){}
+  var lastSem = s.length && s[0].semaine ? s[0].semaine : "";
+  seqTotalSeries = (lastSem.includes("3")||lastSem.includes("4")) ? 3 : 2;
+  if (window.KineProgress) { KineProgress.markStart(); seqTotalSeries = KineProgress.plan().series; }
+  if (SEQ_DAYS[dayId] && SEQ_DAYS[dayId].tours) seqTotalSeries = SEQ_DAYS[dayId].tours;
+  document.getElementById("seq-overlay").classList.add("open");
+  document.body.style.overflow = "hidden";
+  renderSeqExercise();
+  var day = SEQ_DAYS[dayId];
+  speak("Séance " + day.label + ". On commence !");
+  playStartBeep();
+}
+
+function closeSeq() {
+  document.getElementById("seq-overlay").classList.remove("open");
+  document.body.style.overflow = "";
+  stopSpeech();
+  if (seqTimerInterval) { clearInterval(seqTimerInterval); seqTimerInterval = null; }
+}
+
+function renderSeqExercise() {
+  var day = SEQ_DAYS[seqCurrentDay];
+  var ex = day.exercises[seqExIdx];
+  var total = day.exercises.length;
+  var pct = Math.round((seqExIdx / total) * 100);
+
+  document.getElementById("seq-day-label").textContent = day.label;
+  document.getElementById("seq-ex-counter").textContent = "Exercice " + (seqExIdx+1) + " sur " + total;
+  document.getElementById("seq-progress-fill").style.width = pct + "%";
+
+  var phaseColor = ex.phase === "warm" ? "var(--amber)" : ex.phase === "cool" ? "var(--teal)" : day.color;
+  var phaseLabel = ex.phase === "warm" ? "Échauffement" : ex.phase === "cool" ? "Retour au calme" : "Renforcement";
+
+  var body = document.getElementById("seq-body");
+  body.innerHTML = "";
+
+  // Exercise card
+  var card = document.createElement("div");
+  card.className = "seq-ex-card";
+  var topBar = document.createElement("div");
+  topBar.className = "seq-ex-top-bar";
+  topBar.style.background = phaseColor;
+  card.appendChild(topBar);
+  var inner = document.createElement("div");
+  inner.className = "seq-ex-inner";
+  var numEl = document.createElement("div");
+  numEl.className = "seq-ex-num";
+  numEl.style.color = phaseColor;
+  numEl.textContent = phaseLabel + ", " + (window.KineProgress ? KineProgress.repsLabel(ex) : ex.repsLabel);
+  inner.appendChild(numEl);
+  var nameEl = document.createElement("div");
+  nameEl.className = "seq-ex-name";
+  nameEl.textContent = ex.name;
+  inner.appendChild(nameEl);
+  var descEl = document.createElement("div");
+  descEl.className = "seq-ex-desc";
+  descEl.textContent = ex.desc;
+  inner.appendChild(descEl);
+  if (ex.tip) {
+    var tipEl = document.createElement("div");
+    tipEl.className = "seq-tip";
+    tipEl.textContent = "Conseil : " + ex.tip;
+    inner.appendChild(tipEl);
+  }
+  if (ex.stop) {
+    var stopEl = document.createElement("div");
+    stopEl.className = "seq-stop";
+    stopEl.textContent = ex.stop;
+    inner.appendChild(stopEl);
+  }
+  card.appendChild(inner);
+  body.appendChild(card);
+
+  // Series dots
+  if (ex.phase === "work" && ex.series > 1) {
+    var sw = document.createElement("div");
+    sw.className = "seq-series-wrap";
+    var sl = document.createElement("div");
+    sl.className = "seq-series-label";
+    sl.textContent = (SEQ_DAYS[seqCurrentDay].circuit ? "Circuit — tour " : "Tour ") + (seqSerieIdx + 1) + " sur " + seqTotalSeries;
+    sw.appendChild(sl);
+    var dotsWrap = document.createElement("div");
+    dotsWrap.className = "seq-series-dots";
+    for (var d = 0; d < seqTotalSeries; d++) {
+      var dot = document.createElement("div");
+      dot.className = "seq-series-dot" + (d < seqSerieIdx ? " done" : d === seqSerieIdx ? " active" : "");
+      dotsWrap.appendChild(dot);
+    }
+    sw.appendChild(dotsWrap);
+    body.appendChild(sw);
+  }
+
+  // Actions
+  var actions = document.getElementById("seq-actions");
+  actions.innerHTML = "";
+
+  function makeBtn(cls, text, fn) {
+    var b = document.createElement("button");
+    b.className = cls; b.textContent = text; b.onclick = fn;
+    return b;
+  }
+
+  var guided = ex.phase === "work" && !ex.gym && ex.repsLabel && /\d/.test(ex.repsLabel);
+  if (ex.phase === "work" && seqSerieIdx < seqTotalSeries - 1) {
+    actions.appendChild(makeBtn("seq-btn-main", guided ? "Commencer le tour " + (seqSerieIdx+1) : "✓ Tour " + (seqSerieIdx+1) + " terminé", seqSeriesDone));
+    actions.appendChild(makeBtn("seq-btn-secondary", "Passer cet exercice →", seqSkipExercise));
+  } else if (seqExIdx < total - 1) {
+    var btnLabel = guided ? "Commencer le tour " + (seqSerieIdx+1) : ex.restAfter > 0
+      ? "✓ Terminé — Repos " + (ex.restAfter >= 60 ? Math.floor(ex.restAfter/60)+"min" : ex.restAfter+"s")
+      : "Exercice suivant →";
+    actions.appendChild(makeBtn("seq-btn-main green", btnLabel, seqExDone));
+    actions.appendChild(makeBtn("seq-btn-secondary", "Passer →", seqSkipExercise));
+  } else {
+    actions.appendChild(makeBtn("seq-btn-main green", "Terminer la séance", seqFinish));
+  }
+
+  body.scrollTop = 0;
+}
+
+
+function seqSeriesDone() {
+  playEndBeep();
+  seqSerieIdx++;
+  var day = SEQ_DAYS[seqCurrentDay];
+  var ex = day.exercises[seqExIdx];
+  var total = day.exercises.length;
+
+  if (seqSerieIdx >= seqTotalSeries) {
+    // All series done — rest then next exercise
+    if (ex.restAfter > 0) {
+      seqRestNext = { exIdx: seqExIdx + 1, serie: 1 };
+      renderSeqRest(ex.restAfter, function() {
+        seqSerieIdx = 0;
+        seqExIdx++;
+        if (seqExIdx >= total) { seqFinish(); return; }
+        renderSeqExercise();
+        speak("Exercice suivant. " + SEQ_DAYS[seqCurrentDay].exercises[seqExIdx].name);
+        seqAutoNext(5);
+      });
+    } else {
+      seqSerieIdx = 0;
+      seqExIdx++;
+      if (seqExIdx >= total) { seqFinish(); return; }
+      renderSeqExercise();
+      speak("Exercice suivant. " + SEQ_DAYS[seqCurrentDay].exercises[seqExIdx].name);
+    }
+  } else {
+    // More series — show rest
+    seqRestNext = { exIdx: seqExIdx, serie: seqSerieIdx + 1 };
+    renderSeqRest(ex.gym ? ex.restAfter : seqCurrentDay === "day4" ? 20 : 30, function() {
+      renderSeqExercise();
+      playStartBeep();
+      seqAutoNext(3);
+    });
+    speak((Date.now() - (window.kfJustDone || 0) < 5000 ? "" : "Série terminée. ") + "Repos " + (ex.restAfter || 30) + " secondes.", { ttl: 6000 });
+  }
+}
+
+function seqExDone() {
+  playEndBeep();
+  var day = SEQ_DAYS[seqCurrentDay];
+  var ex = day.exercises[seqExIdx];
+  var total = day.exercises.length;
+
+  if (ex.restAfter > 0) {
+    seqRestNext = { exIdx: seqExIdx + 1, serie: 1 };
+    renderSeqRest(ex.restAfter, function() {
+      seqSerieIdx = 0;
+      seqExIdx++;
+      if (seqExIdx >= total) { seqFinish(); return; }
+      renderSeqExercise();
+      speak("Exercice suivant. " + SEQ_DAYS[seqCurrentDay].exercises[seqExIdx].name);
+      playStartBeep();
+      seqAutoNext(5);
+    });
+    speak("Exercice terminé. Repos " + ex.restAfter + " secondes.", { ttl: 6000 });
+  } else {
+    seqSerieIdx = 0;
+    seqExIdx++;
+    if (seqExIdx >= total) { seqFinish(); return; }
+    renderSeqExercise();
+    speak("Exercice suivant. " + SEQ_DAYS[seqCurrentDay].exercises[seqExIdx].name);
+  }
+}
+
+function seqSkipExercise() {
+  stopSpeech();
+  seqSkipped = (seqSkipped || 0) + 1;
+  if (seqTimerInterval) { clearInterval(seqTimerInterval); seqTimerInterval = null; }
+  seqSerieIdx = 0;
+  var total = SEQ_DAYS[seqCurrentDay].exercises.length;
+  seqExIdx++;
+  if (seqExIdx >= total) { seqFinish(); return; }
+  renderSeqExercise();
+}
+
+function renderSeqRest(secs, onDone) {
+  if (seqTimerInterval) { clearInterval(seqTimerInterval); seqTimerInterval = null; }
+  seqTimerTotal = secs;
+  seqTimerRemaining = secs;
+  seqTimerPaused = false;
+  var C = 2 * Math.PI * 96;
+  var fmt = function(t) { var m = Math.floor(t / 60), x = t % 60; return m + ":" + (x < 10 ? "0" : "") + x; };
+
+  var body = document.getElementById("seq-body");
+  body.innerHTML = "";
+  var block = document.createElement("div");
+  block.className = "v2-rest";
+  block.innerHTML =
+    "<div class='v2-rest-k'>" + (window.seqRestTitle || "Récupération") + "</div>" +
+    "<div class='v2-ring'><svg width='220' height='220' viewBox='0 0 220 220'>" +
+      "<circle cx='110' cy='110' r='96' fill='none' stroke='var(--surface3)' stroke-width='12'></circle>" +
+      "<circle id='seq-t-fg' cx='110' cy='110' r='96' fill='none' stroke='var(--green)' stroke-width='12' stroke-linecap='round' stroke-dasharray='" + C + "' stroke-dashoffset='0' transform='rotate(-90 110 110)'></circle></svg>" +
+      "<div class='v2-ring-in'><div class='v2-ring-num' id='seq-t-num'>" + fmt(secs) + "</div><div class='v2-ring-sub' id='seq-t-sub'>sur " + fmt(secs) + "</div></div></div>" +
+    "<div class='v2-rest-msg'>Respire calmement. Bois un peu d'eau si besoin.</div>";
+  body.appendChild(block);
+  window.seqRestTitle = null;
+  seqRenderRestNext(body);
+
+  var actions = document.getElementById("seq-actions");
+  actions.innerHTML =
+    "<button class='v2-primary' onclick='seqSkipRest()'>Je suis prêt</button>" +
+    "<div class='v2-duo'><button class='v2-btn' onclick='seqAddRest(30)'>+ 30 secondes</button>" +
+    "<button class='v2-btn v2-pain' onclick='seqRestPain()'>J'ai mal</button></div>";
+
+  window._seqRestDone = onDone;
+
+  function updateRestDisplay() {
+    var el = document.getElementById("seq-t-num");
+    if (!el) return;
+    el.textContent = fmt(Math.max(0, seqTimerRemaining));
+    var sub = document.getElementById("seq-t-sub");
+    if (sub) sub.textContent = "sur " + fmt(seqTimerTotal);
+    var fg = document.getElementById("seq-t-fg");
+    if (fg) { fg.style.strokeDashoffset = C * (1 - seqTimerRemaining / seqTimerTotal); fg.style.stroke = seqTimerRemaining <= 5 ? "var(--amber)" : "var(--green)"; }
+    if (seqTimerRemaining <= 3 && seqTimerRemaining > 0) {
+      playTickBeep();
+      try { if (navigator.vibrate) navigator.vibrate(90); } catch(e){}
+    }
+  }
+  window._seqRestUpdate = updateRestDisplay;
+
+  seqTimerInterval = setInterval(function() {
+    if (!seqTimerPaused) {
+      seqTimerRemaining--;
+      updateRestDisplay();
+      if (seqTimerRemaining <= 0) {
+        clearInterval(seqTimerInterval); seqTimerInterval = null;
+        playDoneBeep();
+        try { if (navigator.vibrate) navigator.vibrate(700); } catch(e){}
+        speak(kfSay("restEnd"));
+        setTimeout(function() { if (window._seqRestDone) window._seqRestDone(); }, 800);
+      }
+    }
+  }, 1000);
+
+  updateRestDisplay();
+}
+window.seqAddRest = function(n) {
+  seqTimerRemaining += n; seqTimerTotal += n;
+  if (window._seqRestUpdate) window._seqRestUpdate();
+};
+
+
+window.seqSetRest = function(secs) {
+  if (seqTimerInterval) { clearInterval(seqTimerInterval); seqTimerInterval = null; }
+  renderSeqRest(secs, window._seqRestDone);
+};
+window.seqToggleRestPause = function() {
+  seqTimerPaused = !seqTimerPaused;
+  var btn = document.getElementById("seq-rest-pause");
+  if (btn) btn.textContent = seqTimerPaused ? "Reprendre" : "⏸ Pause";
+};
+window.seqSkipRest = function() {
+  stopSpeech();
+  if (seqTimerInterval) { clearInterval(seqTimerInterval); seqTimerInterval = null; }
+  if (window._seqRestDone) window._seqRestDone();
+};
+
+function seqFinish() {
+  stopSpeech();
+  if (seqTimerInterval) { clearInterval(seqTimerInterval); seqTimerInterval = null; }
+  playDoneBeep();
+  try { if (navigator.vibrate) navigator.vibrate([200,100,200,100,400]); } catch(e){}
+
+  var duration = Math.round((Date.now() - seqStartTime) / 60000) || 40;
+  var day = SEQ_DAYS[seqCurrentDay];
+
+  for (var k = 0; k < day.exercises.length; k++) exState[seqCurrentDay + "-" + k] = true;
+  saveExState();
+  renderAllDays();
+  speak(kfSay("sessionEnd"));
+  renderSeqBilan(duration);
+  return;
+
+  var body = document.getElementById("seq-body");
+  var finishDiv = document.createElement("div");
+  finishDiv.className = "seq-finish";
+  finishDiv.innerHTML = [
+    
+    "<h2>Séance terminée !</h2>",
+    "<p>Bravo ! Tu viens de compléter <strong>" + day.label + "</strong>. Pense à t'hydrater.</p>",
+    "<div class='seq-finish-stats'>",
+      "<div class='seq-fstat'><div class='seq-fstat-val'>" + day.exercises.length + "</div><div class='seq-fstat-label'>Exercices</div></div>",
+      "<div class='seq-fstat'><div class='seq-fstat-val'>" + duration + "min</div><div class='seq-fstat-label'>Durée</div></div>",
+    "</div>"
+  ].join("");
+  body.innerHTML = "";
+  body.appendChild(finishDiv);
+
+  var actionsDiv = document.getElementById("seq-actions");
+  actionsDiv.innerHTML = "";
+
+  var btn1 = document.createElement("button");
+  btn1.className = "seq-btn-main green";
+  btn1.textContent = "Enregistrer la séance";
+  btn1.onclick = closeSeqAndSuivi;
+  actionsDiv.appendChild(btn1);
+
+  var btn2 = document.createElement("button");
+  btn2.className = "seq-btn-secondary";
+  btn2.textContent = "Retour";
+  btn2.onclick = closeSeq;
+  actionsDiv.appendChild(btn2);
+
+  for (var i = 0; i < day.exercises.length; i++) {
+    exState[seqCurrentDay + "-" + i] = true;
+  }
+  saveExState();
+  renderAllDays();
+
+  speak("Bravo ! Séance terminée. Tu as réalisé tous les exercices. Pense à t'hydrater.");
+}
+
+
+// Track start time when launching — integrated into launchSeq directly
+// (reassignment removed to avoid reference issues)
+
+
+// ═══════════════════════════════
+// QUICK LOG — ENREGISTREMENT RAPIDE
+// ═══════════════════════════════
+var qlData = { day: null, dayKey: null, borg: null, completion: null, chips: [], step: 1 };
+
+function qlPickDay(code, name, key) {
+  qlData.day = code + ' — ' + name;
+  qlData.dayKey = key;
+  qlShowStep(2);
+}
+function qlPickBorg(n) {
+  qlData.borg = n;
+  qlShowStep(3);
+}
+function qlPickCompletion(pct, label) {
+  qlData.completion = pct + '% — ' + label;
+  qlShowStep(4);
+}
+function qlToggleChip(btn, text) {
+  btn.classList.toggle('active');
+  if (btn.classList.contains('active')) {
+    if (qlData.chips.indexOf(text) < 0) qlData.chips.push(text);
+  } else {
+    qlData.chips = qlData.chips.filter(function(c){ return c !== text; });
+  }
+}
+function qlBack(toStep) {
+  if (toStep === 1) { qlData.borg = null; }
+  if (toStep <= 2) { qlData.completion = null; }
+  qlShowStep(toStep);
+}
+function qlShowStep(n) {
+  qlData.step = n;
+  for (var i = 1; i <= 4; i++) {
+    var el = document.getElementById('ql-step-' + i);
+    if (el) el.style.display = i === n ? 'block' : 'none';
+  }
+  // Update summary on step 4
+  if (n === 4) {
+    var borgEmojis = ['','','','','',''];
+    var borgLabels = ['','Très facile','Facile','Modéré','Difficile','Épuisant'];
+    var sum = document.getElementById('ql-summary');
+    sum.style.display = 'block';
+    sum.innerHTML =
+      '<div style="display:flex;gap:12px;flex-wrap:wrap">'
+      + '<span>' + qlData.day + '</span>'
+      + (qlData.borg ? '<span>' + borgEmojis[qlData.borg] + ' Effort ' + qlData.borg + ', ' + borgLabels[qlData.borg] + '</span>' : '')
+      + (qlData.completion ? '<span>' + qlData.completion + '</span>' : '')
+      + '</div>';
+  }
+}
+function qlConfirm() {
+  var notes = document.getElementById('ql-notes').value.trim();
+  var allNotes = qlData.chips.concat(notes ? [notes] : []).join(', ');
+  var s = {
+    id: Date.now(),
+    date: new Date().toISOString().slice(0,10),
+    seance: qlData.day,
+    semaine: "S" + (window.KineProgress ? KineProgress.week() : rgWeek()),
+    borg: qlData.borg,
+    completion: qlData.completion,
+    notes: allNotes,
+    ts: Date.now()
+  };
+  sessions.unshift(s);
+  saveSessions();
+  renderAll();
+  checkBadges();
+  // Success screen
+  for (var i = 1; i <= 4; i++) {
+    var el = document.getElementById('ql-step-' + i);
+    if (el) el.style.display = 'none';
+  }
+  var borgEmojis = ['','','','','',''];
+  document.getElementById('ql-success').style.display = 'block';
+  document.getElementById('ql-success-msg').textContent =
+    (qlData.borg ? borgEmojis[qlData.borg] + ' ' : '') +
+    'Séance ' + qlData.day + (qlData.completion ? ' — ' + qlData.completion : '') + ' enregistrée.';
+}
+function qlReset() {
+  qlData = { day: null, dayKey: null, borg: null, completion: null, chips: [], step: 1 };
+  document.getElementById('ql-success').style.display = 'none';
+  document.querySelectorAll('.ql-chip').forEach(function(c){ c.classList.remove('active'); });
+  var notesEl = document.getElementById('ql-notes');
+  if (notesEl) notesEl.value = '';
+  qlShowStep(1);
+}
+
+// Auto-fill from seq mode
+function qlPreFill(dayCode, dayName, dayKey) {
+  qlData.day = dayCode + ' — ' + dayName;
+  qlData.dayKey = dayKey;
+  showPage('suivi');
+  setTimeout(function(){ qlShowStep(2); }, 300);
+}
+
+// closeSeq and go to suivi
+function closeSeqAndSuivi() {
+  closeSeq();
+  var dayId = seqCurrentDay;
+  var dayMap = {
+    day0: ['J1','Membres inférieurs'],
+    day1: ['J2','Membres supérieurs'],
+    day2: ['J3','Gainage rachis'],
+    day3: ['J4','Fessiers bassin'],
+    day4: ['J5','Global fonctionnel']
+  };
+  var lab = SEQ_DAYS[dayId] && SEQ_DAYS[dayId].label.split(' — ');
+  var info = dayMap[dayId] || (lab && lab[1] ? [lab[0], lab[1]] : ['J1','Membres inférieurs']);
+  qlPreFill(info[0], info[1], dayId);
+}
+
+
+// ═══════════════════════════════════════════════════════
+// REP GUIDE — COMPTEUR + IMAGES + VOIX SYNCHRONISÉS
+// ═══════════════════════════════════════════════════════
+
+var REP_IMAGES = {
+  "Squat bilatéral":            { up: "https://raw.githubusercontent.com/yasser59100/programme-kine/62eec0c439108ce5a25d59bd894174c9c3cc668d/assets/exercices/Sqaut-haut.jpg", down: "https://raw.githubusercontent.com/yasser59100/programme-kine/62eec0c439108ce5a25d59bd894174c9c3cc668d/assets/exercices/Squat-bas.jpg" },
+  "Fentes avant alternées":     { up: "https://raw.githubusercontent.com/yasser59100/programme-kine/62eec0c439108ce5a25d59bd894174c9c3cc668d/assets/exercices/fente-haut.jpg", down: "https://raw.githubusercontent.com/yasser59100/programme-kine/62eec0c439108ce5a25d59bd894174c9c3cc668d/assets/exercices/fente-bas.jpg" },
+  "Pont de hanche":             { up: "https://raw.githubusercontent.com/yasser59100/programme-kine/62eec0c439108ce5a25d59bd894174c9c3cc668d/assets/exercices/hipbridge-bas.jpg", down: "https://raw.githubusercontent.com/yasser59100/programme-kine/62eec0c439108ce5a25d59bd894174c9c3cc668d/assets/exercices/hipbridge-haut.jpg" },
+  "Élévation des talons":       { up: "https://raw.githubusercontent.com/yasser59100/programme-kine/62eec0c439108ce5a25d59bd894174c9c3cc668d/assets/exercices/elevation-talon-haut.jpg", down: "https://raw.githubusercontent.com/yasser59100/programme-kine/62eec0c439108ce5a25d59bd894174c9c3cc668d/assets/exercices/elevation-talon-bas.jpg" },
+  "Step-up sur marche":         { up: null, down: null },
+  "Pompes sur genoux":          { up: null, down: null },
+  "Dips sur chaise":            { up: null, down: null },
+  "Pike push-up":               { up: null, down: null },
+  "Superman en Y et en W":      { up: null, down: null },
+  "Rotation externe épaule":    { up: null, down: null },
+  "Plank — gainage avant-bras": { up: null, down: null },
+  "Dead bug":                   { up: null, down: null },
+  "Planche latérale complète":  { up: null, down: null },
+  "Crunch abdominal contrôlé":  { up: null, down: null },
+  "Bird-dog":                   { up: null, down: null },
+  "Squat sumo":                 { up: "https://raw.githubusercontent.com/yasser59100/programme-kine/62eec0c439108ce5a25d59bd894174c9c3cc668d/assets/exercices/Sqaut-haut.jpg", down: "https://raw.githubusercontent.com/yasser59100/programme-kine/62eec0c439108ce5a25d59bd894174c9c3cc668d/assets/exercices/Squat-bas.jpg" },
+  "Donkey kick":                { up: null, down: null },
+  "Clamshell":                  { up: null, down: null },
+  "Abduction hanche debout":    { up: null, down: null },
+  "Pont fessier unilatéral":    { up: "https://raw.githubusercontent.com/yasser59100/programme-kine/62eec0c439108ce5a25d59bd894174c9c3cc668d/assets/exercices/hipbridge-bas.jpg", down: "https://raw.githubusercontent.com/yasser59100/programme-kine/62eec0c439108ce5a25d59bd894174c9c3cc668d/assets/exercices/hipbridge-haut.jpg" }
+};
+
+var rgState = {
+  active: false,
+  exName: "",
+  totalReps: 12,
+  currentRep: 0,
+  currentSerie: 1,
+  totalSeries: 3,
+  phase: "ready",
+  timingInterval: null,
+  onSerieComplete: null
+};
+
+ // unused
+
+function updateRepImage(phase) {
+  var container = document.getElementById("rg-image-container");
+  if (!container) return;
+
+  // Avatar 3D animé si l'exercice est disponible, sinon images / flèches
+  if (window.KineAvatar) {
+    if (KineAvatar.show(container, rgState.exName)) return;
+    KineAvatar.hide();
+  }
+
+  var images = REP_IMAGES[rgState.exName] || { up: null, down: null };
+  var imgUrl = (phase === "down" || phase === "hold") ? images.down : images.up;
+
+  if (imgUrl) {
+    // Real image available
+    container.innerHTML = "<img class='rg-ex-image' style='opacity:0;transition:opacity 0.3s' src='" + imgUrl + "'>";
+    setTimeout(function() {
+      var img = container.querySelector("img");
+      if (img) img.style.opacity = "1";
+    }, 50);
+    return;
+  }
+
+  // No image — show clean arrow
+  var isDown = phase === "down" || phase === "hold";
+  var isHold = phase === "hold";
+  var arrow  = isDown ? "↓" : "↑";
+  var color  = isHold ? "#f59e0b" : isDown ? "#3d8ef0" : "#34d399";
+
+  container.innerHTML = "<div style='"
+    + "width:180px;height:180px;"
+    + "border-radius:50%;"
+    + "background:" + color.replace("#","rgba(") + "1a);"
+    + "border:2px solid " + color + "40;"
+    + "display:flex;align-items:center;justify-content:center;"
+    + "transition:all 0.25s ease;"
+    + "'>"
+    + "<span style='font-size:80px;line-height:1;color:" + color + ";transition:all 0.25s'>" + arrow + "</span>"
+    + "</div>";
+}
+
+function setPhaseLabel(text, type) {
+  var el = document.getElementById("rg-phase-label");
+  if (!el) return;
+  el.textContent = text;
+  el.className = "rg-phase-label " + (type || "hold");
+}
+
+function startTimingBar(durationSec, colorClass, onDone) {
+  var fill = document.getElementById("rg-timing-fill");
+  if (!fill) return;
+  fill.className = "rg-timing-fill " + colorClass;
+  fill.style.width = "0%";
+  if (rgState.timingInterval) { clearInterval(rgState.timingInterval); rgState.timingInterval = null; }
+  var startTime = rgNow();
+  var ms = durationSec * 1000;
+  rgState.timingInterval = setInterval(function() {
+    if (!rgState.active) { clearInterval(rgState.timingInterval); return; }
+    var pct = Math.min(100, ((rgNow() - startTime) / ms) * 100);
+    fill.style.width = pct + "%";
+    if (rgNow() - startTime >= ms) {
+      clearInterval(rgState.timingInterval);
+      rgState.timingInterval = null;
+      if (onDone) onDone();
+    }
+  }, 40);
+}
+
+function renderRepDots() {
+  var el = document.getElementById("rg-rep-dots");
+  if (!el) return;
+  el.innerHTML = "";
+  for (var i = 0; i < rgState.totalReps; i++) {
+    var dot = document.createElement("div");
+    dot.className = "rg-rep-dot"
+      + (i < rgState.currentRep ? " done" : i === rgState.currentRep ? " current" : "");
+    el.appendChild(dot);
+  }
+}
+
+// ── RYTHME : semaine, infos de l'exercice, plan de chaque répétition ──
+function rgWeek() {
+  if (window.KineProgress) return KineProgress.loadWeek();
+  var s = []; try { s = JSON.parse(localStorage.getItem("kf-sessions") || "[]"); } catch (e) {}
+  var m = String(s.length && s[0].semaine || "").match(/[1-4]/);
+  return m ? parseInt(m[0], 10) : 1;
+}
+function rgInfo(exName, label) {
+  if (window.KineAvatar) return KineAvatar.info(exName, label, rgWeek());
+  label = String(label || "");
+  var n = parseInt((label.match(/\d+/) || ["12"])[0], 10), ps = /par (jambe|côté)/i.test(label);
+  if (/seconde/i.test(label)) return { mode: "timed", seconds: n, sides: ps ? "blocks" : null };
+  return { mode: "reps", reps: ps ? n * 2 : n, perSide: ps ? n : 0, sides: ps ? "alternate" : null };
+}
+function rgPlan(rep) {
+  if (window.KineAvatar) return KineAvatar.plan(rgState.exName, rep, rgState.info, rgWeek());
+  return { steps: [{ dur: 2, label: "On descend", say: "On descend", kind: "down" },
+                   { dur: 1, label: "On monte", say: "On monte", kind: "up" }] };
+}
+function rgAlive(id) { return rgState.active && rgState.runId === id; }
+// Horloge du guide : elle ne compte pas le temps passé en pause
+function rgNow() {
+  return Date.now() - (rgState.pausedTotal || 0) - (rgState.paused ? Date.now() - rgState.pauseStart : 0);
+}
+
+// ── PAUSE ──
+function rgTogglePause(forceOn) {
+  if (!rgState.active || rgState.phase !== "running") return;
+  var btn = document.getElementById("rg-pause-btn");
+  if (!rgState.paused || forceOn === true) {
+    if (rgState.paused) return;
+    rgState.paused = true;
+    rgState.pauseStart = Date.now();
+    stopSpeech();
+    if (window.KineAvatar && KineAvatar.pause) KineAvatar.pause(true);
+    var el = document.getElementById("rg-phase-label");
+    rgState.labelBeforePause = [el.textContent, el.className.replace("rg-phase-label", "").trim()];
+    setPhaseLabel("En pause", "hold");
+    if (btn) btn.innerHTML = "Reprendre";
+  } else {
+    rgState.pausedTotal = (rgState.pausedTotal || 0) + Date.now() - rgState.pauseStart;
+    rgState.paused = false;
+    if (window.KineAvatar && KineAvatar.pause) KineAvatar.pause(false);
+    if (rgState.labelBeforePause) setPhaseLabel(rgState.labelBeforePause[0], rgState.labelBeforePause[1]);
+    if (btn) btn.innerHTML = RG_PAUSE_ICON + " Pause";
+    speak("On reprend");
+  }
+}
+
+// ── DOULEUR ──
+var RG_PAUSE_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"></path></svg>';
+var RG_PAIN_ZONES = ["Genou", "Dos", "Épaule", "Hanche", "Cheville / pied", "Cou", "Coude / poignet", "Autre"];
+var rgPain = { zone: null, level: 0, wasRunning: false };
+
+function rgCurrentSeqEx() {
+  try { return SEQ_DAYS[seqCurrentDay].exercises[seqExIdx] || null; } catch (e) { return null; }
+}
+
+function rgOpenPain() {
+  rgPain = { zone: null, level: 0, wasRunning: rgState.phase === "running" && !rgState.paused };
+  if (rgPain.wasRunning) rgTogglePause(true);
+  document.getElementById("rg-pain-sharp").checked = false;
+  var zones = document.getElementById("rg-pain-zones");
+  zones.innerHTML = "";
+  RG_PAIN_ZONES.forEach(function(z) {
+    var b = document.createElement("button");
+    b.className = "rg-chip"; b.textContent = z;
+    b.onclick = function() { rgPain.zone = z; rgPainUpdate(); rgPainStep("level"); };
+    zones.appendChild(b);
+  });
+  var scale = document.getElementById("rg-pain-scale");
+  scale.innerHTML = "";
+  for (var i = 1; i <= 10; i++) (function(n) {
+    var b = document.createElement("button");
+    b.textContent = n; b.setAttribute("aria-label", "Douleur " + n + " sur 10");
+    b.onclick = function() { rgPain.level = n; rgPainUpdate(); rgPainStep(n >= 5 ? "done" : "sharp"); };
+    scale.appendChild(b);
+  })(i);
+  rgPainUpdate();
+  rgPainStep("zone");
+  document.getElementById("rg-pain").classList.add("open");
+}
+
+// « J'ai mal » pas à pas : une question à la fois, posée par la mascotte
+var RGP_ASK = {
+  zone: "Où as-tu mal ?",
+  level: "Combien sur 10, à peu près ?",
+  sharp: "C'est une douleur vive, dans l'articulation, ou inhabituelle ?",
+  done: "Voilà ce que je te conseille :"
+};
+function rgPainStep(step) {
+  var box = document.getElementById("rg-pain");
+  box.setAttribute("data-step", step);
+  var coach = document.getElementById("rg-pain-coach"), txt = RGP_ASK[step];
+  if (step === "done" && rgPain.zone && rgPain.level) txt = rgPain.zone + ", " + rgPain.level + " sur 10. " + txt;
+  coach.innerHTML = window.KineMascotte ? KineMascotte.coachHtml(txt) : "<p class='rg-pain-q'>" + txt + "</p>";
+  if (step !== "done" || !window.speak) return;
+}
+function rgPainSharp(yes) {
+  var c = document.getElementById("rg-pain-sharp"); c.checked = !!yes;
+  rgPainUpdate(); rgPainStep("done");
+}
+
+function rgClosePain(resume) {
+  document.getElementById("rg-pain").classList.remove("open");
+  if (resume && rgPain.onResume) rgPain.onResume();
+  if (resume && rgPain.wasRunning && rgState.paused) rgTogglePause();
+}
+
+function rgPainUpdate() {
+  document.querySelectorAll("#rg-pain-zones .rg-chip").forEach(function(b) { b.classList.toggle("sel", b.textContent === rgPain.zone); });
+  document.querySelectorAll("#rg-pain-scale button").forEach(function(b) { b.classList.toggle("sel", +b.textContent === rgPain.level); });
+  var advice = document.getElementById("rg-pain-advice"), actions = document.getElementById("rg-pain-actions");
+  advice.innerHTML = ""; advice.className = ""; actions.innerHTML = "";
+  if (!rgPain.zone || !rgPain.level) return;
+
+  var ex = rgCurrentSeqEx();
+  var sharp = document.getElementById("rg-pain-sharp").checked;
+  var stop = sharp || rgPain.level >= 5;
+  var btn = function(cls, text, fn) { var b = document.createElement("button"); b.className = cls; b.textContent = text; b.onclick = fn; actions.appendChild(b); };
+
+  if (stop) {
+    advice.className = "stop";
+    advice.innerHTML = "<strong>Arrête cet exercice.</strong> " + (ex && ex.stop ? ex.stop + ". " : "") +
+      "Préviens ton kinésithérapeute avant la prochaine séance.";
+    btn("seq-btn-main red", "Arrêter la séance", function() { rgPainAction("séance arrêtée"); });
+    btn("seq-btn-secondary", "Passer à l'exercice suivant", function() { rgPainAction("exercice passé"); });
+  } else {
+    advice.innerHTML = "<strong>Conseil :</strong> " + (ex && ex.tip ? ex.tip : "Réduis l'amplitude et ralentis le mouvement. Si la douleur augmente, arrête.");
+    btn("seq-btn-main", "Reprendre en réduisant l'amplitude", function() { rgPainAction("reprise amplitude réduite"); });
+    btn("seq-btn-secondary", "Passer à l'exercice suivant", function() { rgPainAction("exercice passé"); });
+    btn("seq-btn-secondary", "Arrêter la séance", function() { rgPainAction("séance arrêtée"); });
+  }
+}
+
+// Enregistre l'épisode (visible dans le suivi) puis applique le choix du patient
+function rgPainAction(action) {
+  var entry = { ts: Date.now(), date: new Date().toISOString(), exercice: rgState.exName, serie: rgState.currentSerie,
+                zone: rgPain.zone, intensite: rgPain.level, vive: document.getElementById("rg-pain-sharp").checked, action: action };
+  try {
+    var log = JSON.parse(localStorage.getItem("kf-pain") || "[]");
+    log.unshift(entry);
+    localStorage.setItem("kf-pain", JSON.stringify(log.slice(0, 200)));
+  } catch (e) {}
+
+  if (action === "reprise amplitude réduite") { rgClosePain(true); return; }
+  rgClosePain(false);
+  closeRepGuide();
+  if (action === "exercice passé") {
+    if (typeof seqSkipExercise === "function" && document.getElementById("seq-overlay").classList.contains("open")) seqSkipExercise();
+  } else {
+    if (typeof closeSeq === "function") closeSeq();
+    speak("Séance arrêtée. Pense à prévenir ton kinésithérapeute.");
+  }
+}
+
+// ── LAUNCH ──
+function launchRepGuide(exName, repsLabel, currentSerie, totalSeries, onComplete) {
+  document.querySelectorAll(".ka-toggle").forEach(function (b) { b.setAttribute("aria-pressed", window.KineAvatar && KineAvatar.angles && KineAvatar.angles() ? "true" : "false"); });
+  var info = rgInfo(exName, repsLabel);
+  info.serie = currentSerie;
+  rgState.active = true;
+  rgState.runId = (rgState.runId || 0) + 1;
+  rgState.exName = exName;
+  rgState.info = info;
+  rgState.totalReps = info.mode === "timed" ? 0 : info.reps;
+  rgState.currentRep = 0;
+  rgState.currentSerie = currentSerie;
+  rgState.totalSeries = totalSeries;
+  rgState.phase = "ready";
+  rgState.paused = false; rgState.pausedTotal = 0;
+  rgState.onSerieComplete = onComplete;
+  var pb = document.getElementById("rg-pause-btn");
+  if (pb) { pb.disabled = true; pb.innerHTML = RG_PAUSE_ICON + " Pause"; }
+
+  document.getElementById("rg-ex-name").textContent = exName;
+  document.getElementById("rg-serie-badge").textContent = "Tour " + currentSerie;
+  document.getElementById("rg-serie-info").textContent = "Tour " + currentSerie + " sur " + totalSeries;
+  var totalTxt, sayTxt;
+  if (info.mode === "timed") {
+    totalTxt = "secondes" + (info.sides === "blocks" ? " par côté" : "");
+    sayTxt = info.seconds + " secondes" + (info.sides === "blocks" ? " de chaque côté" : "");
+  } else {
+    totalTxt = "/ " + info.reps + (info.perSide ? ", " + info.perSide + " par côté" : "");
+    sayTxt = info.perSide ? info.perSide + " répétitions de chaque côté" : info.reps + " répétitions";
+  }
+  document.getElementById("rg-rep-total").textContent = totalTxt;
+
+  var numEl = document.getElementById("rg-rep-num");
+  numEl.textContent = info.mode === "timed" ? String(info.seconds) : "0";
+  numEl.style.color = ""; numEl.style.fontSize = "";
+
+  var mainBtn = document.getElementById("rg-main-btn");
+  mainBtn.textContent = "Démarrer";
+  mainBtn.className = "seq-btn-main";
+  mainBtn.onclick = repGuideStart;
+
+  setPhaseLabel("Prêt ?", "hold");
+  updateRepImage("up");
+  renderRepDots();
+
+  var fill = document.getElementById("rg-timing-fill");
+  if (fill) { fill.style.width = "0%"; fill.className = "rg-timing-fill"; }
+
+  document.getElementById("rep-guide").classList.add("open");
+  document.body.style.overflow = "hidden";
+
+  speak("Tour " + currentSerie + " sur " + totalSeries + ". " + sayTxt + ".");
+}
+
+function repGuideStart() {
+  var mainBtn = document.getElementById("rg-main-btn");
+  mainBtn.textContent = "En cours...";
+  mainBtn.onclick = null;
+  var go = kfSay("start");
+  speak(go, { now: true });
+  rgState.phase = "running";
+  var pb = document.getElementById("rg-pause-btn");
+  if (pb) pb.disabled = false;
+  var id = rgState.runId;
+  setTimeout(function() {
+    if (!rgAlive(id)) return;
+    if (rgState.info.mode === "timed") runTimed(id); else doNextRep(id);
+  }, (seqSoundOn && seqVoiceOn) ? Math.max(600, kfSpeechDur(go) * 1000 + 150) : 600);
+}
+
+// ── ÉTAPES D'UNE RÉPÉTITION ──
+// Chaque étape vient des consignes de l'exercice (ex. pont : montée 1,5 s, puis tenir 2 s, puis descente 3 s).
+// Libellé, voix, barre de temps et avatar démarrent ensemble et durent exactement `dur` secondes.
+function runSteps(steps, i, ok, rep, done) {
+  if (!ok()) return;
+  if (rgState.paused) { setTimeout(function() { runSteps(steps, i, ok, rep, done); }, 200); return; }
+  if (i >= steps.length) { done(); return; }
+  var st = steps[i];
+  setPhaseLabel(st.label, st.kind);
+  updateRepImage(st.kind);
+  if (window.KineAvatar) KineAvatar.step(st);
+  var say = st.say;
+  if (i === 0 && rep > 1) {
+    // Le numéro, puis la consigne si le temps le permet ; un encouragement remplace la consigne
+    // seulement s'il tient dans la durée du mouvement (pas de phrase coupée ni de retard)
+    var tot = rgState.totalReps || 0, budget = st.dur - 0.2, extra = null;
+    var base = String(rep), withCue = st.say ? rep + ". " + st.say : base;
+    if (tot >= 6 && rep === tot) extra = kfSayFit("last", budget);
+    else if (tot >= 8 && rep === tot - 2) extra = kfSayFit("three", budget - 0.4);
+    else if (tot >= 10 && rep === Math.ceil(tot / 2) + 2 && Math.random() < 0.7) extra = kfSayFit("mid", budget - 0.4);
+    else if (tot >= 12 && rep === 3 && Math.random() < 0.4) extra = kfSayFit("mid", budget - 0.4);
+    if (extra) say = rep === tot ? extra : rep + ", " + extra.charAt(0).toLowerCase() + extra.slice(1);
+    else say = st.dur >= 2 && st.say && kfSpeechDur(withCue) <= budget + 0.3 ? withCue : base;
+  }
+  if (say && i > 0 && kfSpeechDur(say) > st.dur - 0.1) say = say.split(/[,.]/)[0];   // « On monte, on expire » → « On monte » si le temps manque
+  if (say && i > 0 && kfSpeechDur(say) > st.dur + 0.3) say = "";
+  if (say) speak(say, { prio: 2 });
+  playBeep(st.kind === "up" ? 520 : st.kind === "hold" ? 300 : 440, 0.05, 0.15);
+  var isoTick = null;
+  if (st.iso) {
+    // Phase isométrique : compte à rebours affiché, 3-2-1 à la voix
+    var t0 = rgNow(), base = st.label, lastSaid = null;
+    setPhaseLabel(base + " " + st.iso + " s", "hold");
+    isoTick = setInterval(function() {
+      if (!ok()) { clearInterval(isoTick); return; }
+      var left = Math.max(0, Math.ceil(st.iso - (rgNow() - t0) / 1000));
+      setPhaseLabel(base + " " + left + " s", "hold");
+      if (left <= 3 && left >= 1 && left !== lastSaid && st.iso >= 5) { lastSaid = left; speak(String(left), { prio: 2, ttl: 700 }); }
+      else if (st.iso >= 10 && left === Math.ceil(st.iso / 2) && lastSaid !== "mid") { lastSaid = "mid"; var im = kfSayFit("isoMid", left - 3.5); if (im) speak(im, { prio: 0, ttl: 800 }); }
+    }, 200);
+  }
+  startTimingBar(st.dur, st.kind === "up" ? "up-color" : "down-color", function() {
+    if (isoTick) { clearInterval(isoTick); playBeep(660, 0.08, 0.2); }
+    runSteps(steps, i + 1, ok, rep, done);
+  });
+}
+
+// ── MODE RÉPÉTITIONS ──
+function doNextRep(id) {
+  if (!rgAlive(id)) return;
+  if (rgState.paused) { setTimeout(function() { doNextRep(id); }, 200); return; }
+  rgState.currentRep++;
+  if (rgState.currentRep > rgState.totalReps) { finishSerie(); return; }
+
+  var rep = rgState.currentRep;
+  var numEl = document.getElementById("rg-rep-num");
+  numEl.textContent = rep;
+  numEl.style.color = ""; numEl.style.fontSize = "";
+  numEl.classList.add("pulse");
+  setTimeout(function() { if (numEl) numEl.classList.remove("pulse"); }, 200);
+  renderRepDots();
+
+  var plan = rgPlan(rep);
+  var ok = function() { return rgAlive(id); };
+  var go = function() {
+    runSteps(plan.steps, 0, ok, rep, function() {
+      setTimeout(function() { doNextRep(id); }, 300);
+    });
+  };
+  if (plan.announce) {
+    // Changement de côté : l'avatar se replace, 2,5 s avant de reprendre
+    setPhaseLabel(plan.announce, "hold");
+    speak(plan.announce);
+    var last = plan.steps[plan.steps.length - 1];
+    if (window.KineAvatar) KineAvatar.step({ pose: last.pose, side: last.side, dur: 1.5 });
+    startTimingBar(2.5, "down-color", function() { if (ok()) go(); });
+  } else {
+    go();
+  }
+}
+
+// ── MODE DURÉE (gainage, circuits de 40 s, équilibre) ──
+function runTimed(id) {
+  var inf = rgState.info;
+  var sides = inf.sides === "blocks" ? ["L", "R"] : [null];
+  var idx = 0;
+  (function nextSide() {
+    if (!rgAlive(id)) return;
+    if (idx >= sides.length) { finishSerie(); return; }
+    var side = sides[idx++];
+    if (idx === 2) {
+      setPhaseLabel("Change de côté", "hold");
+      speak("Change de côté");
+      startTimingBar(3, "down-color", function() { timedBlock(id, side, inf.seconds, nextSide); });
+    } else {
+      timedBlock(id, side, inf.seconds, nextSide);
+    }
+  })();
+}
+
+function timedBlock(id, side, seconds, done) {
+  var numEl = document.getElementById("rg-rep-num");
+  var sideTxt = side ? (side === "L" ? ", gauche" : ", droite") : "";
+  var t0 = rgNow(), live = true, cues = (rgState.info.cues || []).slice();
+  var talk = !cues.length && seconds >= 30, saidMid = false, saidEnd = false;
+  var ok = function() { return live && rgAlive(id); };
+  numEl.textContent = seconds;
+
+  var tick = setInterval(function() {
+    if (!rgAlive(id)) { clearInterval(tick); live = false; return; }
+    var el = (rgNow() - t0) / 1000;
+    numEl.textContent = Math.max(0, Math.ceil(seconds - el));
+    while (cues.length && el >= cues[0].at) {
+      var c = cues.shift();
+      setPhaseLabel(c.label + sideTxt, "hold");
+      if (c.say) speak(c.say, { prio: 2 });
+    }
+    if (talk && !saidMid && el >= seconds / 2) { saidMid = true; speak(kfSay("holdMid"), { prio: 0 }); }
+    if (talk && !saidEnd && seconds - el <= 10.5 && seconds - el > 4) { saidEnd = true; speak(kfSay("holdEnd"), { prio: 0 }); }
+    if (el >= seconds) {
+      clearInterval(tick); live = false;
+      playBeep(660, 0.08, 0.2);
+      done();
+    }
+  }, 200);
+
+  var moving = rgHasSteps(rgState.exName);
+  if (moving) {
+    // Mouvement répété à son rythme jusqu'à la fin du temps
+    var cycle = 0;
+    (function loop() {
+      if (!ok()) return;
+      cycle++;
+      var p = rgPlan(cycle);
+      p.steps.forEach(function(s) { if (side) { s.side = side; s.label = s.label.replace(/, (jambe |côté )?(gauche|droite)$/, "") + sideTxt; } });
+      runSteps(p.steps, 0, ok, 1, loop);
+    })();
+  } else {
+    // Position tenue
+    if (!cues.length) setPhaseLabel("Tiens" + sideTxt, "hold");
+    updateRepImage("hold");
+    if (window.KineAvatar) KineAvatar.step({ pose: "hold", side: side, dur: 1 });
+    var hs = window.KineAvatar && KineAvatar.holdSay ? KineAvatar.holdSay(rgState.exName, side) : null;
+    if (hs) setPhaseLabel(hs, "hold");
+    speak(hs ? hs + ". On tient" : side ? (side === "L" ? "Côté gauche. " : "Côté droit. ") + "On tient" : "On tient");
+    startTimingBar(seconds, "down-color", null);
+  }
+}
+function rgHasSteps(name) {
+  return !!(window.KineAvatar && KineAvatar.hasSteps && KineAvatar.hasSteps(name));
+}
+
+function finishSerie() {
+  if (!rgState.active) return;
+  rgState.phase = "done";
+  var pb = document.getElementById("rg-pause-btn");
+  if (pb) pb.disabled = true;
+  if (rgState.timingInterval) { clearInterval(rgState.timingInterval); rgState.timingInterval = null; }
+
+  var numEl = document.getElementById("rg-rep-num");
+  numEl.textContent = "✓"; numEl.style.color = "var(--green)"; numEl.style.fontSize = "4rem";
+
+  var fill = document.getElementById("rg-timing-fill");
+  if (fill) { fill.style.width = "100%"; fill.className = "rg-timing-fill up-color"; }
+
+  setPhaseLabel("Terminé !", "up");
+  playDoneBeep();
+  try { if (navigator.vibrate) navigator.vibrate([150, 80, 150]); } catch(e) {}
+  speak(kfSay("serieDone"), { now: true });
+  window.kfJustDone = Date.now();
+
+  // Auto-trigger onSerieComplete after 1.5s — no button needed, straight to rest
+  setTimeout(function() {
+    if (!rgState.active) return;
+    closeRepGuide();
+    if (rgState.onSerieComplete) rgState.onSerieComplete();
+  }, 1500);
+}
+
+function closeRepGuide() {
+  speechQueue = [];   // on laisse finir la phrase en cours (« Série terminée… »), on oublie le reste
+  rgState.paused = false;
+  var pain = document.getElementById("rg-pain");
+  if (pain) pain.classList.remove("open");
+  if (window.KineAvatar) KineAvatar.hide();
+  rgState.active = false;
+  if (rgState.timingInterval) { clearInterval(rgState.timingInterval); rgState.timingInterval = null; }
+  var el = document.getElementById("rep-guide");
+  if (el) el.classList.remove("open");
+  var numEl = document.getElementById("rg-rep-num");
+  if (numEl) { numEl.style.color = ""; numEl.style.fontSize = ""; }
+  document.body.style.overflow = "";
+}
+
+// ── HOOK INTO SEQ MODE ──
+// Store originals once — prevents recursion on repeated calls
+var _baseSeqSeriesDone = seqSeriesDone;
+var _baseSeqExDone = seqExDone;
+
+function tryLaunchRepGuide(ex, serie, onDone) {
+  if (ex.phase === "work" && !ex.gym && ex.repsLabel && ex.repsLabel.match(/\d+/)) {
+    launchRepGuide(ex.name, window.KineProgress ? KineProgress.repsLabel(ex) : ex.repsLabel, serie, seqTotalSeries, onDone);
+    return true;
+  }
+  return false;
+}
+
+seqSeriesDone = function() {
+  var day = SEQ_DAYS[seqCurrentDay];
+  var ex = day.exercises[seqExIdx];
+  if (!tryLaunchRepGuide(ex, seqSerieIdx + 1, _baseSeqSeriesDone)) {
+    _baseSeqSeriesDone();
+  }
+};
+
+seqExDone = function() {
+  var day = SEQ_DAYS[seqCurrentDay];
+  var ex = day.exercises[seqExIdx];
+  if (!tryLaunchRepGuide(ex, seqSerieIdx + 1, _baseSeqExDone)) {
+    _baseSeqExDone();
+  }
+};
+
+// ── Séance en circuit (J5) : tour 1 = tous les exercices à la suite, puis tour 2… ──
+// 20 s de transition entre les exercices, 2 min de repos entre les tours (consignes J5)
+var CIRCUIT_TRANSITION = 20, CIRCUIT_TOUR_REST = 120;
+// Toutes les séances se font en tours (choix du kiné) : on enchaîne les exercices, puis on refait un tour.
+// Hors circuit J5 : 30 s entre deux exercices, 2 min entre deux tours.
+var ROUND_TRANSITION = 30, ROUND_TOUR_REST = 120;
+var _seqSeriesDoneStd = _baseSeqSeriesDone, _seqExDoneStd = _baseSeqExDone, _seqSkipStd = seqSkipExercise;
+function seqIsCircuitWork() {
+  var d = SEQ_DAYS[seqCurrentDay];
+  return !!(d && !d.gym && d.exercises[seqExIdx] && d.exercises[seqExIdx].phase === "work");   // salle de sport : séries classiques, exercice par exercice
+}
+function seqCircuitNext(noRest) {
+  var d = SEQ_DAYS[seqCurrentDay], works = [];
+  d.exercises.forEach(function(e, i) { if (e.phase === "work") works.push(i); });
+  var pos = works.indexOf(seqExIdx), tour = seqSerieIdx, next, nextTour, rest, title, auto = true;
+  var trans = d.circuit ? CIRCUIT_TRANSITION : ROUND_TRANSITION, tourRest = d.tourRest || (d.circuit ? CIRCUIT_TOUR_REST : ROUND_TOUR_REST);
+  var hasCool = works.length && works[works.length - 1] + 1 < d.exercises.length;
+  var lastTour = tour >= seqTotalSeries - 1, done = seqExIdx;
+  if (pos < works.length - 1) {
+    next = works[pos + 1]; nextTour = tour; rest = trans; title = "Récupération";
+  } else if (!lastTour) {
+    next = works[0]; nextTour = tour + 1; rest = tourRest; title = "Fin du tour " + (tour + 1) + ", récupération";
+    speak("Fin du tour " + (tour + 1) + ". " + (tourRest >= 120 ? "Deux minutes" : "Une minute trente") + " de récupération.");
+  } else {
+    next = works[works.length - 1] + 1; nextTour = 0; auto = false;
+    // dernier exercice : une courte pause pour donner son avis avant les étirements
+    rest = d.circuit || noRest || !hasCool ? 0 : 20; title = "Dernier tour terminé";
+    speak(!hasCool ? "Dernier tour terminé. Bravo !" : d.circuit ? "Circuit terminé. Place aux étirements." : "Dernier tour terminé. Place aux étirements.");
+  }
+  var go = function() {
+    seqExIdx = next; seqSerieIdx = nextTour;
+    if (seqExIdx >= d.exercises.length) { seqFinish(); return; }
+    renderSeqExercise();
+    if (auto) seqAutoNext(3);
+  };
+  if (noRest || !rest) { go(); return; }
+  seqRestNext = { exIdx: next, serie: nextTour + 1, prevIdx: lastTour && !noRest ? done : null };
+  window.seqRestTitle = title;
+  renderSeqRest(rest, go);
+}
+_baseSeqSeriesDone = function() { if (seqIsCircuitWork()) seqCircuitNext(); else _seqSeriesDoneStd(); };
+_baseSeqExDone = function() { if (seqIsCircuitWork()) seqCircuitNext(); else _seqExDoneStd(); };
+seqSkipExercise = function() {
+  if (!seqIsCircuitWork()) return _seqSkipStd.apply(this, arguments);
+  stopSpeech();
+  if (seqTimerInterval) { clearInterval(seqTimerInterval); seqTimerInterval = null; }
+  seqSkipped = (seqSkipped || 0) + 1;
+  seqCircuitNext(true);
+};
+
+</script>
+
+<div class="kf-sheet" id="seq-preview" role="dialog" aria-modal="true" aria-label="Aperçu de la séance"></div>
+<div class="kf-sheet" id="seq-bilan" role="dialog" aria-modal="true" aria-label="Bilan de séance"></div>
+<script src="assets/js/kine-demo.js" defer></script>
+<script src="assets/js/kine-niveau.js" defer></script>
+<script src="assets/js/kine-flow.js" defer></script>
+<script src="assets/js/kine-avatar.js" defer></script>
+<script src="assets/js/kine-routines.js" defer></script>
+<script src="assets/js/kine-recup.js" defer></script>
+<script src="assets/js/kine-suivi.js" defer></script>
+<script src="assets/js/kine-programme.js" defer></script>
+<script src="assets/js/kine-ressenti.js" defer></script>
+<script src="assets/js/kine-layout.js" defer></script>
+<script src="assets/js/kine-savoir.js" defer></script>
+<script src="assets/js/kine-mascotte.js" defer></script>
+<script src="assets/js/kine-biblio.js" defer></script>
+<script src="assets/js/kine-compose.js" defer></script>
+<script src="assets/js/kine-glossaire.js" defer></script>
+<script src="assets/js/kine-createur.js" defer></script>
+<script src="assets/js/kine-capture.js" defer></script>
+<script src="assets/js/kine-eveil.js" defer></script>
+<script src="assets/js/kine-officiel.js" defer></script>
+<script src="assets/js/kine-themes.js" defer></script>
+<script src="assets/js/kine-nouveaux.js" defer></script>
+<script src="assets/js/kine-nouveaux2.js" defer></script>
+<script src="assets/js/kine-nouveaux3.js" defer></script>
+<script src="assets/js/kine-hopital.js" defer></script>
+<script src="assets/js/kine-cabpatient.js" defer></script>
+<script src="assets/js/kine-salle-ex.js" defer></script>
+<script src="assets/js/kine-genou-ex.js" defer></script>
+<script src="assets/js/kine-cheville-ex.js" defer></script>
+<script src="assets/js/kine-epaule-ex.js" defer></script>
+<script src="assets/js/kine-hanche-dos-ex.js" defer></script>
+<script src="assets/js/kine-etirements-ex.js" defer></script>
+<script src="assets/js/kine-mobilite.js" defer></script>
+<script src="assets/js/kine-renfo-ex.js" defer></script>
+<script src="assets/js/kine-salle.js" defer></script>
+<script src="assets/js/kine-modefx.js" defer></script>
+<script src="assets/js/kine-course.js" defer></script>
+<script src="assets/js/kine-harmonie.js" defer></script>
+<script src="assets/js/kine-metronome.js" defer></script>
+<script src="assets/js/kine-celebration.js" defer></script>
+<script src="assets/js/kine-idees.js" defer></script>
+<script src="assets/js/kine-notifs.js" defer></script>
+<script src="assets/js/kine-lexique.js" defer></script>
+<script src="assets/js/kine-gestes.js" defer></script>
+<script src="assets/js/kine-souple.js" defer></script>
+<script src="assets/js/kine-variantes.js" defer></script>
+<script src="assets/js/kine-reactif.js" defer></script>
+<script src="assets/js/kine-camsetup.js" defer></script>
+<script src="assets/js/kine-camera.js" defer></script>
+<script src="assets/js/kine-explique.js" defer></script>
+<script src="assets/js/kine-lumiere.js" defer></script>
+<script src="assets/js/kine-installer.js" defer></script>
+<script src="assets/js/kine-scenes.js" defer></script>
+<script src="assets/js/kine-ludique.js" defer></script>
+<script src="assets/js/kine-stats.js" defer></script>
+<script src="assets/js/kine-legal.js" defer></script>
+<script src="assets/js/kine-textes.js" defer></script>
+<script src="assets/js/kine-anim.js" defer></script>
+<script>
+// Espace kiné et suivi au cabinet : chargés seulement quand ils servent (kiné, ou patient relié à son kiné)
+window.kfNeed = function (g) {
+  var G = { suivi: ["kine-parcours", "kine-quest", "kine-saut", "kine-fiches", "kine-reprise", "kine-cabinet"] }, L = window.__kfL = window.__kfL || {};
+  if (L[g]) return L[g];
+  // Téléchargement en parallèle, exécution dans l'ordre (async = false) : bien plus rapide que l'un après l'autre
+  return L[g] = new Promise(function (ok) {
+    var left = G[g].length;
+    G[g].forEach(function (n) {
+      var e = document.createElement("script"); e.src = "assets/js/" + n + ".js"; e.async = false;
+      e.onload = e.onerror = function () { if (--left === 0) ok(); };
+      document.head.appendChild(e);
+    });
+  }).then(function () { window.dispatchEvent(new Event("kf-" + g)); });
+};
+// Mode kiné : on commence le chargement tout de suite, sans attendre la fin du démarrage
+try { if (localStorage.getItem("kf-role") === "kine") window.kfNeed("suivi"); } catch (e) {}
+</script>
+<script src="assets/js/kine-monsuivi.js" defer></script>
+<script src="assets/js/kine-role.js" defer></script>
+</body>
+</html>
