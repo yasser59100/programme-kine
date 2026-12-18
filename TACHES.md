@@ -18,3 +18,8 @@
 | C — Anatomie 4 : orteils (os 23 et 24) | GPT | `gpt` | livré (46fe58ef, intégré sur nuit) | `messages/2026-12-19-0110-claude-consignes-ce-soir.md` |
 | D — Baskets réalistes compatibles avec les orteils | GPT | `gpt` | livré (82bfbc77) | même message |
 | E — Texture de tissu du t-shirt et du jogging | GPT | `gpt` | livré (dca30f95) | même message |
+
+| Nuit 19/12 | Claude | Anatomie 3/4, mains, baskets, tissu, questionnaires, contacts pieds/mains/supports | fait (nuit) |
+| Journée 19/12 | Claude + Yasser | Transitions : jambe qui change de mode exclue des contraintes du bassin (analyse GPT 686a2f3) | à arbitrer |
+| Journée 19/12 | Claude + Yasser | Colonne en 3 segments, avant/après sur 392 exercices | à arbitrer |
+| Nuit 19/12 | GPT | Contrôle visuel du mode Muscles sur 20 exercices courants | proposé |
