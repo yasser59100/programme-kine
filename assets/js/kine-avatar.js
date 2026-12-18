@@ -1625,7 +1625,10 @@
 
     var armSkins = [], legSkins = [], trunkRef = null;
     function makeArm(side) {
-      var sh = group(spine, side * LEN.shX, LEN.shY, 0); sh.rotation.order = "XZY";
+      // Ceinture scapulaire (clavicule + omoplate) : pivote à l'articulation sterno-claviculaire et porte l'épaule.
+      // Elle monte, avance ou recule et bascule avec le bras (rythme scapulo-huméral) ; l'épaule (sh) est l'articulation gléno-humérale.
+      var gird = group(spine, side * SC_P[0], SC_P[1], SC_P[2]);
+      var sh = group(gird, side * (LEN.shX - SC_P[0]), LEN.shY - SC_P[1], -SC_P[2]); sh.rotation.order = "XZY";
       var el = group(sh, 0, -LEN.upper, 0);
       xlimb(0.058, 0.043, LEN.upper, sh); xlimb(0.048, 0.032, LEN.fore, el);
       ball(0.04, M.skin, el);   // remplit le pli du coude quand le bras se plie
@@ -1664,7 +1667,7 @@
       var sign = new T.Group(); sign.position.y = -0.03; hand.add(sign); sign.visible = false;
       var stick = mesh(new T.CylinderGeometry(0.0085, 0.0085, 0.14, 10), new T.MeshStandardMaterial({ color: 0xB78650, roughness: 0.8 }), sign); stick.position.y = 0.03;
       var board = new T.Mesh(new T.PlaneGeometry(0.30, 0.2), new T.MeshBasicMaterial({ transparent: true, side: T.DoubleSide, toneMapped: false })); board.position.y = 0.4; sign.add(board);
-      return { side: side, sh: sh, el: el, hand: hand, load: load, sign: sign, board: board };
+      return { side: side, gird: gird, sh: sh, el: el, hand: hand, load: load, sign: sign, board: board };
     }
     // Jogging : bande claire sur le côté extérieur de chaque jambe
     function pantsTex(u, logo) {
@@ -2066,6 +2069,9 @@
 
   function clampR(v, lo, hi) { v = v || 0; return v < lo ? lo : v > hi ? hi : v; }
   var TOE_DF = 30;
+  var SC_P = [0.022, 0.465, 0.045];   // articulation sterno-claviculaire dans le repère du thorax (x côté gauche)
+  // Rythme scapulo-huméral : part de l'élévation du bras faite par la ceinture (le reste par l'épaule elle-même)
+  var SHR = { start: 25, clav: 0.11, clavMax: 16, prot: 0.08, tilt: 0.12, tiltMax: 18, erTilt: 22 };
   var TOE_P = [0, -0.078, 0.115];   // pivot des orteils dans le repère de la cheville (à l'avant-pied, juste au-dessus de la semelle)
   var MTP_MAX = 70;                 // extension maximale des orteils (appui sur la pointe)   // flexion dorsale maximale de la cheville quand on est sur l'avant-pied
   // Butée souple : identique dans la norme, puis freine et ne dépasse jamais la norme de plus de m degrés
@@ -2148,9 +2154,10 @@
     g.hip.rotation.x = x0 - d; var pa = pen(); g.hip.rotation.x = x0 + d; var pb = pen();
     var dir = pa < pb ? -1 : 1, slope = (bp - Math.min(pa, pb)) / d; g.hip.rotation.x = x0;
     if (slope <= 1e-4) return;
-    var tot = 0;
-    for (var it = 0; it < 5 && bp > 0.003 && tot < 40 * D2R; it++) {
-      var st = Math.min(40 * D2R - tot, bp / slope * 1.05); tot += st;
+    // jamais au-delà de l'amplitude normale de la hanche (flexion = -rotation.x) : mieux vaut un pied qui effleure le sol
+    var fl0 = -x0 / D2R, room = dir < 0 ? ROM.hanche.flexion[1] + 5 - fl0 : fl0 - (ROM.hanche.flexion[0] - 5), cap = Math.max(0, Math.min(30, room)) * D2R, tot = 0;
+    for (var it = 0; it < 5 && bp > 0.003 && tot < cap; it++) {
+      var st = Math.min(cap - tot, bp / slope * 1.05); tot += st;
       g.hip.rotation.x = x0 + dir * tot; bp = pen();
     }
   }
@@ -2256,28 +2263,44 @@
     }
     if (c || !hasIK) solveLegs(p, c);
     ["L", "R"].forEach(function (s) {
-      var g = R.arms[s], A = p[s + "A"] || {}, sg = g.side;
+      var g = R.arms[s], A = p[s + "A"] || {}, sg = g.side, tgt, pl, a, Q0;
+      g.gird.quaternion.identity(); g.gird.updateMatrixWorld(true);
       if (A.hand) {
-        var tgt = V(A.hand.at), pl = V(A.hand.pole || [sg, -1, -0.5]);
+        tgt = V(A.hand.at); pl = V(A.hand.pole || [sg, -1, -0.5]);
         if (A.hand.sp || A.hand.pv) {   // main repérée sur le buste (bâton sur les épaules) ou sur le bassin (mains sur les hanches) : elle le suit
           var ref = A.hand.sp ? R.spine : R.pelvis;
           ref.updateMatrixWorld(true); tgt = ref.localToWorld(tgt);
           var qs = new R.T.Quaternion(); ref.getWorldQuaternion(qs); pl.applyQuaternion(qs);
         }
         ik2(g.sh, g.el, tgt, LEN.upper, LEN.fore, pl, true);
-        // Rotation de l'humérus ramenée dans son amplitude : le coude tourne autour de la ligne épaule-main, la main ne bouge pas.
-        // Non définie bras tendu (seule la paume la montre) ni bras au zénith : on n'y touche pas.
-        var el = -g.el.rotation.x / D2R, w = sstepA(10, 25, el) * sstepA(160, 140, shoulderISB(g, sg).elevation);
-        // Côté rotation externe, pas de butée tant que l'omoplate n'est pas modélisée : derrière la nuque (barre, mains derrière la tête),
-        // c'est elle qui donne le reste du mouvement chez un vrai patient.
-        if (w > 0) swivel(g.sh, g.el, tgt, LEN.upper, LEN.fore, pl, true, function () { return shoulderISB(g, sg).rotation; }, [ROM.epaule.rotation[0], 999], w);
       } else {
-        var a = A.ang || [0, 0, 0, 0];
+        a = A.ang || [0, 0, 0, 0];
         g.sh.rotation.set(-a[0] * D2R, sg * a[2] * D2R, sg * a[1] * D2R);
         g.el.rotation.set(-clampR(a[3], 0, 150) * D2R, 0, 0);   // coude : 0 à 150°
-        var si = shoulderISB(g, sg), wr = sstepA(10, 25, clampR(a[3], 0, 150)) * sstepA(160, 140, si.elevation);
-        var rw = si.rotation + wr * (soft(si.rotation, [ROM.epaule.rotation[0], 999]) - si.rotation);   // même règle que bras guidé par la main
-        if (Math.abs(rw - si.rotation) > 0.2) g.sh.quaternion.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), sg * (rw - si.rotation) * D2R));
+        Q0 = g.sh.quaternion.clone();
+      }
+      // Bras par rapport au thorax (ceinture au repos) → part de la ceinture : la clavicule monte, l'épaule avance quand le bras
+      // part devant (recule quand il part derrière), l'omoplate bascule en arrière. Le bras garde son orientation dans l'espace.
+      var th = shoulderISB(g, sg), el0 = Math.max(0, th.elevation - SHR.start), pr = th.plan * D2R;
+      var clav = Math.min(SHR.clavMax, SHR.clav * el0), prot = SHR.prot * th.elevation * Math.sin(pr), tilt = Math.min(SHR.tiltMax, SHR.tilt * el0);
+      var setGird = function (extraTilt) {
+        g.gird.quaternion.setFromEuler(new R.T.Euler(-(tilt + extraTilt) * D2R, -sg * prot * D2R, sg * clav * D2R, "YZX"));
+        g.gird.updateMatrixWorld(true);
+        if (A.hand) ik2(g.sh, g.el, tgt, LEN.upper, LEN.fore, pl, true);
+        else g.sh.quaternion.copy(g.gird.quaternion.clone().invert().multiply(Q0));
+      };
+      setGird(0);
+      // Rotation externe au-delà de la norme (mains derrière la nuque, barre sur les épaules) : l'omoplate bascule davantage en arrière
+      var r1 = shoulderISB(g, sg).rotation, ex = r1 - ROM.epaule.rotation[1];
+      if (ex > 0) setGird(Math.min(SHR.erTilt, ex));
+      var elb = -g.el.rotation.x / D2R, gh = shoulderISB(g, sg), w = sstepA(10, 25, elb) * sstepA(160, 140, gh.elevation);
+      if (A.hand) {
+        // Rotation de l'humérus ramenée dans son amplitude : le coude tourne autour de la ligne épaule-main, la main ne bouge pas.
+        // Non définie bras tendu (seule la paume la montre) ni bras au zénith : on n'y touche pas.
+        if (w > 0) swivel(g.sh, g.el, tgt, LEN.upper, LEN.fore, pl, true, function () { return shoulderISB(g, sg).rotation; }, [ROM.epaule.rotation[0], 999], w);
+      } else {
+        var rw = gh.rotation + w * (soft(gh.rotation, [ROM.epaule.rotation[0], 999]) - gh.rotation);   // même règle que bras guidé par la main
+        if (Math.abs(rw - gh.rotation) > 0.2) g.sh.quaternion.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), sg * (rw - gh.rotation) * D2R));
       }
       // poignet (facultatif) : flexion / extension et rotation de l'avant-bras ; 0 par défaut
       if (g.hand) g.hand.rotation.set(-(A.wrist || 0) * D2R, (A.roll || 0) * D2R * sg, 0);
