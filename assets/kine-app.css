@@ -653,7 +653,7 @@ input, select, textarea { font-family:var(--font); }
   border: 1px solid var(--border2); background: rgba(11, 15, 23, 0.6); }
 .ka-anat button { min-height: 32px; padding: 0 10px; border: 0; border-radius: 17px; background: transparent; color: var(--text2); font: 600 0.8rem var(--font); cursor: pointer; white-space: nowrap; }
 .ka-anat button[aria-pressed="true"] { background: #2A6FC4; color: #fff; }
-.ka-anat-credit { position: absolute; top: 56px; left: 16px; right: 16px; text-align: left; font: 500 0.62rem var(--font); color: rgba(226, 236, 248, 0.7); display: none; }
+.ka-anat-credit { position: absolute; top: 54px; left: 16px; max-width: 120px; line-height: 1.25; text-align: left; font: 500 0.62rem var(--font); color: rgba(226, 236, 248, 0.7); display: none; }
 .v2-stage.kf-anat-on { background: radial-gradient(120% 120% at 80% 40%, #1E3A6E, #0B1630); border-radius: 20px; }
 .v2-stage.kf-anat-on .ka-anat-credit { display: block; }
 .v2-stage.kf-anat-on .rg-phase-label { color: #E2ECF8 !important; }
