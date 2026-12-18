@@ -1799,9 +1799,20 @@
         var yr = y + TOPL, wKn = sstep(-TH + 0.05, -TH - 0.05, yr), wPar = 1 - sstep(0.0, -0.1, yr);
         wPar = Math.min(wPar, 1 - wKn); return [wPar, Math.max(0, 1 - wPar - wKn), wKn];
       };
+      // Relief du tissu (cartes de normales de GPT) : chargées après coup, partagées entre les matériaux ; l'impression ne change pas
+      var FAB = {};
+      function fabric(mt, url) {
+        if (!FAB[url]) { FAB[url] = { tex: null, mats: [] }; new T.TextureLoader().load(url, function (tx) {
+          tx.wrapS = T.RepeatWrapping; tx.anisotropy = 4; FAB[url].tex = tx;
+          FAB[url].mats.forEach(function (m) { m.normalMap = tx; m.normalScale.set(0.85, 0.85); m.needsUpdate = true; });
+        }); }
+        FAB[url].mats.push(mt);
+        if (FAB[url].tex) { mt.normalMap = FAB[url].tex; mt.normalScale.set(0.85, 0.85); mt.needsUpdate = true; }
+      }
       legSkins.forEach(function (l) {
         var t = wp(l.hip); t.y += TOPL;
         var lm = new T.MeshStandardMaterial({ map: pantsSide[l.side].map, roughness: 0.92, side: T.DoubleSide, skinning: true });
+        fabric(lm, "assets/lumiere/jogging-normal.webp");   // maille du jogging (GPT), même image pour les deux jambes
         var m = skinTube(t, TOPL + TH + SH2 - 0.02, legProf, legW, [pelvis, l.hip, l.knee], lm); scene.add(m);
       });
       // Tronc d'un seul tenant : bassin et fessiers (jogging), taille, poitrine, épaules et départ du cou (t-shirt).
@@ -1839,6 +1850,7 @@
       var trunk = new T.SkinnedMesh(tg, [new T.MeshStandardMaterial({ map: shirtTex, roughness: 0.85, side: T.DoubleSide, skinning: true }),
                                          new T.MeshStandardMaterial({ color: lin(AVATAR.pants), roughness: 0.92, side: T.DoubleSide, skinning: true })]);
       trunk.castShadow = true; trunk.receiveShadow = true; trunk.frustumCulled = false; scene.add(trunk);
+      fabric(trunk.material[0], "assets/lumiere/tshirt-normal.webp");   // maille, coutures et plis du t-shirt (GPT)
       trunk.userData.base = P.slice();
       SKINS.push({ mesh: trunk, bones: [pelvis, spine, legs.L.hip, legs.R.hip, arms.L.gird, arms.R.gird] });
       trunkRef = trunk;

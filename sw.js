@@ -85,6 +85,8 @@ const APP_FILES = [
   'assets/lumiere/yass-salut.webp',
   'assets/lumiere/yass-bravo.webp',
   'assets/lumiere/yass-cheveux.webp',
+  'assets/lumiere/tshirt-normal.webp',
+  'assets/lumiere/jogging-normal.webp',
   'assets/lumiere/video-fente.webp',
   'assets/lumiere/yass-anim/salut.webp',
   'assets/lumiere/yass-anim/joie.webp',
