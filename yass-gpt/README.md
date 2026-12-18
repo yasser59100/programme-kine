@@ -2,6 +2,12 @@
 
 Cette copie autonome de la démo privée contient la coupe dégradée, la tenue avec les logos KinéForce, les couches anatomiques et le squat. Elle ne modifie aucun fichier de l’application.
 
+## Coiffure retenue
+
+![Premier essai avec mèches, sous cinq angles](degrade.jpg)
+
+La version retenue est le premier essai avec mèches en relief, taper bas et barbe raccordée à la moustache. Le fichier [tete.js](tete.js) reprend directement le bloc de construction de la tête dans index.html. Il sert à porter ce bloc dans le moteur existant et dépend du contexte de la fonction build(). Les fonctions scalp et lock déterminent respectivement la forme du crâne et les mèches. Conserver la graine 127 pour reproduire leur disposition.
+
 ## Essai
 
 Depuis la racine du dépôt, lancer `python3 -m http.server 8000 --directory yass-gpt` puis ouvrir http://localhost:8000 avec WebGL activé. Toutes les données sont intégrées. Le fichier HTML peut aussi être ouvert directement dans un navigateur autorisant les fichiers locaux.
