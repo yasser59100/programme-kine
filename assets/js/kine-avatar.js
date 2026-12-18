@@ -1768,6 +1768,9 @@
           var xs = w * Math.sin(th), wh = 0.5 * sstep(HEM + 0.07, -0.12, y) * (0.45 + 0.55 * (1 - c) / 2), sx = Math.max(-1, Math.min(1, xs / 0.1));
           SI[k * 4] = 0; SI[k * 4 + 1] = 1; SI[k * 4 + 2] = 2; SI[k * 4 + 3] = 3;   // au centre, les deux cuisses à parts égales
           SW[k * 4] = 1 - ws - wh; SW[k * 4 + 1] = ws; SW[k * 4 + 2] = wh * (0.5 + 0.5 * sx); SW[k * 4 + 3] = wh * (0.5 - 0.5 * sx);
+          // haut des épaules attaché aussi à la ceinture scapulaire de son côté : il monte avec la clavicule et suit la manche
+          var wg = 0.85 * sstep(0.36, 0.5, y) * sstep(0.05, 0.15, Math.abs(xs));
+          if (wg > 0) { SI[k * 4 + 2] = xs > 0 ? 4 : 5; SI[k * 4 + 3] = 0; SW[k * 4 + 1] = ws - wg; SW[k * 4 + 2] = wg; SW[k * 4 + 3] = 0; }
           if (j < RT && i < SEG) { var dst = y + (Y1 - Y0) / RT / 2 < HEM ? idxP : idxS; dst.push(k, k + SEG + 1, k + 1, k + 1, k + SEG + 1, k + SEG + 2); }
         }
       }
@@ -1780,7 +1783,7 @@
                                          new T.MeshStandardMaterial({ color: lin(AVATAR.pants), roughness: 0.92, side: T.DoubleSide, skinning: true })]);
       trunk.castShadow = true; trunk.receiveShadow = true; trunk.frustumCulled = false; scene.add(trunk);
       trunk.userData.base = P.slice();
-      SKINS.push({ mesh: trunk, bones: [pelvis, spine, legs.L.hip, legs.R.hip] });
+      SKINS.push({ mesh: trunk, bones: [pelvis, spine, legs.L.hip, legs.R.hip, arms.L.gird, arms.R.gird] });
       trunkRef = trunk;
       oldTrunk.forEach(function (o) { o.visible = false; o.castShadow = false; });
       SKINS.forEach(function (o) { o.mesh.bind(new T.Skeleton(o.bones), o.mesh.matrixWorld); });
