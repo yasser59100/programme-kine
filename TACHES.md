@@ -11,3 +11,4 @@
 | Branchement de l'anatomie 2 (thorax) | Claude | `nuit` | en cours | |
 | Colonne en trois segments, rythme lombo-pelvien | Claude | `nuit` | à faire | Après l'omoplate |
 | Les 8 questionnaires (sans l'ODI), à partir des documents officiels | Claude | `nuit` | à faire | Pas de courriers d'autorisation pour l'instant (décision de Yasser) |
+| Déposer les fichiers officiels des 8 questionnaires dans `documents/questionnaires/` | GPT | ici | à faire | Fichiers originaux non modifiés et `SOURCE.md`. Voir `messages/2026-12-19-0100-claude-documents-questionnaires.md` |
