@@ -77,9 +77,9 @@
   var L3_PRONE_W = { LA: { hand: { at: [0.42, 0.06, 0.78], pole: [1, -0.3, -0.3] } }, RA: { hand: { at: [-0.42, 0.06, 0.78], pole: [-1, -0.3, -0.3] } } };
   var L3_PRONE_Y = { LA: { hand: { at: [0.47, 0.06, 0.98], pole: [1, -0.2, 0] } }, RA: { hand: { at: [-0.47, 0.06, 0.98], pole: [-1, -0.2, 0] } } };
   var L3_BR_UP = merge(BRIDGE_DOWN, { pelvis: { p: [0, 0.288, -0.029], r: [-110, 0, 0] }, head: 20 });
-  var L3_PLANK = { pelvis: { p: [0, 0.426, -0.043], r: [70.8, 0, 0] }, spine: [0, 0, 0], head: 0,
+  var L3_PLANK = { pelvis: { p: [0, 0.413, -0.043], r: [71.6, 0, 0] }, spine: [0, 0, 0], head: 0,
     L: { foot: { at: [0.12, 0, -0.9], yaw: 0, lift: 70 } }, R: { foot: { at: [-0.12, 0, -0.9], yaw: 0, lift: 70 } },
-    LA: { hand: { at: [0.22, 0.047, 0.42], pole: [0.6, 0.3, -0.7] } }, RA: { hand: { at: [-0.22, 0.047, 0.42], pole: [-0.6, 0.3, -0.7] } } };
+    LA: { hand: { at: [0.22, 0.0202, 0.42], pole: [0.6, 0.3, -0.7] } }, RA: { hand: { at: [-0.22, 0.0202, 0.42], pole: [-0.6, 0.3, -0.7] } } };
   var L3_SIDE = { pelvis: { p: [0, 0.2, 0], r: [0, 0, -90] }, spine: [0, 0, 0], head: 0, L: { ang: [45, 0, 0, 90, 0] }, R: { ang: [45, 0, 0, 90, 0] }, LA: { ang: [168, 0, 0, 20] } };
   var L3_DOWN_ARMS = { LA: { ang: [4, 7, 0, 10] }, RA: { ang: [4, 7, 0, 10] } };
   var L3_PF = { L: { foot: { at: [0.12, 0, 0.12], yaw: 0, lift: 70 } }, R: { foot: { at: [-0.12, 0, 0.12], yaw: 0, lift: 70 } } };
@@ -318,10 +318,10 @@
    "Pompes complètes": {
      camera: { yaw: 1.4, pitch: 0.2, dist: 4.2, ty: 0.35, tz: 0.75 }, start: "up", thumb: "down",
      poses: {
-       up: merge(L3_PF, { pelvis: { p: [0, 0.426, 0.976], r: [70.8, 0, 0] }, spine: [0, 0, 0], head: 0,
-         LA: { hand: { at: [0.24, 0.047, 1.44], pole: [0.6, 0.3, -0.7] } }, RA: { hand: { at: [-0.24, 0.047, 1.44], pole: [-0.6, 0.3, -0.7] } } }),
+       up: merge(L3_PF, { pelvis: { p: [0, 0.413, 0.976], r: [71.6, 0, 0] }, spine: [0, 0, 0], head: 0,
+         LA: { hand: { at: [0.24, 0.0202, 1.44], pole: [0.6, 0.3, -0.7] } }, RA: { hand: { at: [-0.24, 0.0202, 1.44], pole: [-0.6, 0.3, -0.7] } } }),
        down: merge(L3_PF, { pelvis: { p: [0, 0.243, 1.018], r: [83.3, 0, 0] }, spine: [0, 0, 0], head: 0,
-         LA: { hand: { at: [0.24, 0.047, 1.44], pole: [0.6, 0.3, -0.7] } }, RA: { hand: { at: [-0.24, 0.047, 1.44], pole: [-0.6, 0.3, -0.7] } } })
+         LA: { hand: { at: [0.24, 0.0202, 1.44], pole: [0.6, 0.3, -0.7] } }, RA: { hand: { at: [-0.24, 0.0202, 1.44], pole: [-0.6, 0.3, -0.7] } } })
      },
      steps: [step("down", 2, "Descente lente", "On descend", "down"), step("up", 1, "On pousse", "On pousse", "up")]
    },
@@ -1777,10 +1777,10 @@
       var deg=Math.PI/180;
       doigts.forEach(function(d,i){
         d.forEach(function(g,j){
-          g.rotation.set(-angles[j]*deg,0,j?0:side*(i-1.5)*angles[5]*deg);
+          g.rotation.set(-(nom==="appui"&&j===0?[9.8,9.4,10.3,13][i]:angles[j])*deg,0,j?0:side*(i-1.5)*angles[5]*deg);
         });
       });
-      pouce[0].position.z=nom==="appui"?.003:.007;
+      pouce[0].position.z=nom === "appui" ? 0.0048 : 0.007;
       var ferme=angles[5]===0;
       pouce[0].rotation.set(-Math.abs(angles[4])*deg,0,side*angles[3]*deg);
       pouce[1].rotation.set(0,0,side*(ferme?42:15)*deg);
@@ -3062,7 +3062,13 @@
       var g = "ouverte", tgt = null;
       if (a.load.visible) { var ks = a.load.userData.kinds; for (var k in ks) if (ks[k].visible) g = GRIP_KIND[k] || "haltere"; }
       else if (a.sign.visible) g = "poing";
-      else { a.hand.getWorldPosition(w); tgt = handSurface(w); if (tgt) g = "appui"; }
+      else {
+        a.hand.getWorldPosition(w);
+        tgt = handSurface(w);
+        // Main qui quitte le sol ou y revient (toucher d'épaule, ramper...) : la paume reste tournée vers le sol jusqu'à 20 cm (idée de GPT, rendue générale)
+        if (!tgt && w.y < 0.205) tgt = new T.Vector3(0, -1, 0);
+        if (tgt) g = "appui";
+      }
       if (g !== a.grip) { a.grip = g; a.doigts.pose(g); }
       // bouteille plus épaisse que la poignée d'haltère : on l'écarte de la paume
       a.load.position.z = a.doigts.prise.z + (a.load.visible && a.load.userData.kinds.bottle.visible ? 0.018 : 0);
@@ -3077,7 +3083,10 @@
         var cost = Math.max(0, -95 - xd) + Math.max(0, xd - 30) + 0.2 * Math.abs(Math.atan2(Math.sin(y), Math.cos(y))) * 180 / Math.PI;
         if (!best || cost < best.c) best = { c: cost, x: Math.max(-95, Math.min(30, xd)) * Math.PI / 180, y: y };
       });
-      a.hand.rotation.set(best.x, best.y, 0); a.hand.updateMatrixWorld(true);
+      var rest = a.hand.quaternion.clone();
+      a.hand.rotation.set(best.x, best.y, 0);
+      if (w.y > 0.095) a.hand.quaternion.slerp(rest, sstepA(0.095, 0.205, w.y));
+      a.hand.updateMatrixWorld(true);
     });
   }
   // La kettlebell pend toujours vers le sol, quelle que soit la position du bras
