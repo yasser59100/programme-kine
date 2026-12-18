@@ -1967,6 +1967,7 @@
     var q = JSON.parse(JSON.stringify(p)); q.pelvis.p[1] = autoY(p); return q;
   }
 
+  var TOE_DF = 30;   // flexion dorsale maximale de la cheville quand on est sur l'avant-pied
   function applyPose(p) {
     var T = R.T, py = p.pelvis.p[1];
     if (py === "auto") py = autoY(p);
@@ -2002,6 +2003,17 @@
         var pole = f.pole ? V(f.pole) : new T.Vector3(Math.sin(yaw), 0.05, Math.cos(yaw));
         ik2(g.hip, g.knee, ankleFromBall(f), LEN.thigh, LEN.shank, pole, false);
         g.knee.updateMatrixWorld(true);
+        if ((f.lift || 0) > 0) {
+          // Appui sur l'avant-pied (talon levé) : le pied pivote autour de l'avant-pied (articulation des orteils)
+          // et le talon monte autant qu'il faut pour que la cheville ne dépasse pas son amplitude de flexion dorsale
+          for (var it = 0; it < 3; it++) {
+            var qk0 = new T.Quaternion(); g.knee.getWorldQuaternion(qk0);
+            var up0 = new T.Vector3(0, 1, 0).applyQuaternion(qk0), ft0 = new T.Vector3(0, 0, 1).applyQuaternion(footQuat(f.yaw, f.lift));
+            var df = 90 - up0.angleTo(ft0) / D2R; if (df <= TOE_DF + 0.5) break;
+            f = { at: f.at, yaw: f.yaw, pole: f.pole, lift: Math.min(150, f.lift + (df - TOE_DF)) };
+            ik2(g.hip, g.knee, ankleFromBall(f), LEN.thigh, LEN.shank, pole, false); g.knee.updateMatrixWorld(true);
+          }
+        }
         localize(g.ankle, footQuat(f.yaw, f.lift));
       } else {
         var a = L.ang || [0, 0, 0, 0, 0];
@@ -2014,9 +2026,10 @@
       var g = R.arms[s], A = p[s + "A"] || {}, sg = g.side;
       if (A.hand) {
         var tgt = V(A.hand.at), pl = V(A.hand.pole || [sg, -1, -0.5]);
-        if (A.hand.sp) {   // main repérée sur le buste (bâton sur les épaules) : elle suit la colonne
-          R.spine.updateMatrixWorld(true); tgt = R.spine.localToWorld(tgt);
-          var qs = new R.T.Quaternion(); R.spine.getWorldQuaternion(qs); pl.applyQuaternion(qs);
+        if (A.hand.sp || A.hand.pv) {   // main repérée sur le buste (bâton sur les épaules) ou sur le bassin (mains sur les hanches) : elle le suit
+          var ref = A.hand.sp ? R.spine : R.pelvis;
+          ref.updateMatrixWorld(true); tgt = ref.localToWorld(tgt);
+          var qs = new R.T.Quaternion(); ref.getWorldQuaternion(qs); pl.applyQuaternion(qs);
         }
         ik2(g.sh, g.el, tgt, LEN.upper, LEN.fore, pl, true);
       } else {

@@ -208,7 +208,7 @@
   var LMP = function (up) {
     return { pelvis: { p: [0, 0.9, 0], r: [4, 0, 0] }, spine: [8, 0, 0], head: 0,
       L: { foot: { at: [0.13, 0, 0.28], yaw: 4 } }, R: { foot: { at: [-0.13, 0, -0.22], yaw: -6, lift: 20 } },
-      LA: { ang: [10, 12, 0, 20] }, RA: { hand: { at: up ? [-0.06, 1.66, 0.62] : [-0.14, 1.36, 0.16], pole: up ? [-1, -0.3, -0.3] : [-0.6, -1, 0.3] } } };
+      LA: { ang: [10, 12, 0, 20] }, RA: { hand: { at: up ? [-0.06, 1.66, 0.62] : [-0.14, 1.34, 0.26], pole: up ? [-1, -0.3, -0.3] : [-0.6, -1, 0.3] } } };
   };
   reg("Développé landmine à un bras", {
     camera: { yaw: 0.95, dist: 4.4, ty: 0.9, tz: 0.5 }, tool: "landmine", landmine: [0, 0.03, 1.8], start: "down", thumb: "up",

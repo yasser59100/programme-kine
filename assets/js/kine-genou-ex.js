@@ -15,7 +15,8 @@
   var SUP_CAM = { yaw: 1.3, pitch: 0.35, dist: 3.5, ty: 0.25, tz: 0.15 };
   var ARMS_FWD = { LA: { ang: [80, 6, 0, 0] }, RA: { ang: [80, 6, 0, 0] } };
   var A_RUN = { LA: { ang: [10, 10, 0, 70] }, RA: { ang: [10, 10, 0, 70] } };
-  var HANDS_HIPS = { LA: { hand: { at: [0.2, 0.98, -0.02], pole: [1, -0.3, -0.6] } }, RA: { hand: { at: [-0.2, 0.98, -0.02], pole: [-1, -0.3, -0.6] } } };
+  // mains sur les hanches : repérées sur le bassin, elles le suivent quand on descend
+  var HANDS_HIPS = { LA: { hand: { at: [0.2, 0.06, -0.06], pole: [1, -0.3, -0.6], pv: true } }, RA: { hand: { at: [-0.2, 0.06, -0.06], pole: [-1, -0.3, -0.6], pv: true } } };
 
   /* ════════ NIVEAU 1 : récupérer ════════ */
   reg("Pompe de cheville couché", {
