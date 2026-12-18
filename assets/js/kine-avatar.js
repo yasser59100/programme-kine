@@ -61,7 +61,7 @@
   var ARMS_FWD = { LA: { ang: [80, 6, 0, 0] }, RA: { ang: [80, 6, 0, 0] } };
   var SEAT = { pelvis: { p: [0, 0.53, -0.36], r: [0, 0, 0] }, spine: [6, 0, 0], head: 0,
     L: { foot: { at: [0.14, 0, 0.14], yaw: 6 } }, R: { foot: { at: [-0.14, 0, 0.14], yaw: -6 } } };
-  var SIDE = { pelvis: { p: [0, 0.2, 0], r: [0, 0, -90] }, spine: [0, 0, 0], head: 0, LA: { ang: [168, 0, 0, 20] }, RA: { ang: [60, 0, 0, 60] } };
+  var SIDE = { pelvis: { p: [0, 0.2, 0], r: [0, 0, -90] }, spine: [0, 0, 0], head: 0, LA: { ang: [168, -3, 0, 20] }, RA: { ang: [60, 0, 0, 60] } };
 
   // ── Bibliothèque, lot 2 : ischios et mollets ──
   var CROSS = { LA: { ang: [28, -40, 0, 125] }, RA: { ang: [28, -40, 0, 125] } };
@@ -80,7 +80,7 @@
   var L3_PLANK = { pelvis: { p: [0, 0.413, -0.043], r: [71.6, 0, 0] }, spine: [0, 0, 0], head: 0,
     L: { foot: { at: [0.12, 0, -0.9], yaw: 0, lift: 70 } }, R: { foot: { at: [-0.12, 0, -0.9], yaw: 0, lift: 70 } },
     LA: { hand: { at: [0.22, 0.0202, 0.42], pole: [0.6, 0.3, -0.7] } }, RA: { hand: { at: [-0.22, 0.0202, 0.42], pole: [-0.6, 0.3, -0.7] } } };
-  var L3_SIDE = { pelvis: { p: [0, 0.2, 0], r: [0, 0, -90] }, spine: [0, 0, 0], head: 0, L: { ang: [45, 0, 0, 90, 0] }, R: { ang: [45, 0, 0, 90, 0] }, LA: { ang: [168, 0, 0, 20] } };
+  var L3_SIDE = { pelvis: { p: [0, 0.2, 0], r: [0, 0, -90] }, spine: [0, 0, 0], head: 0, L: { ang: [45, 0, 0, 90, 0] }, R: { ang: [45, 0, 0, 90, 0] }, LA: { ang: [168, -3, 0, 20] } };
   var L3_DOWN_ARMS = { LA: { ang: [4, 7, 0, 10] }, RA: { ang: [4, 7, 0, 10] } };
   var L3_PF = { L: { foot: { at: [0.12, 0, 0.12], yaw: 0, lift: 70 } }, R: { foot: { at: [-0.12, 0, 0.12], yaw: 0, lift: 70 } } };
 
@@ -879,10 +879,10 @@
       poses: {
         down: { pelvis: { p: [0, 0.2, 0], r: [0, 0, -90] }, spine: [0, 0, 0], head: 0,
                 L: { ang: [30, 0, 0, 60, 0] }, R: { ang: [30, 0, 0, 60, 0] },
-                LA: { ang: [168, 0, 0, 20] }, RA: { ang: [0, 4, -50, 90] } },
+                LA: { ang: [168, -3, 0, 20] }, RA: { ang: [0, 4, -50, 90] } },
         up:   { pelvis: { p: [0, 0.2, 0], r: [0, 0, -90] }, spine: [0, 0, 0], head: 0,
                 L: { ang: [30, 0, 0, 60, 0] }, R: { ang: [30, 0, 0, 60, 0] },
-                LA: { ang: [168, 0, 0, 20] }, RA: { ang: [0, 4, 75, 90] } }
+                LA: { ang: [168, -3, 0, 20] }, RA: { ang: [0, 4, 75, 90] } }
       },
       steps: [step("up", 1.5, "On ouvre", "On ouvre", "up"), step("down", 3, "Descente lente", "On redescend lentement", "down")]
     },
@@ -1087,9 +1087,9 @@
       sides: "blocks", snapSideChange: true, camera: { yaw: 0.05, pitch: 0.35, dist: 3.1, ty: 0.28 }, start: "down", thumb: "up",
       poses: {
         down: { pelvis: { p: [0, 0.2, 0], r: [0, 0, -90] }, spine: [0, 0, 0], head: 0,
-                L: { ang: [45, 0, 0, 90, 0] }, R: { ang: [45, 0, 0, 90, 0] }, LA: { ang: [168, 0, 0, 20] }, RA: { ang: [60, 0, 0, 60] } },
+                L: { ang: [45, 0, 0, 90, 0] }, R: { ang: [45, 0, 0, 90, 0] }, LA: { ang: [168, -3, 0, 20] }, RA: { ang: [60, 0, 0, 60] } },
         up:   { pelvis: { p: [0, 0.2, 0], r: [0, 0, -90] }, spine: [0, 0, 0], head: 0,
-                L: { ang: [45, 0, 0, 90, 0] }, R: { ang: [45, 30, 33, 90, 0] }, LA: { ang: [168, 0, 0, 20] }, RA: { ang: [60, 0, 0, 60] } }
+                L: { ang: [45, 0, 0, 90, 0] }, R: { ang: [45, 30, 33, 90, 0] }, LA: { ang: [168, -3, 0, 20] }, RA: { ang: [60, 0, 0, 60] } }
       },
       steps: [step("up", 1, "On ouvre", "On ouvre", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 2, "On referme", "On referme", "down")]
     },
