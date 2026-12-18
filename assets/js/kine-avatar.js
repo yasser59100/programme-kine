@@ -1293,7 +1293,7 @@
   var AVATAR = {
     name: ["COACH", "YASS"], title: "KinéForce",
     skin: "#B07A52", hair: "#2E1F16", fade: "#6E4F3C", shirt: "#F6F6F3", print: "#2A6FC4",
-    pants: "#1E1F22", shoes: "#FAFAFA", sole: "#B8BEC2", lips: "#B0645A", eyes: "#1B1410"
+    pants: "#2F3238", shoes: "#FAFAFA", sole: "#B8BEC2", lips: "#B0645A", eyes: "#1B1410"
   };
   /* T-shirt : neutre (« Coach Yass ») par défaut ; avec le nom du kiné quand il l'a choisi (ou quand le patient est relié à lui) */
   var teePaint = null;
@@ -1438,6 +1438,13 @@
     function sstep(e0, e1, x) { var t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); }
     function bump(y, c, w) { return Math.exp(-Math.pow((y - c) / w, 2)); }
 
+    // Logo KinéForce : K penché (même dessin que sur le t-shirt du Yass réaliste), tracé en vectoriel
+    var K_PTS = [[0, 1], [0.28, 0], [0.5, 0], [0.4, 0.36], [0.86, 0], [1.12, 0], [0.56, 0.5], [0.92, 1], [0.66, 1], [0.42, 0.62], [0.32, 0.72], [0.24, 1]];
+    function drawK(g, x, y, h, color, sx) {   // x, y : coin haut gauche ; h : hauteur ; sx : étirement horizontal
+      var w = h * (sx || 1); g.fillStyle = color; g.beginPath();
+      K_PTS.forEach(function (pt, i) { var px = x + pt[0] * w, py = y + pt[1] * h; if (i) g.lineTo(px, py); else g.moveTo(px, py); });
+      g.closePath(); g.fill();
+    }
     // T-shirt imprimé
     var sc = document.createElement("canvas"); sc.width = 1024; sc.height = 512;
     var shirtTex = new T.CanvasTexture(sc); shirtTex.encoding = T.sRGBEncoding; shirtTex.anisotropy = 4;
@@ -1445,10 +1452,18 @@
       var g = sc.getContext("2d"), font = "Outfit, system-ui, sans-serif";
       g.fillStyle = AVATAR.shirt; g.fillRect(0, 0, 1024, 512);
       g.fillStyle = AVATAR.print; g.textAlign = "center";
-      g.font = "700 38px " + font; g.fillText(AVATAR.name[0], 768, 140); g.fillText(AVATAR.name[1], 768, 180);
-      g.font = "400 20px " + font; g.fillText(AVATAR.title, 768, 212);
-      g.font = "700 36px " + font; g.fillText(AVATAR.name[0], 256, 120);
-      g.font = "700 62px " + font; g.fillText(AVATAR.name[1], 256, 190);
+      // devant : logo sur la poitrine, côté cœur (gauche de Yass)
+      drawK(g, 818, 92, 50, AVATAR.print);
+      g.font = "800 13px " + font; g.fillText("KINÉFORCE", 849, 160);
+      // dos : grand logo ; avec le nom du kiné quand il l'a choisi
+      if (AVATAR.title === "Kinésithérapeute") {
+        g.font = "700 34px " + font; g.fillText(AVATAR.name[0], 256, 112);
+        g.font = "700 56px " + font; g.fillText(AVATAR.name[1], 256, 172);
+        g.font = "400 20px " + font; g.fillText(AVATAR.title, 256, 204);
+      } else {
+        drawK(g, 210, 70, 90, AVATAR.print);
+        g.font = "800 24px " + font; g.fillText("KINÉFORCE", 262, 196);
+      }
       shirtTex.needsUpdate = true;
     }
     teePaint = paintShirt; paintShirt(); if (document.fonts) document.fonts.ready.then(paintShirt);
@@ -1456,10 +1471,10 @@
     /* Squelette : bassin, puis colonne, puis tête / épaules, puis coudes ; bassin, puis hanches, puis genoux, puis chevilles */
     var pelvis = group(scene); pelvis.rotation.order = "YXZ";
     // Bassin : un seul volume lisse, un peu plus étroit que le bas du t-shirt pour que celui-ci le recouvre entièrement
-    var pm = mesh(new T.CylinderGeometry(0.14, 0.15, 0.15, 32), M.pants, pelvis); pm.scale.z = 0.64; pm.position.y = 0.0;
+    var oldTrunk = [];   // anciennes pièces du tronc (tube du t-shirt, bassin, fessiers) : remplacées par une peau continue, gardées cachées
+    var pm = mesh(new T.CylinderGeometry(0.14, 0.15, 0.15, 32), M.pants, pelvis); pm.scale.z = 0.64; pm.position.y = 0.0; oldTrunk.push(pm);
     var seat = mesh(new T.SphereGeometry(1, 32, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), M.pants, pelvis);   // dessous arrondi, entre les cuisses
-    seat.scale.set(0.15, 0.06, 0.099); seat.position.y = -0.075;
-    [-1, 1].forEach(function (sd) { var gl = ball(0.082, M.pants, pelvis); gl.scale.set(1, 1, 0.82); gl.position.set(sd * 0.068, -0.055, -0.052); });
+    seat.scale.set(0.15, 0.06, 0.099); seat.position.y = -0.075; oldTrunk.push(seat);
     var spine = group(pelvis); spine.rotation.order = "YXZ";
     var shirtGeo = new T.CylinderGeometry(0.2, 0.184, 0.55, 40, 18, false, Math.PI / 2);
     // Buste galbé (au lieu d'un tube droit) : taille un peu plus fine, poitrine et dos qui s'élargissent vers les épaules,
@@ -1479,18 +1494,16 @@
     })();
     var shirt = mesh(shirtGeo, new T.MeshStandardMaterial({ map: shirtTex, roughness: 0.85, side: T.DoubleSide }), spine);
     shirt.userData.base = shirt.geometry.attributes.position.array.slice();
-    shirt.scale.z = 1; shirt.position.y = 0.245;
+    shirt.scale.z = 1; shirt.position.y = 0.245; oldTrunk.push(shirt);
     var chestTop = mesh(new T.SphereGeometry(0.2, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), M.shirt, spine);
-    chestTop.scale.set(1.06, 0.24, 0.66); chestTop.position.y = 0.52;
-    // trapèzes : la ligne cou-épaules descend en pente douce au lieu d'un angle droit
-    [-1, 1].forEach(function (sd) { var tr = ball(0.1, M.shirt, spine); tr.scale.set(1.05, 0.42, 0.62); tr.position.set(sd * 0.085, 0.535, -0.012); tr.rotation.z = sd * -0.32; });
+    chestTop.scale.set(1.06, 0.24, 0.66); chestTop.position.y = 0.52; oldTrunk.push(chestTop);
     var neckM = mesh(new T.CylinderGeometry(0.056, 0.066, 0.12, 24), M.skin, spine); neckM.position.set(0, 0.585, 0.004); neckM.rotation.x = 0.06;
     // dessous du t-shirt : fond sombre, on ne voit plus l'intérieur blanc du tube (pont, gainage, vue d'en bas)
-    var shirtFloor = mesh(new T.CircleGeometry(0.17, 32), mat("#2A2C31", 0.95), spine); shirtFloor.rotation.x = Math.PI / 2; shirtFloor.scale.set(1, 0.72, 1); shirtFloor.position.y = -0.02;
+
     var hem = mesh(new T.TorusGeometry(0.185, 0.012, 8, 40), M.shirt, spine); // ourlet : le bas du t-shirt est net
-    hem.rotation.x = Math.PI / 2; hem.scale.set(1, 0.72, 1); hem.position.y = -0.03; hem.name = "hem";
-    var collar = mesh(new T.TorusGeometry(0.058, 0.011, 10, 36), M.trim, spine); // col côtelé bleu
-    collar.rotation.x = Math.PI / 2; collar.scale.set(1.08, 0.82, 1); collar.position.y = 0.548;
+    hem.rotation.x = Math.PI / 2; hem.scale.set(1, 0.72, 1); hem.position.y = -0.03; hem.name = "hem"; oldTrunk.push(hem);
+    var collar = mesh(new T.TorusGeometry(0.058, 0.011, 10, 36), mat("#E4E7EC", 0.9), spine); // col côtelé
+    collar.rotation.x = Math.PI / 2; collar.scale.set(1.1, 0.86, 1); collar.position.y = 0.566;
 
     var head = group(spine, 0, 0.72, 0);
     ball(0.12, M.skin, head).scale.set(0.92, 1.08, 1);
@@ -1522,7 +1535,7 @@
     FACE.teeth = teeth;
     FACE.inner = inner; FACE.lipU = lipU; FACE.lipD = lipD; FACE.corners = corners;
 
-    var armSkins = [], legSkins = [];
+    var armSkins = [], legSkins = [], trunkRef = null;
     function makeArm(side) {
       var sh = group(spine, side * LEN.shX, LEN.shY, 0); sh.rotation.order = "XZY";
       var el = group(sh, 0, -LEN.upper, 0);
@@ -1561,14 +1574,15 @@
       return { side: side, sh: sh, el: el, hand: hand, load: load, sign: sign, board: board };
     }
     // Jogging : bande claire sur le côté extérieur de chaque jambe
-    function pantsTex(u) {
-      var c = document.createElement("canvas"); c.width = 128; c.height = 8; var g = c.getContext("2d");
-      g.fillStyle = AVATAR.pants; g.fillRect(0, 0, 128, 8);
-      g.fillStyle = "#D9DEE3"; g.fillRect(Math.round(u * 128) - 3, 0, 2, 8); g.fillRect(Math.round(u * 128) + 1, 0, 2, 8);
-      var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.wrapS = T.RepeatWrapping; return t;
+    function pantsTex(u, logo) {
+      // u : côté extérieur de la jambe ; le petit K blanc est sur l'avant de la cuisse gauche, près de la hanche
+      var c = document.createElement("canvas"); c.width = 512; c.height = 512; var g = c.getContext("2d");
+      g.fillStyle = AVATAR.pants; g.fillRect(0, 0, 512, 512);
+      if (logo) drawK(g, Math.round((u - 0.11) * 512), 82, 30, "#F2F4F7", 1.75);   // la texture est plus étirée en hauteur : K élargi pour rester droit
+      var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.wrapS = T.RepeatWrapping; t.anisotropy = 4; return t;
     }
-    var pantsSide = { "1": new T.MeshStandardMaterial({ map: pantsTex(0.25), roughness: 0.92, side: T.DoubleSide }),
-                      "-1": new T.MeshStandardMaterial({ map: pantsTex(0.75), roughness: 0.92, side: T.DoubleSide }) };
+    var pantsSide = { "1": new T.MeshStandardMaterial({ map: pantsTex(0.25, true), roughness: 0.92, side: T.DoubleSide }),
+                      "-1": new T.MeshStandardMaterial({ map: pantsTex(0.75, false), roughness: 0.92, side: T.DoubleSide }) };
     var waist = mesh(new T.TorusGeometry(0.15, 0.016, 8, 40), mat("#2C2F35", 0.9), pelvis); // ceinture élastique
     waist.rotation.x = Math.PI / 2; waist.scale.set(0.95, 0.66, 1); waist.position.y = 0.04; waist.visible = false;   // caché sous le t-shirt
     function makeLeg(side) {
@@ -1595,14 +1609,14 @@
     (function () {
       scene.updateMatrixWorld(true);
       var wp = function (g) { var v = new T.Vector3(); g.getWorldPosition(v); return v; };
-      var cSkin = new T.Color(AVATAR.skin).convertSRGBToLinear(), cShirt = new T.Color(AVATAR.shirt).convertSRGBToLinear(), cTrim = new T.Color(AVATAR.print).convertSRGBToLinear();
+      var cSkin = new T.Color(AVATAR.skin).convertSRGBToLinear(), cShirt = new T.Color(AVATAR.shirt).convertSRGBToLinear(), cTrim = new T.Color("#E4E7EC").convertSRGBToLinear();
       var armMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.66, side: T.DoubleSide, skinning: true });
-      var UA = LEN.upper, FA = LEN.fore, TOPA = 0.06;
+      var UA = LEN.upper, FA = LEN.fore, TOPA = 0.035;
       // bras : épaule arrondie (dans la manche), manche, bord bleu, biceps, coude, avant-bras, poignet
       var armProf = function (y) {
         var yr = y + TOPA;   // hauteur par rapport à l'articulation de l'épaule
-        if (yr > -0.008) return 0.069 * Math.sqrt(Math.max(0.0, 1 - Math.pow((yr + 0.008) / 0.07, 2))) + 0.004;
-        if (yr > -0.112) return 0.069 - 0.004 * (yr + 0.008) / -0.104;
+        if (yr > -0.02) return 0.066 * Math.sqrt(Math.max(0.0, 1 - Math.pow((yr + 0.02) / 0.056, 2))) + 0.003;
+        if (yr > -0.112) return 0.069 - 0.004 * (yr + 0.02) / -0.092;
         if (yr > -0.124) return 0.065 - 0.009 * sstep(-0.112, -0.124, yr);
         if (yr > -UA) return 0.047 + 0.011 * bump(yr, -0.17, 0.07) + 0.004 * sstep(-UA + 0.06, -0.13, yr);
         return 0.031 + 0.013 * sstep(-UA - FA, -UA - 0.03, yr) + 0.007 * bump(yr, -UA - 0.06, 0.05);
@@ -1617,14 +1631,15 @@
         var m = skinTube(t, TOPA + UA + FA - 0.005, armProf, armW, [spine, a.sh, a.el], armMat, armCol); scene.add(m);
       });
       // jambes : haut de cuisse (sous le t-shirt), cuisse, genou, mollet, cheville
-      var TH = LEN.thigh, SH2 = LEN.shank, TOPL = 0.07;
+      var TH = LEN.thigh, SH2 = LEN.shank, TOPL = 0.035;
       var legProf = function (y) {
         var yr = y + TOPL;
+        if (yr > -0.04) return 0.088 * Math.sqrt(Math.max(0, 1 - Math.pow((yr + 0.04) / 0.078, 2))) * 0.85 + 0.088 * 0.15;   // haut de cuisse arrondi, qui reste dans le bassin
         if (yr > -TH) return 0.064 + 0.026 * sstep(-TH + 0.02, 0.0, yr) + 0.006 * bump(yr, -0.16, 0.08);
         return 0.048 + 0.016 * sstep(-TH - SH2 + 0.04, -TH - 0.02, yr) + 0.009 * bump(yr, -TH - 0.13, 0.07);
       };
       var legW = function (y) {
-        var yr = y + TOPL, wKn = sstep(-TH + 0.05, -TH - 0.05, yr), wPar = 1 - sstep(0.03, -0.09, yr);
+        var yr = y + TOPL, wKn = sstep(-TH + 0.05, -TH - 0.05, yr), wPar = 1 - sstep(-0.035, -0.13, yr);
         wPar = Math.min(wPar, 1 - wKn); return [wPar, Math.max(0, 1 - wPar - wKn), wKn];
       };
       legSkins.forEach(function (l) {
@@ -1632,6 +1647,38 @@
         var lm = new T.MeshStandardMaterial({ map: pantsSide[l.side].map, roughness: 0.92, side: T.DoubleSide, skinning: true });
         var m = skinTube(t, TOPL + TH + SH2 - 0.02, legProf, legW, [pelvis, l.hip, l.knee], lm); scene.add(m);
       });
+      // Tronc d'un seul tenant : bassin et fessiers (jogging), taille, poitrine, épaules et départ du cou (t-shirt).
+      // Une seule peau qui se plie entre le bassin et le dos ; les cuisses en sortent directement (plus de boule sous le t-shirt).
+      var tab = function (tb, y) { if (y <= tb[0][0]) return tb[0][1]; for (var j = 1; j < tb.length; j++) if (y <= tb[j][0]) { var a = tb[j - 1], b = tb[j], u = (y - a[0]) / (b[0] - a[0]); u = u * u * (3 - 2 * u); return a[1] + (b[1] - a[1]) * u; } return tb[tb.length - 1][1]; };
+      var TW = [[-0.085, 0.168], [-0.03, 0.186], [0.05, 0.183], [0.15, 0.19], [0.3, 0.204], [0.42, 0.212], [0.47, 0.212], [0.51, 0.19], [0.545, 0.12], [0.57, 0.075], [0.59, 0.062]];
+      var TF = [[-0.085, 0.098], [-0.03, 0.124], [0.05, 0.127], [0.15, 0.13], [0.3, 0.15], [0.42, 0.148], [0.47, 0.13], [0.52, 0.1], [0.56, 0.066], [0.59, 0.056]];
+      var TB = [[-0.085, 0.112], [-0.055, 0.13], [0.0, 0.13], [0.08, 0.12], [0.2, 0.125], [0.35, 0.135], [0.45, 0.128], [0.5, 0.11], [0.56, 0.066], [0.59, 0.056]];
+      var Y0 = -0.13, Y1 = 0.59, HEM = -0.062, RT = 96, n = (SEG + 1) * (RT + 1);
+      var P = new Float32Array(n * 3), UV = new Float32Array(n * 2), SI = new Float32Array(n * 4), SW = new Float32Array(n * 4), idxS = [], idxP = [];
+      for (var j = 0; j <= RT; j++) {
+        var y = Y0 + (Y1 - Y0) * j / RT, cap = y < -0.085 ? Math.sqrt(Math.max(0, 1 - Math.pow((-0.085 - y) / 0.05, 2))) : 1;
+        var lip = 0.005 * bump(y, HEM + 0.008, 0.008), w = tab(TW, y) * cap + lip, f = tab(TF, y) * cap + lip, b = tab(TB, y) * cap + lip;
+        var ws = sstep(0.02, 0.17, y);
+        for (var i = 0; i <= SEG; i++) {
+          var k = j * (SEG + 1) + i, th = Math.PI / 2 + i / SEG * Math.PI * 2, c = Math.cos(th), d = f * (1 + c) / 2 + b * (1 - c) / 2;
+          P[k * 3] = w * Math.sin(th); P[k * 3 + 1] = y; P[k * 3 + 2] = d * c;
+          UV[k * 2] = i / SEG; UV[k * 2 + 1] = Math.max(0, Math.min(1, (y + 0.03) / 0.55));
+          SI[k * 4] = 0; SI[k * 4 + 1] = 1; SW[k * 4] = 1 - ws; SW[k * 4 + 1] = ws;
+          if (j < RT && i < SEG) { var dst = y + (Y1 - Y0) / RT / 2 < HEM ? idxP : idxS; dst.push(k, k + SEG + 1, k + 1, k + 1, k + SEG + 1, k + SEG + 2); }
+        }
+      }
+      var tg = new T.BufferGeometry();
+      tg.setAttribute("position", new T.BufferAttribute(P, 3)); tg.setAttribute("uv", new T.BufferAttribute(UV, 2));
+      tg.setAttribute("skinIndex", new T.BufferAttribute(SI, 4)); tg.setAttribute("skinWeight", new T.BufferAttribute(SW, 4));
+      tg.setIndex(idxS.concat(idxP)); tg.addGroup(0, idxS.length, 0); tg.addGroup(idxS.length, idxP.length, 1);
+      tg.computeVertexNormals();
+      var trunk = new T.SkinnedMesh(tg, [new T.MeshStandardMaterial({ map: shirtTex, roughness: 0.85, side: T.DoubleSide, skinning: true }),
+                                         new T.MeshStandardMaterial({ color: lin(AVATAR.pants), roughness: 0.92, side: T.DoubleSide, skinning: true })]);
+      trunk.castShadow = true; trunk.receiveShadow = true; trunk.frustumCulled = false; scene.add(trunk);
+      trunk.userData.base = P.slice();
+      SKINS.push({ mesh: trunk, bones: [pelvis, spine] });
+      trunkRef = trunk;
+      oldTrunk.forEach(function (o) { o.visible = false; o.castShadow = false; });
       SKINS.forEach(function (o) { o.mesh.bind(new T.Skeleton(o.bones), o.mesh.matrixWorld); });
     })();
     // Squelette du tronc et du crâne (mode « rayons X »)
@@ -1641,7 +1688,7 @@
     var pb = xbone(new T.TorusGeometry(0.105, 0.024, 8, 28), pelvis, 0, -0.02, 0); pb.rotation.x = Math.PI / 2 - 0.3; pb.scale.set(1, 0.62, 1);
     xbone(new T.SphereGeometry(0.098, 20, 14), head, 0, 0.014, -0.004).scale.set(0.9, 1.05, 1);
     xbone(new T.BoxGeometry(0.08, 0.03, 0.06), head, 0, -0.07, 0.04);
-    var XBODY = []; pelvis.traverse(function (o) { if (o.isMesh && XBONES.indexOf(o) < 0) XBODY.push(o); });
+    var XBODY = []; pelvis.traverse(function (o) { if (o.isMesh && XBONES.indexOf(o) < 0 && o.visible) XBODY.push(o); });
     SKINS.forEach(function (o) { XBODY.push(o.mesh); }); XSKIN.skinning = true;
 
     var props = {
@@ -1864,7 +1911,7 @@
     var bandLoops = [];
     for (var bl = 0; bl < 4; bl++) { var lp = mesh(new T.TorusGeometry(1, 0.26, 10, 28), bandMat, scene); lp.visible = false; bandLoops.push(lp); }
     return { T: T, canvas: canvas, renderer: renderer, scene: scene, camera: camera, floor: [ground, ring, podium, contact], contact: contact, pelvis: pelvis, spine: spine, shirt: shirt, hem: hem, cones: cones, curveNow: 0, xb: XBONES, xbody: XBODY, xskin: XSKIN,
-             head: head, face: FACE, legs: legs, arms: arms, props: props, view: view, bands: bands, bandKnots: bandKnots, bandLoops: bandLoops, tools: tools, bandMat: bandMat, cableMat: cableMat };
+             head: head, face: FACE, legs: legs, arms: arms, trunk: trunkRef, props: props, view: view, bands: bands, bandKnots: bandKnots, bandLoops: bandLoops, tools: tools, bandMat: bandMat, cableMat: cableMat };
   }
 
   /* ── Cinématique ── */
@@ -1934,6 +1981,11 @@
       }
       pos.needsUpdate = true; R.shirt.geometry.computeVertexNormals(); R.curveNow = cv; R.twistNow = tw;
       R.hem.rotation.set(Math.PI / 2, 0, tw);
+      if (R.trunk) {   // la peau du tronc suit le dos rond (cyphose) ou creux (lordose) ; la rotation, elle, passe par les os
+        var tp = R.trunk.geometry.attributes.position, tb = R.trunk.userData.base;
+        for (var ti = 0; ti < tp.count; ti++) { var ty = tb[ti * 3 + 1], tu = (ty - 0.245) / 0.275; tp.setZ(ti, tb[ti * 3 + 2] - (Math.abs(tu) < 1 ? cv * 0.095 * (1 - tu * tu) : 0)); }
+        tp.needsUpdate = true; R.trunk.geometry.computeVertexNormals();
+      }
     }
     R.pelvis.updateMatrixWorld(true);
 
@@ -2253,7 +2305,9 @@
     hangKB();
     updateBands();
   }
-  var easeInOut = function (x) { return x * x * x * (10 + x * (6 * x - 15)); }; // minimum jerk
+  // Accélération et freinage doux (sinus) : moins de « temps mort » en haut et en bas qu'avec la courbe précédente,
+  // le mouvement s'enchaîne d'une répétition à l'autre ; durée de chaque étape inchangée
+  var easeInOut = function (x) { return 0.5 - 0.5 * Math.cos(Math.PI * x); };
   /* ── Mouvement plus naturel : les parties du corps ne partent pas toutes en même temps.
      Les bras arrivent un peu avant le bassin, la tête suit avec un léger retard. Les poses de départ
      et d'arrivée et la durée de chaque étape restent exactement les mêmes. ── */
