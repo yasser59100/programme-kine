@@ -190,6 +190,7 @@ var KineQuest = (function () {
     save(); if (F.i < SAUT_STEPS.length - 1) { F.i++; render(); } else submit();
   }
   function set(id, v, auto) {
+    if (F.rep[id] !== v && F.q.indexOf("visa") === 0 && id === "q8") delete F.rep.q8x;   // VISA : changer de branche (A, B, C) efface la durée de l'ancienne branche
     F.rep[id] = v; save();
     var b = $("kq-big"); if (b) { b.textContent = v; b.classList.remove("none"); } var sh = $("kq-slhint"); if (sh) sh.remove(); var rg = document.querySelector("#kq-sheet .kq-range.none"); if (rg) rg.classList.remove("none");
     var nx = $("kq-next"); if (nx) nx.disabled = false;

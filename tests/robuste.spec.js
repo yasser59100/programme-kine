@@ -77,3 +77,19 @@ test("bibliothèque : noms uniques, textes présents, chaînes de variantes vali
   expect(r.repetes).toEqual([]);
   expect(r.sansTexte).toEqual([]);
 });
+
+// Questionnaires VISA : changer de branche à la question 8 efface la durée de l'ancienne branche (score juste)
+test("VISA : changement de branche à la question 8", async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem("kf-onboarded", "1"); localStorage.setItem("kf-install-never", "1"); localStorage.setItem("kf-tour-v2", "1"); sessionStorage.setItem("kf-ressenti-later", "1"); } catch (e) {} });
+  await page.goto("index.html");
+  await page.evaluate(() => window.kfNeed("suivi"));
+  await page.waitForFunction(() => window.KineQuest && KineQuest.Q.visaa);
+  const r = await page.evaluate(() => {
+    KineQuest.fill("p", { id: "tv", q: "visaa", cote: "D", zone: "cheville" });
+    ["q1", "q2", "q3", "q4", "q5", "q6"].forEach((k) => KineQuest.set(k, 10)); KineQuest.set("q7", 3); KineQuest.set("q8", 0); KineQuest.set("q8x", 4);
+    const a = KineQuest.Q.visaa.calc(JSON.parse(localStorage.getItem("kf-quest-tv"))).score;
+    KineQuest.set("q8", 2); const rep = JSON.parse(localStorage.getItem("kf-quest-tv"));
+    KineQuest.close(); return [a, KineQuest.Q.visaa.calc(rep).score, "q8x" in rep];
+  });
+  expect(r).toEqual([100, 70, false]);
+});
