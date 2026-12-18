@@ -1332,6 +1332,7 @@
     if (c && n && c.isConnected) { API.show(c, n); if (sg) API.signs(sg); }
   }
   function build() {
+    if (ANAT.state === 2) { ANAT.state = 0; ANAT.root = null; }   // nouvelle scène (contexte 3D perdu) : l'anatomie sera rechargée
     var T = window.THREE;
     var canvas = document.createElement("canvas");
     canvas.setAttribute("aria-label", "Démonstration animée de l'exercice");
@@ -1533,12 +1534,43 @@
       mesh(new T.BoxGeometry(0.01, 0.06, 0.03), M.hair, head).position.set(side * 0.104, -0.002, 0.03);
     });
     var nose = ball(0.019, M.skin, head); nose.position.set(0, -0.008, 0.12); nose.scale.set(0.8, 1, 1.1);
-    var hairTop = mesh(new T.SphereGeometry(0.1245, 40, 16, 0, Math.PI * 2, 0, Math.PI * 0.4), M.hair, head);
-    hairTop.scale.set(0.95, 1.1, 1.03); hairTop.rotation.x = -0.32; hairTop.position.y = 0.006;
-    var fadeCap = mesh(new T.SphereGeometry(0.1215, 40, 16, Math.PI / 2 + 0.95, Math.PI * 2 - 1.9, 0, Math.PI * 0.52), M.fade, head);
-    fadeCap.scale.set(0.95, 1.095, 1.02); fadeCap.rotation.x = -0.45;
-    var q1 = ball(0.07, M.hair, head); q1.scale.set(1.45, 0.42, 1.15); q1.position.set(0.018, 0.118, 0.035); q1.rotation.set(0.15, 0, -0.28);
-    var q2 = ball(0.045, M.hair, head); q2.scale.set(1.3, 0.45, 1); q2.position.set(-0.045, 0.108, 0.07); q2.rotation.z = -0.35;
+    // Coupe dégradée (reprise du travail de GPT) : une seule surface de cuir chevelu, épaisse sur le dessus avec une houppe
+    // qui part vers l'avant, puis de plus en plus rase vers la nuque et les tempes ; texture de mèches dessinée une fois
+    (function () {
+      var PI = Math.PI, sin = Math.sin, cos = Math.cos, abs = Math.abs;
+      function sm(a, b, t) { var x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); }
+      function scalp(a, h) {
+        var az = abs(a), front = cos(a), x = sin(a) * cos(h), z = front * cos(h), y = sin(h);
+        var line = 0.68 - 0.11 * sm(0.28, 0.92, az) - 0.49 * sm(0.94, 1.14, az) - 0.12 * sm(1.14, 1.46, az);
+        var nape = sm(1.53, 2.95, az);
+        var bottom = 0.075 - 0.60 * nape + 0.085 * Math.exp(-Math.pow(az - 1.6, 2) / 0.09);
+        var fade = sm(bottom, bottom + 0.54 + 0.36 * nape, h);
+        var density = sm(line - 0.035 - 0.75 * nape, line + 0.025 - 0.75 * nape, h) * (0.98 * fade + 0.02);
+        var wave = x + 0.45 * z - 0.28 * z * z + 0.07 * sin(5 * z);
+        var flow = sin(wave * 30 + 2 * sin(5 * wave)) + 0.45 * sin(wave * 62 + 0.4) + 0.19 * sin(wave * 112);
+        var lift = sm(0.41, 0.98, y) * (0.58 + 0.42 * z) + 0.64 * sm(0.52, 0.88, y) * sm(0.1, 0.62, z);
+        var crest = lift * (1 - 0.38 * x) * sm(line, line + 0.12, h);
+        var r = 0.00017 + 0.005 * density * density + 0.0026 * crest * flow;
+        return { p: [(0.1104 + r) * x - 0.013 * crest, (0.1296 + r) * y + crest * 0.027, (0.12 + r) * z + 0.022 * crest], density: density, crest: crest, flow: flow, wave: wave };
+      }
+      var TW = 512, TH = 256, cv = document.createElement("canvas"); cv.width = TW; cv.height = TH;
+      var ctx = cv.getContext("2d"), im = ctx.createImageData(TW, TH), seed = 127;
+      function rnd() { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; }
+      var ang = function (u) { return (2 * u - 1) * PI; }, elev = function (v) { return -0.74 + v * (PI / 2 + 0.74); };
+      for (var j = 0; j < TH; j++) for (var i = 0; i < TW; i++) {
+        var c = scalp(ang((i + 0.5) / TW), elev(1 - (j + 0.5) / TH)), d = c.density;
+        var grit = (rnd() + rnd() - 1) * (7 * d + 105 * d * (1 - d)), strand = c.crest * (5 * c.flow + 3 * sin(c.wave * 338) + 2 * sin(c.wave * 481)), k = (j * TW + i) * 4;
+        im.data[k] = 176 - 134 * d + grit + strand; im.data[k + 1] = 122 - 94 * d + grit * 0.84 + strand * 0.75; im.data[k + 2] = 82 - 61 * d + grit * 0.62 + strand * 0.57; im.data[k + 3] = 255;
+      }
+      ctx.putImageData(im, 0, 0);
+      var tex = new T.CanvasTexture(cv); tex.encoding = T.sRGBEncoding; tex.anisotropy = 4; tex.wrapS = T.RepeatWrapping;
+      var nx = 128, ny = 64, geo = new T.PlaneGeometry(1, 1, nx, ny), pos = geo.attributes.position;
+      for (var jj = 0; jj <= ny; jj++) for (var ii = 0; ii <= nx; ii++) { var pp = scalp(ang(ii / nx), elev(1 - jj / ny)).p; pos.setXYZ(jj * (nx + 1) + ii, pp[0], pp[1], pp[2]); }
+      geo.computeVertexNormals();
+      var no = geo.attributes.normal, t1 = new T.Vector3(), t2 = new T.Vector3();
+      for (var jn = 0; jn <= ny; jn++) { var kk = jn * (nx + 1); t1.fromBufferAttribute(no, kk).add(t2.fromBufferAttribute(no, kk + nx)).normalize(); no.setXYZ(kk, t1.x, t1.y, t1.z); no.setXYZ(kk + nx, t1.x, t1.y, t1.z); }
+      mesh(geo, new T.MeshStandardMaterial({ map: tex, roughness: 0.89 }), head);
+    })();
     mesh(new T.SphereGeometry(0.1235, 40, 16, Math.PI / 2 - 1.45, 2.9, Math.PI * 0.56, Math.PI * 0.36), M.hair, head).scale.set(0.93, 1.09, 1.02);
     mesh(new T.BoxGeometry(0.05, 0.012, 0.012), M.hair, head).position.set(0, -0.036, 0.121);
     // bouche : intérieur sombre qui s'ouvre, lèvre du bas qui descend, coins qui remontent quand Yass sourit
@@ -1550,6 +1582,14 @@
     var corners = [-1, 1].map(function (side) { var c = mesh(new T.BoxGeometry(0.009, 0.0055, 0.011), M.lips, mouth); c.position.set(side * 0.0135, 0, 0.0025); c.userData.side = side; return c; });
     FACE.teeth = teeth;
     FACE.inner = inner; FACE.lipU = lipU; FACE.lipD = lipD; FACE.corners = corners;
+    // Visage affiné (repris du travail de GPT) : sourcils ovales, moustache en deux mèches, barbe plus pleine, nez plus fin, intérieur des oreilles
+    function oval(parent, m, x, y, z, a, b2, c2, r) { var o = ball(1, m, parent); o.position.set(x, y, z); o.scale.set(a, b2, c2); o.rotation.z = r || 0; return o; }
+    head.children.filter(function (o) { return o.material === M.hair && o.geometry.type === "BoxGeometry" && FACE.brows.indexOf(o) < 0; }).forEach(function (o) { o.visible = false; });
+    FACE.brows.forEach(function (b3) { b3.geometry = new T.SphereGeometry(1, 24, 12); b3.scale.set(0.023, 0.005, 0.006); });
+    nose.scale.set(0.68, 0.76, 0.76); mouth.scale.set(1.55, 1.22, 1); mouth.position.z = 0.113;
+    var mous = mat("#42281f"), earIn = mat("#914933");
+    [-1, 1].forEach(function (k) { oval(head, mous, k * 0.014, -0.035, 0.121, 0.016, 0.005, 0.005, -k * 0.2); oval(head, earIn, k * 0.118, 0, 0.009, 0.005, 0.016, 0.007); });
+    oval(head, M.hair, 0, -0.061, 0.067, 0.078, 0.061, 0.05);   // barbe
 
     var armSkins = [], legSkins = [], trunkRef = null;
     function makeArm(side) {
@@ -1557,6 +1597,11 @@
       var el = group(sh, 0, -LEN.upper, 0);
       xlimb(0.058, 0.043, LEN.upper, sh); xlimb(0.048, 0.032, LEN.fore, el);
       ball(0.04, M.skin, el);   // remplit le pli du coude quand le bras se plie
+      if (side === 1) {   // montre au poignet gauche (reprise du travail de GPT)
+        var wst = mesh(new T.CylinderGeometry(0.036, 0.036, 0.031, 32), M.pants, el); wst.position.y = -0.209;
+        var wf = ball(1, M.trim, el); wf.position.set(0.032, -0.209, 0); wf.scale.set(0.01, 0.021, 0.022);
+        var wg = ball(1, M.eyes, el); wg.position.set(0.036, -0.209, 0); wg.scale.set(0.009, 0.018, 0.019);
+      }
       armSkins.push({ side: side, sh: sh, el: el });
       // main : paume aplatie et pouce, à la place d'une boule
       var hand = group(el, 0, -LEN.fore, 0); hand.scale.setScalar(1.12);
@@ -1621,6 +1666,7 @@
         var st = ball(1, M.trim, ankle); st.scale.set(0.005, 0.016, 0.062); st.position.set(sd * 0.05, -0.062, 0.06); st.rotation.x = -0.28;
       });
       var tongue = ball(1, M.shoes, ankle); tongue.scale.set(0.03, 0.02, 0.05); tongue.position.set(0, -0.012, 0.075); tongue.rotation.x = 0.5;
+      for (var lc = 0; lc < 3; lc++) { var lace = ball(1, M.trim, ankle); lace.scale.set(0.031, 0.003, 0.004); lace.position.set(0, -0.0005 - lc * 0.007, 0.061 + lc * 0.014); }   // lacets
       return { side: side, hip: hip, knee: knee, ankle: ankle, toe: toe };
     }
     var legs = { L: makeLeg(1), R: makeLeg(-1) };
@@ -2208,6 +2254,121 @@
     updateBands();
   }
 
+  /* ══════════ Anatomie réaliste : os et muscles (modèles Z-Anatomy / BodyParts3D, CC BY-SA 4.0) ══════════
+     Chargés à la demande (1,6 Mo compressés), la première fois que Yass passe en rayons X ou en mode muscles.
+     Les maillages sont posés sur le squelette de Yass à chaque image : chaque os suit le segment qui le porte
+     (bras, avant-bras, cuisse, jambe), étiré à la bonne longueur. Adapté du travail de GPT.
+     Crédits : Z-Anatomy (CC BY-SA 4.0, github.com/Z-Anatomy), BodyParts3D, DBCLS (CC BY 4.0). Maillages simplifiés. */
+  var ANAT_URL = "assets/anatomie/yass-anatomie-1";
+  var ANAT = { state: 0, mode: null, root: null, bones: null, os: null, muscles: null, waiting: [] };   // state : 0 rien, 1 en cours, 2 prêt, -1 échec
+  function anatLoad() {
+    if (ANAT.state) return;
+    if (typeof fetch !== "function" || typeof DecompressionStream !== "function") { ANAT.state = -1; return; }
+    ANAT.state = 1;
+    Promise.all([
+      fetch(ANAT_URL + ".json").then(function (r) { if (!r.ok) throw new Error("json"); return r.json(); }),
+      fetch(ANAT_URL + ".bin").then(function (r) { if (!r.ok) throw new Error("bin"); return r.arrayBuffer(); }).then(function (ab) {
+        var h = new Uint8Array(ab, 0, 2);   // fichier compressé (gzip) : on le décompresse ici, sauf si le serveur l'a déjà fait
+        if (h[0] !== 0x1f || h[1] !== 0x8b) return ab;
+        return new Response(new Blob([ab]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+      })
+    ]).then(function (res) { anatBuild(res[1], res[0]); ANAT.state = 2; if (R && ANAT.mode) anatShow(ANAT.mode); })
+      .catch(function () { ANAT.state = -1; });
+  }
+  function anatBuild(buf, parts) {
+    var T = R.T, root = new T.Group(), bones = [];
+    for (var i = 0; i < 17; i++) { var bo = new T.Bone(); bo.matrixAutoUpdate = false; root.add(bo); bones.push(bo); }
+    var sk = new T.Skeleton(bones), off = 0;
+    var PAL = [0xb53434, 0xc54b3a, 0xa53132, 0xc84036, 0xb23b32];
+    function batch(cats) {
+      var list = parts.filter(function (p) { return cats.indexOf(p[0]) >= 0; });
+      var nv = 0, nf = 0; list.forEach(function (p) { nv += p[2]; nf += p[3]; });
+      return { list: list, pos: new Float32Array(nv * 3), ids: new Uint8Array(nv * 4), wt: new Float32Array(nv * 4), col: new Float32Array(nv * 3), idx: new Uint32Array(nf * 3), u: 0, l: 0 };
+    }
+    var B = { os: batch([0, 3]), muscles: batch([1, 2]) };
+    parts.forEach(function (p) {
+      var c = p[0], name = p[1], n = p[2], f = p[3];
+      var pos = new Int16Array(buf, off, n * 3); off += n * 6;
+      var ids = new Uint8Array(buf, off, n * 4); off += n * 4;
+      var w = new Uint8Array(buf, off, n * 4); off += n * 4;
+      var tri = new Uint16Array(buf.slice(off, off + f * 6)); off += f * 6;
+      var b = c === 0 || c === 3 ? B.os : B.muscles, h = 0;
+      for (var k = 0; k < name.length - 2; k++) h = (h * 31 + name.charCodeAt(k)) >>> 0;
+      var color = new T.Color([0xffebc8, PAL[h % 5], 0xf1d1b3, 0xa2c8ce][c]).convertSRGBToLinear();
+      for (var j = 0; j < n * 3; j++) b.pos[b.u * 3 + j] = pos[j] / 16000;
+      b.ids.set(ids, b.u * 4);
+      for (var v = 0; v < n; v++) {
+        color.toArray(b.col, 3 * (b.u + v));
+        var sum = w[v * 4] + w[v * 4 + 1] + w[v * 4 + 2] + w[v * 4 + 3] || 1;
+        for (var q = 0; q < 4; q++) b.wt[(b.u + v) * 4 + q] = w[v * 4 + q] / sum;
+      }
+      for (var t = 0; t < tri.length; t++) b.idx[b.l++] = b.u + tri[t];
+      b.u += n;
+    });
+    ["os", "muscles"].forEach(function (key) {
+      var b = B[key], g = new T.BufferGeometry();
+      g.setAttribute("position", new T.BufferAttribute(b.pos, 3)); g.setAttribute("skinIndex", new T.BufferAttribute(b.ids, 4));
+      g.setAttribute("skinWeight", new T.BufferAttribute(b.wt, 4)); g.setAttribute("color", new T.BufferAttribute(b.col, 3));
+      g.setIndex(new T.BufferAttribute(b.idx, 1)); g.computeVertexNormals();
+      var m = new T.SkinnedMesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, skinning: true }));
+      m.bind(sk, new T.Matrix4()); m.frustumCulled = false; m.visible = false; m.renderOrder = -1; root.add(m); ANAT[key] = m;
+    });
+    root.visible = false; R.scene.add(root); ANAT.root = root; ANAT.bones = bones;
+  }
+  // Repères du modèle anatomique au repos (mètres) : hanche, genou, cheville, épaule, coude, poignet, bassin, crâne
+  function anatUpdate() {
+    if (ANAT.state !== 2 || !ANAT.root.visible) return;
+    var T = R.T, bones = ANAT.bones, P = function (x, y, z) { return new T.Vector3(x, y, z); };
+    R.pelvis.updateMatrixWorld(true);
+    var world = function (o) { return o.getWorldPosition(new T.Vector3()); }, rot = function (o) { return o.getWorldQuaternion(new T.Quaternion()); };
+    var down = P(0, -1, 0), pelv = P(0, 0.862, -0.023), cran = P(0, 1.598, 0);
+    function anchor(i, a, b, q, sc) {
+      var S = typeof sc === "number" ? P(sc, sc, sc) : sc;
+      var m = new T.Matrix4().compose(b, q, S).multiply(new T.Matrix4().makeTranslation(-a.x, -a.y, -a.z));
+      bones[i].matrix.copy(m); bones[i].matrixWorld.copy(m);
+    }
+    function segment(i, st, en, A, Bn) {
+      var src = en.clone().sub(st), vec = world(Bn).sub(world(A)), len = vec.length(), q = rot(A);
+      var corr = new T.Quaternion().setFromUnitVectors(src.clone().normalize().applyQuaternion(q), vec.clone().normalize());
+      var lg = len / src.length(); anchor(i, st, world(A), corr.multiply(q), lg);
+      var rad = i === 6 || i === 13 ? 0.93 : i === 5 || i === 12 ? 0.99 : lg;   // jambe et cuisse : épaisseur d'origine, seule la longueur s'adapte
+      if (rad !== lg) {
+        var ax = src.clone().normalize(), al = new T.Quaternion().setFromUnitVectors(down, ax);
+        var adj = new T.Matrix4().makeTranslation(st.x, st.y, st.z).multiply(new T.Matrix4().makeRotationFromQuaternion(al))
+          .multiply(new T.Matrix4().makeScale(rad / lg, 1, rad / lg)).multiply(new T.Matrix4().makeRotationFromQuaternion(al.clone().invert()))
+          .multiply(new T.Matrix4().makeTranslation(-st.x, -st.y, -st.z));
+        bones[i].matrix.multiply(adj); bones[i].matrixWorld.copy(bones[i].matrix);
+      }
+    }
+    anchor(0, pelv, world(R.pelvis), rot(R.pelvis), P(LEN.hipX / 0.078, 1, 1.04));
+    anchor(1, pelv, world(R.pelvis), rot(R.spine), P(LEN.shX / 0.17, LEN.shY / 0.52, 0.98));
+    var hd = R.spine.children.filter(function (o) { return o.isGroup && Math.abs(o.position.y - 0.72) < 1e-3; })[0];
+    if (hd) anchor(2, cran, world(hd), rot(hd), 1.04);
+    ["L", "R"].forEach(function (s) {
+      var lg = R.legs[s], am = R.arms[s], k = lg.side, j = k > 0 ? 3 : 10;
+      var H = P(k * 0.078, 0.862, -0.023), K = P(k * 0.082, 0.436, -0.029), A = P(k * 0.08, 0.076, -0.037);
+      var S = P(k * 0.17, 1.382, -0.03), E = P(k * 0.224, 1.096, -0.029), W = P(k * 0.261, 0.862, 0.002);
+      segment(j, S, E, am.sh, am.el); if (am.hand) segment(j + 1, E, W, am.el, am.hand);
+      segment(j + 2, H, K, lg.hip, lg.knee); segment(j + 3, K, A, lg.knee, lg.ankle);
+      anchor(j + 4, A, world(lg.ankle), rot(lg.ankle), 0.99);
+      var mid = rot(lg.hip).slerp(rot(lg.knee), 0.5), th = world(lg.knee).sub(world(lg.hip)), sh2 = world(lg.ankle).sub(world(lg.knee));
+      anchor(j + 5, K, world(lg.knee).add(P(0, -0.013, 0.003).applyQuaternion(mid).multiplyScalar(Math.sin(th.angleTo(sh2)))), mid, 1.04);
+      if (am.hand) anchor(j + 6, W, world(am.hand), rot(am.hand), 0.665);
+    });
+  }
+  // mode : "os" (squelette réel), "muscles" (muscles et os), ou null (rien)
+  function anatShow(mode) {
+    ANAT.mode = mode || null;
+    if (!R) return;
+    if (ANAT.mode && ANAT.state === 0) anatLoad();
+    var ready = ANAT.state === 2;
+    if (R.xb) R.xb.forEach(function (o) { o.visible = !!R.xrOn && !(ready && ANAT.mode); });   // os simples en attendant le chargement
+    if (!ready) return;
+    ANAT.root.visible = !!ANAT.mode;
+    ANAT.os.visible = !!ANAT.mode; ANAT.muscles.visible = ANAT.mode === "muscles";
+    if (ANAT.mode) anatUpdate();
+  }
+
   /* ══════════ Squelette anatomique : repères articulaires (JCS, au sens de l'ISB) et amplitudes normales ══════════
      Chaque articulation a trois vecteurs : e1 = axe de flexion-extension, fixé au segment proximal (médio-latéral) ;
      e3 = axe longitudinal du segment distal (rotation) ; e2 = e3 × e1, axe « flottant » d'abduction-adduction.
@@ -2697,6 +2858,7 @@
     faceTick(now);
     if (R.signOn) orientSigns(v.yaw);
     if (axesOn) updateAxes();
+    if (ANAT.mode) anatUpdate();
     R.renderer.render(R.scene, R.camera);
     if (anglesOn) drawAngles();
   }
@@ -2900,7 +3062,16 @@
       on = !!on; if (!!R.xrOn === on) return; R.xrOn = on;
       R.xbody.forEach(function (o) { if (on) { o.userData.mat0 = o.material; o.material = o.userData.xskin || R.xskin; o.castShadow = false; } else if (o.userData.mat0) { o.material = o.userData.mat0; o.castShadow = true; } });
       R.xb.forEach(function (o) { o.visible = on; });
+      anatShow(on ? "os" : null);   // vrai squelette dès qu'il est chargé (les os simples restent affichés en attendant)
     },
+    // Anatomie réaliste : "os", "muscles" ou null. Le corps passe en transparence, comme en rayons X.
+    anatomy: function (mode) {
+      if (!R) return;
+      if (mode && !R.xrOn) API.xray(true);
+      if (!mode && R.xrOn) { API.xray(false); return; }
+      anatShow(mode || null);
+    },
+    anatomyState: function () { return ANAT.state; },
     angleJoints: function () { return angleJoints.slice(); },
     angles: function (on) {
       if (on === undefined) return anglesOn;

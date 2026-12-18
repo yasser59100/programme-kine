@@ -585,6 +585,7 @@ var seqSkipped = 0;       // exercices passés pendant la séance
   // Démonstration animée d'un exercice, depuis sa fiche
   window.openDemo = function (dayId, idx) { openDemoEx(SEQ_DAYS[dayId].exercises[idx], dayId, idx); };
   window.openDemoEx = function (ex, dayId, idx) {
+    if (window.KineAvatar && KineAvatar.anatomy) KineAvatar.anatomy(null);   // chaque démonstration repart sur Yass habillé
     var sheet = $("kf-demo");
     if (!sheet) { sheet = document.createElement("div"); sheet.id = "kf-demo"; sheet.className = "kf-sheet"; sheet.setAttribute("role", "dialog"); document.body.appendChild(sheet); }
     var t = tempoText(ex), v = dayId ? KineProgress.variant(dayId, idx) : null;
@@ -592,7 +593,7 @@ var seqSkipped = 0;       // exercices passés pendant la séance
     sheet.innerHTML = "<div class='kf-sheet-body'>" +
       "<button class='kf-back' onclick='closeDemo()' aria-label='Fermer'>←</button>" +
       "<div><div class='kf-h1'>" + esc(ex.name) + "</div><div class='kf-sub'>" + (col ? "<i class='kb-dot c" + col + "'></i>" + esc(KineBiblio.colors[col][1]) + ", " : "") + esc(KineProgress.repsLabel(ex)) + (t ? ", " + esc(t) : "") + "</div></div>" +
-      "<div class='v2-stage' style='min-height:340px'><div class='rg-phase-label up' id='kf-demo-label'>Démonstration</div><div id='kf-demo-stage' style='display:flex;justify-content:center;padding-top:30px'></div>" + angleBtn() + "</div>" +
+      "<div class='v2-stage' style='min-height:340px'><div class='rg-phase-label up' id='kf-demo-label'>Démonstration</div><div id='kf-demo-stage' style='display:flex;justify-content:center;padding-top:30px'></div>" + angleBtn() + anatBtns() + "</div>" +
       (CUES[ex.name] ? "<div class='pg-cue'>" + esc(CUES[ex.name]) + "</div>" : "") +
       "<div class='pg-desc'>" + esc(ex.desc || "") + "</div>" +
       (window.KineProgram && dayId ? KineProgram.weeksTable(ex, dayId, idx) : "") +
@@ -626,6 +627,22 @@ var seqSkipped = 0;       // exercices passés pendant la séance
     return "<button type='button' class='ka-toggle' aria-pressed='" + (on ? "true" : "false") + "' onclick='kfToggleAngles(this)'>Angles</button>";
   }
   window.kfAngleBtn = angleBtn;
+  // Boutons « Yass · Muscles · Squelette » : vrais muscles et vrais os sous Yass, pendant l'exercice (chargés la première fois)
+  function anatBtns() {
+    var L = [["", "Yass"], ["muscles", "Muscles"], ["os", "Squelette"]];
+    return "<div class='ka-anat' role='group' aria-label='Ce que montre Yass'>" + L.map(function (x) {
+      return "<button type='button' aria-pressed='" + (x[0] ? "false" : "true") + "' onclick=\"kfAnat('" + x[0] + "', this)\">" + x[1] + "</button>";
+    }).join("") + "</div><div class='ka-anat-credit'>Anatomie : Z-Anatomy, BodyParts3D (CC BY-SA 4.0)</div>";
+  }
+  window.kfAnat = function (mode, btn) {
+    if (!window.KineAvatar || !KineAvatar.anatomy) return;
+    KineAvatar.anatomy(mode || null);
+    var stage = btn && btn.closest(".v2-stage");
+    if (stage) {
+      stage.classList.toggle("kf-anat-on", !!mode);
+      stage.querySelectorAll(".ka-anat button").forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+    }
+  };
   window.kfToggleAngles = function (btn) {
     if (!window.KineAvatar || !KineAvatar.angles) return;
     var on = KineAvatar.angles(!KineAvatar.angles());
@@ -634,7 +651,7 @@ var seqSkipped = 0;       // exercices passés pendant la séance
   window.closeDemo = function () {
     var sheet = $("kf-demo"); if (!sheet) return;
     sheet.classList.remove("open");
-    if (window.KineAvatar) KineAvatar.hide();
+    if (window.KineAvatar) { if (KineAvatar.anatomy) KineAvatar.anatomy(null); KineAvatar.hide(); }
   };
 
   // Boutons « Voir la démonstration » dans les fiches, et onglet Programme en cartes à ouvrir
