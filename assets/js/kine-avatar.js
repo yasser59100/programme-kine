@@ -1534,44 +1534,76 @@
       mesh(new T.BoxGeometry(0.01, 0.06, 0.03), M.hair, head).position.set(side * 0.104, -0.002, 0.03);
     });
     var nose = ball(0.019, M.skin, head); nose.position.set(0, -0.008, 0.12); nose.scale.set(0.8, 1, 1.1);
-    // Coupe dégradée (reprise du travail de GPT) : une seule surface de cuir chevelu, épaisse sur le dessus avec une houppe
-    // qui part vers l'avant, puis de plus en plus rase vers la nuque et les tempes ; texture de mèches dessinée une fois
+    // Tête de Yass (reprise du dernier travail de GPT) : une seule surface pour la peau du crâne, la coupe dégradée et la barbe
+    // (dégradé dessiné dans la texture), plus des mèches en relief coiffées vers l'arrière, en un seul maillage
     (function () {
-      var PI = Math.PI, sin = Math.sin, cos = Math.cos, abs = Math.abs;
+      var PI = Math.PI, sin = Math.sin, cos = Math.cos, abs = Math.abs, seed = 127;
       function sm(a, b, t) { var x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); }
+      function rnd() { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; }
       function scalp(a, h) {
         var az = abs(a), front = cos(a), x = sin(a) * cos(h), z = front * cos(h), y = sin(h);
-        var line = 0.68 - 0.11 * sm(0.28, 0.92, az) - 0.49 * sm(0.94, 1.14, az) - 0.12 * sm(1.14, 1.46, az);
-        var nape = sm(1.53, 2.95, az);
-        var bottom = 0.075 - 0.60 * nape + 0.085 * Math.exp(-Math.pow(az - 1.6, 2) / 0.09);
-        var fade = sm(bottom, bottom + 0.54 + 0.36 * nape, h);
-        var density = sm(line - 0.035 - 0.75 * nape, line + 0.025 - 0.75 * nape, h) * (0.98 * fade + 0.02);
-        var wave = x + 0.45 * z - 0.28 * z * z + 0.07 * sin(5 * z);
-        var flow = sin(wave * 30 + 2 * sin(5 * wave)) + 0.45 * sin(wave * 62 + 0.4) + 0.19 * sin(wave * 112);
-        var lift = sm(0.41, 0.98, y) * (0.58 + 0.42 * z) + 0.64 * sm(0.52, 0.88, y) * sm(0.1, 0.62, z);
-        var crest = lift * (1 - 0.38 * x) * sm(line, line + 0.12, h);
-        var r = 0.00017 + 0.005 * density * density + 0.0026 * crest * flow;
-        return { p: [(0.1104 + r) * x - 0.013 * crest, (0.1296 + r) * y + crest * 0.027, (0.12 + r) * z + 0.022 * crest], density: density, crest: crest, flow: flow, wave: wave };
+        var line = 0.615 - 0.068 * sm(0.25, 0.91, az) - 0.57 * sm(0.93, 1.08, az) + 0.012 * sin(a * 8);
+        var temple = 1 - sm(1.34, 1.88, az), nape = sm(2.04, 2.88, az), ear = 0.22 * Math.exp(-Math.pow(az - 1.6, 2) / 0.085);
+        var bottom = -0.025 + ear - 0.37 * sm(1.7, 2.22, az) - 0.29 * nape;
+        var fade = sm(bottom, bottom + 0.14 + 0.26 * temple + 0.47 * nape, h);
+        var hair = sm(line - 0.035 - 0.84 * sm(1.61, 2.2, az), line + 0.018 - 0.84 * sm(1.61, 2.2, az), h) * fade;
+        var cheek = -0.253 - 0.042 * sm(0.08, 0.38, az) + 0.114 * sm(0.38, 1.05, az) + 0.225 * sm(1.05, 1.28, az);
+        var jaw = 1.38 - 0.12 * sm(-0.15, -0.65, h) + 0.4 * sm(-0.75, -1.34, h);
+        var beard = sm(cheek + 0.023, cheek - 0.036, h) * sm(jaw + 0.045, jaw - 0.05, az) * sm(0.013, -0.367 - 0.17 * sm(0.63, 1.28, az), h) * (0.98 - 0.29 * sm(0.62, 1.4, az));
+        var density = Math.max(hair, beard);
+        var wave = x + 0.21 * z + 0.038 * sin(9 * z + 2 * x) + 0.024 * sin(17 * x - 5 * z);
+        var flow = 0.62 * sin(wave * 38 + 3 * z) + 0.27 * sin(wave * 83) + 0.18 * sin(wave * 127);
+        var crest = sm(0.39, 0.91, y) * sm(0.34, 0.89, h) * (0.98 + 0.08 * z - 0.16 * x);
+        var r = 0.00017 + (0.0038 + 0.010 * crest) * hair + 0.0014 * crest * flow + 0.0045 * beard;
+        var chin = sm(-0.21, -0.74, h) * sm(0.36, 0.86, front) * sm(-1.57, -1.23, h), crown = sm(0.04, 0.81, y), rear = sm(0.26, -0.77, z), sides = sm(0.07, 0.55, y);
+        var width = 0.1104 + r + 0.012 * sm(-0.04, 0.46, y) + 0.011 * crown, depth = 0.12 + r + rear * (0.006 + 0.012 * sm(-0.58, 0.42, y)) + 0.004 * crown;
+        var backSweep = 0.014 * sm(-0.12, 1, y) + 0.003 * rear * sm(-0.52, 0.38, y);
+        return { p: [width * x - 0.003 * crest, (0.1296 + r) * y + crest * 0.010 + 0.003 * sides * rear, depth * z + 0.006 * crest + 0.011 * chin - backSweep], density: density, crest: crest, flow: flow, wave: wave };
       }
-      var TW = 512, TH = 256, cv = document.createElement("canvas"); cv.width = TW; cv.height = TH;
-      var ctx = cv.getContext("2d"), im = ctx.createImageData(TW, TH), seed = 127;
-      function rnd() { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; }
-      var ang = function (u) { return (2 * u - 1) * PI; }, elev = function (v) { return -0.74 + v * (PI / 2 + 0.74); };
-      for (var j = 0; j < TH; j++) for (var i = 0; i < TW; i++) {
-        var c = scalp(ang((i + 0.5) / TW), elev(1 - (j + 0.5) / TH)), d = c.density;
-        var grit = (rnd() + rnd() - 1) * (7 * d + 105 * d * (1 - d)), strand = c.crest * (5 * c.flow + 3 * sin(c.wave * 338) + 2 * sin(c.wave * 481)), k = (j * TW + i) * 4;
-        im.data[k] = 176 - 134 * d + grit + strand; im.data[k + 1] = 122 - 94 * d + grit * 0.84 + strand * 0.75; im.data[k + 2] = 82 - 61 * d + grit * 0.62 + strand * 0.57; im.data[k + 3] = 255;
+      // mèches effilées qui suivent la courbure du crâne
+      var strands = [], tones = [], tris = [];
+      function lock(lon, start, length, width, height, tone, drift, phase) {
+        var root = strands.length / 3, steps = 17;
+        for (var l = 0; l <= steps; l++) {
+          var t = l / steps, p = start + t * length, bell = sin(PI * t), mid = lon + drift * t + 0.044 * sin(PI * t + phase) + 0.095 * sin(2.6 * p + 0.34);
+          for (var k = 0; k <= 4; k++) {
+            var u = (k - 2) * 0.5, b = mid + u * width * (0.03 + 0.97 * Math.pow(bell, 0.55));
+            var x = sin(b), y = cos(p) * cos(b), z = sin(p) * cos(b), smp = scalp(Math.atan2(x, z), Math.asin(y));
+            var off = (height * (1 - u * u) * Math.pow(bell, 0.65) + 0.00065 * bell) * sm(0.56, 0.97, smp.density) - 0.00044;
+            strands.push(smp.p[0] + x * off, smp.p[1] + y * off, smp.p[2] + z * off);
+            var shade = tone * (0.72 + 0.35 * bell + 0.17 * (1 - u * u)); tones.push(0.034 * shade, 0.016 * shade, 0.009 * shade);
+            var m = root + l * 5 + k; if (l && k) tris.push(m - 6, m - 1, m, m - 6, m, m - 5);
+          }
+        }
+      }
+      for (var j = 0; j < 4; j++) for (var i = 0; i < 18; i++) {
+        var lon = (i - 8.5) * 0.117 + (rnd() - 0.5) * 0.056, start = -1.52 + 0.55 * j + 0.16 * rnd();
+        var length = Math.min(0.74 + 0.24 * rnd(), 0.99 - start - 0.075 * rnd()), drift = -0.08 - 0.11 * rnd(), phase = rnd() * 2.2;
+        lock(lon, start, length, 0.078 + 0.025 * rnd(), 0.0025 + 0.0038 * rnd(), 0.8 + 0.65 * rnd(), drift, phase);
+        for (var kk = 0; kk < 4; kk++) lock(lon + 0.036 * (kk - 1.5), start + 0.035, length * 0.96, 0.011 + 0.009 * rnd(), 0.004 + 0.0028 * rnd(), 0.72 + 1.35 * rnd(), drift, phase);
+      }
+      var lg = new T.BufferGeometry();
+      lg.setAttribute("position", new T.Float32BufferAttribute(strands, 3)); lg.setAttribute("color", new T.Float32BufferAttribute(tones, 3));
+      lg.setIndex(tris); lg.computeVertexNormals();
+      mesh(lg, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, side: T.DoubleSide }), head);
+      // texture : peau, cheveux de plus en plus ras vers la nuque, barbe
+      var TW = 768, TH = 384, cv = document.createElement("canvas"); cv.width = TW; cv.height = TH;
+      var ctx = cv.getContext("2d"), im = ctx.createImageData(TW, TH);
+      var ang = function (u) { return (2 * u - 1) * PI; }, elev = function (v) { return PI * (v - 0.5); };
+      for (var jy = 0; jy < TH; jy++) for (var ix = 0; ix < TW; ix++) {
+        var c = scalp(ang((ix + 0.5) / TW), elev(1 - (jy + 0.5) / TH)), d = c.density;
+        var grit = (rnd() + rnd() - 1) * (16 * d + 105 * d * (1 - d)), strand = c.crest * (5 * c.flow + 3 * sin(c.wave * 338) + 2 * sin(c.wave * 481)), q = (jy * TW + ix) * 4;
+        im.data[q] = 176 - 134 * d + grit + strand; im.data[q + 1] = 122 - 94 * d + grit * 0.84 + strand * 0.75; im.data[q + 2] = 82 - 61 * d + grit * 0.62 + strand * 0.57; im.data[q + 3] = 255;
       }
       ctx.putImageData(im, 0, 0);
       var tex = new T.CanvasTexture(cv); tex.encoding = T.sRGBEncoding; tex.anisotropy = 4; tex.wrapS = T.RepeatWrapping;
-      var nx = 128, ny = 64, geo = new T.PlaneGeometry(1, 1, nx, ny), pos = geo.attributes.position;
-      for (var jj = 0; jj <= ny; jj++) for (var ii = 0; ii <= nx; ii++) { var pp = scalp(ang(ii / nx), elev(1 - jj / ny)).p; pos.setXYZ(jj * (nx + 1) + ii, pp[0], pp[1], pp[2]); }
+      var nx = 224, ny = 136, geo = new T.PlaneGeometry(1, 1, nx, ny), pos = geo.attributes.position;
+      for (var gy = 0; gy <= ny; gy++) for (var gx = 0; gx <= nx; gx++) { var pp = scalp(ang(gx / nx), elev(1 - gy / ny)).p; pos.setXYZ(gy * (nx + 1) + gx, pp[0], pp[1], pp[2]); }
       geo.computeVertexNormals();
       var no = geo.attributes.normal, t1 = new T.Vector3(), t2 = new T.Vector3();
-      for (var jn = 0; jn <= ny; jn++) { var kk = jn * (nx + 1); t1.fromBufferAttribute(no, kk).add(t2.fromBufferAttribute(no, kk + nx)).normalize(); no.setXYZ(kk, t1.x, t1.y, t1.z); no.setXYZ(kk + nx, t1.x, t1.y, t1.z); }
+      for (var jn = 0; jn <= ny; jn++) { var kn = jn * (nx + 1); t1.fromBufferAttribute(no, kn).add(t2.fromBufferAttribute(no, kn + nx)).normalize(); no.setXYZ(kn, t1.x, t1.y, t1.z); no.setXYZ(kn + nx, t1.x, t1.y, t1.z); }
       mesh(geo, new T.MeshStandardMaterial({ map: tex, roughness: 0.89 }), head);
     })();
-    mesh(new T.SphereGeometry(0.1235, 40, 16, Math.PI / 2 - 1.45, 2.9, Math.PI * 0.56, Math.PI * 0.36), M.hair, head).scale.set(0.93, 1.09, 1.02);
     mesh(new T.BoxGeometry(0.05, 0.012, 0.012), M.hair, head).position.set(0, -0.036, 0.121);
     // bouche : intérieur sombre qui s'ouvre, lèvre du bas qui descend, coins qui remontent quand Yass sourit
     var mouth = group(head, 0, -0.054, 0.121);
@@ -1582,14 +1614,17 @@
     var corners = [-1, 1].map(function (side) { var c = mesh(new T.BoxGeometry(0.009, 0.0055, 0.011), M.lips, mouth); c.position.set(side * 0.0135, 0, 0.0025); c.userData.side = side; return c; });
     FACE.teeth = teeth;
     FACE.inner = inner; FACE.lipU = lipU; FACE.lipD = lipD; FACE.corners = corners;
-    // Visage affiné (repris du travail de GPT) : sourcils ovales, moustache en deux mèches, barbe plus pleine, nez plus fin, intérieur des oreilles
+    // Visage affiné (repris du travail de GPT) : sourcils ovales, moustache, nez plus fin, intérieur des oreilles
     function oval(parent, m, x, y, z, a, b2, c2, r) { var o = ball(1, m, parent); o.position.set(x, y, z); o.scale.set(a, b2, c2); o.rotation.z = r || 0; return o; }
     head.children.filter(function (o) { return o.material === M.hair && o.geometry.type === "BoxGeometry" && FACE.brows.indexOf(o) < 0; }).forEach(function (o) { o.visible = false; });
     FACE.brows.forEach(function (b3) { b3.geometry = new T.SphereGeometry(1, 24, 12); b3.scale.set(0.023, 0.005, 0.006); });
     nose.scale.set(0.68, 0.76, 0.76); mouth.scale.set(1.55, 1.22, 1); mouth.position.z = 0.113;
-    var mous = mat("#42281f"), earIn = mat("#914933");
-    [-1, 1].forEach(function (k) { oval(head, mous, k * 0.014, -0.035, 0.121, 0.016, 0.005, 0.005, -k * 0.2); oval(head, earIn, k * 0.118, 0, 0.009, 0.005, 0.016, 0.007); });
-    oval(head, M.hair, 0, -0.061, 0.067, 0.078, 0.061, 0.05);   // barbe
+    var earIn = mat("#914933");
+    [-1, 1].forEach(function (k) {
+      var mc = new T.CatmullRomCurve3([[0, -0.033, 0.119], [0.011, -0.033, 0.119], [0.022, -0.035, 0.117], [0.03, -0.038, 0.114], [0.036, -0.041, 0.111]].map(function (q) { return new T.Vector3(k * q[0], q[1], q[2]); }));
+      mesh(new T.TubeGeometry(mc, 24, 0.0058, 12, false), M.hair, head);   // moustache
+      oval(head, earIn, k * 0.118, 0, 0.009, 0.005, 0.016, 0.007);
+    });
 
     var armSkins = [], legSkins = [], trunkRef = null;
     function makeArm(side) {
