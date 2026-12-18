@@ -48,7 +48,7 @@
     sides: "blocks", sideWord: "jambe", labelSwap: false, camera: { yaw: 0.15, dist: 4.0, ty: 0.75 }, props: ["step"], stepAt: { x: 0.355, z: 0.02 }, start: "down", thumb: "up",
     poses: {
       down: merge(HIPS, { pelvis: { p: [0.1, "auto", 0], r: [0, 0, 4] }, spine: [2, 0, -4], head: 0, L: { foot: { at: [0.3, 0.18, 0.12], yaw: 0 } }, R: { foot: { at: [-0.06, 0, 0.12], yaw: 0 } } }),
-      up: merge(HIPS, { pelvis: { p: [0.28, "auto", 0], r: [0, 0, 0] }, spine: [2, 0, 0], head: 0, L: { foot: { at: [0.3, 0.18, 0.12], yaw: 0 } }, R: { ang: [10, 3, 0, 40, 0] } })
+      up: merge(HIPS, { pelvis: { p: [0.28, "auto", 0], r: [0, 0, 0] }, spine: [2, 0, 0], head: 0, L: { foot: { at: [0.3, 0.18, 0.12], yaw: 0 } }, R: { ang: [10, 16, 0, 40, 0] } })
     },
     steps: [step("up", 1.5, "On monte sur le côté", "On monte sur la marche, le bassin reste droit", "up"), step("up", 1, "On tient", null, "hold"), step("down", 2, "On redescend lentement", null, "down")]
   });
