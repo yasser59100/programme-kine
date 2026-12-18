@@ -1967,6 +1967,7 @@
     var q = JSON.parse(JSON.stringify(p)); q.pelvis.p[1] = autoY(p); return q;
   }
 
+  function clampR(v, lo, hi) { v = v || 0; return v < lo ? lo : v > hi ? hi : v; }
   var TOE_DF = 30;   // flexion dorsale maximale de la cheville quand on est sur l'avant-pied
   function applyPose(p) {
     var T = R.T, py = p.pelvis.p[1];
@@ -2018,8 +2019,8 @@
       } else {
         var a = L.ang || [0, 0, 0, 0, 0];
         g.hip.rotation.set(-a[0] * D2R, sg * a[2] * D2R, sg * a[1] * D2R);
-        g.knee.rotation.set(a[3] * D2R, 0, 0);
-        g.ankle.rotation.set(-a[4] * D2R, 0, 0);
+        g.knee.rotation.set(clampR(a[3], -5, 150) * D2R, 0, 0);          // butées : pas d'hyperextension au-delà de 5°
+        g.ankle.rotation.set(-clampR(a[4] || 0, -55, 45) * D2R, 0, 0);   // flexion plantaire 55°, flexion dorsale 45°
       }
     });
     ["L", "R"].forEach(function (s) {
@@ -2035,7 +2036,7 @@
       } else {
         var a = A.ang || [0, 0, 0, 0];
         g.sh.rotation.set(-a[0] * D2R, sg * a[2] * D2R, sg * a[1] * D2R);
-        g.el.rotation.set(-a[3] * D2R, 0, 0);
+        g.el.rotation.set(-clampR(a[3], 0, 150) * D2R, 0, 0);   // coude : 0 à 150°
       }
       // poignet (facultatif) : flexion / extension et rotation de l'avant-bras ; 0 par défaut
       if (g.hand) g.hand.rotation.set(-(A.wrist || 0) * D2R, (A.roll || 0) * D2R * sg, 0);
@@ -2072,6 +2073,14 @@
     var sw = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, -1, 0), h), tw = sw.clone().invert().multiply(q);
     return { plan: rd(plane), elevation: rd(elev), rotation: -sg * rd(swingTwist(tw, new T.Vector3(0, 1, 0))) };
   }
+  // Hanche : flexion = angle du fémur dans le plan sagittal du bassin, abduction = sortie de ce plan,
+  // rotation = torsion du fémur autour de son axe long (pas de blocage quand la cuisse est à la fois fléchie et écartée)
+  function hipJCS(g, sg) {
+    var T = R.T, q = g.hip.quaternion, t = new T.Vector3(0, -1, 0).applyQuaternion(q);
+    var flex = Math.atan2(t.z, -t.y), abd = Math.asin(Math.max(-1, Math.min(1, sg * t.x)));
+    var sw = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, -1, 0), t), tw = sw.clone().invert().multiply(q);
+    return { flexion: rd(flex), abduction: rd(abd), rotation: sg * rd(swingTwist(tw, new T.Vector3(0, 1, 0))) };
+  }
   // Angles cliniques de la pose affichée, lus dans les repères articulaires
   function jcs() {
     var T = R.T, out = {}, e;
@@ -2080,7 +2089,7 @@
     e = eul(R.head, "XYZ"); out.cou = { flexion: rd(e.x), inclinaison: rd(e.z), rotation: rd(e.y) };
     ["L", "R"].forEach(function (s) {
       var g = R.legs[s], a = R.arms[s], sg = g.side, o = {};
-      e = eul(g.hip, "XZY"); o.hanche = { flexion: -rd(e.x), abduction: sg * rd(e.z), rotation: sg * rd(e.y) };
+      o.hanche = hipJCS(g, sg);
       e = eul(g.knee, "XZY"); o.genou = { flexion: rd(e.x) };
       var qk = new T.Quaternion(), qa = new T.Quaternion(); g.knee.getWorldQuaternion(qk); g.ankle.getWorldQuaternion(qa);
       var shank = new T.Vector3(0, -1, 0).applyQuaternion(qk), foot = new T.Vector3(0, 0, 1).applyQuaternion(qa);
@@ -2098,7 +2107,14 @@
       for (var k in vals) { var L = lim[k]; if (L && (vals[k] < L[0] - tol || vals[k] > L[1] + tol)) bad.push({ cote: where, art: joint, mvt: k, val: vals[k], min: L[0], max: L[1] }); }
     };
     chk("", "tronc", j.tronc); chk("", "cou", j.cou);
-    ["L", "R"].forEach(function (s) { for (var jt in j[s]) chk(s, jt, j[s][jt]); });
+    ["L", "R"].forEach(function (s) {
+      for (var jt in j[s]) {
+        var v = j[s][jt];
+        if (jt === "epaule" && (v.elevation > 150 || (j[s].coude && j[s].coude.flexion < 30))) v = { elevation: v.elevation };   // rotation axiale : non définie bras au zénith (paradoxe de Codman), et bras tendu elle ne se voit qu'à l'orientation de la main
+        if (jt === "hanche" && Math.abs(v.abduction) > 75) v = { abduction: v.abduction };   // idem cuisse à l'horizontale sur le côté
+        chk(s, jt, v);
+      }
+    });
     return bad;
   }
   // Vecteurs des repères articulaires dessinés sur Yass (rouge e1 flexion, bleu e2 abduction, vert e3 rotation)
