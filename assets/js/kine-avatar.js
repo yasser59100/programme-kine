@@ -1693,7 +1693,9 @@
     xbone(new T.SphereGeometry(0.098, 20, 14), head, 0, 0.014, -0.004).scale.set(0.9, 1.05, 1);
     xbone(new T.BoxGeometry(0.08, 0.03, 0.06), head, 0, -0.07, 0.04);
     var XBODY = []; pelvis.traverse(function (o) { if (o.isMesh && XBONES.indexOf(o) < 0 && o.visible) XBODY.push(o); });
-    SKINS.forEach(function (o) { XBODY.push(o.mesh); }); XSKIN.skinning = true;
+    // peaux articulées : leur propre matériau « rayons X » (qui suit les os), distinct de celui des pièces fixes
+    var XSKIN_SK = XSKIN.clone(); XSKIN_SK.skinning = true;
+    SKINS.forEach(function (o) { o.mesh.userData.xskin = XSKIN_SK; XBODY.push(o.mesh); });
 
     var props = {
       step: mesh(new T.BoxGeometry(0.7, 0.18, 0.34), M.prop, scene),
@@ -2615,7 +2617,7 @@
     xray: function (on) {
       if (!R || !R.xb) return;
       on = !!on; if (!!R.xrOn === on) return; R.xrOn = on;
-      R.xbody.forEach(function (o) { if (on) { o.userData.mat0 = o.material; o.material = R.xskin; o.castShadow = false; } else if (o.userData.mat0) { o.material = o.userData.mat0; o.castShadow = true; } });
+      R.xbody.forEach(function (o) { if (on) { o.userData.mat0 = o.material; o.material = o.userData.xskin || R.xskin; o.castShadow = false; } else if (o.userData.mat0) { o.material = o.userData.mat0; o.castShadow = true; } });
       R.xb.forEach(function (o) { o.visible = on; });
     },
     angleJoints: function () { return angleJoints.slice(); },
