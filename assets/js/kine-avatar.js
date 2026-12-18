@@ -1586,23 +1586,20 @@
       lg.setAttribute("position", new T.Float32BufferAttribute(strands, 3)); lg.setAttribute("color", new T.Float32BufferAttribute(tones, 3));
       lg.setIndex(tris); lg.computeVertexNormals();
       mesh(lg, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, side: T.DoubleSide }), head);
-      // texture : peau, cheveux de plus en plus ras vers la nuque, barbe
-      var TW = 768, TH = 384, cv = document.createElement("canvas"); cv.width = TW; cv.height = TH;
-      var ctx = cv.getContext("2d"), im = ctx.createImageData(TW, TH);
+      // texture : peau, cheveux de plus en plus ras vers la nuque, barbe. Calculée une fois pour toutes (même fonction
+      // scalp, 1024 × 512) et livrée en image, pour ne pas ralentir l'ouverture de l'appli ; couleur de peau en attendant
       var ang = function (u) { return (2 * u - 1) * PI; }, elev = function (v) { return PI * (v - 0.5); };
-      for (var jy = 0; jy < TH; jy++) for (var ix = 0; ix < TW; ix++) {
-        var c = scalp(ang((ix + 0.5) / TW), elev(1 - (jy + 0.5) / TH)), d = c.density;
-        var grit = (rnd() + rnd() - 1) * (16 * d + 105 * d * (1 - d)), strand = c.crest * (5 * c.flow + 3 * sin(c.wave * 338) + 2 * sin(c.wave * 481)), q = (jy * TW + ix) * 4;
-        im.data[q] = 176 - 134 * d + grit + strand; im.data[q + 1] = 122 - 94 * d + grit * 0.84 + strand * 0.75; im.data[q + 2] = 82 - 61 * d + grit * 0.62 + strand * 0.57; im.data[q + 3] = 255;
-      }
-      ctx.putImageData(im, 0, 0);
-      var tex = new T.CanvasTexture(cv); tex.encoding = T.sRGBEncoding; tex.anisotropy = 4; tex.wrapS = T.RepeatWrapping;
+      var hairMat = new T.MeshStandardMaterial({ color: lin(AVATAR.skin), roughness: 0.89 });
+      new T.TextureLoader().load("assets/lumiere/yass-cheveux.webp", function (tex) {
+        tex.encoding = T.sRGBEncoding; tex.anisotropy = 4; tex.wrapS = T.RepeatWrapping;
+        hairMat.map = tex; hairMat.color.set(0xffffff); hairMat.needsUpdate = true;
+      });
       var nx = 224, ny = 136, geo = new T.PlaneGeometry(1, 1, nx, ny), pos = geo.attributes.position;
       for (var gy = 0; gy <= ny; gy++) for (var gx = 0; gx <= nx; gx++) { var pp = scalp(ang(gx / nx), elev(1 - gy / ny)).p; pos.setXYZ(gy * (nx + 1) + gx, pp[0], pp[1], pp[2]); }
       geo.computeVertexNormals();
       var no = geo.attributes.normal, t1 = new T.Vector3(), t2 = new T.Vector3();
       for (var jn = 0; jn <= ny; jn++) { var kn = jn * (nx + 1); t1.fromBufferAttribute(no, kn).add(t2.fromBufferAttribute(no, kn + nx)).normalize(); no.setXYZ(kn, t1.x, t1.y, t1.z); no.setXYZ(kn + nx, t1.x, t1.y, t1.z); }
-      mesh(geo, new T.MeshStandardMaterial({ map: tex, roughness: 0.89 }), head);
+      mesh(geo, hairMat, head);
     })();
     mesh(new T.BoxGeometry(0.05, 0.012, 0.012), M.hair, head).position.set(0, -0.036, 0.121);
     // bouche : intérieur sombre qui s'ouvre, lèvre du bas qui descend, coins qui remontent quand Yass sourit

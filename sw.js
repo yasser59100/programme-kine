@@ -83,6 +83,7 @@ const APP_FILES = [
   'assets/fonts/figtree-latin-700-normal.woff2',
   'assets/lumiere/yass-salut.webp',
   'assets/lumiere/yass-bravo.webp',
+  'assets/lumiere/yass-cheveux.webp',
   'assets/lumiere/video-fente.webp',
   'assets/lumiere/yass-anim/salut.webp',
   'assets/lumiere/yass-anim/joie.webp',
