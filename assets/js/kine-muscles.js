@@ -53,7 +53,7 @@
     "Dead bug": ["abdominaux", "transverse"],
     "Superman quadrupédique en gainage": ["lombaires", "fessiers", "deltoide_ant"],
     "Ciseaux et vélo": ["abdominaux", "flechisseurs_hanche"],
-    "Plank — gainage avant-bras": ["avant_bras"],
+    "Plank — gainage avant-bras": ["abdominaux", "transverse"],
     "Squat sumo": ["adducteurs", "fessiers", "quadriceps"],
     "Donkey kick": ["fessiers"],
     "Pont de hanche": ["fessiers", "ischios"],
