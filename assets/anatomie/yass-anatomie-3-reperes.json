@@ -1,0 +1,9 @@
+{
+  "unite":"m", "espace":"maillage au repos, +X gauche de Yass", "precision":"estimations sur le maillage",
+  "17":{"os":"scapula G","AC":[0.154,1.416,-0.037],"angleInferieur":[0.095,1.258,-0.101]},
+  "18":{"os":"scapula D","AC":[-0.154,1.416,-0.037],"angleInferieur":[-0.095,1.258,-0.101]},
+  "19":{"os":"clavicule G","SC":[0.018,1.401,0.036],"AC":[0.154,1.416,-0.037]},
+  "20":{"os":"clavicule D","SC":[-0.018,1.401,0.036],"AC":[-0.154,1.416,-0.037]},
+  "21":{"os":"lombaires","L5_S1":[0,0.966,-0.007],"L1_T12":[0,1.129,-0.005]},
+  "22":{"os":"cervicales","C7_T1":[0,1.446,-0.019],"C1":[0,1.542,-0.020]}
+}
