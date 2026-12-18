@@ -2291,7 +2291,7 @@
      Les maillages sont posés sur le squelette de Yass à chaque image : chaque os suit le segment qui le porte
      (bras, avant-bras, cuisse, jambe), étiré à la bonne longueur. Adapté du travail de GPT.
      Crédits : Z-Anatomy (CC BY-SA 4.0, github.com/Z-Anatomy), BodyParts3D, DBCLS (CC BY 4.0). Maillages simplifiés. */
-  var ANAT_URL = "assets/anatomie/yass-anatomie-1";
+  var ANAT_URL = "assets/anatomie/yass-anatomie-2";   // version 2 (GPT) : grands dorsaux et pectoraux moins tirés par le bras
   var ANAT = { state: 0, mode: null, focus: null, root: null, bones: null, os: null, muscles: null };   // state : 0 rien, 1 en cours, 2 prêt, -1 échec
   function anatLoad() {
     if (ANAT.state) return;
