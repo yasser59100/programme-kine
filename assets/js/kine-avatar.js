@@ -2031,6 +2031,80 @@
     updateBands();
   }
 
+  /* ══════════ Squelette anatomique : repères articulaires (JCS, au sens de l'ISB) et amplitudes normales ══════════
+     Chaque articulation a trois vecteurs : e1 = axe de flexion-extension, fixé au segment proximal (médio-latéral) ;
+     e3 = axe longitudinal du segment distal (rotation) ; e2 = e3 × e1, axe « flottant » d'abduction-adduction.
+     Les angles se lisent dans cet ordre (flexion, puis abduction, puis rotation : décomposition de Grood et Suntay),
+     donc ce sont des angles cliniques, quel que soit le moyen de poser le membre (angles ou cible de la main / du pied). */
+  var ROM = {   // amplitudes normales de l'adulte (AAOS ; Norkin et White), en degrés
+    hanche:   { flexion: [-20, 125], abduction: [-30, 45], rotation: [-45, 45] },
+    genou:    { flexion: [-5, 145] },
+    cheville: { dorsiflexion: [-50, 20] },              // négatif = flexion plantaire
+    epaule:   { flexion: [-60, 180], abduction: [-30, 180], rotation: [-80, 90] },
+    coude:    { flexion: [0, 150] },
+    tronc:    { flexion: [-30, 95], inclinaison: [-35, 35], rotation: [-45, 45] },   // thoraco-lombaire, par rapport au bassin
+    cou:      { flexion: [-60, 50], inclinaison: [-45, 45], rotation: [-80, 80] }
+  };
+  function eul(g, order) { return new R.T.Euler().setFromQuaternion(g.quaternion, order); }
+  function rd(x) { return Math.round(x * 180 / Math.PI); }
+  // Angles cliniques de la pose affichée, lus dans les repères articulaires
+  function jcs() {
+    var T = R.T, out = {}, e;
+    R.pelvis.updateMatrixWorld(true);
+    e = eul(R.spine, "YXZ"); out.tronc = { flexion: rd(e.x), inclinaison: rd(e.z), rotation: rd(e.y) };
+    e = eul(R.head, "XYZ"); out.cou = { flexion: rd(e.x), inclinaison: rd(e.z), rotation: rd(e.y) };
+    ["L", "R"].forEach(function (s) {
+      var g = R.legs[s], a = R.arms[s], sg = g.side, o = {};
+      e = eul(g.hip, "XZY"); o.hanche = { flexion: -rd(e.x), abduction: sg * rd(e.z), rotation: sg * rd(e.y) };
+      e = eul(g.knee, "XZY"); o.genou = { flexion: rd(e.x) };
+      var qk = new T.Quaternion(), qa = new T.Quaternion(); g.knee.getWorldQuaternion(qk); g.ankle.getWorldQuaternion(qa);
+      var shank = new T.Vector3(0, -1, 0).applyQuaternion(qk), foot = new T.Vector3(0, 0, 1).applyQuaternion(qa);
+      o.cheville = { dorsiflexion: 90 - rd(shank.clone().negate().angleTo(foot)) };
+      e = eul(a.sh, "XZY"); o.epaule = { flexion: -rd(e.x), abduction: sg * rd(e.z), rotation: sg * rd(e.y) };
+      e = eul(a.el, "XZY"); o.coude = { flexion: -rd(e.x) };
+      out[s] = o;
+    });
+    return out;
+  }
+  // Ce qui sort des amplitudes normales (tolérance de quelques degrés)
+  function romCheck(j, tol) {
+    var bad = [], chk = function (where, joint, vals) {
+      var lim = ROM[joint]; if (!lim) return;
+      for (var k in vals) { var L = lim[k]; if (L && (vals[k] < L[0] - tol || vals[k] > L[1] + tol)) bad.push({ cote: where, art: joint, mvt: k, val: vals[k], min: L[0], max: L[1] }); }
+    };
+    chk("", "tronc", j.tronc); chk("", "cou", j.cou);
+    ["L", "R"].forEach(function (s) { for (var jt in j[s]) chk(s, jt, j[s][jt]); });
+    return bad;
+  }
+  // Vecteurs des repères articulaires dessinés sur Yass (rouge e1 flexion, bleu e2 abduction, vert e3 rotation)
+  var axesOn = false, AXES = null;
+  function buildAxes() {
+    var T = R.T, list = [];
+    var joints = [[R.pelvis, R.spine, 0.18], [R.spine, R.head, 0.12]];
+    ["L", "R"].forEach(function (s) {
+      var g = R.legs[s], a = R.arms[s];
+      joints.push([R.pelvis, g.hip, 0.16], [g.hip, g.knee, 0.14], [g.knee, g.ankle, 0.1], [R.spine, a.sh, 0.13], [a.sh, a.el, 0.11]);
+    });
+    joints.forEach(function (jt) {
+      var mk = function (col, L) { var h = new T.ArrowHelper(new T.Vector3(1, 0, 0), new T.Vector3(), L, col, L * 0.28, L * 0.16); h.traverse(function (o) { if (o.material) { o.material.depthTest = false; o.material.transparent = true; } o.renderOrder = 10; }); R.scene.add(h); return h; };
+      list.push({ prox: jt[0], dist: jt[1], e1: mk(0xff3b3b, jt[2]), e2: mk(0x3b8bff, jt[2] * 0.8), e3: mk(0x2fd47a, jt[2]) });
+    });
+    return list;
+  }
+  function updateAxes() {
+    if (!AXES) return;
+    var T = R.T;
+    AXES.forEach(function (a) {
+      a.e1.visible = a.e2.visible = a.e3.visible = axesOn; if (!axesOn) return;
+      var p = new T.Vector3(), qp = new T.Quaternion(), qd = new T.Quaternion();
+      a.dist.getWorldPosition(p); a.prox.getWorldQuaternion(qp); a.dist.getWorldQuaternion(qd);
+      var e1 = new T.Vector3(1, 0, 0).applyQuaternion(qp).normalize();
+      var e3 = new T.Vector3(0, a.dist === R.spine || a.dist === R.head ? 1 : -1, 0).applyQuaternion(qd).normalize();
+      var e2 = new T.Vector3().crossVectors(e3, e1); if (e2.lengthSq() < 1e-6) e2.set(0, 0, 1); e2.normalize();
+      [["e1", e1], ["e2", e2], ["e3", e3]].forEach(function (k) { a[k[0]].position.copy(p); a[k[0]].setDirection(k[1]); });
+    });
+  }
+
   /* ── Élastique : une bande tendue entre deux points (main, cheville, genou ou point fixe) ── */
   var bandDef = null, bandSide = "L";
   // Un point d'accroche : soit fixe [x, y, z], soit autour d'un membre (main, genou, cheville).
@@ -2416,6 +2490,7 @@
     lifeTick(now);
     faceTick(now);
     if (R.signOn) orientSigns(v.yaw);
+    if (axesOn) updateAxes();
     R.renderer.render(R.scene, R.camera);
     if (anglesOn) drawAngles();
   }
@@ -2741,6 +2816,34 @@
           });
         });
       });
+      return out;
+    },
+    // Angles cliniques (repères articulaires) d'une pose, ou de la pose affichée
+    jcs: function (name, poseName, side) {
+      if (!R || !window.THREE) return null;
+      if (!name) return jcs();
+      var d = EX[name]; if (!d || !d.poses || !d.poses[poseName]) return null;
+      var p = d.poses[poseName]; if (side === "R") p = mirror(p);
+      applyPose(p); var j = jcs(); if (def && current) applyPose(current); return j;
+    },
+    rom: function () { return JSON.parse(JSON.stringify(ROM)); },
+    // Vecteurs des repères articulaires affichés sur Yass
+    axes: function (on) { if (!R) return; axesOn = !!on; if (axesOn && !AXES) AXES = buildAxes(); updateAxes(); },
+    // Contrôle : poses de tous les exercices qui sortent des amplitudes normales
+    _romAudit: function (tol) {
+      if (!R) { if (!window.THREE) return null; R = build(); if (!R) return null; }
+      var out = [];
+      Object.keys(EX).forEach(function (name) {
+        var d = EX[name]; if (!d || !d.poses) return;
+        Object.keys(d.poses).forEach(function (pn) {
+          ["L", "R"].forEach(function (sd) {
+            var p = d.poses[pn]; if (!p || !p.pelvis) return; if (sd === "R") p = mirror(p);
+            try { applyPose(p); } catch (e) { return; }
+            romCheck(jcs(), tol == null ? 5 : tol).forEach(function (b) { b.ex = name; b.pose = pn; b.side = sd; out.push(b); });
+          });
+        });
+      });
+      if (def && current) applyPose(current);
       return out;
     },
     measure: function (name, poseName, side) {
