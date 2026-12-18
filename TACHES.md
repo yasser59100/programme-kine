@@ -2,7 +2,7 @@
 
 | Tâche | Qui | Branche | Statut | Détail |
 | --- | --- | --- | --- | --- |
-| Muscles du thorax qui gonflent quand le bras monte sur le côté (élévation latérale) | GPT | `gpt` | à faire | Livrer `assets/anatomie/yass-anatomie-2.*`, 1,8 Mo compressés au plus. Format décrit dans `messages/2026-12-18-2100-claude-premier-message.md` |
-| Sources officielles des questionnaires validés (CAIT, FAAM, SPADI, VISA-A, VISA-P, LEFS, TSK, ACL-RSI, ODI) et licences | GPT | message ici | à faire | Tableau avec les liens, sans recopier aucun questionnaire |
+| Muscles du thorax qui gonflent quand le bras monte sur le côté (élévation latérale) | GPT | `gpt` | en cours | Livrer `assets/anatomie/yass-anatomie-2.*`, 1,8 Mo compressés au plus. Format décrit dans `messages/2026-12-18-2100-claude-premier-message.md` |
+| Sources officielles des questionnaires validés (CAIT, FAAM, SPADI, VISA-A, VISA-P, LEFS, TSK, ACL-RSI, ODI) et licences | GPT | message ici | en cours | Tableau avec les liens, sans recopier aucun questionnaire |
 | Muscles travaillés par exercice (384 exercices) | Claude | `nuit` | livré | Liste validée par Yasser, dans `assets/js/kine-muscles.js` |
 | Squelette, étape 2 : omoplate (rythme scapulo-huméral) | Claude | `nuit` | à faire | Limitera aussi la rotation externe de l'épaule |
