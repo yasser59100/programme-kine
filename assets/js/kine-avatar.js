@@ -2374,8 +2374,8 @@
      Les maillages sont posés sur le squelette de Yass à chaque image : chaque os suit le segment qui le porte
      (bras, avant-bras, cuisse, jambe), étiré à la bonne longueur. Adapté du travail de GPT.
      Crédits : Z-Anatomy (CC BY-SA 4.0, github.com/Z-Anatomy), BodyParts3D, DBCLS (CC BY 4.0). Maillages simplifiés. */
-  var ANAT_URL = "assets/anatomie/yass-anatomie-3";   // version 3 (GPT) : omoplates, clavicules, lombaires et cervicales sur leurs propres os
-  var ANAT_NB = 23;   // 0-16 segments, 17/18 omoplates, 19/20 clavicules, 21 lombaires, 22 cervicales
+  var ANAT_URL = "assets/anatomie/yass-anatomie-4";   // version 4 (GPT) : + orteils articulés (os 23/24) ; version 3 : omoplates, clavicules, lombaires, cervicales
+  var ANAT_NB = 25;   // 0-16 segments, 17/18 omoplates, 19/20 clavicules, 21 lombaires, 22 cervicales, 23/24 orteils
   var ANAT = { state: 0, mode: null, focus: null, root: null, bones: null, os: null, muscles: null };   // state : 0 rien, 1 en cours, 2 prêt, -1 échec
   function anatLoad() {
     if (ANAT.state) return;
@@ -2509,6 +2509,11 @@
       segment(j, S, E, am.sh, am.el); if (am.hand) segment(j + 1, E, W, am.el, am.hand);
       segment(j + 2, H, K, lg.hip, lg.knee); segment(j + 3, K, A, lg.knee, lg.ankle);
       anchor(j + 4, A, world(lg.ankle), rot(lg.ankle), 0.99);
+      // Orteils : pivot sur la ligne des têtes métatarsiennes (M1-M5, repères GPT), qui suit le pied puis tourne avec l'os des orteils
+      if (lg.toe) {
+        var mt = P(k * 0.0991, 0.0199, 0.0666), mtw = mt.clone().applyMatrix4(bones[j + 4].matrix);
+        anchor(k > 0 ? 23 : 24, mt, mtw, rot(lg.toe), 0.99);
+      }
       var mid = rot(lg.hip).slerp(rot(lg.knee), 0.5), th = world(lg.knee).sub(world(lg.hip)), sh2 = world(lg.ankle).sub(world(lg.knee));
       anchor(j + 5, K, world(lg.knee).add(P(0, -0.013, 0.003).applyQuaternion(mid).multiplyScalar(Math.sin(th.angleTo(sh2)))), mid, 1.04);
       if (am.hand) anchor(j + 6, W, world(am.hand), rot(am.hand), 0.665);
