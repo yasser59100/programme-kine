@@ -1399,6 +1399,44 @@
       return mesh(new T.LatheGeometry(pts, 24), m, parent);
     }
     function group(parent, x, y, z) { var g = new T.Group(); g.position.set(x || 0, y || 0, z || 0); parent.add(g); return g; }
+    // os d'un segment, visibles seulement en mode « rayons X »
+    function xlimb(r0, r1, len, parent) {
+      var rb = Math.min(r0, r1) * 0.36, bn = new T.Mesh(new T.CylinderGeometry(rb, rb * 0.9, len * 0.9, 12), XB);
+      bn.position.y = -len / 2; bn.visible = false; parent.add(bn); XBONES.push(bn);
+      [0.06, 0.94].forEach(function (f) { var e = new T.Mesh(new T.SphereGeometry(rb * 1.7, 14, 10), XB); e.position.y = -len * f; e.visible = false; parent.add(e); XBONES.push(e); });
+    }
+    /* Peau continue d'un bras ou d'une jambe : un seul volume de l'épaule au poignet (de la hanche à la cheville),
+       qui se plie au coude et au genou et se raccorde au buste ou au bassin, au lieu de tubes et de boules emboîtés.
+       top : point haut en position de repos (bras et jambes tendus vers le bas) ; prof(y) : rayon à la hauteur y
+       (y relatif au point haut, négatif vers le bas) ; wts(y) : poids des trois os [parent, segment haut, segment bas]. */
+    var SKINS = [], SEG = 28, RINGS = 64;
+    function skinTube(top, len, prof, wts, bones, material, colorAt) {
+      var n = (SEG + 1) * (RINGS + 1), P = new Float32Array(n * 3), UV = new Float32Array(n * 2), SI = new Float32Array(n * 4), SW = new Float32Array(n * 4), C = colorAt ? new Float32Array(n * 3) : null, idx = [];
+      for (var j = 0; j <= RINGS; j++) {
+        var y = -len * j / RINGS, r = prof(y), w = wts(y), col = colorAt ? colorAt(y) : null;
+        for (var i = 0; i <= SEG; i++) {
+          var k = j * (SEG + 1) + i, ph = i / SEG * Math.PI * 2;
+          P[k * 3] = top.x + r * Math.sin(ph); P[k * 3 + 1] = top.y + y; P[k * 3 + 2] = top.z + r * Math.cos(ph);
+          UV[k * 2] = i / SEG; UV[k * 2 + 1] = 1 - j / RINGS;
+          SI[k * 4] = 0; SI[k * 4 + 1] = 1; SI[k * 4 + 2] = 2; SI[k * 4 + 3] = 0;
+          SW[k * 4] = w[0]; SW[k * 4 + 1] = w[1]; SW[k * 4 + 2] = w[2]; SW[k * 4 + 3] = 0;
+          if (C) { C[k * 3] = col.r; C[k * 3 + 1] = col.g; C[k * 3 + 2] = col.b; }
+          if (j < RINGS && i < SEG) { var a = k, b = k + 1, c2 = k + SEG + 1, d = k + SEG + 2; idx.push(a, c2, b, b, c2, d); }
+        }
+      }
+      var geo = new T.BufferGeometry();
+      geo.setAttribute("position", new T.BufferAttribute(P, 3)); geo.setAttribute("uv", new T.BufferAttribute(UV, 2));
+      geo.setAttribute("skinIndex", new T.BufferAttribute(SI, 4)); geo.setAttribute("skinWeight", new T.BufferAttribute(SW, 4));
+      if (C) geo.setAttribute("color", new T.BufferAttribute(C, 3));
+      geo.setIndex(idx); geo.computeVertexNormals();
+      var N = geo.attributes.normal;   // couture : même normale de part et d'autre
+      for (var jj = 0; jj <= RINGS; jj++) { var k0 = jj * (SEG + 1), k1 = k0 + SEG, nx = N.getX(k0) + N.getX(k1), ny = N.getY(k0) + N.getY(k1), nz = N.getZ(k0) + N.getZ(k1), l = Math.hypot(nx, ny, nz) || 1; N.setXYZ(k0, nx / l, ny / l, nz / l); N.setXYZ(k1, nx / l, ny / l, nz / l); }
+      var sm = new T.SkinnedMesh(geo, material); sm.castShadow = true; sm.receiveShadow = true; sm.frustumCulled = false;
+      SKINS.push({ mesh: sm, bones: bones });
+      return sm;
+    }
+    function sstep(e0, e1, x) { var t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); }
+    function bump(y, c, w) { return Math.exp(-Math.pow((y - c) / w, 2)); }
 
     // T-shirt imprimé
     var sc = document.createElement("canvas"); sc.width = 1024; sc.height = 512;
@@ -1421,13 +1459,34 @@
     var pm = mesh(new T.CylinderGeometry(0.14, 0.15, 0.15, 32), M.pants, pelvis); pm.scale.z = 0.64; pm.position.y = 0.0;
     var seat = mesh(new T.SphereGeometry(1, 32, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), M.pants, pelvis);   // dessous arrondi, entre les cuisses
     seat.scale.set(0.15, 0.06, 0.099); seat.position.y = -0.075;
+    [-1, 1].forEach(function (sd) { var gl = ball(0.082, M.pants, pelvis); gl.scale.set(1, 1, 0.82); gl.position.set(sd * 0.068, -0.055, -0.052); });
     var spine = group(pelvis); spine.rotation.order = "YXZ";
-    var shirt = mesh(new T.CylinderGeometry(0.2, 0.184, 0.55, 40, 18, false, Math.PI / 2), new T.MeshStandardMaterial({ map: shirtTex, roughness: 0.85, side: T.DoubleSide }), spine);
+    var shirtGeo = new T.CylinderGeometry(0.2, 0.184, 0.55, 40, 18, false, Math.PI / 2);
+    // Buste galbé (au lieu d'un tube droit) : taille un peu plus fine, poitrine et dos qui s'élargissent vers les épaules,
+    // poitrine légèrement bombée devant, dos plus plat ; mêmes coordonnées de texture, donc l'impression du t-shirt ne bouge pas
+    (function () {
+      var pa = shirtGeo.attributes.position;
+      var W = [[-0.275, 0.198], [-0.2, 0.19], [-0.1, 0.182], [0.0, 0.188], [0.1, 0.2], [0.18, 0.21], [0.275, 0.212]];
+      var F = [[-0.275, 0.136], [-0.1, 0.126], [0.05, 0.136], [0.14, 0.152], [0.21, 0.148], [0.275, 0.134]];
+      var B = [[-0.275, 0.14], [-0.1, 0.128], [0.05, 0.126], [0.16, 0.134], [0.275, 0.13]];
+      var at = function (tab, y) { for (var j = 1; j < tab.length; j++) if (y <= tab[j][0]) { var a = tab[j - 1], b = tab[j], u = (y - a[0]) / (b[0] - a[0]); u = u * u * (3 - 2 * u); return a[1] + (b[1] - a[1]) * u; } return tab[tab.length - 1][1]; };
+      for (var i = 0; i < pa.count; i++) {
+        var x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), r = Math.hypot(x, z) || 1, cx = x / r, cz = z / r;
+        var dep = cz >= 0 ? at(F, y) : at(B, y);
+        pa.setXYZ(i, cx * at(W, y), y, cz * dep);
+      }
+      shirtGeo.computeVertexNormals();
+    })();
+    var shirt = mesh(shirtGeo, new T.MeshStandardMaterial({ map: shirtTex, roughness: 0.85, side: T.DoubleSide }), spine);
     shirt.userData.base = shirt.geometry.attributes.position.array.slice();
-    shirt.scale.z = 0.72; shirt.position.y = 0.245;
+    shirt.scale.z = 1; shirt.position.y = 0.245;
     var chestTop = mesh(new T.SphereGeometry(0.2, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), M.shirt, spine);
-    chestTop.scale.set(1, 0.26, 0.68); chestTop.position.y = 0.52;
-    mesh(new T.CylinderGeometry(0.052, 0.059, 0.11, 20), M.skin, spine).position.y = 0.58;
+    chestTop.scale.set(1.06, 0.24, 0.66); chestTop.position.y = 0.52;
+    // trapèzes : la ligne cou-épaules descend en pente douce au lieu d'un angle droit
+    [-1, 1].forEach(function (sd) { var tr = ball(0.1, M.shirt, spine); tr.scale.set(1.05, 0.42, 0.62); tr.position.set(sd * 0.085, 0.535, -0.012); tr.rotation.z = sd * -0.32; });
+    var neckM = mesh(new T.CylinderGeometry(0.056, 0.066, 0.12, 24), M.skin, spine); neckM.position.set(0, 0.585, 0.004); neckM.rotation.x = 0.06;
+    // dessous du t-shirt : fond sombre, on ne voit plus l'intérieur blanc du tube (pont, gainage, vue d'en bas)
+    var shirtFloor = mesh(new T.CircleGeometry(0.17, 32), mat("#2A2C31", 0.95), spine); shirtFloor.rotation.x = Math.PI / 2; shirtFloor.scale.set(1, 0.72, 1); shirtFloor.position.y = -0.02;
     var hem = mesh(new T.TorusGeometry(0.185, 0.012, 8, 40), M.shirt, spine); // ourlet : le bas du t-shirt est net
     hem.rotation.x = Math.PI / 2; hem.scale.set(1, 0.72, 1); hem.position.y = -0.03; hem.name = "hem";
     var collar = mesh(new T.TorusGeometry(0.058, 0.011, 10, 36), M.trim, spine); // col côtelé bleu
@@ -1463,14 +1522,15 @@
     FACE.teeth = teeth;
     FACE.inner = inner; FACE.lipU = lipU; FACE.lipD = lipD; FACE.corners = corners;
 
+    var armSkins = [], legSkins = [];
     function makeArm(side) {
       var sh = group(spine, side * LEN.shX, LEN.shY, 0); sh.rotation.order = "XZY";
-      var delt = ball(0.075, M.shirt, sh); delt.scale.set(1.05, 1, 0.95); bone(0.064, 0.12, M.shirt, sh); limb(0.051, 0.04, LEN.upper, M.skin, sh, 0.38, 0.16);
-      mesh(new T.CylinderGeometry(0.0655, 0.0655, 0.02, 24), M.trim, sh).position.y = -0.112; // bord de manche bleu
       var el = group(sh, 0, -LEN.upper, 0);
-      ball(0.042, M.skin, el); limb(0.043, 0.031, LEN.fore, M.skin, el, 0.2, 0.14);
+      xlimb(0.058, 0.043, LEN.upper, sh); xlimb(0.048, 0.032, LEN.fore, el);
+      ball(0.04, M.skin, el);   // remplit le pli du coude quand le bras se plie
+      armSkins.push({ side: side, sh: sh, el: el });
       // main : paume aplatie et pouce, à la place d'une boule
-      var hand = group(el, 0, -LEN.fore, 0);
+      var hand = group(el, 0, -LEN.fore, 0); hand.scale.setScalar(1.12);
       var palm = ball(0.043, M.skin, hand); palm.scale.set(0.82, 0.82, 0.5); palm.position.y = -0.022;
       [-0.0165, -0.0055, 0.0055, 0.0165].forEach(function (fx, i) {
         var L0 = [0.03, 0.036, 0.034, 0.027][side > 0 ? i : 3 - i];
@@ -1513,11 +1573,13 @@
     waist.rotation.x = Math.PI / 2; waist.scale.set(0.95, 0.66, 1); waist.position.y = 0.04; waist.visible = false;   // caché sous le t-shirt
     function makeLeg(side) {
       var hip = group(pelvis, side * LEN.hipX, 0, 0); hip.rotation.order = "XZY";
-      ball(0.078, M.pants, hip); limb(0.078, 0.058, LEN.thigh, pantsSide[side], hip, 0.3, 0.08);
       var knee = group(hip, 0, -LEN.thigh, 0);
-      ball(0.062, M.pants, knee); limb(0.06, 0.046, LEN.shank, pantsSide[side], knee, 0.25, 0.14);
+      xlimb(0.088, 0.062, LEN.thigh, hip); xlimb(0.063, 0.047, LEN.shank, knee);
+      ball(0.056, M.pants, knee);   // remplit le pli du genou
       var ankle = group(knee, 0, -LEN.shank, 0);
+      legSkins.push({ side: side, hip: hip, knee: knee });
       ball(0.05, M.pants, ankle);
+      var cuff = mesh(new T.CylinderGeometry(0.049, 0.05, 0.035, 24), mat("#2A2C31", 0.95), knee); cuff.position.y = -LEN.shank + 0.03;   // revers côtelé du jogging
       // basket : semelle arrondie, dessus bombé, bande bleue au talon
       var sole = mesh(new T.CylinderGeometry(1, 1, 1, 32), M.sole, ankle); sole.scale.set(0.056, 0.026, 0.142); sole.position.set(0, -0.077, 0.055);
       var upper = mesh(new T.SphereGeometry(1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), M.shoes, ankle); upper.scale.set(0.053, 0.072, 0.13); upper.position.set(0, -0.064, 0.05);
@@ -1530,6 +1592,48 @@
     }
     var legs = { L: makeLeg(1), R: makeLeg(-1) };
     var arms = { L: makeArm(1), R: makeArm(-1) };
+    (function () {
+      scene.updateMatrixWorld(true);
+      var wp = function (g) { var v = new T.Vector3(); g.getWorldPosition(v); return v; };
+      var cSkin = new T.Color(AVATAR.skin).convertSRGBToLinear(), cShirt = new T.Color(AVATAR.shirt).convertSRGBToLinear(), cTrim = new T.Color(AVATAR.print).convertSRGBToLinear();
+      var armMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.66, side: T.DoubleSide, skinning: true });
+      var UA = LEN.upper, FA = LEN.fore, TOPA = 0.06;
+      // bras : épaule arrondie (dans la manche), manche, bord bleu, biceps, coude, avant-bras, poignet
+      var armProf = function (y) {
+        var yr = y + TOPA;   // hauteur par rapport à l'articulation de l'épaule
+        if (yr > -0.008) return 0.069 * Math.sqrt(Math.max(0.0, 1 - Math.pow((yr + 0.008) / 0.07, 2))) + 0.004;
+        if (yr > -0.112) return 0.069 - 0.004 * (yr + 0.008) / -0.104;
+        if (yr > -0.124) return 0.065 - 0.009 * sstep(-0.112, -0.124, yr);
+        if (yr > -UA) return 0.047 + 0.011 * bump(yr, -0.17, 0.07) + 0.004 * sstep(-UA + 0.06, -0.13, yr);
+        return 0.031 + 0.013 * sstep(-UA - FA, -UA - 0.03, yr) + 0.007 * bump(yr, -UA - 0.06, 0.05);
+      };
+      var armW = function (y) {
+        var yr = y + TOPA, wEl = sstep(-UA + 0.045, -UA - 0.045, yr), wPar = 1 - sstep(0.03, -0.075, yr);
+        wPar = Math.min(wPar, 1 - wEl); return [wPar, Math.max(0, 1 - wPar - wEl), wEl];
+      };
+      var armCol = function (y) { var yr = y + TOPA; return yr > -0.104 ? cShirt : yr > -0.119 ? cTrim : cSkin; };
+      armSkins.forEach(function (a) {
+        var t = wp(a.sh); t.y += TOPA;
+        var m = skinTube(t, TOPA + UA + FA - 0.005, armProf, armW, [spine, a.sh, a.el], armMat, armCol); scene.add(m);
+      });
+      // jambes : haut de cuisse (sous le t-shirt), cuisse, genou, mollet, cheville
+      var TH = LEN.thigh, SH2 = LEN.shank, TOPL = 0.07;
+      var legProf = function (y) {
+        var yr = y + TOPL;
+        if (yr > -TH) return 0.064 + 0.026 * sstep(-TH + 0.02, 0.0, yr) + 0.006 * bump(yr, -0.16, 0.08);
+        return 0.048 + 0.016 * sstep(-TH - SH2 + 0.04, -TH - 0.02, yr) + 0.009 * bump(yr, -TH - 0.13, 0.07);
+      };
+      var legW = function (y) {
+        var yr = y + TOPL, wKn = sstep(-TH + 0.05, -TH - 0.05, yr), wPar = 1 - sstep(0.03, -0.09, yr);
+        wPar = Math.min(wPar, 1 - wKn); return [wPar, Math.max(0, 1 - wPar - wKn), wKn];
+      };
+      legSkins.forEach(function (l) {
+        var t = wp(l.hip); t.y += TOPL;
+        var lm = new T.MeshStandardMaterial({ map: pantsSide[l.side].map, roughness: 0.92, side: T.DoubleSide, skinning: true });
+        var m = skinTube(t, TOPL + TH + SH2 - 0.02, legProf, legW, [pelvis, l.hip, l.knee], lm); scene.add(m);
+      });
+      SKINS.forEach(function (o) { o.mesh.bind(new T.Skeleton(o.bones), o.mesh.matrixWorld); });
+    })();
     // Squelette du tronc et du crâne (mode « rayons X »)
     for (var vi = 0; vi < 10; vi++) xbone(new T.BoxGeometry(0.036, 0.034, 0.03), spine, 0, 0.03 + vi * 0.057, -0.05);
     [0.47, 0.41, 0.35, 0.29, 0.23].forEach(function (ry, ri) { var rib = xbone(new T.TorusGeometry(0.13 - ri * 0.004, 0.009, 6, 32, Math.PI * 1.6), spine, 0, ry, 0); rib.rotation.set(Math.PI / 2, 0, Math.PI * 0.7); rib.scale.set(1, 0.68, 1); });
@@ -1538,6 +1642,7 @@
     xbone(new T.SphereGeometry(0.098, 20, 14), head, 0, 0.014, -0.004).scale.set(0.9, 1.05, 1);
     xbone(new T.BoxGeometry(0.08, 0.03, 0.06), head, 0, -0.07, 0.04);
     var XBODY = []; pelvis.traverse(function (o) { if (o.isMesh && XBONES.indexOf(o) < 0) XBODY.push(o); });
+    SKINS.forEach(function (o) { XBODY.push(o.mesh); }); XSKIN.skinning = true;
 
     var props = {
       step: mesh(new T.BoxGeometry(0.7, 0.18, 0.34), M.prop, scene),
@@ -2149,6 +2254,31 @@
     updateBands();
   }
   var easeInOut = function (x) { return x * x * x * (10 + x * (6 * x - 15)); }; // minimum jerk
+  /* ── Mouvement plus naturel : les parties du corps ne partent pas toutes en même temps.
+     Les bras arrivent un peu avant le bassin, la tête suit avec un léger retard. Les poses de départ
+     et d'arrivée et la durée de chaque étape restent exactement les mêmes. ── */
+  function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function overlap(p, tw, k) {
+    var kA = easeInOut(clamp01(k / 0.86)), kH = easeInOut(clamp01((k - 0.08) / 0.92)), skip = tw.limbs ? tw.limbs.list : [];
+    ["LA", "RA"].forEach(function (s) {
+      var a = tw.from[s], b = tw.to[s];
+      if (!a || !b || skip.indexOf(s) >= 0 || !!a.hand !== !!b.hand) return;
+      p[s] = lerp(a, b, kA);
+    });
+    ["head", "headY", "headZ"].forEach(function (h) { if (h in tw.from || h in tw.to) p[h] = lerp(tw.from[h] || 0, tw.to[h] || 0, kH); });
+  }
+  /* Debout, immobile ou presque : léger transfert du poids d'un pied sur l'autre (les pieds restent plantés au sol) */
+  function sway(p, now) {
+    if (!p || !p.pelvis || !p.L || !p.R || !p.L.foot || !p.R.foot) return p;
+    var r = p.pelvis.r, y = p.pelvis.p[1];
+    if (Math.abs(r[0]) > 20 || Math.abs(r[2]) > 20 || (y !== "auto" && y < 0.85)) return p;   // seulement debout
+    if (tween && tween.to !== tween.from && Math.abs(withY(tween.to).pelvis.p[1] - withY(tween.from).pelvis.p[1]) > 0.02) return p;   // pas pendant une montée ou une descente
+    var t = now / 1000, w = Math.sin(t * Math.PI * 2 / 5.5);
+    var q = {}; for (var key in p) q[key] = p[key];
+    q.pelvis = { p: [p.pelvis.p[0] + w * 0.007, y, p.pelvis.p[2]], r: [r[0], r[1], r[2] - w * 1.1], dy: p.pelvis.dy };
+    q.spine = [(p.spine || [0, 0, 0])[0], (p.spine || [0, 0, 0])[1] + w * 1.0, (p.spine || [0, 0, 0])[2]];
+    return q;
+  }
 
   /* ── Vie : respiration (épaules et poitrine), petits mouvements de tête, regard qui se déplace ;
      ajoutés par-dessus la pose de l'exercice, assez discrets pour ne jamais changer le mouvement montré ── */
@@ -2214,9 +2344,10 @@
       var k = Math.max(0, Math.min(1, (now - tween.start) / tween.dur)); // borné : pas d'extrapolation au-delà des poses
       tween.kNow = easeInOut(k);
       current = blend(tween.from, tween.to, tween.kNow);
+      if (!REDUCED && k < 1) overlap(current, tween, k);
       if (k >= 1) { current = tween.to; tween.kNow = 1; if (tween.limbs) { applyPose(current); } tween = null; }
     }
-    applyPose(current);
+    applyPose(REDUCED ? current : sway(current, now));
     if (tween && tween.limbs) blendLimbs(tween.limbs, tween.kNow);
     var v = R.view;
     v.yaw += (v.yawGoal - v.yaw) * 0.12;
