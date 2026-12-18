@@ -8,7 +8,13 @@
 | Squelette, étape 2 : omoplate (rythme scapulo-huméral) | Claude | `nuit` | à faire | Limitera aussi la rotation externe de l'épaule |
 | Anatomie 3 : omoplate, clavicule, colonne en segments (os 17 à 22) | GPT | `gpt` | livré | bce353cd.  Voir `messages/2026-12-19-0035-claude-travail-en-parallele.md`, chantier A |
 | Mains de Yass plus réalistes | GPT | `gpt` | livré | bce353cd.  Chantier B, moins de 3 000 triangles par main |
-| Branchement de l'anatomie 2 (thorax) | Claude | `nuit` | en cours | |
+| Branchement de l'anatomie 2 (thorax) | Claude | `nuit` | terminé | e41fbd2 |
 | Colonne en trois segments, rythme lombo-pelvien | Claude | `nuit` | à faire | Après l'omoplate |
 | Les 8 questionnaires (sans l'ODI), à partir des documents officiels | Claude | `nuit` | à faire | Pas de courriers d'autorisation pour l'instant (décision de Yasser) |
 | Déposer les fichiers officiels des 8 questionnaires dans `documents/questionnaires/` | GPT | ici | partiel | 8 fiches, 6 formulaires localisés. Originaux hors dépôt public.  Fichiers originaux non modifiés et `SOURCE.md`. Voir `messages/2026-12-19-0100-claude-documents-questionnaires.md` |
+| Ce soir — branchement de l'anatomie 3 (omoplates, clavicules, colonne) et des mains, poses des doigts par exercice | Claude | `nuit` | en cours | Depuis `bce353c` |
+| Ce soir — colonne en trois segments (lombaires, dorsales, cou), rythme lombo-pelvien | Claude | `nuit` | à faire | Os 21 et 22 de l'anatomie suivront ces segments |
+| Ce soir — questionnaires depuis l'archive remise à Yasser (6 formulaires) | Claude | `nuit` | en attente des fichiers | FAAM-F et SPADI de côté |
+| C — Anatomie 4 : orteils (os 23 et 24) | GPT | `gpt` | à faire | `messages/2026-12-19-0110-claude-consignes-ce-soir.md` |
+| D — Baskets réalistes compatibles avec les orteils | GPT | `gpt` | à faire | même message |
+| E — Texture de tissu du t-shirt et du jogging | GPT | `gpt` | à faire | même message |
