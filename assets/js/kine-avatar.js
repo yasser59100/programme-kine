@@ -2317,7 +2317,8 @@
      Les maillages sont posés sur le squelette de Yass à chaque image : chaque os suit le segment qui le porte
      (bras, avant-bras, cuisse, jambe), étiré à la bonne longueur. Adapté du travail de GPT.
      Crédits : Z-Anatomy (CC BY-SA 4.0, github.com/Z-Anatomy), BodyParts3D, DBCLS (CC BY 4.0). Maillages simplifiés. */
-  var ANAT_URL = "assets/anatomie/yass-anatomie-2";   // version 2 (GPT) : grands dorsaux et pectoraux moins tirés par le bras
+  var ANAT_URL = "assets/anatomie/yass-anatomie-3";   // version 3 (GPT) : omoplates, clavicules, lombaires et cervicales sur leurs propres os
+  var ANAT_NB = 23;   // 0-16 segments, 17/18 omoplates, 19/20 clavicules, 21 lombaires, 22 cervicales
   var ANAT = { state: 0, mode: null, focus: null, root: null, bones: null, os: null, muscles: null };   // state : 0 rien, 1 en cours, 2 prêt, -1 échec
   function anatLoad() {
     if (ANAT.state) return;
@@ -2374,7 +2375,7 @@
   }
   function anatBuild(buf, parts) {
     var T = R.T, root = new T.Group(), bones = [];
-    for (var i = 0; i < 17; i++) { var bo = new T.Bone(); bo.matrixAutoUpdate = false; root.add(bo); bones.push(bo); }
+    for (var i = 0; i < ANAT_NB; i++) { var bo = new T.Bone(); bo.matrixAutoUpdate = false; root.add(bo); bones.push(bo); }
     var sk = new T.Skeleton(bones), off = 0;
     var PAL = [0xb53434, 0xc54b3a, 0xa53132, 0xc84036, 0xb23b32];
     function batch(cats) {
@@ -2440,7 +2441,8 @@
       }
     }
     anchor(0, pelv, world(R.pelvis), rot(R.pelvis), P(LEN.hipX / 0.078, 1, 1.04));
-    anchor(1, pelv, world(R.pelvis), rot(R.spine), P(LEN.shX / 0.17, LEN.shY / 0.52, 0.98));
+    var TS = P(LEN.shX / 0.17, LEN.shY / 0.52, 0.98);
+    anchor(1, pelv, world(R.pelvis), rot(R.spine), TS);
     var hd = R.spine.children.filter(function (o) { return o.isGroup && Math.abs(o.position.y - 0.72) < 1e-3; })[0];
     if (hd) anchor(2, cran, world(hd), rot(hd), 1.04);
     ["L", "R"].forEach(function (s) {
@@ -2453,7 +2455,19 @@
       var mid = rot(lg.hip).slerp(rot(lg.knee), 0.5), th = world(lg.knee).sub(world(lg.hip)), sh2 = world(lg.ankle).sub(world(lg.knee));
       anchor(j + 5, K, world(lg.knee).add(P(0, -0.013, 0.003).applyQuaternion(mid).multiplyScalar(Math.sin(th.angleTo(sh2)))), mid, 1.04);
       if (am.hand) anchor(j + 6, W, world(am.hand), rot(am.hand), 0.665);
+      // Omoplate et clavicule suivent la ceinture scapulaire (repères GPT, anatomie 3)
+      if (am.gird) {
+        var sg3 = k > 0 ? 17 : 18, cl3 = sg3 + 2, sc3 = P(k * 0.018, 1.401, 0.036), ac3 = P(k * 0.154, 1.416, -0.037), q3 = rot(am.gird);
+        anchor(sg3, S, world(am.sh), q3, TS);
+        var piv = world(am.gird), tip = ac3.clone().applyMatrix4(bones[sg3].matrix), src3 = ac3.clone().sub(sc3), dst3 = tip.sub(piv);
+        var fix3 = new T.Quaternion().setFromUnitVectors(src3.clone().normalize().applyQuaternion(q3), dst3.clone().normalize());
+        anchor(cl3, sc3, piv, fix3.multiply(q3), dst3.length() / src3.length());
+      }
     });
+    // Lombaires : entre bassin et tronc ; cervicales : entre tronc et tête
+    anchor(21, pelv, world(R.pelvis), rot(R.pelvis).slerp(rot(R.spine), 0.5), TS);
+    var c7 = P(0, 1.446, -0.019), c7w = c7.clone().applyMatrix4(bones[1].matrix);
+    anchor(22, c7, c7w, hd ? rot(R.spine).slerp(rot(hd), 0.5) : rot(R.spine), TS);
   }
   // Muscles travaillés : en couleur vive ; les autres muscles s'estompent (gris-rouge sombre). Liste vide : tous en couleur.
   function anatFocus(list) {
