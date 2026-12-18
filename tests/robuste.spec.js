@@ -37,7 +37,7 @@ test("hors connexion : liste de précache complète et sans fichier manquant", a
   const sw = fs.readFileSync(path.join(racine, "sw.js"), "utf8");
   const liste = [...sw.match(/APP_FILES\s*=\s*\[([\s\S]*?)\];/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
   const html = fs.readFileSync(path.join(racine, "index.html"), "utf8");
-  const paresseux = ["kine-parcours", "kine-quest", "kine-saut", "kine-fiches", "kine-reprise", "kine-cabinet"].map((n) => "assets/js/" + n + ".js");
+  const paresseux = ["kine-parcours", "kine-quest", "kine-quest-off", "kine-saut", "kine-fiches", "kine-reprise", "kine-cabinet"].map((n) => "assets/js/" + n + ".js");
   const utilises = [...new Set([...[...html.matchAll(/src="(assets\/js\/[^"]+)"/g)].map((m) => m[1]), ...paresseux])];
   expect(utilises.filter((u) => !liste.includes(u))).toEqual([]);
   expect(liste.filter((f) => f !== "./" && !fs.existsSync(path.join(racine, f)))).toEqual([]);

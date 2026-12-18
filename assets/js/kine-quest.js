@@ -62,7 +62,7 @@ var KineQuest = (function () {
   function conseils(C, P) {
     var L = C.quest || [], E = Math.min(C.etape || 0, P.etapes.length - 1), objM = [];
     P.etapes[E].obj.forEach(function (o) { if (o.a && o.a.m) objM.push(o.a.m); });
-    var out = ORDER.filter(function (id) { return !Q[id].only || P.mes.indexOf(Q[id].only) >= 0; }).map(function (id) {
+    var out = ORDER.filter(function (id) { return (!Q[id].only || P.mes.indexOf(Q[id].only) >= 0) && (!Q[id].zones || Q[id].zones.indexOf(P.zone) >= 0); }).map(function (id) {
       var ld = last(L, id, true), pend = L.filter(function (x) { return x.q === id && !x.fini; })[0], c = null;
       var age = ld ? days(ld.fini) : 9999, start = days(C.date0);
       if (id === "psfs") c = !ld ? "Pour fixer avec lui ses objectifs" : age > 28 ? "Dernière fois il y a plus de 4 semaines" : null;
@@ -70,6 +70,7 @@ var KineQuest = (function () {
       if (id === "dou") c = (objM.indexOf("dnu") >= 0 || objM.indexOf("dou") >= 0) && age > 7 ? "Objectif de l'étape : la douleur" : null;
       if (id === "groc") c = start >= 21 && age > 21 ? "Pour juger l'évolution depuis le début" : null;
       if (id === "dmat") c = objM.indexOf("dmat") >= 0 && age > 7 ? "Objectif de l'étape : les premiers pas" : null;
+      if (!c && Q[id].off && Q[id].only && objM.indexOf(Q[id].only) >= 0 && age > 21) c = "Objectif de l'étape : " + Q[id].off;
       if (id === "saut") c = objM.some(function (m) { return /^(hop|rsi|tcs|cmj)/.test(m); }) && age > 14 ? "Objectif de l'étape : les sauts" : null;
       return { id: id, conseil: !pend && c ? c : null, pend: pend, last: ld };
     });
@@ -108,7 +109,7 @@ var KineQuest = (function () {
     var d = Q[x.q]; if (!d) return "";
     var Z = zw(zone || x.zone), rep = x.rep || {};
     return "<div class='kq-sum'><b>" + esc(fmtScore(x.q, x.score)) + "</b><span>" + esc(d.nom) + ", rempli le " + esc(dfr(x.fini)) + "</span></div>" +
-      d.items(Z, rep).map(function (it) {
+      d.items(Z, rep, x.cote).map(function (it) {
         var v = rep[it.id], t = it.type === "acts" ? (rep.acts || []).filter(Boolean).join(" · ") : it.type === "choice" ? ((it.ch.filter(function (c) { return c[1] === +v; })[0] || [""])[0]) : v == null ? "–" : String(v);
         return "<div class='kq-ans'><span>" + esc(it.t) + "</span><b>" + esc(t || "–") + "</b></div>";
       }).join("");
@@ -130,7 +131,7 @@ var KineQuest = (function () {
     if (d.saut) F.i = -1;
     render(); sheet().classList.add("open");
   }
-  function items() { return Q[F.q].saut ? SAUT_STEPS : Q[F.q].items(F.Z, F.rep); }
+  function items() { return Q[F.q].saut ? SAUT_STEPS : Q[F.q].items(F.Z, F.rep, F.doc && F.doc.cote); }
   function save() { try { localStorage.setItem(draftKey(), JSON.stringify(F.rep)); } catch (e) {} }
   function render() {
     var d = Q[F.q], L = items(), el = sheet(), body, foot, i = F.i;

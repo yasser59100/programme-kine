@@ -31,6 +31,8 @@ var KineParcours = (function () {
     visap:  { l: "Score VISA-P", c: "VISA-P", u: "/100", g: "Questionnaire", how: "Questionnaire de la tendinopathie rotulienne : 100 = aucune gêne." },
     akps:   { l: "Score de Kujala (AKPS)", c: "Kujala", u: "/100", g: "Questionnaire", how: "Questionnaire de la douleur antérieure du genou : 100 = aucune gêne." },
     aclrsi: { l: "Score ACL-RSI", u: "/100", g: "Questionnaire", how: "Confiance psychologique pour reprendre le sport après une lésion du LCA." },
+    efmi:   { l: "ÉFMI (LEFS), fonction du membre inférieur", c: "ÉFMI", u: "/80", g: "Questionnaire", how: "Échelle fonctionnelle des membres inférieurs, 20 activités : 80 = aucune difficulté." },
+    tsk:    { l: "Échelle Tampa (peur du mouvement)", c: "Tampa", u: "/68", lo: 1, g: "Questionnaire", how: "Kinésiophobie : plus le score est haut, plus la peur du mouvement est forte. 40 ou plus : kinésiophobie significative (Vlaeyen)." },
     koos:   { l: "KOOS, sous-score Douleur", u: "/100", g: "Questionnaire", how: "100 = aucune douleur." },
     /* cheville et pied */
     dfl:    { l: "Fente contre le mur (distance orteil-mur)", u: "cm", s: 1, n: 3, g: "Amplitude", c: "Fente au mur", how: "Pied face au mur, le genou vient toucher le mur sans que le talon décolle : on recule le pied jusqu'à la plus grande distance possible. Repère : moins de 9 à 10 cm, ou plus de 2 cm d'écart avec l'autre côté, est limitant." },
