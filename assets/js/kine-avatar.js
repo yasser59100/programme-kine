@@ -1665,7 +1665,7 @@
       // mèches effilées qui suivent la courbure du crâne
       var strands = [], tones = [], tris = [];
       function lock(lon, start, length, width, height, tone, drift, phase) {
-        var root = strands.length / 3, steps = 17;
+        var root = strands.length / 3, steps = 11;
         for (var l = 0; l <= steps; l++) {
           var t = l / steps, p = start + t * length, bell = sin(PI * t), mid = lon + drift * t + 0.044 * sin(PI * t + phase) + 0.095 * sin(2.6 * p + 0.34);
           for (var k = 0; k <= 4; k++) {
@@ -1696,7 +1696,7 @@
         tex.encoding = T.sRGBEncoding; tex.anisotropy = 4; tex.wrapS = T.RepeatWrapping;
         hairMat.map = tex; hairMat.color.set(0xffffff); hairMat.needsUpdate = true;
       });
-      var nx = 224, ny = 136, geo = new T.PlaneGeometry(1, 1, nx, ny), pos = geo.attributes.position;
+      var nx = 140, ny = 84, geo = new T.PlaneGeometry(1, 1, nx, ny), pos = geo.attributes.position;
       for (var gy = 0; gy <= ny; gy++) for (var gx = 0; gx <= nx; gx++) { var pp = scalp(ang(gx / nx), elev(1 - gy / ny)).p; pos.setXYZ(gy * (nx + 1) + gx, pp[0], pp[1], pp[2]); }
       geo.computeVertexNormals();
       var no = geo.attributes.normal, t1 = new T.Vector3(), t2 = new T.Vector3();
