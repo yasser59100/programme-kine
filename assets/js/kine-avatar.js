@@ -130,9 +130,9 @@
      sides: "blocks", sideWord: "jambe", labelSwap: true, camera: { yaw: 1.25, dist: 4.4, ty: 0.7, tz: 0 }, props: ["chair"], chair: { z: -0.14 }, start: "up", thumb: "down",
      poses: {
        up: merge(STAND(0.1, 0), { pelvis: { p: [0, 0.88, 0.2], r: [6, 0, 0] }, spine: [4, 0, 0],
-         L: { foot: { at: [0.1, 0.48, -0.5], yaw: 0, lift: 75, pole: [0, -1, 0.45] } }, R: { foot: { at: [-0.1, 0, 0.36], yaw: 0 } } }),
+         L: { foot: { at: [0.1, 0.51, -0.5], yaw: 0, lift: 75, pole: [0, -1, 0.45] } }, R: { foot: { at: [-0.1, 0, 0.36], yaw: 0 } } }),
        down: merge(STAND(0.1, 0), { pelvis: { p: [0, 0.6, -0.02], r: [12, 0, 0] }, spine: [8, 0, 0],
-         L: { foot: { at: [0.1, 0.48, -0.5], yaw: 0, lift: 75, pole: [0, -1, 0.45] } }, R: { foot: { at: [-0.1, 0, 0.36], yaw: 0 } } })
+         L: { foot: { at: [0.1, 0.51, -0.5], yaw: 0, lift: 75, pole: [0, -1, 0.45] } }, R: { foot: { at: [-0.1, 0, 0.36], yaw: 0 } } })
      },
      steps: [step("down", 2, "On descend", "On descend", "down"), step("up", 1, "On remonte", "On pousse dans le talon avant", "up")]
    },

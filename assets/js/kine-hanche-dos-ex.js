@@ -45,7 +45,7 @@
     steps: [step("push", 1, "Le genou pousse le mur sur le côté", "La jambe pousse le mur sur le côté, le bassin reste droit", "up"), step("push", 30, "On tient 30 secondes", "On pousse, sans bouger", "hold"), step("rest", 2, "On relâche", "On relâche", "down")]
   });
   reg("Montée de marche sur le côté", {
-    sides: "blocks", sideWord: "jambe", labelSwap: false, camera: { yaw: 0.15, dist: 4.0, ty: 0.75 }, props: ["step"], stepAt: { x: 0.3, z: 0.02 }, start: "down", thumb: "up",
+    sides: "blocks", sideWord: "jambe", labelSwap: false, camera: { yaw: 0.15, dist: 4.0, ty: 0.75 }, props: ["step"], stepAt: { x: 0.355, z: 0.02 }, start: "down", thumb: "up",
     poses: {
       down: merge(HIPS, { pelvis: { p: [0.1, "auto", 0], r: [0, 0, 4] }, spine: [2, 0, -4], head: 0, L: { foot: { at: [0.3, 0.18, 0.12], yaw: 0 } }, R: { foot: { at: [-0.06, 0, 0.12], yaw: 0 } } }),
       up: merge(HIPS, { pelvis: { p: [0.28, "auto", 0], r: [0, 0, 0] }, spine: [2, 0, 0], head: 0, L: { foot: { at: [0.3, 0.18, 0.12], yaw: 0 } }, R: { ang: [10, 3, 0, 40, 0] } })
