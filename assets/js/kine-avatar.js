@@ -2039,14 +2039,26 @@
   var ROM = {   // amplitudes normales de l'adulte (AAOS ; Norkin et White), en degrés
     hanche:   { flexion: [-20, 125], abduction: [-30, 45], rotation: [-45, 45] },
     genou:    { flexion: [-5, 145] },
-    cheville: { dorsiflexion: [-50, 20] },              // négatif = flexion plantaire
-    epaule:   { flexion: [-60, 180], abduction: [-30, 180], rotation: [-80, 90] },
+    cheville: { dorsiflexion: [-55, 45] },              // en charge (fente, squat) ; négatif = flexion plantaire
+    epaule:   { elevation: [0, 180], rotation: [-80, 90] },   // ISB : plan d'élévation (0° = abduction, 90° = flexion), élévation, rotation axiale
     coude:    { flexion: [0, 150] },
     tronc:    { flexion: [-30, 95], inclinaison: [-35, 35], rotation: [-45, 45] },   // thoraco-lombaire, par rapport au bassin
     cou:      { flexion: [-60, 50], inclinaison: [-45, 45], rotation: [-80, 80] }
   };
   function eul(g, order) { return new R.T.Euler().setFromQuaternion(g.quaternion, order); }
   function rd(x) { return Math.round(x * 180 / Math.PI); }
+  // Épaule (ISB, humérus / thorax) : plan d'élévation, élévation, puis rotation axiale = torsion de l'humérus autour
+  // de son axe long, mesurée par rapport au plus court chemin depuis le bras pendant (pas de blocage au-delà de 90°)
+  function swingTwist(q, axis) {   // part de la rotation de q autour de axis (vecteur unitaire), en radians
+    var p = axis.x * q.x + axis.y * q.y + axis.z * q.z, w = q.w;
+    var a = 2 * Math.atan2(p, w); if (a > Math.PI) a -= 2 * Math.PI; if (a < -Math.PI) a += 2 * Math.PI; return a;
+  }
+  function shoulderISB(a, sg) {
+    var T = R.T, q = a.sh.quaternion, h = new T.Vector3(0, -1, 0).applyQuaternion(q);   // axe de l'humérus dans le repère du thorax
+    var elev = Math.acos(Math.max(-1, Math.min(1, -h.y))), plane = Math.atan2(h.z, sg * h.x);
+    var sw = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, -1, 0), h), tw = sw.clone().invert().multiply(q);
+    return { plan: rd(plane), elevation: rd(elev), rotation: -sg * rd(swingTwist(tw, new T.Vector3(0, 1, 0))) };
+  }
   // Angles cliniques de la pose affichée, lus dans les repères articulaires
   function jcs() {
     var T = R.T, out = {}, e;
@@ -2060,7 +2072,7 @@
       var qk = new T.Quaternion(), qa = new T.Quaternion(); g.knee.getWorldQuaternion(qk); g.ankle.getWorldQuaternion(qa);
       var shank = new T.Vector3(0, -1, 0).applyQuaternion(qk), foot = new T.Vector3(0, 0, 1).applyQuaternion(qa);
       o.cheville = { dorsiflexion: 90 - rd(shank.clone().negate().angleTo(foot)) };
-      e = eul(a.sh, "XZY"); o.epaule = { flexion: -rd(e.x), abduction: sg * rd(e.z), rotation: sg * rd(e.y) };
+      o.epaule = shoulderISB(a, sg);
       e = eul(a.el, "XZY"); o.coude = { flexion: -rd(e.x) };
       out[s] = o;
     });
