@@ -138,7 +138,7 @@
    },
    "Fire hydrant": {
      sides: "blocks", camera: { yaw: 3.0, pitch: 0.22, dist: 3.4, ty: 0.45, tz: 0.1 }, start: "down", thumb: "up",
-     poses: { down: QUAD, up: merge(QUAD, { L: { foot: { at: [0.5, 0.36, -0.5], yaw: 180, pole: [1, 0.2, 0] } } }) },
+     poses: { down: QUAD, up: merge(QUAD, { L: { foot: { at: [0.38, 0.22, -0.45], yaw: 180, pole: [1, -0.9, 0] } } }) },   // genou écarté à 45° (norme de l'abduction)
      steps: [step("up", 1, "On ouvre", "On ouvre", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 2, "Descente lente", "On redescend", "down")]
    },
    "Abduction couché sur le côté": {
@@ -1969,14 +1969,83 @@
 
   function clampR(v, lo, hi) { v = v || 0; return v < lo ? lo : v > hi ? hi : v; }
   var TOE_DF = 30;   // flexion dorsale maximale de la cheville quand on est sur l'avant-pied
+  // Butée souple : identique dans la norme, puis freine et ne dépasse jamais la norme de plus de m degrés
+  function soft(v, lim, m) {
+    v = v || 0; m = m || 5;
+    if (v > lim[1]) return lim[1] + m * (1 - Math.exp(-(v - lim[1]) / m));
+    if (v < lim[0]) return lim[0] - m * (1 - Math.exp(-(lim[0] - v) / m));
+    return v;
+  }
+  function sstepA(e0, e1, x) { var t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); }
+  // Fait tourner le plan du coude / du genou autour de la ligne racine-cible jusqu'à ce que la rotation lue soit dans sa butée souple
+  function swivel(upper, lower, target, a, b, pole, isArm, read, lim, w) {
+    var r0 = read(), want = r0 + w * (soft(r0, lim) - r0);
+    if (w <= 0 || Math.abs(want - r0) < 0.3) return;
+    var T = R.T, P = new T.Vector3(); upper.getWorldPosition(P);
+    var d = target.clone().sub(P).normalize();
+    var at = function (phi) { var pl = pole.clone().applyAxisAngle(d, phi * D2R); ik2(upper, lower, target, a, b, pl, isArm); return read(); };
+    // Recherche bornée autour de la pose prévue : on garde le plus petit écart, au plus près de l'orientation d'origine
+    var M = Math.min(180, 3 * Math.abs(want - r0) + 15), best = 0, bf = Math.abs(r0 - want), cost = function (ph, v) { return Math.abs(v - want) + 0.05 * Math.abs(ph); };
+    bf = cost(0, r0);
+    for (var k = -12; k <= 12; k++) { if (!k) continue; var ph = M * k / 12, v = at(ph), e = cost(ph, v); if (e < bf) { bf = e; best = ph; } }
+    var st = M / 12;
+    for (var it = 0; it < 6; it++) {   // affinage par dichotomie autour du meilleur point
+      st /= 2;
+      var pa = best - st, pb = best + st, ea = cost(pa, at(pa)), eb = cost(pb, at(pb));
+      if (ea < bf) { bf = ea; best = pa; } if (eb < bf) { bf = eb; best = pb; }
+    }
+    at(best);
+  }
+  function solveLegs(p, c) {
+    var T = R.T;
+    ["L", "R"].forEach(function (s) {
+      var g = R.legs[s], L = p[s] || {}, sg = g.side;
+      if (L.foot) {
+        var f = L.foot, yaw = (f.yaw || 0) * D2R;
+        var pole = f.pole ? V(f.pole) : new T.Vector3(Math.sin(yaw), 0.05, Math.cos(yaw));
+        ik2(g.hip, g.knee, ankleFromBall(f), LEN.thigh, LEN.shank, pole, false);
+        g.knee.updateMatrixWorld(true);
+        if ((f.lift || 0) > 0) {
+          // Appui sur l'avant-pied (talon levé) : le pied pivote autour de l'avant-pied (articulation des orteils)
+          // et le talon monte autant qu'il faut pour que la cheville ne dépasse pas son amplitude de flexion dorsale
+          for (var it = 0; it < 3; it++) {
+            var qk0 = new T.Quaternion(); g.knee.getWorldQuaternion(qk0);
+            var up0 = new T.Vector3(0, 1, 0).applyQuaternion(qk0), ft0 = new T.Vector3(0, 0, 1).applyQuaternion(footQuat(f.yaw, f.lift));
+            var df = 90 - up0.angleTo(ft0) / D2R; if (df <= TOE_DF + 0.5) break;
+            f = { at: f.at, yaw: f.yaw, pole: f.pole, lift: Math.min(150, f.lift + (df - TOE_DF)) };
+            ik2(g.hip, g.knee, ankleFromBall(f), LEN.thigh, LEN.shank, pole, false); g.knee.updateMatrixWorld(true);
+          }
+        }
+        // Rotation du fémur ramenée dans son amplitude : le genou tourne autour de la ligne hanche-cheville, le pied ne bouge pas
+        swivel(g.hip, g.knee, ankleFromBall(f), LEN.thigh, LEN.shank, pole, false, function () { return hipJCS(g, sg).rotation; }, ROM.hanche.rotation, sstepA(80, 65, Math.abs(hipJCS(g, sg).abduction)));   // non définie cuisse à l'horizontale sur le côté
+        localize(g.ankle, footQuat(f.yaw, f.lift));
+        // Cheville : au-delà de son amplitude, le pied s'arrête en butée (pied sur une machine, étirement)
+        g.knee.updateMatrixWorld(true);
+        var qk1 = new T.Quaternion(); g.knee.getWorldQuaternion(qk1);
+        var sh1 = new T.Vector3(0, 1, 0).applyQuaternion(qk1), ft1 = new T.Vector3(0, 0, 1).applyQuaternion(footQuat(f.yaw, f.lift));
+        var df1 = 90 - sh1.angleTo(ft1) / D2R, dfs = soft(df1, ROM.cheville.dorsiflexion);
+        if (Math.abs(dfs - df1) > 0.2) {   // on tourne le pied vers la jambe (ou à l'opposé) dans leur plan commun
+          var nA = new T.Vector3().crossVectors(ft1, sh1).normalize();
+          localize(g.ankle, new T.Quaternion().setFromAxisAngle(nA, (dfs - df1) * D2R).multiply(footQuat(f.yaw, f.lift)));
+        }
+      } else {
+        var a = L.ang || [0, 0, 0, 0, 0];
+        var HR = ROM.hanche;   // butées souples : on peut dépasser la norme de 5° au plus
+        g.hip.rotation.set(-soft(a[0] + c, HR.flexion) * D2R, sg * soft(a[2], HR.rotation) * D2R, sg * soft(a[1], HR.abduction) * D2R);
+        g.knee.rotation.set(clampR(a[3], -5, 150) * D2R, 0, 0);          // butées : pas d'hyperextension au-delà de 5°
+        g.ankle.rotation.set(-clampR(a[4] || 0, -55, 45) * D2R, 0, 0);   // flexion plantaire 55°, flexion dorsale 45°
+      }
+    });
+  }
   function applyPose(p) {
     var T = R.T, py = p.pelvis.p[1];
     if (py === "auto") py = autoY(p);
     R.pelvis.position.set(p.pelvis.p[0], py, p.pelvis.p[2]);
     R.pelvis.rotation.set(p.pelvis.r[0] * D2R, p.pelvis.r[1] * D2R, p.pelvis.r[2] * D2R);
     var sp = p.spine || [0, 0, 0];
-    R.spine.rotation.set(sp[0] * D2R, sp[2] * D2R, sp[1] * D2R);
-    R.head.rotation.set((p.head || 0) * D2R, (p.headY || 0) * D2R, (p.headZ || 0) * D2R);
+    var TR = ROM.tronc, CO = ROM.cou;   // butées souples du tronc et du cou
+    R.spine.rotation.set(soft(sp[0], TR.flexion) * D2R, soft(sp[2], TR.rotation) * D2R, soft(sp[1], TR.inclinaison) * D2R);
+    R.head.rotation.set(soft(p.head, CO.flexion) * D2R, soft(p.headY, CO.rotation) * D2R, soft(p.headZ, CO.inclinaison) * D2R);
     // Courbure du dos : + = cyphose (dos rond), − = lordose (dos creux)
     var cv = p.curve || 0, tw = sp[2] * D2R;
     // Rotation du buste : le bas du t-shirt reste face au bassin (sinon il tourne avec les épaules et laisse dépasser le bassin)
@@ -1997,32 +2066,24 @@
     }
     R.pelvis.updateMatrixWorld(true);
 
+    var hasIK = !!((p.L && p.L.foot) || (p.R && p.R.foot)), c = 0;
+    if (hasIK) solveLegs(p, 0);
+    // Bassin qui bascule (comme chez un vrai patient) quand la hanche arrive en bout d'amplitude :
+    // antéversion quand la cuisse part loin derrière (fente), rétroversion quand elle monte très haut (posture de l'enfant).
+    // Le buste garde son orientation : c'est le bas du dos qui se creuse ou s'arrondit.
+    var HF = ROM.hanche.flexion, fl = -999, ex = 999;
     ["L", "R"].forEach(function (s) {
-      var g = R.legs[s], L = p[s] || {}, sg = g.side;
-      if (L.foot) {
-        var f = L.foot, yaw = (f.yaw || 0) * D2R;
-        var pole = f.pole ? V(f.pole) : new T.Vector3(Math.sin(yaw), 0.05, Math.cos(yaw));
-        ik2(g.hip, g.knee, ankleFromBall(f), LEN.thigh, LEN.shank, pole, false);
-        g.knee.updateMatrixWorld(true);
-        if ((f.lift || 0) > 0) {
-          // Appui sur l'avant-pied (talon levé) : le pied pivote autour de l'avant-pied (articulation des orteils)
-          // et le talon monte autant qu'il faut pour que la cheville ne dépasse pas son amplitude de flexion dorsale
-          for (var it = 0; it < 3; it++) {
-            var qk0 = new T.Quaternion(); g.knee.getWorldQuaternion(qk0);
-            var up0 = new T.Vector3(0, 1, 0).applyQuaternion(qk0), ft0 = new T.Vector3(0, 0, 1).applyQuaternion(footQuat(f.yaw, f.lift));
-            var df = 90 - up0.angleTo(ft0) / D2R; if (df <= TOE_DF + 0.5) break;
-            f = { at: f.at, yaw: f.yaw, pole: f.pole, lift: Math.min(150, f.lift + (df - TOE_DF)) };
-            ik2(g.hip, g.knee, ankleFromBall(f), LEN.thigh, LEN.shank, pole, false); g.knee.updateMatrixWorld(true);
-          }
-        }
-        localize(g.ankle, footQuat(f.yaw, f.lift));
-      } else {
-        var a = L.ang || [0, 0, 0, 0, 0];
-        g.hip.rotation.set(-a[0] * D2R, sg * a[2] * D2R, sg * a[1] * D2R);
-        g.knee.rotation.set(clampR(a[3], -5, 150) * D2R, 0, 0);          // butées : pas d'hyperextension au-delà de 5°
-        g.ankle.rotation.set(-clampR(a[4] || 0, -55, 45) * D2R, 0, 0);   // flexion plantaire 55°, flexion dorsale 45°
-      }
+      var L = p[s] || {}, v = L.foot ? hipJCS(R.legs[s], R.legs[s].side).flexion : (L.ang || [0])[0];
+      fl = Math.max(fl, v); ex = Math.min(ex, v);
     });
+    if (ex < HF[0] && fl < HF[1]) c = Math.min(HF[0] - ex, HF[1] - fl, 25);
+    else if (fl > HF[1] && ex > HF[0]) c = -Math.min(fl - HF[1], ex - HF[0], 30);
+    if (c) {
+      R.pelvis.quaternion.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), c * D2R));
+      R.spine.rotation.x -= c * D2R;
+      R.pelvis.updateMatrixWorld(true);
+    }
+    if (c || !hasIK) solveLegs(p, c);
     ["L", "R"].forEach(function (s) {
       var g = R.arms[s], A = p[s + "A"] || {}, sg = g.side;
       if (A.hand) {
@@ -2033,10 +2094,19 @@
           var qs = new R.T.Quaternion(); ref.getWorldQuaternion(qs); pl.applyQuaternion(qs);
         }
         ik2(g.sh, g.el, tgt, LEN.upper, LEN.fore, pl, true);
+        // Rotation de l'humérus ramenée dans son amplitude : le coude tourne autour de la ligne épaule-main, la main ne bouge pas.
+        // Non définie bras tendu (seule la paume la montre) ni bras au zénith : on n'y touche pas.
+        var el = -g.el.rotation.x / D2R, w = sstepA(10, 25, el) * sstepA(160, 140, shoulderISB(g, sg).elevation);
+        // Côté rotation externe, pas de butée tant que l'omoplate n'est pas modélisée : derrière la nuque (barre, mains derrière la tête),
+        // c'est elle qui donne le reste du mouvement chez un vrai patient.
+        if (w > 0) swivel(g.sh, g.el, tgt, LEN.upper, LEN.fore, pl, true, function () { return shoulderISB(g, sg).rotation; }, [ROM.epaule.rotation[0], 999], w);
       } else {
         var a = A.ang || [0, 0, 0, 0];
         g.sh.rotation.set(-a[0] * D2R, sg * a[2] * D2R, sg * a[1] * D2R);
         g.el.rotation.set(-clampR(a[3], 0, 150) * D2R, 0, 0);   // coude : 0 à 150°
+        var si = shoulderISB(g, sg), wr = sstepA(10, 25, clampR(a[3], 0, 150)) * sstepA(160, 140, si.elevation);
+        var rw = si.rotation + wr * (soft(si.rotation, [ROM.epaule.rotation[0], 999]) - si.rotation);   // même règle que bras guidé par la main
+        if (Math.abs(rw - si.rotation) > 0.2) g.sh.quaternion.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), sg * (rw - si.rotation) * D2R));
       }
       // poignet (facultatif) : flexion / extension et rotation de l'avant-bras ; 0 par défaut
       if (g.hand) g.hand.rotation.set(-(A.wrist || 0) * D2R, (A.roll || 0) * D2R * sg, 0);
@@ -2071,15 +2141,17 @@
     var T = R.T, q = a.sh.quaternion, h = new T.Vector3(0, -1, 0).applyQuaternion(q);   // axe de l'humérus dans le repère du thorax
     var elev = Math.acos(Math.max(-1, Math.min(1, -h.y))), plane = Math.atan2(h.z, sg * h.x);
     var sw = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, -1, 0), h), tw = sw.clone().invert().multiply(q);
-    return { plan: rd(plane), elevation: rd(elev), rotation: -sg * rd(swingTwist(tw, new T.Vector3(0, 1, 0))) };
+    // Rotation axiale au sens de l'ISB (séquence Y-X-Y) : torsion depuis le bras pendant, moins le plan d'élévation (paradoxe de Codman).
+    // Bras le long du corps, le plan n'a pas de sens : la correction s'efface (sin² de l'élévation). + = rotation externe
+    var rot = sg * swingTwist(tw, new T.Vector3(0, 1, 0)) + plane * Math.pow(Math.sin(elev), 2);
+    rot = Math.atan2(Math.sin(rot), Math.cos(rot));
+    return { plan: rd(plane), elevation: rd(elev), rotation: rd(rot) };
   }
-  // Hanche : flexion = angle du fémur dans le plan sagittal du bassin, abduction = sortie de ce plan,
-  // rotation = torsion du fémur autour de son axe long (pas de blocage quand la cuisse est à la fois fléchie et écartée)
+  // Hanche (hanche / bassin) : angles cliniques, sans blocage tant que la cuisse ne sort pas à 90° sur le côté ; + = rotation externe
   function hipJCS(g, sg) {
-    var T = R.T, q = g.hip.quaternion, t = new T.Vector3(0, -1, 0).applyQuaternion(q);
-    var flex = Math.atan2(t.z, -t.y), abd = Math.asin(Math.max(-1, Math.min(1, sg * t.x)));
-    var sw = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, -1, 0), t), tw = sw.clone().invert().multiply(q);
-    return { flexion: rd(flex), abduction: rd(abd), rotation: sg * rd(swingTwist(tw, new T.Vector3(0, 1, 0))) };
+    // Grood et Suntay : flexion autour de l'axe transversal du bassin, puis abduction (axe flottant), puis rotation autour du fémur
+    var e = eul(g.hip, "XZY");
+    return { flexion: -rd(e.x), abduction: sg * rd(e.z), rotation: sg * rd(e.y) };
   }
   // Angles cliniques de la pose affichée, lus dans les repères articulaires
   function jcs() {
