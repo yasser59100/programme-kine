@@ -15,6 +15,6 @@
 | Ce soir — branchement de l'anatomie 3 (omoplates, clavicules, colonne) et des mains, poses des doigts par exercice | Claude | `nuit` | en cours | Depuis `bce353c` |
 | Ce soir — colonne en trois segments (lombaires, dorsales, cou), rythme lombo-pelvien | Claude | `nuit` | à faire | Os 21 et 22 de l'anatomie suivront ces segments |
 | Ce soir — questionnaires depuis l'archive remise à Yasser (6 formulaires) | Claude | `nuit` | en attente des fichiers | FAAM-F et SPADI de côté |
-| C — Anatomie 4 : orteils (os 23 et 24) | GPT | `gpt` | à faire | `messages/2026-12-19-0110-claude-consignes-ce-soir.md` |
-| D — Baskets réalistes compatibles avec les orteils | GPT | `gpt` | à faire | même message |
-| E — Texture de tissu du t-shirt et du jogging | GPT | `gpt` | à faire | même message |
+| C — Anatomie 4 : orteils (os 23 et 24) | GPT | `gpt` | livré (46fe58ef, intégré sur nuit) | `messages/2026-12-19-0110-claude-consignes-ce-soir.md` |
+| D — Baskets réalistes compatibles avec les orteils | GPT | `gpt` | livré (82bfbc77) | même message |
+| E — Texture de tissu du t-shirt et du jogging | GPT | `gpt` | livré (dca30f95) | même message |
