@@ -7,7 +7,10 @@
    - Échelle Tampa (TSK-CF) : Kori et coll. 1990, traduction French et Roach (outil ikq 002, juin 2005) ;
      items 4, 8, 12 et 16 inversés ; score sur 68.
    Les items restent au vouvoiement, comme dans les versions validées : on ne les réécrit pas.
-   Seuls les écrans autour (intro, consignes de navigation) suivent le ton de l'appli. */
+   Adaptations au format écran (relues par GPT le 19/12) : une question par écran, numérotation conservée,
+   consignes du geste papier (« cochez », « encerclez ») remplacées par un choix à toucher, consigne du CAIT
+   donnée pour la cheville concernée, astérisques des items inversés du Tampa non montrés au patient,
+   apostrophes droites. Les écrans autour (intro, navigation) suivent le ton de l'appli. */
 (function () {
   "use strict";
   if (!window.KineQuest) return;
@@ -120,9 +123,10 @@
     "Effectuer des activités lourdes autour de la maison, par exemple passer l'aspirateur.", "Entrer ou sortir de la voiture.", "Marcher une distance de deux coins de rue.",
     "Marcher une distance d'un mille (1.6 km).", "Monter ou descendre 10 marches (environ un étage).", "Vous tenir debout pendant 1 heure.", "Rester assis pendant 1 heure.",
     "Courir sur un terrain plat.", "Courir sur un terrain inégal.", "Changer brusquement de direction lors d'une course rapide.", "Sautiller.", "Vous retourner dans le lit."];
+  var EF_INTRO = "Nous sommes intéressés à savoir si vous avez de la difficulté à réaliser les activités énumérées ci-dessous en rapport avec votre problème au(x) membre(s) inférieur(s) pour lequel vous consultez actuellement. Veuillez fournir une réponse pour chacune des activités.";
   var EFC = [["Extrêmement difficile ou incapable de réaliser l'activité", 0], ["Beaucoup de difficulté", 1], ["Difficulté modérée", 2], ["Un peu de difficulté", 3], ["Aucune difficulté", 4]];
   Q.efmi = { nom: "ÉFMI (fonction du membre inférieur)", court: "20 activités de la vie courante, score sur 80", dur: "4 minutes", zones: ["genou", "cheville", "hanche"], off: "ÉFMI (LEFS)",
-    items: function () { return EF.map(function (t, i) { return pick("e" + (i + 1), String.fromCharCode(97 + i) + ". " + t, EFC, "Aujourd'hui, avez-vous ou auriez-vous de la difficulté à :"); }); },
+    items: function () { return EF.map(function (t, i) { return pick("e" + (i + 1), String.fromCharCode(97 + i) + ". " + t, EFC, (i === 0 ? EF_INTRO + " " : "") + "Aujourd'hui, avez-vous ou auriez-vous de la difficulté à :"); }); },
     calc: function (r) { var s = 0; for (var i = 1; i <= 20; i++) s += EFC[+r["e" + i]] ? EFC[+r["e" + i]][1] : 0; return { score: s, m: { efmi: s } }; }, u: "/80" };
 
   /* ── Échelle Tampa (TSK-CF) ── */
