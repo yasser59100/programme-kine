@@ -1435,6 +1435,22 @@
       SKINS.push({ mesh: sm, bones: bones });
       return sm;
     }
+    // Morceau de chaussure dont l'avant suit les orteils (peau à deux os : cheville et orteils)
+    function shoePart(geo, sc, pos, m, ankle, toe) {
+      var P = geo.attributes.position, n = P.count, SI = new Float32Array(n * 4), SW = new Float32Array(n * 4);
+      for (var i = 0; i < n; i++) {
+        var x = P.getX(i) * sc[0] + pos[0], y = P.getY(i) * sc[1] + pos[1], z = P.getZ(i) * sc[2] + pos[2];
+        P.setXYZ(i, x, y, z);
+        var wt = Math.max(0, Math.min(1, (z - (TOE_P[2] - 0.02)) / 0.04)); wt = wt * wt * (3 - 2 * wt);
+        SI[i * 4] = 0; SI[i * 4 + 1] = 1; SW[i * 4] = 1 - wt; SW[i * 4 + 1] = wt;
+      }
+      geo.setAttribute("skinIndex", new T.BufferAttribute(SI, 4)); geo.setAttribute("skinWeight", new T.BufferAttribute(SW, 4));
+      geo.computeVertexNormals();
+      var mm = m.clone(); mm.skinning = true;
+      var sm = new T.SkinnedMesh(geo, mm); sm.castShadow = true; sm.receiveShadow = true; sm.frustumCulled = false; ankle.add(sm);
+      SKINS.push({ mesh: sm, bones: [ankle, toe] });
+      return sm;
+    }
     function sstep(e0, e1, x) { var t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); }
     function bump(y, c, w) { return Math.exp(-Math.pow((y - c) / w, 2)); }
 
@@ -1595,14 +1611,17 @@
       ball(0.05, M.pants, ankle);
       var cuff = mesh(new T.CylinderGeometry(0.049, 0.05, 0.035, 24), mat("#2A2C31", 0.95), knee); cuff.position.y = -LEN.shank + 0.03;   // revers côtelé du jogging
       // basket : semelle arrondie, dessus bombé, bande bleue au talon
-      var sole = mesh(new T.CylinderGeometry(1, 1, 1, 32), M.sole, ankle); sole.scale.set(0.056, 0.026, 0.142); sole.position.set(0, -0.077, 0.055);
-      var upper = mesh(new T.SphereGeometry(1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), M.shoes, ankle); upper.scale.set(0.053, 0.072, 0.13); upper.position.set(0, -0.064, 0.05);
+      // Articulation des orteils (métatarso-phalangienne) : l'avant de la chaussure plie à la hauteur de l'avant-pied,
+      // comme une vraie basket quand on monte sur la pointe des pieds ou en appui sur les orteils (planche, fente arrière)
+      var toe = group(ankle, 0, TOE_P[1], TOE_P[2]);
+      shoePart(new T.CylinderGeometry(1, 1, 1, 48, 6), [0.056, 0.026, 0.142], [0, -0.077, 0.055], M.sole, ankle, toe);
+      shoePart(new T.SphereGeometry(1, 48, 20, 0, Math.PI * 2, 0, Math.PI / 2), [0.053, 0.072, 0.13], [0, -0.064, 0.05], M.shoes, ankle, toe);
       var heel = ball(1, M.trim, ankle); heel.scale.set(0.034, 0.028, 0.02); heel.position.set(0, -0.05, -0.068);
       [-1, 1].forEach(function (sd) { // bande bleue sur chaque flanc de la chaussure
         var st = ball(1, M.trim, ankle); st.scale.set(0.005, 0.016, 0.062); st.position.set(sd * 0.05, -0.062, 0.06); st.rotation.x = -0.28;
       });
       var tongue = ball(1, M.shoes, ankle); tongue.scale.set(0.03, 0.02, 0.05); tongue.position.set(0, -0.012, 0.075); tongue.rotation.x = 0.5;
-      return { side: side, hip: hip, knee: knee, ankle: ankle };
+      return { side: side, hip: hip, knee: knee, ankle: ankle, toe: toe };
     }
     var legs = { L: makeLeg(1), R: makeLeg(-1) };
     var arms = { L: makeArm(1), R: makeArm(-1) };
@@ -1695,7 +1714,7 @@
     var XBODY = []; pelvis.traverse(function (o) { if (o.isMesh && XBONES.indexOf(o) < 0 && o.visible) XBODY.push(o); });
     // peaux articulées : leur propre matériau « rayons X » (qui suit les os), distinct de celui des pièces fixes
     var XSKIN_SK = XSKIN.clone(); XSKIN_SK.skinning = true;
-    SKINS.forEach(function (o) { o.mesh.userData.xskin = XSKIN_SK; XBODY.push(o.mesh); });
+    SKINS.forEach(function (o) { o.mesh.userData.xskin = XSKIN_SK; if (XBODY.indexOf(o.mesh) < 0) XBODY.push(o.mesh); });
 
     var props = {
       step: mesh(new T.BoxGeometry(0.7, 0.18, 0.34), M.prop, scene),
@@ -1956,7 +1975,7 @@
     var py = 9;
     ["L", "R"].forEach(function (s) {
       var f = p[s] && p[s].foot; if (!f) return;
-      var a = ankleFromBall(f), hx = (s === "L" ? 1 : -1) * LEN.hipX;
+      var a = R ? footTarget(f).at : ankleFromBall(f), hx = (s === "L" ? 1 : -1) * LEN.hipX;   // pied posé sur le sol, pas dedans
       var dx = a.x - hx, dz = a.z - p.pelvis.p[2], reach = (LEN.thigh + LEN.shank) * 0.9985;
       py = Math.min(py, a.y + Math.sqrt(Math.max(0.01, reach * reach - dx * dx - dz * dz)));
     });
@@ -1968,7 +1987,9 @@
   }
 
   function clampR(v, lo, hi) { v = v || 0; return v < lo ? lo : v > hi ? hi : v; }
-  var TOE_DF = 30;   // flexion dorsale maximale de la cheville quand on est sur l'avant-pied
+  var TOE_DF = 30;
+  var TOE_P = [0, -0.078, 0.115];   // pivot des orteils dans le repère de la cheville (à l'avant-pied, juste au-dessus de la semelle)
+  var MTP_MAX = 70;                 // extension maximale des orteils (appui sur la pointe)   // flexion dorsale maximale de la cheville quand on est sur l'avant-pied
   // Butée souple : identique dans la norme, puis freine et ne dépasse jamais la norme de plus de m degrés
   function soft(v, lim, m) {
     v = v || 0; m = m || 5;
@@ -1996,6 +2017,65 @@
     }
     at(best);
   }
+  // Points de la semelle (repère de la cheville) : arrière-pied, et avant-pied qui suit les orteils
+  var SOLE = (function () {
+    var out = [];
+    for (var i = 0; i <= 10; i++) {
+      var z = -0.087 + 0.284 * i / 10, u = (z - 0.055) / 0.142, hx = 0.05 * Math.sqrt(Math.max(0, 1 - u * u));
+      out.push([0, -0.09, z]); if (hx > 0.012) { out.push([hx, -0.09, z]); out.push([-hx, -0.09, z]); }
+    }
+    return out;
+  })();
+  // Point le plus bas de la semelle, pied posé à la cheville A (monde) avec l'orientation Q et les orteils pliés de toeDeg
+  function soleLow(A, Q, toeDeg) {
+    var T = R.T, qt = new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), toeDeg * D2R), lo = 9;
+    SOLE.forEach(function (p) {
+      var v = new T.Vector3(p[0], p[1], p[2]);
+      if (p[2] > TOE_P[2]) v.sub(V(TOE_P)).applyQuaternion(qt).add(V(TOE_P));
+      v.applyQuaternion(Q).add(A); if (v.y < lo) lo = v.y;
+    });
+    return lo;
+  }
+  // Cible de la cheville pour un pied guidé : orteils à plat quand on est sur la pointe, et jamais sous le sol
+  function footTarget(f) {
+    var T = R.T, A = ankleFromBall(f), Q = footQuat(f.yaw, f.lift);
+    var fw = new T.Vector3(0, 0, 1).applyQuaternion(Q), down = Math.asin(Math.max(-1, Math.min(1, -fw.y))) / D2R;
+    var ballY = A.y + new T.Vector3(0, -0.09, 0.12).applyQuaternion(Q).y;
+    var toe = (down > 0 && ballY < 0.06) ? -Math.min(down, MTP_MAX) : 0;   // appui sur les orteils : ils restent au sol
+    var lo = soleLow(A, Q, toe);
+    if (lo < 0) A.y -= lo;   // le sol est à y = 0 : le pied se pose dessus au lieu de passer à travers
+    return { at: A, toe: toe };
+  }
+  // Jambe en angles (pied libre) qui traverserait le sol : on règle la cheville, puis la hanche, juste assez pour poser le pied
+  function floorAng(g, a, c) {
+    var T = R.T, pen = function () {
+      g.hip.updateMatrixWorld(true);
+      var A = new T.Vector3(), Q = new T.Quaternion(); g.ankle.getWorldPosition(A); g.ankle.getWorldQuaternion(Q);
+      return -soleLow(A, Q, g.toe.rotation.x / D2R);
+    };
+    var p0 = pen(); if (p0 <= 0.003) return;
+    // orteils : à plat si l'avant-pied touche en premier
+    var A0 = new T.Vector3(), Q0 = new T.Quaternion(); g.ankle.getWorldPosition(A0); g.ankle.getWorldQuaternion(Q0);
+    var fw = new T.Vector3(0, 0, 1).applyQuaternion(Q0), down = Math.asin(Math.max(-1, Math.min(1, -fw.y))) / D2R;
+    if (down > 0) { g.toe.rotation.x = -Math.min(down, MTP_MAX) * D2R; p0 = pen(); if (p0 <= 0.003) return; }
+    // cheville : on cherche l'angle (dans son amplitude) qui sort le pied du sol, au plus près de l'angle prévu
+    var a4 = clampR(a[4] || 0, -55, 45), best = a4, bp = p0;
+    for (var k = -55; k <= 45; k += 5) {
+      g.ankle.rotation.x = -k * D2R; var pk = pen();
+      if (Math.max(0, pk) + 0.0004 * Math.abs(k - a4) < Math.max(0, bp) + 0.0004 * Math.abs(best - a4)) { bp = pk; best = k; }
+    }
+    g.ankle.rotation.x = -best * D2R; if (bp <= 0.003) return;
+    // hanche : on lève la cuisse (dans le sens qui éloigne le pied du sol), 40° au plus
+    var x0 = g.hip.rotation.x, d = 2 * D2R;
+    g.hip.rotation.x = x0 - d; var pa = pen(); g.hip.rotation.x = x0 + d; var pb = pen();
+    var dir = pa < pb ? -1 : 1, slope = (bp - Math.min(pa, pb)) / d; g.hip.rotation.x = x0;
+    if (slope <= 1e-4) return;
+    var tot = 0;
+    for (var it = 0; it < 5 && bp > 0.003 && tot < 40 * D2R; it++) {
+      var st = Math.min(40 * D2R - tot, bp / slope * 1.05); tot += st;
+      g.hip.rotation.x = x0 + dir * tot; bp = pen();
+    }
+  }
   function solveLegs(p, c) {
     var T = R.T;
     ["L", "R"].forEach(function (s) {
@@ -2003,7 +2083,8 @@
       if (L.foot) {
         var f = L.foot, yaw = (f.yaw || 0) * D2R;
         var pole = f.pole ? V(f.pole) : new T.Vector3(Math.sin(yaw), 0.05, Math.cos(yaw));
-        ik2(g.hip, g.knee, ankleFromBall(f), LEN.thigh, LEN.shank, pole, false);
+        var ft = footTarget(f);
+        ik2(g.hip, g.knee, ft.at, LEN.thigh, LEN.shank, pole, false);
         g.knee.updateMatrixWorld(true);
         if ((f.lift || 0) > 0) {
           // Appui sur l'avant-pied (talon levé) : le pied pivote autour de l'avant-pied (articulation des orteils)
@@ -2013,12 +2094,12 @@
             var up0 = new T.Vector3(0, 1, 0).applyQuaternion(qk0), ft0 = new T.Vector3(0, 0, 1).applyQuaternion(footQuat(f.yaw, f.lift));
             var df = 90 - up0.angleTo(ft0) / D2R; if (df <= TOE_DF + 0.5) break;
             f = { at: f.at, yaw: f.yaw, pole: f.pole, lift: Math.min(150, f.lift + (df - TOE_DF)) };
-            ik2(g.hip, g.knee, ankleFromBall(f), LEN.thigh, LEN.shank, pole, false); g.knee.updateMatrixWorld(true);
+            ft = footTarget(f); ik2(g.hip, g.knee, ft.at, LEN.thigh, LEN.shank, pole, false); g.knee.updateMatrixWorld(true);
           }
         }
         // Rotation du fémur ramenée dans son amplitude : le genou tourne autour de la ligne hanche-cheville, le pied ne bouge pas
-        swivel(g.hip, g.knee, ankleFromBall(f), LEN.thigh, LEN.shank, pole, false, function () { return hipJCS(g, sg).rotation; }, ROM.hanche.rotation, sstepA(80, 65, Math.abs(hipJCS(g, sg).abduction)));   // non définie cuisse à l'horizontale sur le côté
-        localize(g.ankle, footQuat(f.yaw, f.lift));
+        swivel(g.hip, g.knee, ft.at, LEN.thigh, LEN.shank, pole, false, function () { return hipJCS(g, sg).rotation; }, ROM.hanche.rotation, sstepA(80, 65, Math.abs(hipJCS(g, sg).abduction)));   // non définie cuisse à l'horizontale sur le côté
+        localize(g.ankle, footQuat(f.yaw, f.lift)); g.toe.rotation.set(ft.toe * D2R, 0, 0);
         // Cheville : au-delà de son amplitude, le pied s'arrête en butée (pied sur une machine, étirement)
         g.knee.updateMatrixWorld(true);
         var qk1 = new T.Quaternion(); g.knee.getWorldQuaternion(qk1);
@@ -2034,6 +2115,8 @@
         g.hip.rotation.set(-soft(a[0] + c, HR.flexion) * D2R, sg * soft(a[2], HR.rotation) * D2R, sg * soft(a[1], HR.abduction) * D2R);
         g.knee.rotation.set(clampR(a[3], -5, 150) * D2R, 0, 0);          // butées : pas d'hyperextension au-delà de 5°
         g.ankle.rotation.set(-clampR(a[4] || 0, -55, 45) * D2R, 0, 0);   // flexion plantaire 55°, flexion dorsale 45°
+        g.toe.rotation.set(0, 0, 0);
+        floorAng(g, a, c);
       }
     });
   }
@@ -2067,6 +2150,16 @@
     R.pelvis.updateMatrixWorld(true);
 
     var hasIK = !!((p.L && p.L.foot) || (p.R && p.R.foot)), c = 0;
+    // Pied posé hors de portée (jambe trop courte pour toucher sa cible) : le bassin descend juste ce qu'il faut
+    var drop = 0, upP = new T.Vector3(0, 1, 0).applyQuaternion(R.pelvis.quaternion);
+    if (upP.y > 0.7)   // seulement debout ou presque (couché, un pied loin veut dire jambe tendue, pas bassin qui descend)
+    ["L", "R"].forEach(function (s) {
+      var L = p[s] || {}; if (!L.foot) return;
+      var tg = footTarget(L.foot).at, H = new T.Vector3(); R.legs[s].hip.getWorldPosition(H);
+      var rch = (LEN.thigh + LEN.shank) * 0.998, dx = H.x - tg.x, dz = H.z - tg.z, dy = H.y - tg.y, h2 = rch * rch - dx * dx - dz * dz;
+      if (dy > 0 && h2 > 0 && dy > Math.sqrt(h2)) drop = Math.max(drop, dy - Math.sqrt(h2));
+    });
+    if (drop > 0.002) { R.pelvis.position.y -= Math.min(drop, 0.25); R.pelvis.updateMatrixWorld(true); }
     if (hasIK) solveLegs(p, 0);
     // Bassin qui bascule (comme chez un vrai patient) quand la hanche arrive en bout d'amplitude :
     // antéversion quand la cuisse part loin derrière (fente), rétroversion quand elle monte très haut (posture de l'enfant).

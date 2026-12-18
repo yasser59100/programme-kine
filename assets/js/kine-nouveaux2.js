@@ -80,7 +80,8 @@
 
   /* ════════ HANCHE ════════ */
   var CLAM = function (open, feet) {
-    return merge(SIDE, { L: { ang: [45, 0, feet ? -18 : 0, 90, 0] }, R: { ang: [45, open, (feet ? -18 : 0) + open * 1.3, 90, 0] } });
+    // pieds décollés : les deux pieds montent vers le plafond (rotation externe pour la jambe du dessous, interne pour celle du dessus)
+    return merge(SIDE, { L: { ang: [45, 0, feet ? 18 : 0, 90, 0] }, R: { ang: [45, open, (feet ? -18 : 0) + open * 1.3, 90, 0] } });
   };
   reg("Coquillage à l'élastique", {
     sides: "blocks", snapSideChange: true, camera: { yaw: 0.05, pitch: 0.4, dist: 3.4, ty: 0.3 }, bands: [["LK", "RK"]], start: "closed", thumb: "open",
@@ -89,7 +90,7 @@
   });
   reg("Coquillage pieds décollés", {
     sides: "blocks", snapSideChange: true, camera: { yaw: 0.05, pitch: 0.4, dist: 3.4, ty: 0.3 }, bands: [["LK", "RK"]], start: "closed", thumb: "open",
-    poses: { closed: merge(CLAM(0, true), { L: { ang: [45, 12, -18, 90, 0] }, R: { ang: [45, -12, -18, 90, 0] } }), open: merge(CLAM(0, true), { L: { ang: [45, 12, -18, 90, 0] }, R: { ang: [45, 30, -18, 90, 0] } }) },
+    poses: { closed: merge(CLAM(0, true), { L: { ang: [45, 12, 18, 90, 0] }, R: { ang: [45, -12, -18, 90, 0] } }), open: merge(CLAM(0, true), { L: { ang: [45, 12, 18, 90, 0] }, R: { ang: [45, 30, -18, 90, 0] } }) },
     steps: [step("open", 1.2, "Pieds levés, le genou s'ouvre", "Les pieds restent levés, le genou s'ouvre", "up"), step("open", 1, "On tient", "On tient", "hold"), step("closed", 2, "On referme lentement", "On referme", "down")]
   });
   // Élévation du bassin : debout sur une jambe sur la marche, le bassin du côté libre descend puis remonte
