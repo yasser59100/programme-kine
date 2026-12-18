@@ -11,6 +11,7 @@ const APP_FILES = [
   'manifest.json',
   'assets/js/kine-flow.js',
   'assets/js/kine-avatar.js',
+  'assets/js/kine-muscles.js',
   'assets/js/kine-routines.js',
   'assets/js/kine-suivi.js',
   'assets/js/kine-programme.js',

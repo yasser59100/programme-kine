@@ -593,7 +593,7 @@ var seqSkipped = 0;       // exercices passés pendant la séance
     sheet.innerHTML = "<div class='kf-sheet-body'>" +
       "<button class='kf-back' onclick='closeDemo()' aria-label='Fermer'>←</button>" +
       "<div><div class='kf-h1'>" + esc(ex.name) + "</div><div class='kf-sub'>" + (col ? "<i class='kb-dot c" + col + "'></i>" + esc(KineBiblio.colors[col][1]) + ", " : "") + esc(KineProgress.repsLabel(ex)) + (t ? ", " + esc(t) : "") + "</div></div>" +
-      "<div class='v2-stage' style='min-height:340px'><div class='rg-phase-label up' id='kf-demo-label'>Démonstration</div><div id='kf-demo-stage' style='display:flex;justify-content:center;padding-top:30px'></div>" + angleBtn() + anatBtns() + "</div>" +
+      "<div class='v2-stage' style='min-height:340px' data-ex=\"" + esc(ex.name) + "\"><div class='rg-phase-label up' id='kf-demo-label'>Démonstration</div><div id='kf-demo-stage' style='display:flex;justify-content:center;padding-top:30px'></div>" + angleBtn() + anatBtns() + "</div>" +
       (CUES[ex.name] ? "<div class='pg-cue'>" + esc(CUES[ex.name]) + "</div>" : "") +
       "<div class='pg-desc'>" + esc(ex.desc || "") + "</div>" +
       (window.KineProgram && dayId ? KineProgram.weeksTable(ex, dayId, idx) : "") +
@@ -632,12 +632,15 @@ var seqSkipped = 0;       // exercices passés pendant la séance
     var L = [["", "Yass"], ["muscles", "Muscles"], ["os", "Squelette"]];
     return "<div class='ka-anat' role='group' aria-label='Ce que montre Yass'>" + L.map(function (x) {
       return "<button type='button' aria-pressed='" + (x[0] ? "false" : "true") + "' onclick=\"kfAnat('" + x[0] + "', this)\">" + x[1] + "</button>";
-    }).join("") + "</div><div class='ka-anat-credit'>Anatomie : Z-Anatomy, BodyParts3D (CC BY-SA 4.0)</div>";
+    }).join("") + "</div><div class='ka-anat-credit'>Anatomie : Z-Anatomy, BodyParts3D (CC BY-SA 4.0)</div><div class='ka-anat-muscles' aria-live='polite'></div>";
   }
   window.kfAnat = function (mode, btn) {
     if (!window.KineAvatar || !KineAvatar.anatomy) return;
-    KineAvatar.anatomy(mode || null);
-    var stage = btn && btn.closest(".v2-stage");
+    var stage = btn && btn.closest(".v2-stage"), name = stage && stage.getAttribute("data-ex");
+    var KM = window.KineMuscles, focus = mode === "muscles" && KM && name ? KM.of(name) : null;
+    KineAvatar.anatomy(mode || null, focus);
+    var cap = stage && stage.querySelector(".ka-anat-muscles");
+    if (cap) cap.textContent = focus ? KM.text(name) : "";
     if (stage) {
       stage.classList.toggle("kf-anat-on", !!mode);
       stage.querySelectorAll(".ka-anat button").forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });

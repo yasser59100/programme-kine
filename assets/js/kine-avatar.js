@@ -2295,7 +2295,7 @@
      (bras, avant-bras, cuisse, jambe), étiré à la bonne longueur. Adapté du travail de GPT.
      Crédits : Z-Anatomy (CC BY-SA 4.0, github.com/Z-Anatomy), BodyParts3D, DBCLS (CC BY 4.0). Maillages simplifiés. */
   var ANAT_URL = "assets/anatomie/yass-anatomie-1";
-  var ANAT = { state: 0, mode: null, root: null, bones: null, os: null, muscles: null, waiting: [] };   // state : 0 rien, 1 en cours, 2 prêt, -1 échec
+  var ANAT = { state: 0, mode: null, focus: null, root: null, bones: null, os: null, muscles: null };   // state : 0 rien, 1 en cours, 2 prêt, -1 échec
   function anatLoad() {
     if (ANAT.state) return;
     if (typeof fetch !== "function" || typeof DecompressionStream !== "function") { ANAT.state = -1; return; }
@@ -2307,8 +2307,47 @@
         if (h[0] !== 0x1f || h[1] !== 0x8b) return ab;
         return new Response(new Blob([ab]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
       })
-    ]).then(function (res) { anatBuild(res[1], res[0]); ANAT.state = 2; if (R && ANAT.mode) anatShow(ANAT.mode); })
+    ]).then(function (res) { anatBuild(res[1], res[0]); ANAT.state = 2; if (ANAT.focus) anatFocus(ANAT.focus); if (R && ANAT.mode) anatShow(ANAT.mode); })
       .catch(function () { ANAT.state = -1; });
+  }
+  // Groupes cliniques → muscles anatomiques (noms Z-Anatomy, sans le côté). Ordre important : le plus précis d'abord.
+  var ANAT_GROUPS = [
+    ["releveurs", ["tibialis anterior", "extensor digitorum longus", "extensor hallucis longus", "fibularis tertius", "tendon of extensor digitorum longus"]],
+    ["pied", ["tibialis posterior", "flexor digitorum longus", "flexor hallucis longus", "abductor hallucis", "flexor digitorum brevis", "quadratus plantae", "of foot", "plantar interossei",
+      "extensor digitorum brevis", "extensor hallucis brevis", "flexor hallucis brevis", "adductor hallucis", "superficial transverse metatarsal"]],
+    ["fibulaires", ["fibularis longus", "fibularis brevis"]],
+    ["mollets", ["gastrocnemius", "soleus", "plantaris", "calcaneal tendon"]],
+    ["quadriceps", ["rectus femoris", "vastus"]],
+    ["ischios", ["biceps femoris", "semitendinosus", "semimembranosus"]],
+    ["fessiers", ["gluteus maximus"]],
+    ["moyen_fessier", ["gluteus medius", "gluteus minimus", "tensor fasciae latae", "iliotibial tract"]],
+    ["adducteurs", ["adductor longus", "adductor brevis", "adductor magnus", "adductor minimus", "gracilis", "pectineus"]],
+    ["flechisseurs_hanche", ["psoas major", "iliacus", "sartorius"]],
+    ["rotateurs_hanche", ["piriformis", "gemellus", "obturator", "quadratus femoris"]],
+    ["abdominaux", ["rectus abdominis", "pyramidalis", "linea alba"]],
+    ["obliques", ["abdominal oblique"]],
+    ["transverse", ["transversus abdominis"]],
+    ["cou", ["sternocleidomastoid", "scalenus", "longus colli", "longus capitis", "splenius", "semispinalis colli", "longissimus colli", "longissimus capitis",
+      "iliocostalis colli", "multifidus colli", "spinalis colli", "spinalis capitis", "interspinales colli", "capitis muscle"]],
+    ["lombaires", ["iliocostalis", "longissimus thoracis", "spinalis thoracis", "multifidus", "quadratus lumborum", "rotatores", "interspinales", "semispinalis thoracis", "intertransversarii"]],
+    ["grand_dorsal", ["latissimus dorsi", "teres major"]],
+    ["trapezes", ["trapezius"]],
+    ["rhomboides", ["rhomboid", "levator scapulae"]],
+    ["dentele", ["serratus anterior"]],
+    ["pectoraux", ["pectoralis major", "pectoralis minor"]],
+    ["deltoide_ant", ["clavicular part of deltoid"]],
+    ["deltoide_moy", ["acromial part of deltoid"]],
+    ["deltoide_post", ["scapular spinal part of deltoid"]],
+    ["coiffe", ["supraspinatus", "infraspinatus", "teres minor", "subscapularis"]],
+    ["biceps", ["biceps brachii", "brachialis", "brachioradialis", "coracobrachialis"]],
+    ["triceps", ["triceps brachii", "anconeus"]],
+    ["avant_bras", ["carpi", "flexor digitorum superficialis", "flexor digitorum profundus", "extensor digitorum", "pronator", "supinator", "palmaris", "pollicis",
+      "extensor indicis", "extensor digiti minimi", "of hand", "palmar interossei", "metacarpal"]]
+  ];
+  function anatGroupOf(name) {
+    var n = name.replace(/\.(l|r)$/, "").replace(/[()]/g, "").toLowerCase();
+    for (var i = 0; i < ANAT_GROUPS.length; i++) for (var j = 0; j < ANAT_GROUPS[i][1].length; j++) if (n.indexOf(ANAT_GROUPS[i][1][j]) >= 0) return i + 1;
+    return 0;
   }
   function anatBuild(buf, parts) {
     var T = R.T, root = new T.Group(), bones = [];
@@ -2318,7 +2357,7 @@
     function batch(cats) {
       var list = parts.filter(function (p) { return cats.indexOf(p[0]) >= 0; });
       var nv = 0, nf = 0; list.forEach(function (p) { nv += p[2]; nf += p[3]; });
-      return { list: list, pos: new Float32Array(nv * 3), ids: new Uint8Array(nv * 4), wt: new Float32Array(nv * 4), col: new Float32Array(nv * 3), idx: new Uint32Array(nf * 3), u: 0, l: 0 };
+      return { list: list, pos: new Float32Array(nv * 3), ids: new Uint8Array(nv * 4), wt: new Float32Array(nv * 4), col: new Float32Array(nv * 3), grp: new Uint8Array(nv), idx: new Uint32Array(nf * 3), u: 0, l: 0 };
     }
     var B = { os: batch([0, 3]), muscles: batch([1, 2]) };
     parts.forEach(function (p) {
@@ -2331,6 +2370,7 @@
       for (var k = 0; k < name.length - 2; k++) h = (h * 31 + name.charCodeAt(k)) >>> 0;
       var color = new T.Color([0xffebc8, PAL[h % 5], 0xf1d1b3, 0xa2c8ce][c]).convertSRGBToLinear();
       for (var j = 0; j < n * 3; j++) b.pos[b.u * 3 + j] = pos[j] / 16000;
+      b.grp.fill(c === 1 || c === 2 ? anatGroupOf(name) : 0, b.u, b.u + n);
       b.ids.set(ids, b.u * 4);
       for (var v = 0; v < n; v++) {
         color.toArray(b.col, 3 * (b.u + v));
@@ -2347,6 +2387,7 @@
       g.setIndex(new T.BufferAttribute(b.idx, 1)); g.computeVertexNormals();
       var m = new T.SkinnedMesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, skinning: true }));
       m.bind(sk, new T.Matrix4()); m.frustumCulled = false; m.visible = false; m.renderOrder = -1; root.add(m); ANAT[key] = m;
+      m.userData.base = b.col.slice(); m.userData.grp = b.grp;
     });
     root.visible = false; R.scene.add(root); ANAT.root = root; ANAT.bones = bones;
   }
@@ -2390,6 +2431,20 @@
       anchor(j + 5, K, world(lg.knee).add(P(0, -0.013, 0.003).applyQuaternion(mid).multiplyScalar(Math.sin(th.angleTo(sh2)))), mid, 1.04);
       if (am.hand) anchor(j + 6, W, world(am.hand), rot(am.hand), 0.665);
     });
+  }
+  // Muscles travaillés : en couleur vive ; les autres muscles s'estompent (gris-rouge sombre). Liste vide : tous en couleur.
+  function anatFocus(list) {
+    ANAT.focus = list && list.length ? list.slice() : null;
+    if (ANAT.state !== 2) return;
+    var m = ANAT.muscles, base = m.userData.base, grp = m.userData.grp, col = m.geometry.attributes.color, on = {};
+    (ANAT.focus || []).forEach(function (k) { for (var i = 0; i < ANAT_GROUPS.length; i++) if (ANAT_GROUPS[i][0] === k) on[i + 1] = true; });
+    for (var v = 0; v < grp.length; v++) {
+      var r = base[v * 3], g = base[v * 3 + 1], b = base[v * 3 + 2];
+      if (ANAT.focus && !on[grp[v]]) { var y = 0.3 * r + 0.59 * g + 0.11 * b; r = 0.05 + y * 0.18; g = 0.045 + y * 0.12; b = 0.05 + y * 0.12; }
+      else if (ANAT.focus) { r = Math.min(1, r * 1.35 + 0.08); g = g * 1.1 + 0.02; b = b * 0.9; }
+      col.array[v * 3] = r; col.array[v * 3 + 1] = g; col.array[v * 3 + 2] = b;
+    }
+    col.needsUpdate = true;
   }
   // mode : "os" (squelette réel), "muscles" (muscles et os), ou null (rien)
   function anatShow(mode) {
@@ -3100,8 +3155,10 @@
       anatShow(on ? "os" : null);   // vrai squelette dès qu'il est chargé (les os simples restent affichés en attendant)
     },
     // Anatomie réaliste : "os", "muscles" ou null. Le corps passe en transparence, comme en rayons X.
-    anatomy: function (mode) {
+    // focus : groupes de muscles à allumer (voir KineMuscles), en mode "muscles"
+    anatomy: function (mode, focus) {
       if (!R) return;
+      if (focus !== undefined) anatFocus(focus);
       if (mode && !R.xrOn) API.xray(true);
       if (!mode && R.xrOn) { API.xray(false); return; }
       anatShow(mode || null);
