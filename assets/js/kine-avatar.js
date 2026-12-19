@@ -2387,6 +2387,29 @@
     var h = new T.Vector3(0, SPINE_SEG.h, 0);
     R.spine.position.copy(h.clone().applyQuaternion(ql)).sub(h.applyQuaternion(q));
   }
+  // Cache des vignettes : clé = empreinte du dessin de Yass (fonctions de construction et de pose) + pose de la vignette.
+  // Toute modification de Yass ou de la pose change la clé : pas de vignette périmée. Mémoire + localStorage (30 au plus).
+  var SNAP_MEM = {}, SNAP_REV = null, SNAP_LS = "kf-snap-v1";
+  function hashStr(t) { var h = 5381; for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+  function snapKey(name, d, px) {
+    if (!SNAP_REV) { try { SNAP_REV = hashStr(build.toString() + applyPose.toString() + JSON.stringify(AVATAR)); } catch (e) { SNAP_REV = "x"; } }
+    var th = d.thumb || d.start; if (d.easyUntil && curWeek() <= d.easyUntil && d.poses[th + "K"]) th = th + "K";
+    return SNAP_REV + ":" + px + ":" + hashStr(name + JSON.stringify(d.poses[th] || null) + JSON.stringify(d.props || null) + JSON.stringify(d.camera || null));
+  }
+  function snapStore() { try { return JSON.parse(localStorage.getItem(SNAP_LS) || "{}") || {}; } catch (e) { return {}; } }
+  function snapGet(k) {
+    if (SNAP_MEM[k]) return SNAP_MEM[k];
+    var st = snapStore(), e = st[k]; if (e && e.u) { SNAP_MEM[k] = e.u; return e.u; } return null;
+  }
+  function snapPut(k, u) {
+    SNAP_MEM[k] = u;
+    try {
+      var st = snapStore(); st[k] = { u: u, t: Date.now() };
+      Object.keys(st).forEach(function (x) { if (x.split(":")[0] !== SNAP_REV) delete st[x]; });
+      var ks = Object.keys(st); if (ks.length > 30) ks.sort(function (a, b) { return st[a].t - st[b].t; }).slice(0, ks.length - 30).forEach(function (x) { delete st[x]; });
+      localStorage.setItem(SNAP_LS, JSON.stringify(st));
+    } catch (e) { try { localStorage.removeItem(SNAP_LS); } catch (e2) {} }
+  }
   function applyPose(p) {
     var T = R.T, py = p.pelvis.p[1];
     if (py === "auto") py = autoY(p);
@@ -3644,6 +3667,9 @@
     // Image fixe de l'exercice (vignette de l'aperçu), sans perturber l'animation en cours
     snapshot: function (name, size) {
       var d = EX[name];
+      // vignette déjà dessinée (même dessin de Yass, même pose) : on la reprend telle quelle, sans redessiner la scène
+      var key = d && d.poses ? snapKey(name, d, size || 160) : null, hit = key && snapGet(key);
+      if (hit) return hit;
       if (!d || !d.poses || !window.THREE) { loadThree().catch(function () {}); return null; }
       if (!R) { R = build(); if (!R) return null; }
       var px = size || 160;
@@ -3656,6 +3682,7 @@
       placeCamera(d, d.camera && d.camera.yaw != null ? d.camera.yaw : 0.6);
       R.renderer.render(R.scene, R.camera);
       var url = R.canvas.toDataURL("image/png");
+      if (key) snapPut(key, url);
       if (def) { for (var k2 in R.props) R.props[k2].visible = (def.props || []).indexOf(k2) >= 0; }
       syncCones(def);
       bandDef = bd0; bandSide = bs0;
