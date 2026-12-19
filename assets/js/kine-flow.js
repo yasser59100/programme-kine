@@ -632,7 +632,7 @@ var seqSkipped = 0;       // exercices passés pendant la séance
     var L = [["", "Yass"], ["muscles", "Muscles"], ["os", "Squelette"]];
     return "<div class='ka-anat' role='group' aria-label='Ce que montre Yass'>" + L.map(function (x) {
       return "<button type='button' aria-pressed='" + (x[0] ? "false" : "true") + "' onclick=\"kfAnat('" + x[0] + "', this)\">" + x[1] + "</button>";
-    }).join("") + "</div><div class='ka-anat-credit'>Anatomie : Z-Anatomy, BodyParts3D (CC BY-SA 4.0)</div><div class='ka-anat-muscles' aria-live='polite'></div>";
+    }).join("") + "</div><button type='button' class='ka-anat-turn' onclick='kfTurn(this)'>Voir de dos</button><div class='ka-anat-credit'>Anatomie : Z-Anatomy, BodyParts3D (CC BY-SA 4.0)</div><div class='ka-anat-muscles' aria-live='polite'></div>";
   }
   window.kfAnat = function (mode, btn) {
     if (!window.KineAvatar || !KineAvatar.anatomy) return;
@@ -645,6 +645,10 @@ var seqSkipped = 0;       // exercices passés pendant la séance
       stage.classList.toggle("kf-anat-on", !!mode);
       stage.querySelectorAll(".ka-anat button").forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
     }
+  };
+  window.kfTurn = function (btn) {
+    if (!window.KineAvatar || !KineAvatar.turn) return;
+    var back = KineAvatar.turn(); btn.textContent = back ? "Voir de face" : "Voir de dos";
   };
   window.kfToggleAngles = function (btn) {
     if (!window.KineAvatar || !KineAvatar.angles) return;

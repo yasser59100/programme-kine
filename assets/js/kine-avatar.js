@@ -3440,6 +3440,8 @@
       anatShow(mode || null);
     },
     anatomyState: function () { return ANAT.state; },
+    // demi-tour de la caméra (voir le dos de Yass : muscles du dos, coiffe, fessiers) ; renvoie true si on regarde le dos
+    turn: function () { if (!R) return false; R.view.yawGoal += Math.PI; var a = ((R.view.yawGoal % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI); return a > Math.PI / 2 && a < 3 * Math.PI / 2; },
     angleJoints: function () { return angleJoints.slice(); },
     angles: function (on) {
       if (on === undefined) return anglesOn;
