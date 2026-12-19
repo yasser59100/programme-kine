@@ -1,0 +1,144 @@
+--- /dev/null
++++ b/assets/js/kine-accueil.js
+@@ -0,0 +1,97 @@
++/* Accueil patient. Insérer le HTML de KineAccueil.render(KineEtat.accueil()). */
++(function () {
++  "use strict";
++  if (window.KineAccueil) return;
++  function esc(v) {
++    return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
++      return {"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"}[c];
++    });
++  }
++  function valid(v) { return Number.isInteger(v) && v >= 0 && v <= 10; }
++  function setDouleur(v) {
++    if (!valid(v)) return false;
++    try {
++      var d = new Date(), key = [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-");
++      var map = JSON.parse(localStorage.getItem("kf-checkin") || "{}");
++      if (!map || typeof map !== "object" || Array.isArray(map)) return false;
++      var entry = map[key] || {};
++      if (typeof entry !== "object" || Array.isArray(entry)) return false;
++      entry.pain = v;
++      if (!v) entry.zones = [];
++      entry.at = d.getTime();
++      map[key] = entry;
++      localStorage.setItem("kf-checkin", JSON.stringify(map));
++      return true;
++    } catch (e) { return false; }
++  }
++  function week(e) {
++    var labels = {fait:"Séance faite", prevu:"Séance prévue", passe:"Jour passé", repos:"Repos", auj:"Aujourd’hui"};
++    var days = (e.semaine || []).map(function (d) {
++      var s = Object.prototype.hasOwnProperty.call(labels,d.statut) ? d.statut : "passe";
++      var today = d.auj || s === "auj";
++      return '<li class="ka2-'+s+'"'+(today?' aria-current="date"':'')+'>'+esc(d.j)+
++        '<span class="ka2-day">'+esc(d.date)+'</span><span class="'+(s==="repos"?"ka2-rest":"ka2-sr")+'">'+labels[s]+'</span></li>';
++    }).join("");
++    var n = e.faites || 0, total = e.prevues || 0;
++    return '<div class="ka2-week"><strong>Cette semaine</strong><p>'+esc(n)+' séance'+(n>1?'s':'')+
++      (total?' sur '+esc(total)+' prévue'+(total>1?'s':''):' réalisée'+(n>1?'s':''))+'</p><ol>'+days+'</ol></div>';
++  }
++  function render(e) {
++    var r = e.reprise || {}, next = e.prochaine, title = e.titre, text, tag, action, kind=e.type;
++    var image="salut", note=e.prescritPar ? "Séance prescrite par "+e.prescritPar : "";
++    switch (kind) {
++      case "reprendre":
++        tag="En pause"; action="Reprendre"; note="Tu reprends au dernier exercice en cours.";
++        text=["Exercice "+r.ex+" sur "+(r.total || e.nbEx),r.nom,r.cote,r.reste]; break;
++      case "bilan":
++        tag="Après la séance"; title=title || "Mon bilan"; action="Compléter mon bilan"; image="bravo";
++        text=["Comment ça s’est passé ?","Note ton effort et ta douleur."]; note=""; break;
++      case "repos":
++        tag=e.fait?"Séance terminée":"Repos prévu"; title=e.fait?"Bravo !":"Récupération";
++        if (e.fait) image="bravo";
++        action="Voir le programme"; note=e.fait?"":"Le repos fait partie du programme";
++        text=[e.fait?"Ta séance du jour est faite.":"Pas de séance aujourd’hui.",next && (next.dans===1?"Demain":"Dans "+next.dans+" jours")+" · "+next.titre]; break;
++      default:
++        kind="seance"; tag="Séance du jour"; action="Voir ma séance";
++        text=[[e.duree,e.nbEx && e.nbEx+" exercice"+(e.nbEx>1?"s":"")].filter(Boolean).join(" · "),
++          Array.isArray(e.materiel)?e.materiel.join(", "):e.materiel];
++    }
++    var pain=valid(e.douleur)?e.douleur:null, value=pain===null?"Pas encore notée":pain+" / 10";
++    return '<div class="ka2-home" data-kind="'+kind+'" data-jour="'+esc(e.jour)+'">'+
++      '<div class="ka2-card"><div class="ka2-hero"><span>'+tag+'</span><h2>'+esc(title || "Ma séance")+'</h2><p>'+
++      text.filter(Boolean).map(esc).join("<br>")+'</p><img alt="" src="assets/lumiere/yass-'+image+'.webp"></div>'+
++      '<div class="ka2-body"><label class="ka2-pain"><span>Douleur ce matin <b>'+value+'</b></span>'+
++      '<input type="range" min="0" max="10" step="1" aria-label="Douleur ce matin" aria-valuetext="'+value+
++      '" data-empty="'+(pain===null)+'" value="'+(pain || 0)+'" style="--ka2-v:'+((pain || 0)*10)+'%">'+
++      '<span aria-hidden="true">Aucune <span>Maximale</span></span></label>'+
++      '<button class="ka2-action" type="button">'+action+'<span aria-hidden="true"> →</span></button>'+
++      (note?'<small>'+esc(note)+'</small>':'')+'<div role="status"></div></div></div>'+week(e)+'</div>';
++  }
++  function update(input,save) {
++    var root=input.closest(".ka2-home"), v=Number(input.value), value=v+" / 10";
++    input.dataset.empty="false";
++    input.setAttribute("aria-valuetext",value);
++    input.style.setProperty("--ka2-v",v*10+"%");
++    root.querySelector(".ka2-pain b").textContent=value;
++    if (save) root.querySelector('[role="status"]').textContent=setDouleur(v)?"":"Douleur non enregistrée. Réessaie.";
++  }
++  document.addEventListener("input",function(e){ if(e.target.matches(".ka2-pain input")) update(e.target,false); });
++  document.addEventListener("change",function(e){ if(e.target.matches(".ka2-pain input")) update(e.target,true); });
++  document.addEventListener("click",function(e){
++    if (e.target.matches('.ka2-pain input[data-empty="true"]')) return update(e.target,true);
++    var btn=e.target.closest(".ka2-action");
++    if (!btn) return;
++    var root=btn.closest(".ka2-home"), kind=root.dataset.kind;
++    if (kind==="seance" && window.openPreview) return window.openPreview(root.dataset.jour);
++    if (kind==="reprendre" && window.KineEtat && KineEtat.reprendre && KineEtat.reprendre() !== false) return;
++    if (kind==="repos" && window.showPage) return window.showPage("guide");
++    if (kind==="bilan" && !root.dispatchEvent(new CustomEvent("ka2-bilan",{bubbles:true,cancelable:true}))) return;
++    root.querySelector('[role="status"]').textContent="Cette action n’est pas encore disponible.";
++  });
++  document.addEventListener("keydown",function(e){
++    if(e.key==="Home" && e.target.matches('.ka2-pain input[data-empty="true"]')) {
++      e.target.value=0; update(e.target,true);
++    }
++  });
++  window.KineAccueil={render:render,setDouleur:setDouleur};
++})();
+--- a/assets/kine-app.css
++++ b/assets/kine-app.css
+@@ -4406,3 +4406,41 @@
+ /* La mention « post-hospitalisation » ne concerne que les patients de l'hôpital */
+ .signature .sig-hosp { display: none; }
+ body.kf-hosp .signature .sig-hosp { display: inline; }
++
++/* Accueil patient, carte de la prochaine action */
++.ka2-home {color:#122039;text-align:left;overflow-wrap:anywhere;line-height:1.4}
++.ka2-home * {box-sizing:border-box}
++.ka2-card,.ka2-week {background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 6px 24px #1d3a7210}
++.ka2-hero {background:radial-gradient(circle at 95% 80%,#ffffff17 0 32%,transparent 32.5% 41%,#ffffff0e 41.5% 52%,transparent 52.5%),linear-gradient(120deg,#2834b7,#5264ef);color:#fff;position:relative;padding:22px 35% 22px 18px;min-height:188px}
++.ka2-home[data-kind="repos"] .ka2-hero {background:linear-gradient(130deg,#105568,#207f82)}
++.ka2-hero img {position:absolute;right:3%;top:5%;width:30%;height:90%;object-fit:contain;pointer-events:none}
++.ka2-hero>span {font-size:.73rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
++.ka2-home .ka2-hero h2 {font-size:clamp(1.35rem,6.6vw,1.8rem);letter-spacing:-.03em;line-height:1.14;margin:10px 0;color:inherit}
++.ka2-home .ka2-hero p {font-size:.9rem;margin:0;color:inherit}
++.ka2-body,.ka2-week {padding:17px}
++.ka2-pain {display:block}
++.ka2-pain>span {display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;font-size:.95rem;font-weight:600}
++.ka2-pain b {color:#384bc7;font-size:.84rem}
++.ka2-pain>span:last-child,.ka2-body small {font-size:.78rem;color:#52637a;font-weight:500}
++.ka2-body small {display:block;text-align:center;margin-top:10px}
++.ka2-pain input[type=range] {appearance:none;-webkit-appearance:none;width:100%;height:44px;padding:0;margin:0;display:block;cursor:pointer;background:linear-gradient(to right,#4455e9 var(--ka2-v),#dde5f1 var(--ka2-v)) center/100% 7px no-repeat;border:0}
++.ka2-pain input::-webkit-slider-thumb {-webkit-appearance:none;border:4px solid #4959eb;background:white;border-radius:50%;width:23px;height:23px}
++.ka2-pain input::-moz-range-thumb {border:4px solid #4959eb;background:white;border-radius:50%;width:15px;height:15px}
++.ka2-pain input[data-empty=true]::-webkit-slider-thumb {opacity:0}
++.ka2-pain input[data-empty=true]::-moz-range-thumb {opacity:0}
++.ka2-home :focus-visible {outline:3px solid #5262ff;outline-offset:3px}
++.ka2-action {font:inherit;font-weight:700;background:#101e33;color:#fff;border:0;border-radius:16px;width:100%;min-height:54px;padding:12px;margin-top:16px;cursor:pointer}
++.ka2-body [role=status]:not(:empty) {margin-top:8px;color:#982338}
++.ka2-week {margin-top:16px}
++.ka2-week p {margin:3px 0;color:#52637a;font-size:.9rem}
++.ka2-week ol {list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
++.ka2-week li {display:flex;flex-direction:column;align-items:center;gap:5px;font-size:.8rem}
++.ka2-day {display:grid;place-items:center;width:min(30px,86%);min-height:30px;border-radius:50%;font-weight:600}
++.ka2-fait .ka2-day {background:#cef4e7;color:#065646;font-size:0}
++.ka2-fait .ka2-day:after {content:"";width:6px;height:12px;border:solid #065646;border-width:0 2px 2px 0;transform:translateY(-4px) rotate(45deg)}
++.ka2-prevu .ka2-day {border:1px dashed #4956da}
++.ka2-repos .ka2-day,.ka2-passe .ka2-day {background:#edf0f6;color:#506077}
++.ka2-week [aria-current=date] .ka2-day {outline:2px solid #4553d5;outline-offset:2px}
++.ka2-rest {font-size:.66rem;color:#53617b}
++.ka2-sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
++@media(max-width:350px){.ka2-body,.ka2-week{padding:12px}.ka2-hero{padding-left:14px}.ka2-pain>span{font-size:.85rem}.ka2-pain b{font-size:.76rem}}
