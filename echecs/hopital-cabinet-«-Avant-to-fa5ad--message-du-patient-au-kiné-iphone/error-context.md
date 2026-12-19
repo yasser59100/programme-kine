@@ -1,0 +1,123 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - generic [ref=e4]:
+    - paragraph [ref=e6]: Samedi 19 décembre
+    - heading "Bonjour" [level=1] [ref=e7]
+    - generic [ref=e8]:
+      - generic [ref=e9]:
+        - text: Lun
+        - generic [ref=e10]: "14"
+        - generic [ref=e11]: J1
+      - generic [ref=e12]:
+        - text: Mar
+        - generic [ref=e13]: "15"
+        - generic [ref=e14]: J2
+      - generic [ref=e15]:
+        - text: Mer
+        - generic [ref=e16]: "16"
+        - generic [ref=e17]: J3
+      - generic [ref=e18]:
+        - text: Jeu
+        - generic [ref=e19]: "17"
+        - generic [ref=e20]: repos
+      - generic [ref=e21]:
+        - text: Ven
+        - generic [ref=e22]: "18"
+        - generic [ref=e23]: J4
+      - generic [ref=e24]:
+        - text: Sam
+        - generic [ref=e25]: "19"
+        - generic [ref=e26]: J5
+      - generic [ref=e27]:
+        - text: Dim
+        - generic [ref=e28]: "20"
+        - generic [ref=e29]: repos
+    - generic [ref=e30]:
+      - button "Yass" [ref=e31] [cursor=pointer]
+      - paragraph [ref=e32]: Séance du jour, semaine 1 sur 4
+      - heading "Global fonctionnel" [level=2] [ref=e33]
+      - paragraph [ref=e34]: 5 exercices, 25 minutes, avec une marche
+      - button "Commencer" [ref=e35] [cursor=pointer]:
+        - img [ref=e36]
+        - text: Commencer
+      - button "Voir les exercices" [ref=e38] [cursor=pointer]
+    - generic [ref=e39]:
+      - button "Tester en vidéo Yass regarde ton mouvement et te corrige" [ref=e40] [cursor=pointer]:
+        - img [ref=e42]
+        - generic [ref=e45]: Tester en vidéo
+        - generic [ref=e46]: Yass regarde ton mouvement et te corrige
+      - button "11 minutes Séance express, pas le temps" [ref=e47] [cursor=pointer]:
+        - img [ref=e49]
+        - generic [ref=e51]: 11 minutes
+        - generic [ref=e52]: Séance express, pas le temps
+    - button "Bonne après-midi, comment ça va aujourd'hui ? Note ton ressenti en 30 secondes" [ref=e53] [cursor=pointer]:
+      - img [ref=e54]
+      - generic [ref=e56]:
+        - generic [ref=e57]: Bonne après-midi, comment ça va aujourd'hui ?
+        - text: Note ton ressenti en 30 secondes
+    - button "Le savais-tu ? La vitesse de marche reflète la santé." [ref=e58] [cursor=pointer]:
+      - generic [ref=e59]:
+        - generic [ref=e62]:
+          - generic [ref=e63]: 0,8
+          - text: m/s
+        - generic [ref=e64]:
+          - generic [ref=e65]: −12 %
+          - generic [ref=e66]: de risque de décès pour chaque 0,1 m/s de vitesse de marche en plus
+      - generic [ref=e68]:
+        - img [ref=e69]
+        - text: Le savais-tu ?
+      - generic [ref=e71]: La vitesse de marche reflète la santé.
+      - generic [ref=e72]:
+        - text: JAMA, 2011
+        - generic [ref=e73]: ›
+    - generic [ref=e74]:
+      - generic [ref=e75]:
+        - img [ref=e76]
+        - text: Vrai ou faux du jour
+      - 'generic "Carte à balayer : à droite pour vrai, à gauche pour faux" [ref=e81]':
+        - generic [ref=e82]: Vrai
+        - generic [ref=e83]: Faux
+        - paragraph [ref=e85]: « Bouger quand on a mal peut libérer des antidouleurs naturels. »
+        - generic [ref=e86]:
+          - generic [ref=e87]: ‹ Faux
+          - generic [ref=e88]: Vrai ›
+        - generic:
+          - img
+  - text: ›
+  - generic [ref=e89]:
+    - text: Programme établi par
+    - strong [ref=e90]: Yasser Ladraa, Kinésithérapeute
+    - text: ", Renforcement musculaire poids du corps, Cycle 4 semaines, Usage thérapeutique post-hospitalisation"
+    - generic [ref=e91]:
+      - text: Ne remplace pas un avis médical. Arrête en cas de douleur vive.
+      - button "Santé et confidentialité" [ref=e92] [cursor=pointer]
+  - dialog "Bienvenue" [ref=e93]:
+    - generic [ref=e94]:
+      - button "Retour" [ref=e96] [cursor=pointer]:
+        - img [ref=e97]
+      - generic [ref=e99]:
+        - emphasis [ref=e101]
+        - generic [ref=e102]: Ta rééducation commence ici
+      - heading "Ton kiné utilise KinéForce ?" [level=1] [ref=e103]
+      - button "ABC J'ai un code de mon kiné 6 caractères, donnés au cabinet" [ref=e104] [cursor=pointer]:
+        - generic [ref=e105]: ABC
+        - generic [ref=e106]:
+          - generic [ref=e107]: J'ai un code de mon kiné
+          - generic [ref=e108]: 6 caractères, donnés au cabinet
+        - img [ref=e109]
+      - button "Demander un accès Pas de code ? Ton kiné reçoit ta demande" [ref=e111] [cursor=pointer]:
+        - img [ref=e113]
+        - generic [ref=e116]:
+          - generic [ref=e117]: Demander un accès
+          - generic [ref=e118]: Pas de code ? Ton kiné reçoit ta demande
+        - img [ref=e119]
+      - 'button "Je m''entraîne seul Programme général : prévention et entretien" [ref=e121] [cursor=pointer]':
+        - img [ref=e123]
+        - generic [ref=e125]:
+          - generic [ref=e126]: Je m'entraîne seul
+          - generic [ref=e127]: "Programme général : prévention et entretien"
+        - img [ref=e128]
+      - paragraph [ref=e130]: Tu pourras relier ton kiné plus tard, avec le bouton en haut à droite.
+```
