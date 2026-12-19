@@ -1749,10 +1749,10 @@ html.kf-boot.lu, html.kf-boot.lu body::before { background: #F6F8FB !important; 
 .lq-card.lq-to-f { border-color: #E5484D; box-shadow: 0 0 0 2px rgba(229, 72, 77, .3), 0 16px 28px -20px rgba(15, 29, 46, .55); }
 .lq-lab { position: absolute; top: 10px; padding: 3px 10px; border-radius: 10px; font: 800 .85rem var(--lu-head); letter-spacing: .06em; text-transform: uppercase; opacity: 0; border: 2px solid; }
 .lq-v { left: 12px; color: #0E9B7E; border-color: #0E9B7E; transform: rotate(-10deg); }
-.lq-f { right: 12px; color: #D93A40; border-color: #D93A40; transform: rotate(10deg); }
+.lq-f { right: 12px; color: #B8262C; border-color: #B8262C; transform: rotate(10deg); }
 .lq-hint { display: flex; justify-content: space-between; margin-top: 10px; font-size: .74rem; font-weight: 600; color: var(--text3); }
-.lq-hint span:first-child { color: #D93A40; }
-.lq-hint span:last-child { color: #0E9B7E; }
+.lq-hint span:first-child { color: #B8262C; }
+.lq-hint span:last-child { color: #08765F; }
 :root:root:root .lq-vf .ki-vf-b button { border-radius: 26px; min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #fff; border: 1px solid var(--border); font-family: var(--font); }
 :root:root:root .lq-vf .ki-vf-b .lq-yes { background: #E3F8F2; border-color: #BDEBDD; color: #0b6f5a; }
 :root:root:root .lq-vf .ki-vf-b .lq-no { background: #FDECEC; border-color: #F6CACC; color: #A8282E; }
