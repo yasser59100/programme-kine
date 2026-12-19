@@ -23,3 +23,13 @@
 | Journée 19/12 | Claude + Yasser | Transitions : jambe qui change de mode exclue des contraintes du bassin (analyse GPT 686a2f3) | à arbitrer |
 | Journée 19/12 | Claude + Yasser | Colonne en 3 segments, avant/après sur 392 exercices | à arbitrer |
 | Nuit 19/12 | GPT | Contrôle visuel du mode Muscles sur 20 exercices courants | proposé |
+
+## Objectifs après la v170 (19/12, midi)
+| # | Objectif | Qui | État |
+|---|---|---|---|
+| O1 | Finitions supports : Copenhague classique (jogging −28), montée de marche sur le côté (−22), squat bulgare (−25) | GPT poses / Claude intégration | en cours |
+| O2 | Tests contacts / continuité / supports dans la CI (non-régression) | Claude | en cours |
+| O3 | Mode Muscles vivant (intensité selon la phase) | Claude + GPT | à faire |
+| O4 | « Erreur à éviter » animée sur 10 exercices clés | GPT poses / Claude bouton | à faire |
+| O5 | Visage d'effort pendant la phase difficile | GPT forme / Claude déclenchement | à faire |
+| O6 | Ouverture < 3 s (vignettes de l'accueil en cache) | Claude | en cours |
