@@ -594,6 +594,7 @@ var seqSkipped = 0;       // exercices passés pendant la séance
       "<button class='kf-back' onclick='closeDemo()' aria-label='Fermer'>←</button>" +
       "<div><div class='kf-h1'>" + esc(ex.name) + "</div><div class='kf-sub'>" + (col ? "<i class='kb-dot c" + col + "'></i>" + esc(KineBiblio.colors[col][1]) + ", " : "") + esc(KineProgress.repsLabel(ex)) + (t ? ", " + esc(t) : "") + "</div></div>" +
       "<div class='v2-stage' style='min-height:340px' data-ex=\"" + esc(ex.name) + "\"><div class='rg-phase-label up' id='kf-demo-label'>Démonstration</div><div id='kf-demo-stage' style='display:flex;justify-content:center;padding-top:30px'></div>" + angleBtn() + anatBtns() + zoomBtns() + errBtn(ex.name) + "</div>" +
+      (window.KineAvatar && KineAvatar.hasError && KineAvatar.hasError(ex.name) ? "<div class='ka-err' role='status'></div>" : "") +
       (CUES[ex.name] ? "<div class='pg-cue'>" + esc(CUES[ex.name]) + "</div>" : "") +
       "<div class='pg-desc'>" + esc(ex.desc || "") + "</div>" +
       (window.KineProgram && dayId ? KineProgram.weeksTable(ex, dayId, idx) : "") +
@@ -650,15 +651,19 @@ var seqSkipped = 0;       // exercices passés pendant la séance
   // « Erreur à éviter » : Yass montre l'erreur fréquente puis revient (si l'exercice en a une)
   function errBtn(name) {
     if (!(window.KineAvatar && KineAvatar.hasError && KineAvatar.hasError(name))) return "";
-    return "<button type='button' class='ka-errbtn' onclick='kfErr(this)'>Erreur à éviter</button><div class='ka-err' aria-live='polite'></div>";
+    return "<button type='button' class='ka-errbtn' onclick='kfErr(this)'>Erreur à éviter</button>";
   }
   window.kfErr = function (btn) {
     if (!window.KineAvatar || !KineAvatar.showError) return;
-    var st = btn.closest(".v2-stage"), box = st && st.querySelector(".ka-err");
-    var label = KineAvatar.showError(function () { if (box) box.classList.remove("on"); btn.disabled = false; });
+    var st = btn.closest(".v2-stage"), box = st && st.nextElementSibling && st.nextElementSibling.matches(".ka-err") ? st.nextElementSibling : null;
+    var label = KineAvatar.showError(function () { if (box) { box.classList.remove("on"); box.textContent = ""; } btn.disabled = false; });
     if (!label) return;
     btn.disabled = true;
-    if (box) { box.innerHTML = "<b>Erreur à éviter</b><span>" + esc(label) + "</span>"; setTimeout(function () { box.classList.add("on"); }, 700); }
+    if (box) setTimeout(function () {
+      if (!btn.disabled || !box.isConnected) return;
+      box.innerHTML = "<b>Erreur à éviter</b><span>" + esc(label) + "</span>";
+      box.classList.add("on");
+    }, 700);
   };
   function zoomBtns() {
     return "<div class='ka-zoom' role='group' aria-label='Zoom'><button type='button' aria-label='Rapprocher' onclick='kfZoom(1.25)'>+</button><button type='button' aria-label='Éloigner' onclick='kfZoom(0.8)'>−</button></div>";
