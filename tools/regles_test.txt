@@ -7,25 +7,25 @@ ok   le kiné relie le patient
 ok   le kiné écrit la réponse
 ok   le patient lit sa réponse
 ok   un autre ne lit pas la réponse
-[2026-12-19T07:07:57.492Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x871f5d98 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+[2026-12-19T07:40:08.225Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x4a83b8f4 error. Code: 7 Message: 7 PERMISSION_DENIED: 
 Property email is undefined on object. for 'create' @ L93, Property email is undefined on object. for 'update' @ L93, Property email is undefined on object. for 'update' @ L93
 ok   le patient n'écrit pas de réponse
 ok   le patient efface sa réponse
 ok   le patient relié rattache son suivi
-[2026-12-19T07:07:57.527Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x871f5d9a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+[2026-12-19T07:40:08.252Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x4a83b8f6 error. Code: 7 Message: 7 PERMISSION_DENIED: 
 Property email is undefined on object. for 'create' @ L106, evaluation error at L108:32 for 'create' @ L108, Property email is undefined on object. for 'update' @ L106, evaluation error at L108:32 for 'update' @ L108, Property email is undefined on object. for 'create' @ L106, false for 'create' @ L108
 ok   rattacher une fiche dont on n'est pas membre : refusé
 ok   le patient relit son rattachement
 ok   un autre ne lit pas le rattachement
-[2026-12-19T07:07:57.549Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x871f5d99 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+[2026-12-19T07:40:08.272Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x4a83b8f5 error. Code: 7 Message: 7 PERMISSION_DENIED: 
 Property email is undefined on object. for 'create' @ L102, Property email is undefined on object. for 'update' @ L102, Property email is undefined on object. for 'create' @ L102
 ok   abonnement kiné : refusé au patient
 ok   abonnement kiné : accepté pour le kiné
 ok   le patient relié sauvegarde son journal
-[2026-12-19T07:07:57.589Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x871f5d9b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+[2026-12-19T07:40:08.297Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x4a83b8f7 error. Code: 7 Message: 7 PERMISSION_DENIED: 
 Property email is undefined on object. for 'create' @ L136, evaluation error at L138:34 for 'create' @ L138, Property email is undefined on object. for 'update' @ L136, evaluation error at L138:34 for 'update' @ L138, Property email is undefined on object. for 'create' @ L136, false for 'create' @ L138
 ok   journal avec champ en trop refusé
-[2026-12-19T07:07:57.605Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x871f5d9c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+[2026-12-19T07:40:08.310Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x4a83b8f8 error. Code: 7 Message: 7 PERMISSION_DENIED: 
 Property email is undefined on object. for 'create' @ L136, evaluation error at L138:34 for 'create' @ L138, Property email is undefined on object. for 'update' @ L136, evaluation error at L138:34 for 'update' @ L138, Property email is undefined on object. for 'update' @ L136, false for 'update' @ L138
 ok   un autre téléphone n'écrit pas le journal
 ok   un autre téléphone ne lit pas le journal
@@ -34,42 +34,42 @@ ok   le kiné lit le journal
 ok   le kiné envoie un questionnaire
 ok   le patient lit ses questionnaires
 ok   un autre téléphone ne lit pas les questionnaires
-[2026-12-19T07:07:57.687Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x871f5d9d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+[2026-12-19T07:40:08.378Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x4a83b8f9 error. Code: 7 Message: 7 PERMISSION_DENIED: 
 Property email is undefined on object. for 'create' @ L151, Property email is undefined on object. for 'update' @ L151, evaluation error at L153:26 for 'update' @ L153, Property email is undefined on object. for 'create' @ L151
 ok   le patient ne crée pas de questionnaire
-[2026-12-19T07:07:57.715Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x871f5d9e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+[2026-12-19T07:40:08.400Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x4a83b8fa error. Code: 7 Message: 7 PERMISSION_DENIED: 
 Property email is undefined on object. for 'create' @ L151, Property email is undefined on object. for 'update' @ L151, evaluation error at L153:26 for 'update' @ L153, Property email is undefined on object. for 'update' @ L151, false for 'update' @ L153
 ok   réponse avec champ en trop refusée
-[2026-12-19T07:07:57.734Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x871f5d9f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+[2026-12-19T07:40:08.412Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x4a83b8fb error. Code: 7 Message: 7 PERMISSION_DENIED: 
 Property email is undefined on object. for 'create' @ L151, Property email is undefined on object. for 'update' @ L151, evaluation error at L153:26 for 'update' @ L153, Property email is undefined on object. for 'update' @ L151, false for 'update' @ L153
 ok   un autre téléphone ne répond pas
 ok   le patient répond
-[2026-12-19T07:07:57.773Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x871f5da0 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+[2026-12-19T07:40:08.433Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x4a83b8fc error. Code: 7 Message: 7 PERMISSION_DENIED: 
 Property email is undefined on object. for 'create' @ L151, Property email is undefined on object. for 'update' @ L151, evaluation error at L153:26 for 'update' @ L153, Property email is undefined on object. for 'update' @ L151, false for 'update' @ L153
 ok   pas de deuxième réponse au même envoi
 ok   le kiné lit la réponse
 ok   le kiné garde une photo de bilan
 ok   le patient voit ses photos
-[2026-12-19T07:07:57.815Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x871f5da1 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+[2026-12-19T07:40:08.462Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x4a83b8fd error. Code: 7 Message: 7 PERMISSION_DENIED: 
 Property email is undefined on object. for 'create' @ L131, Property email is undefined on object. for 'update' @ L131, Property email is undefined on object. for 'create' @ L131
 ok   le patient ne modifie pas les photos
 ok   un autre téléphone ne voit pas les photos
 ok   le patient s'abonne aux notifications de son kiné
-[2026-12-19T07:07:57.851Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x871f5da3 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+[2026-12-19T07:40:08.488Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x4a83b8ff error. Code: 7 Message: 7 PERMISSION_DENIED: 
 Property email is undefined on object. for 'create' @ L197, evaluation error at L198:34 for 'create' @ L198, Property email is undefined on object. for 'update' @ L197, evaluation error at L198:34 for 'update' @ L198, Property email is undefined on object. for 'create' @ L197, false for 'create' @ L198
 ok   abonnement d'un autre téléphone refusé
 ok   le patient ne lit pas les abonnements
-[2026-12-19T07:07:57.867Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x871f5da2 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+[2026-12-19T07:40:08.502Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x4a83b8fe error. Code: 7 Message: 7 PERMISSION_DENIED: 
 Property email is undefined on object. for 'create' @ L197, evaluation error at L198:34 for 'create' @ L198, Property email is undefined on object. for 'update' @ L197, evaluation error at L198:34 for 'update' @ L198, Property email is undefined on object. for 'create' @ L197, false for 'create' @ L198
 ok   abonnement mal formé refusé
 ok   le patient note qu'il a reçu sa fiche
-[2026-12-19T07:07:57.902Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x871f5da4 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+[2026-12-19T07:40:08.519Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x4a83b900 error. Code: 7 Message: 7 PERMISSION_DENIED: 
 Property email is undefined on object. for 'create' @ L176, evaluation error at L178:26 for 'create' @ L178, Property email is undefined on object. for 'update' @ L176, evaluation error at L206:26 for 'update' @ L206, Property email is undefined on object. for 'update' @ L176, false for 'update' @ L206
 ok   accusé avec une date inventée refusé
-[2026-12-19T07:07:57.916Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x871f5da5 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+[2026-12-19T07:40:08.530Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x4a83b901 error. Code: 7 Message: 7 PERMISSION_DENIED: 
 Property email is undefined on object. for 'create' @ L176, evaluation error at L178:26 for 'create' @ L178, Property email is undefined on object. for 'update' @ L176, evaluation error at L206:26 for 'update' @ L206, Property email is undefined on object. for 'update' @ L176, false for 'update' @ L206
 ok   accusé qui change le code refusé
-[2026-12-19T07:07:57.928Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x871f5da6 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+[2026-12-19T07:40:08.540Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x4a83b902 error. Code: 7 Message: 7 PERMISSION_DENIED: 
 Property email is undefined on object. for 'create' @ L176, false for 'create' @ L178, Property email is undefined on object. for 'update' @ L176, false for 'update' @ L206, Property email is undefined on object. for 'update' @ L176, false for 'update' @ L206
 ok   pas d'accusé pour un autre téléphone
 74 réussis, 0 échoués
