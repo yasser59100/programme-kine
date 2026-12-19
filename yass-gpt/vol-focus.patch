@@ -1,0 +1,56 @@
+--- a/assets/js/kine-pro.js
++++ b/assets/js/kine-pro.js
+@@ -138,7 +138,14 @@
+     if(m.goal)el(main,"p",m.goal);
+     el(main,"p","Mesure "+(i+1)+" sur "+d.measures.length+" · "+m.unit);
+     const pair=el(main,"div",null,"row"),buttons={};
+-    for(const k in sides)buttons[k]=btn(pair,sides[k],()=>{side=k;render()},null,k===side);
++    for(const k in sides)buttons[k]=btn(pair,sides[k],()=>{
++      side=k;
++      raw=String(m[side]??"");
++      fresh=true;
++      for(const name in buttons)buttons[name].setAttribute("aria-pressed",name===side);
++      labelPad();
++      refresh();
++    },null,k===side);
+     let raw=String(m[side]??""),fresh=true;
+     const hint=el(main,"p");
+     hint.setAttribute("aria-live","polite");
+@@ -148,7 +155,10 @@
+     }
+     const pad=el(main,"div",null,"pad");
+     pad.setAttribute("role","group");
+-    pad.setAttribute("aria-label","Saisie de "+m.name+" · "+sides[side]+" · "+m.unit);
++    function labelPad(){
++      pad.setAttribute("aria-label","Saisie de "+m.name+" · "+sides[side]+" · "+m.unit);
++    }
++    labelPad();
+     function key(s){
+       if(s==="Non mesuré")raw="";
+       else if(s==="Effacer")raw=raw.slice(0,-1);
+--- a/tests/kinepro.spec.js
++++ b/tests/kinepro.spec.js
+@@ -170,3 +170,23 @@
+   await host.getByText("Ouvrir la fiche").click();
+   await expect(host.locator("h2")).toHaveText("Test");
+ });
++
++test("K3 : conserver le focus et les valeurs en changeant de côté",async({page},info)=>{
++  const host=await openPro(page,"Bilans","Nouveau bilan");
++  const right=host.getByRole("button",{name:/^Droite ·/});
++  const left=host.getByRole("button",{name:/^Gauche ·/});
++  await host.getByText("0",{exact:true}).click();
++  await right.press("Enter");
++  await page.screenshot({path:info.outputPath("focus.png"),scale:"css"});
++  await expect(right).toBeFocused({timeout:1500});
++  await expect(right).toHaveAttribute("aria-pressed","true");
++  await expect(host.getByRole("group",{name:/Droite/})).toBeVisible();
++  await page.keyboard.press("Tab");
++  await expect(host.getByText("1",{exact:true})).toBeFocused();
++  await page.keyboard.press("Enter");
++  await left.press("Enter");
++  await expect(left).toBeFocused();
++  await expect(left).toContainText("Gauche · 0");
++  await expect(right).toContainText("Droite · 1");
++  await expect(right).toHaveAttribute("aria-pressed","false");
++});
