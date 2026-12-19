@@ -70,7 +70,7 @@ test("parcours : le chiffre écrit dans chaque critère est celui que le code ap
     const KP = KineParcours, res = [];
     KP.ORDER.forEach(pid => KP.P[pid].etapes.forEach((e, i) => e.obj.forEach(o => {
       const a = o.a; if (!a) return;
-      if (a.m === "cait") return;   // « au-dessus de 25 » s'écrit ≥ 26 dans la règle
+      if (a.m === "cait") return;   // « au-dessus de 23 » s'écrit ≥ 24 dans la règle
       const nums = (o.t.replace(/\d+\s*×\s*\d+/g, "").match(/\d+(?:[.,]\d+)?/g) || []).map(x => +x.replace(",", "."));
       let want = null;
       if (a.lsi != null) want = a.lsi; else if (a.hops != null) want = a.hops; else if (a.def != null) want = a.def;

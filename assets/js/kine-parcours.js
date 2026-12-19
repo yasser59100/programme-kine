@@ -47,7 +47,7 @@ var KineParcours = (function () {
     rsi:    { l: "Sauts répétés : indice de réactivité (RSI)", c: "RSI", s: 1, g: "Fonction", saut: "rsi", how: "10 sauts enchaînés sur une jambe, le plus haut possible en touchant le sol le moins longtemps possible. RSI = hauteur du saut (m) ÷ temps de contact (s), moyenne des 5 meilleurs sauts. Au téléphone : tenu contre la poitrine." },
     tcs:    { l: "Sauts répétés : temps de contact au sol", c: "Contact au sol", u: "ms", s: 1, lo: 1, g: "Fonction", saut: "rsi", how: "Mesuré en même temps que le RSI : temps moyen passé au sol entre deux sauts, sur les 5 meilleurs sauts." },
     dmat:   { l: "Douleur aux premiers pas du matin", u: "/10", lo: 1, g: "Douleur", c: "Premiers pas", how: "Douleur sous le talon aux premiers pas du lever, de 0 à 10." },
-    cait:   { l: "Score CAIT (instabilité de cheville)", u: "/30", g: "Questionnaire", c: "CAIT", how: "Cumberland Ankle Instability Tool : 30 = cheville stable. 25 ou moins : instabilité probable." },
+    cait:   { l: "Score CAIT (instabilité de cheville)", u: "/30", g: "Questionnaire", c: "CAIT", how: "Cumberland Ankle Instability Tool : 30 = cheville stable. 23 ou moins : instabilité probable (seuil de la version française validée, CAIT-F)." },
     faam:   { l: "FAAM, activités quotidiennes", u: "%", g: "Questionnaire", c: "FAAM", how: "Foot and Ankle Ability Measure, sous-score des activités de la vie quotidienne : 100 % = aucune gêne." },
     visaa:  { l: "Score VISA-A", u: "/100", g: "Questionnaire", c: "VISA-A", how: "Questionnaire de la tendinopathie d'Achille : 100 = aucune gêne." },
     atrs:   { l: "Score ATRS", u: "/100", g: "Questionnaire", c: "ATRS", how: "Achilles tendon Total Rupture Score : 100 = aucune gêne." },
@@ -671,7 +671,7 @@ var KineParcours = (function () {
       { nom: "Retour au sport", but: "Entraînement complet puis compétition, avec un programme d'équilibre en prévention.",
         obj: [
           { id: "hop90", t: "Saut sur une jambe : au moins 90 % du côté sain", p: "Tes sauts atteignent 90 % de l'autre jambe", a: { m: "hop1", lsi: 90 } },
-          { id: "cait", t: "CAIT au-dessus de 25 (cheville stable)", p: "Ta cheville te paraît stable", a: { m: "cait", min: 26 } },
+          { id: "cait", t: "CAIT au-dessus de 23 (cheville stable, seuil CAIT-F)", p: "Ta cheville te paraît stable", a: { m: "cait", min: 24 } },
           { id: "entr", t: "Entraînement complet sans appréhension", p: "Tu as repris l'entraînement complet" },
           { id: "prev", t: "Programme d'équilibre en prévention, à garder un an", p: "Tu as ton programme de prévention" }],
         exos: ["Sauts latéraux sur une jambe réactifs", "Bonds du patineur", "Sauts en croix sur une jambe", "Fentes sautées", "Équilibre réactif sur une jambe", "Unipodal sur coussin"] }
@@ -701,7 +701,7 @@ var KineParcours = (function () {
       { nom: "Sport et prévention", but: "Appuis réactifs et changements de direction, puis programme d'entretien.",
         obj: [
           { id: "side", t: "Side hop : au moins 90 % du côté sain", p: "Tes sauts sur le côté sont aussi rapides que de l'autre côté", a: { m: "hopside", lsi: 90 } },
-          { id: "cait", t: "CAIT au-dessus de 25 (cheville stable)", p: "Ta cheville te paraît stable", a: { m: "cait", min: 26 } },
+          { id: "cait", t: "CAIT au-dessus de 23 (cheville stable, seuil CAIT-F)", p: "Ta cheville te paraît stable", a: { m: "cait", min: 24 } },
           { id: "entr", t: "Sport repris sans dérobement", p: "Tu as repris le sport sans que la cheville tourne" }],
         exos: ["Sauts latéraux sur une jambe réactifs", "Bonds du patineur", "Sauts en croix sur une jambe", "Le ninja", "Fentes sautées", "Unipodal sur coussin"] }
     ],
