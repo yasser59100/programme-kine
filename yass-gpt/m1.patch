@@ -1,0 +1,47 @@
+--- a/assets/js/kine-layout.js
++++ b/assets/js/kine-layout.js
+@@ -111,8 +111,8 @@
+     // Le patient relié à son kiné garde pour l'instant la carte de la séance envoyée par le kiné.
+     if (window.KineAccueil && window.KineEtat && !kine) {
+       box.innerHTML =
+-        "<div class='lu-top'><p class='lx-date'>" + cap(WD[dow]) + " " + now.getDate() + " " + MO[now.getMonth()] + "</p></div>" +
+-        "<h1 class='lu-hello'>" + hello + "</h1>" +
++        "<header class='ka2-welcome'><div class='ka2-brand'>Kiné<span>Force</span></div><div class='lu-top'><p class='lx-date'>" + cap(WD[dow]) + " " + now.getDate() + " " + MO[now.getMonth()] + "</p></div>" +
++        "<h1 class='lu-hello'>" + hello + "</h1></header>" +
+         (window.KineTheme && KineTheme.homeSwitchHtml ? KineTheme.homeSwitchHtml() : "") + banner +
+         KineAccueil.render(KineEtat.accueil()) + repriseHome() +
+         (window.KineTheme && KineTheme.homeHtml ? KineTheme.homeHtml() : "");
+--- a/assets/kine-app.css
++++ b/assets/kine-app.css
+@@ -4447,3 +4447,11 @@
+ 
+ /* Nouvel accueil : Yass est dans la carte, la mascotte flottante ne se montre pas en plus (un seul Yass par écran) */
+ body:has(#page-home.active.ka2-on) #km-peek, body:has(#page-home.active.ka2-on) #kf-masc:not(.open) { display: none; }
++
++/* M1 : le bouton profil global conserve son action et sa pastille. */
++#page-home.active .ka2-welcome { padding:0 0 17px; }
++#page-home.active .ka2-brand { font:800 1.32rem/1.2 var(--lu-head,system-ui); letter-spacing:-.05em; min-height:48px; }
++#page-home.active .ka2-brand span { color:#4255ed; }
++#page-home.active .ka2-welcome .lu-hello { font-size:clamp(1.7rem,7.5vw,2.05rem)!important; line-height:1.13; overflow-wrap:anywhere; }
++body:has(#page-home.active .ka2-welcome) #kf-me { right:16px; width:44px; height:44px; }
++body:has(#page-home.active .ka2-welcome) .kf-snd { display:none!important; }
+--- a/tests/app.spec.js
++++ b/tests/app.spec.js
+@@ -985,3 +985,17 @@
+   await expect.poll(() => page.evaluate(() => SEQ_DAYS.day0.exercises[seqExIdx].name)).toBe("Position du skieur");
+   await clean(errs);
+ });
++
++test("M1 : profil unique et accueil sans débordement",async({page})=>{
++  await setup(page,[]);
++  await page.goto("index.html");
++  await expect(page.locator("#kf-splash")).toBeHidden({timeout:12000});
++  await page.addScriptTag({path:require("path").join(__dirname,"cabinet-mock.js")});
++  await expect(page.locator(".ka2-brand")).toHaveText("KinéForce");
++  await expect(page.locator("#kf-me")).toBeVisible();
++  await expect(page.locator(".kf-snd:visible")).toHaveCount(0);
++  for(const width of [320,390]){
++    await page.setViewportSize({width,height:720});
++    expect(await page.locator(".ka2-welcome").evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
++  }
++});

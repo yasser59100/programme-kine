@@ -1,0 +1,200 @@
+--- a/assets/js/kine-cabinet.js
++++ b/assets/js/kine-cabinet.js
+@@ -256,13 +256,42 @@
+       }
+     });
+   }
++  function proCompose(host,p,current) {
++    const signature=x=>JSON.stringify([x.exos,x.exosD,x.exosAt,x.exosNext,x.exosFrom,x.exosAtN]);
++    const original=signature(p);
++    const pending=p.exosNext && p.exosFrom>iso();
++    const items=(p.exosNext && p.exosFrom<=iso()?p.exosNext:p.exos||[]).map(name=>({name}));
++    const prior=p.exosNext && !pending?p.exosFrom:p.exosD;
++    KinePro.composer(host,{name:p.alias,id:p.id},{
++      items,replaceDate:prior||"",hasCurrent:!!items.length,pending:pending?p.exosFrom:""
++    },{
++      catalog:KineBiblio.all().map(x=>({name:x.name})),
++      back:open,today:iso,
++      send:async(id,out)=>{
++        if(!current() || id!==p.id) throw Error("Dossier fermé");
++        const names=out.items.map(x=>x.name);
++        if(!names.length || names.length>10 || new Set(names).size!==names.length ||
++          names.some(n=>!KineBiblio.find(n))) {
++          say("Vérifie la liste des exercices."); throw Error("Liste invalide");
++        }
++        const fresh=await fbCab.get(id);
++        if(!current() || !fresh || original!==signature(fresh)) {
++          if(current()) say("La séance a changé. Rouvre le dossier.");
++          throw Error("Séance modifiée");
++        }
++        if(out.scheduled && !(out.at>iso())) throw Error("Date passée");
++        sel=names; WHEN=out.scheduled?out.at:null;
++        return sendExos();
++      }
++    });
++  }
+   function proAction(type, pid, line) {
+     if (type === "task" && /^dem/.test(line || "")) return demandes();
+     if (type === "task" && /^bil-/.test(line || "")) return bilanFor(pid);
+     if (type === "review") { var R0 = (L || []).filter(function (x) { return x.id === pid; })[0]; if (R0 && flags(R0).due) return bilanFor(pid); return fiche(pid); }
+     if (type === "open" && line) return ficheGo(pid, line);
+     if (type === "assess") return proEditor(pid,proBilan);
+-    if (type === "compose") return fiche(pid, "maison");
++    if (type === "compose") return proEditor(pid,proCompose);
+     if (type === "library") return window.KineBiblio && KineBiblio.open ? KineBiblio.open("") : null;
+     if (type === "settings") return proSet(false);
+     if (type === "defer") return say("Rappel reporté à demain");
+@@ -903,8 +932,11 @@
+   function sendExos() {
+     var y = sheet().scrollTop, later = WHEN && WHEN > iso();
+     var data = later ? { exosNext: sel.slice(), exosFrom: WHEN, exosAtN: Date.parse(WHEN + "T00:00:00") } : { exos: sel.slice(), exosD: iso(), exosAt: Date.now(), exosNext: null, exosFrom: null };
+-    fbCab.save(C.id, data).then(function () { Object.keys(data).forEach(function (k) { C[k] = data[k]; }); exEdit = false; sel = null; WHEN = null; reView(); sheet().scrollTop = y;
+-      say(later ? "Séance programmée : le patient la recevra le " + dfr(data.exosFrom) : "Séance envoyée au patient."); if (!later) ping("seance"); }, fail);
++    const patient=C, uid=fbUser.uid, token=closedN;
++    return fbCab.save(patient.id, data).then(function () {
++      if (C!==patient || !isKine() || fbUser.uid!==uid || closedN!==token) return;
++      Object.keys(data).forEach(function (k) { C[k] = data[k]; }); exEdit = false; sel = null; WHEN = null; reView(); sheet().scrollTop = y;
++      say(later ? "Séance programmée : le patient la recevra le " + dfr(data.exosFrom) : "Séance envoyée au patient."); if (!later) ping("seance"); }, err=>{ if (C===patient && isKine() && fbUser.uid===uid && closedN===token) fail(err); });
+   }
+   // Prévient le téléphone du patient (s'il a activé les notifications de son kiné)
+   function ping(k) { if (C && fbCab.ping) fbCab.ping(C.id, k).catch(function () {}); }
+--- a/assets/js/kine-pro.js
++++ b/assets/js/kine-pro.js
+@@ -171,37 +171,29 @@
+ 
+ function composer(host,p,initial,api){
+   const d=structuredClone(initial);
+-  function payload(){return structuredClone(d)}
++  const note="Le patient reçoit la liste des exercices à la date choisie. Le dosage suit son programme.";
+   function edit(scroll=0){
+     const [main,foot]=screen(host,"Composer la séance");
+     btn(main,"Retour",()=>api.back());
+-    el(main,"p",p.name+" · "+d.items.length+" exercices");
+-    function counter(parent,obj,key,label){
+-      const line=el(parent,"div",null,"row");
+-      const n=el(line,"strong",label+" · "+obj[key]);
+-      for(const delta of [-1,1]){
+-        const b=btn(line,delta<0?"−":"+",()=>{
+-          obj[key]=Math.max(1,obj[key]+delta);
+-          n.textContent=label+" · "+obj[key];
+-        });
+-        b.setAttribute("aria-label",(delta<0?"Réduire ":"Augmenter ")+label);
+-      }
+-    }
+-    counter(main,d,"rounds","Tours");
+-    const models=el(main,"details");
+-    el(models,"summary","Modèles");
+-    api.templates.forEach(t=>btn(models,"Ajouter "+t.name,()=>{d.items.push(...structuredClone(t.items));edit(main.scrollTop)}));
++    el(main,"h3",p.name);
++    el(main,"p",note);
++    el(main,"small",d.items.length+" / 10 exercices");
+     input(main,"Rechercher un exercice","",q=>{
+       results.replaceChildren();
+-      if(q.trim())api.catalog.filter(x=>x.name.toLowerCase().includes(q.trim().toLowerCase()))
+-        .forEach(x=>btn(results,"Ajouter "+x.name,()=>{d.items.push(structuredClone(x));edit(main.scrollTop)}));
++      if(!q.trim())return;
++      const found=api.catalog.filter(x=>x.name.toLowerCase().includes(q.trim().toLowerCase()));
++      if(!found.length)el(results,"p","Aucun exercice trouvé");
++      found.forEach(x=>{
++        const exists=d.items.some(item=>item.name===x.name);
++        btn(results,(exists?"Déjà ajouté · ":"Ajouter ")+x.name,()=>{
++          d.items.push({name:x.name});edit(main.scrollTop);
++        },"card").disabled=exists||d.items.length>=10;
++      });
+     },"search");
+     const results=el(main,"div");
+     d.items.forEach((x,i)=>{
+       const card=el(main,"div",null,"card");
+       el(card,"h3",(i+1)+" · "+x.name);
+-      counter(card,x,"count",x.unit||"Répétitions");
+-      input(card,"Tempo et maintiens",x.tempo,v=>x.tempo=v);
+       const row=el(card,"div",null,"row");
+       function move(j){
+         d.items.splice(i,1);
+@@ -212,34 +204,36 @@
+       btn(row,"Descendre",()=>move(i+1)).disabled=i===d.items.length-1;
+       btn(row,"Retirer",()=>move());
+     });
+-    btn(foot,"Voir l’aperçu",preview,"primary").disabled=!d.items.length;
++    btn(foot,"Voir l’aperçu",preview,"primary").disabled=!d.items.length||d.items.length>10;
+     main.scrollTop=scroll;
+   }
+   function preview(){
+-    const model=api.model(payload());
+-    host.replaceChildren();
+-    KineApercu.mount(host,model,{label:"Vérifier l’envoi",start:verify,back:()=>edit(),detail:()=>edit()});
++    const [main,foot]=screen(host,"Aperçu de la liste");
++    el(main,"h3",p.name);
++    el(main,"p",note);
++    d.items.forEach((x,i)=>el(main,"div",(i+1)+" · "+x.name,"card"));
++    btn(foot,"Modifier",()=>edit());
++    btn(foot,"Vérifier l’envoi",verify,"primary");
+   }
+   function verify(){
+     const [main,foot]=screen(host,"Vérifier l’envoi");
+-    el(main,"h3",p.name+" · "+patient(p));
+-    el(main,"p",d.items.length+" exercices · "+d.rounds+" tours");
+-    d.items.forEach(x=>el(main,"div",x.name+" · "+x.count+" "+(x.unit||"répétitions")));
+-    if(d.replaceDate) el(main,"p","Cette séance remplacera celle du "+d.replaceDate+" pour "+p.name+".","warning");
++    el(main,"h3",p.name);
++    el(main,"p",note);
++    d.items.forEach(x=>el(main,"div",x.name));
+     el(main,"h3","Quand envoyer ?");
+     const row=el(main,"div",null,"row");
+     btn(row,"Maintenant",()=>{d.scheduled=false;verify()},null,!d.scheduled);
+     btn(row,"Programmer",()=>{d.scheduled=true;verify()},null,!!d.scheduled);
+-    function valid(){send.disabled=!!d.scheduled&&!(new Date(d.at).getTime()>Date.now())}
+-    if(d.scheduled)input(main,"Date et heure locales",d.at,v=>{d.at=v;valid()},"datetime-local");
+-    input(main,"Consigne facultative",d.message,v=>d.message=v);
++    if(d.scheduled){
++      el(main,"p","Choisis une date après aujourd’hui.");
++      input(main,"Date d’envoi",d.at,v=>{d.at=v;valid()},"date").min=api.today(new Date(new Date().setDate(new Date().getDate()+1)));
++    }
++    if(d.hasCurrent)el(main,"p","La séance de "+p.name+(d.replaceDate?" du "+d.replaceDate:"")+" sera remplacée à la date choisie.","warning");
++    if(d.pending)el(main,"p","Cet envoi annule aussi la séance programmée le "+d.pending+".","warning");
+     btn(foot,"Retour",preview);
+-    const send=submit(foot,(d.scheduled?"Programmer pour ":"Envoyer à ")+p.name,()=>{
+-      const out=payload();
+-      out.at=d.scheduled?new Date(d.at).toISOString():null;
+-      if(d.scheduled&&Date.parse(out.at)<=Date.now())throw Error("Date passée");
+-      return api.send(p.id,out);
+-    });
++    const send=submit(foot,(d.scheduled?"Programmer pour ":"Envoyer à ")+p.name,
++      ()=>api.send(p.id,structuredClone(d)));
++    function valid(){send.disabled=!!d.scheduled&&!(d.at>api.today())}
+     valid();
+   }
+   edit();
+--- a/tests/kinepro.spec.js
++++ b/tests/kinepro.spec.js
+@@ -78,3 +78,30 @@
+   await expect.poll(()=>page.evaluate(()=>Object.values(__db.patients[pid].bilans).map(x=>x.m))).toEqual([{flex:{a:0}}]);
+   expect(await page.evaluate(()=>__db.patients[pid].doc.etape)).toBe(0);
+ });
++
++for (const later of [false,true]) test("K4 : envoi "+(later?"programmé":"immédiat"),async({page})=>{
++  const host=await openPro(page,"Programme","Composer la séance");
++  const search=host.getByPlaceholder("Rechercher un exercice");
++  await search.fill("Squat bilatéral");
++  await expect(host.getByText("Déjà ajouté · Squat bilatéral")).toBeDisabled();
++  await search.fill("Pont");
++  const add=host.getByText(/^Ajouter Pont/).first();
++  const name=(await add.textContent()).slice(8);
++  await add.click();
++  await host.getByText("Monter").last().click();
++  await host.getByText("Voir l’aperçu").click();
++  await host.getByText("Vérifier l’envoi").click();
++  await expect(host).toContainText("sera remplacée");
++  if(later){
++    await host.getByText("Programmer",{exact:true}).click();
++    await expect(host.getByText("Programmer pour Test")).toBeDisabled();
++    await host.locator("input[type=date]").fill("2099-01-02");
++  }
++  await host.getByText(later?"Programmer pour Test":"Envoyer à Test").click();
++  const doc=()=>page.evaluate(()=>__db.patients[pid].doc);
++  await expect.poll(async()=>(await doc())[later?"exosNext":"exos"]).toEqual([name,"Squat bilatéral"]);
++  if(later){
++    expect((await doc()).exosFrom).toBe("2099-01-02");
++    expect((await doc()).exos).toEqual(["Squat bilatéral"]);
++  }
++});
