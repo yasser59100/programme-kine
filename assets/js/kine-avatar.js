@@ -1595,6 +1595,7 @@
     var seat = mesh(new T.SphereGeometry(1, 32, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), M.pants, pelvis);   // dessous arrondi, entre les cuisses
     seat.scale.set(0.15, 0.06, 0.099); seat.position.y = -0.075; oldTrunk.push(seat);
     var spine = group(pelvis); spine.rotation.order = "YXZ";
+    var lumb = group(pelvis);   // os des lombaires : sans enfant, il ne sert qu'à la peau du bas du dos (colonne en segments)
     var shirtGeo = new T.CylinderGeometry(0.2, 0.184, 0.55, 40, 18, false, Math.PI / 2);
     // Buste galbé (au lieu d'un tube droit) : taille un peu plus fine, poitrine et dos qui s'élargissent vers les épaules,
     // poitrine légèrement bombée devant, dos plus plat ; mêmes coordonnées de texture, donc l'impression du t-shirt ne bouge pas
@@ -1934,6 +1935,9 @@
           // haut des épaules attaché aussi à la ceinture scapulaire de son côté : il monte avec la clavicule et suit la manche
           var wg = 0.85 * sstep(0.36, 0.5, y) * sstep(0.05, 0.15, Math.abs(xs));
           if (wg > 0) { SI[k * 4 + 2] = xs > 0 ? 4 : 5; SI[k * 4 + 3] = 0; SW[k * 4 + 1] = ws - wg; SW[k * 4 + 2] = wg; SW[k * 4 + 3] = 0; }
+          // bas du dos : il suit les lombaires (rotation partielle à la base) avant que le thorax prenne le relais
+          var wt = sstep(0.17, 0.32, y);
+          if (wg <= 0 && wh <= 0 && ws * (1 - wt) > 0) { SI[k * 4 + 3] = 6; SW[k * 4 + 3] = ws * (1 - wt); SW[k * 4 + 1] = ws * wt; }
           if (j < RT && i < SEG) { var dst = y + (Y1 - Y0) / RT / 2 < HEM ? idxP : idxS; dst.push(k, k + SEG + 1, k + 1, k + 1, k + SEG + 1, k + SEG + 2); }
         }
       }
@@ -1947,7 +1951,7 @@
       trunk.castShadow = true; trunk.receiveShadow = true; trunk.frustumCulled = false; scene.add(trunk);
       fabric(trunk.material[0], "assets/lumiere/tshirt-normal.webp");   // maille, coutures et plis du t-shirt (GPT)
       trunk.userData.base = P.slice();
-      SKINS.push({ mesh: trunk, bones: [pelvis, spine, legs.L.hip, legs.R.hip, arms.L.gird, arms.R.gird] });
+      SKINS.push({ mesh: trunk, bones: [pelvis, spine, legs.L.hip, legs.R.hip, arms.L.gird, arms.R.gird, lumb] });
       trunkRef = trunk;
       oldTrunk.forEach(function (o) { o.visible = false; o.castShadow = false; });
       SKINS.forEach(function (o) { o.mesh.bind(new T.Skeleton(o.bones), o.mesh.matrixWorld); });
@@ -2183,7 +2187,7 @@
     }
     var bandLoops = [];
     for (var bl = 0; bl < 4; bl++) { var lp = mesh(new T.TorusGeometry(1, 0.26, 10, 28), bandMat, scene); lp.visible = false; bandLoops.push(lp); }
-    return { T: T, canvas: canvas, renderer: renderer, scene: scene, camera: camera, floor: [ground, ring, podium, contact], contact: contact, pelvis: pelvis, spine: spine, shirt: shirt, hem: hem, cones: cones, curveNow: 0, xb: XBONES, xbody: XBODY, xskin: XSKIN,
+    return { T: T, canvas: canvas, renderer: renderer, scene: scene, camera: camera, floor: [ground, ring, podium, contact], contact: contact, pelvis: pelvis, spine: spine, lumb: lumb, shirt: shirt, hem: hem, cones: cones, curveNow: 0, xb: XBONES, xbody: XBODY, xskin: XSKIN,
              head: head, face: FACE, legs: legs, arms: arms, trunk: trunkRef, props: props, view: view, bands: bands, bandKnots: bandKnots, bandLoops: bandLoops, tools: tools, bandMat: bandMat, cableMat: cableMat };
   }
 
@@ -2372,6 +2376,17 @@
       }
     });
   }
+  // Colonne en deux étages : les lombaires prennent une part de la flexion, de l'inclinaison et de la rotation à la base,
+  // le thorax le reste autour d'un pivot plus haut (charnière thoraco-lombaire, T12-L1). L'orientation du thorax ne change pas,
+  // seule sa position suit l'arc des lombaires : le dos s'arrondit au lieu de plier d'un seul point.
+  var SPINE_SEG = { h: 0.27, lumb: 0.4 };
+  function spineSeg() {
+    if (!R || !R.lumb) return;
+    var T = R.T, q = R.spine.quaternion, ql = new T.Quaternion().slerp(q, SPINE_SEG.lumb);
+    R.lumb.quaternion.copy(ql);
+    var h = new T.Vector3(0, SPINE_SEG.h, 0);
+    R.spine.position.copy(h.clone().applyQuaternion(ql)).sub(h.applyQuaternion(q));
+  }
   function applyPose(p) {
     var T = R.T, py = p.pelvis.p[1];
     if (py === "auto") py = autoY(p);
@@ -2429,6 +2444,7 @@
       R.pelvis.updateMatrixWorld(true);
     }
     if (c || !hasIK) solveLegs(p, c);
+    spineSeg(); R.spine.updateMatrixWorld(true);   // colonne en deux étages, avant de placer les bras
     ["L", "R"].forEach(function (s) {
       var g = R.arms[s], A = p[s + "A"] || {}, sg = g.side, tgt, pl, a, Q0;
       g.gird.quaternion.identity(); g.gird.updateMatrixWorld(true);
@@ -2634,7 +2650,7 @@
       }
     });
     // Lombaires : entre bassin et tronc ; cervicales : entre tronc et tête
-    anchor(21, pelv, world(R.pelvis), rot(R.pelvis).slerp(rot(R.spine), 0.5), TS);
+    anchor(21, pelv, world(R.pelvis), R.lumb ? rot(R.lumb) : rot(R.pelvis).slerp(rot(R.spine), 0.5), TS);   // lombaires : suivent l'étage lombaire de la colonne
     var c7 = P(0, 1.446, -0.019), c7w = c7.clone().applyMatrix4(bones[1].matrix);
     anchor(22, c7, c7w, hd ? rot(R.spine).slerp(rot(hd), 0.5) : rot(R.spine), TS);
   }
