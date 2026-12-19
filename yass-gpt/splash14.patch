@@ -1,0 +1,45 @@
+--- a/index.html
++++ b/index.html
+@@ -48,6 +48,6 @@
+ #kf-splash{visibility:visible;position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+-  background:radial-gradient(120% 70% at 50% 38%,#FFFFFF 0,#F6F8FB 55%,#E9EEFF 100%);font-family:"Bricolage","Figtree",system-ui,-apple-system,sans-serif;overflow:hidden;transition:opacity .45s ease,transform .45s ease}
++  background:radial-gradient(120% 70% at 50% 38%,#FFFFFF 0,#F6F8FB 55%,#E9EEFF 100%);font-family:"Bricolage","Figtree",system-ui,-apple-system,sans-serif;overflow:hidden;transition:opacity .25s ease,transform .25s ease}
+ #kf-splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
+ #kf-splash .sp-mark{position:relative;width:104px;height:104px;margin-bottom:22px}
+-#kf-splash .sp-ring{position:absolute;inset:0;border-radius:30px;border:3px solid #19C3A0;opacity:0;animation:spRing 1s 1s ease-out 2}
++#kf-splash .sp-ring{position:absolute;inset:0;border-radius:30px;border:3px solid #19C3A0;opacity:0;animation:spRing .74s .87s ease-out 1}
+ #kf-splash .sp-ring.b{animation-delay:1.14s;border-color:#4B5BFF}
+@@ -55,4 +55,4 @@
+ #kf-splash .sp-tile svg{position:absolute;inset:0;width:100%;height:100%}
+-#kf-splash .sp-k{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:120;stroke-dashoffset:120;animation:spDraw .5s .3s ease-out forwards}
+-#kf-splash .sp-k.b{animation-delay:.48s}
++#kf-splash .sp-k{fill:white;stroke:white;stroke-width:2;stroke-linejoin:round;stroke-dasharray:100;animation:spInk .78s .12s cubic-bezier(.33,.1,.25,1) both}
++@keyframes spInk{0%{stroke-dashoffset:100;fill-opacity:0}65%{fill-opacity:0}100%{stroke-dashoffset:0;fill-opacity:1;stroke-opacity:0}}
+ #kf-splash .sp-ecg{width:200px;height:30px;margin-top:10px}
+@@ -63,3 +63,3 @@
+ #kf-splash .sp-sub{margin-top:8px;font:500 14px/1.3 "Figtree",system-ui,sans-serif;color:#66768C;opacity:0;animation:spFade .4s 1.2s forwards}
+-#kf-splash .sp-yass{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:8px;height:min(30vh,240px);background-repeat:no-repeat;background-position:0 0;transform:translateY(130%);
++#kf-splash .sp-yass{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:8px;height:clamp(0px,min(30vh,calc(50vh - 163px - env(safe-area-inset-bottom,0px))),240px);background-repeat:no-repeat;background-position:0 0;transform:translateY(130%);
+   animation:spYass .55s .8s cubic-bezier(.25,1.4,.45,1) forwards,spFrames 1s 1.2s steps(var(--n)) forwards}
+@@ -80,3 +80,4 @@
+ @keyframes spLoad{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+-@media (prefers-reduced-motion:reduce){#kf-splash *{animation-duration:.01s!important;animation-delay:0s!important}}
++@media (max-height:430px){#kf-splash .sp-yass{display:none}#kf-splash .sp-mark{width:72px;height:72px;margin-bottom:8px}}
++@media (prefers-reduced-motion:reduce){#kf-splash{transition:none}#kf-splash *{animation:none!important;opacity:1!important;transform:none!important;stroke-dashoffset:0!important}#kf-splash .sp-ring{display:none}#kf-splash .sp-k{stroke:none}}
+ </style>
+@@ -402,3 +403,3 @@
+   <div class="sp-mark"><div class="sp-ring"></div><div class="sp-ring b"></div>
+-    <div class="sp-tile"><svg viewBox="0 0 104 104"><path class="sp-k" d="M36 26v52"/><path class="sp-k b" d="M70 26 40 54"/><path class="sp-k b" d="M48 50 70 78"/></svg></div></div>
++    <div class="sp-tile"><svg viewBox="0 0 104 104"><path class="sp-k" transform="translate(17 21) scale(.625)" pathLength="100" d="M0 100 28 0H50L40 36 86 0H112L56 50 92 100H66L42 62 32 72 24 100Z"/></svg></div></div>
+   <div class="sp-name"><span style='animation-delay:0.55s'>K</span><span style='animation-delay:0.60s'>i</span><span style='animation-delay:0.64s'>n</span><span style='animation-delay:0.69s'>é</span><span class='f' style='animation-delay:0.73s'>F</span><span class='f' style='animation-delay:0.78s'>o</span><span class='f' style='animation-delay:0.82s'>r</span><span class='f' style='animation-delay:0.86s'>c</span><span class='f' style='animation-delay:0.91s'>e</span></div>
+@@ -423,7 +424,7 @@
+   var sp=document.getElementById('kf-splash'),d=document.documentElement,done=false;
+-  // Durée fixe (2,4 s depuis l'apparition de l'écran) : identique quel que soit le téléphone ; si l'appli n'est pas encore prête, on attend qu'elle le soit
+-  var DUR=2400,T0=performance.now();
++  // Durée fixe (2,2 s depuis l'apparition de l'écran) : identique quel que soit le téléphone ; si l'appli n'est pas encore prête, on attend qu'elle le soit
++  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches,DUR=reduced?0:2200,T0=performance.now();
+   // Battement : deux pulsations, au moment où la ligne verte passe ses deux pics
+   function beat(){
+-    if(document.hidden)return;
++    if(reduced||document.hidden)return;
+     try{if(navigator.vibrate){navigator.vibrate([35,100,55]);return;}}catch(e){}
