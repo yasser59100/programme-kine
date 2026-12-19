@@ -71,7 +71,9 @@ function dashboard(host,data,action){
     function row(box,p,task){
       const card=el(box,"div",null,"card");
       badge(card,p);
-      el(card,"h3",p.name);
+      const who=el(card,"div",null,"who");
+      el(who,"i",String(p.name||"?").replace(/[^A-Za-zÀ-ÿ ]/g," ").trim().split(/\s+/).slice(0,2).map(w=>w.charAt(0).toUpperCase()).join("")||"?","av"+(states.includes(p.status)?rank(p):4));
+      el(who,"h3",p.name);
       el(card,"div",p.reason);
       btn(card,task?p.action:"Ouvrir la fiche",()=>{
         if(task) return action("task",p.patientId,p.id);
@@ -84,6 +86,7 @@ function dashboard(host,data,action){
       if(!data.tasks.length) el(main,"p","Rien à traiter aujourd’hui");
       btn(main,"Voir tous les patients",()=>{page=1;render()},"card");
     }else{
+      btn(main,"‹ Aujourd’hui",()=>{page=0;render()},"back");
       input(main,"Rechercher un patient",search,v=>{search=v;list()},"search");
       const filters=el(main,"div",null,"row");
       ["Tous","Cabinet","Hôpital"].forEach(g=>btn(filters,g,()=>{group=g;render()},null,group===g));

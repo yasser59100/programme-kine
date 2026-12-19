@@ -27,3 +27,20 @@
 /* Version d'essai dans l'espace kiné : bouton de retour discret, une seule barre d'onglets */
 .kcb-pro-tog{display:flex;justify-content:flex-end;padding:4px 0}
 .kcb-pro-tog button{background:none;border:0;color:var(--text2,#5b6478);font:inherit;font-size:.85rem;text-decoration:underline;min-height:44px;cursor:pointer}
+/* Finition M5-M6 : badge et date sur une ligne, initiales en pastille, action à droite ; dans l'espace kiné, la barre d'onglets existante suffit */
+#kpro-host .ka2-foot{display:none}
+#kpro-host .ka2-pro{height:auto;background:none}
+#kpro-host .ka2-body{padding:4px 0 90px;overflow:visible}
+.ka2-pro div.ka2-card:has(>.ka2-who){display:grid;grid-template-columns:1fr auto;column-gap:10px;row-gap:4px;align-items:center}
+.ka2-pro div.ka2-card:has(>.ka2-who)>[class^=ka2-state]{grid-column:1;justify-self:start}
+.ka2-pro div.ka2-card:has(>.ka2-who)>small{grid-column:2;grid-row:1;justify-self:end;margin:0;font-size:13px;color:#5b6478}
+.ka2-pro div.ka2-card:has(>.ka2-who)>.ka2-who{grid-column:1;display:flex;align-items:center;gap:10px}
+.ka2-pro div.ka2-card:has(>.ka2-who)>.ka2-who h3{margin:0;font-size:17px}
+.ka2-pro div.ka2-card:has(>.ka2-who)>div:not(.ka2-who){grid-column:1;color:#465674;font-size:14px}
+.ka2-pro div.ka2-card:has(>.ka2-who)>button{grid-column:2;grid-row:2/4;background:#eef2ff;font-weight:600;padding:9px 14px}
+.ka2-pro .ka2-who i{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px;background:#e5e9f1;color:#122139}
+.ka2-pro .ka2-who i.ka2-av0{background:#ffeaef;color:#982039}
+.ka2-pro .ka2-who i.ka2-av1{background:#fff0d6;color:#723c00}
+.ka2-pro .ka2-who i.ka2-av3{background:#ccf6ea;color:#075340}
+.ka2-pro .ka2-back{background:none;padding:6px 0;color:#24399f;font-weight:600}
+.ka2-pro h2{font-size:28px;letter-spacing:-.02em}
