@@ -130,10 +130,12 @@ function assessment(host,p,d,api){
       });
       el(main,"p","L’étape du programme reste inchangée.");
       btn(foot,"Retour",()=>{i--;render()});
-      submit(foot,"Enregistrer le bilan",()=>api.save(p.id,structuredClone(d)));
+      submit(foot,"Enregistrer le bilan",()=>api.save(p.id,structuredClone(d))).disabled=!d.measures.some(x=>x.left!=null||x.right!=null);
       return;
     }
     btn(main,"Quitter le brouillon",()=>api.back());
+    if(api.complete)btn(main,"Bilan complet séparé (photos, séries et tests)",api.complete);
+    if(m.goal)el(main,"p",m.goal);
     el(main,"p","Mesure "+(i+1)+" sur "+d.measures.length+" · "+m.unit);
     const pair=el(main,"div",null,"row"),buttons={};
     for(const k in sides)buttons[k]=btn(pair,sides[k],()=>{side=k;render()},null,k===side);
@@ -142,7 +144,7 @@ function assessment(host,p,d,api){
     hint.setAttribute("aria-live","polite");
     function refresh(){
       for(const k in sides)buttons[k].textContent=sides[k]+" · "+(k===side&&raw?raw.replace(".",",")+" "+m.unit:m[k]==null?"—":m[k]+" "+m.unit);
-      hint.textContent=m[side]==null?"Mesure non renseignée":m.goal||"Mesure saisie";
+      hint.textContent=m[side]==null?"Mesure non renseignée":"Mesure saisie";
     }
     const pad=el(main,"div",null,"pad");
     function key(s){
@@ -150,7 +152,7 @@ function assessment(host,p,d,api){
       else if(s==="Effacer")raw=raw.slice(0,-1);
       else{
         if(fresh)raw="";
-        if(s===","){if(raw.includes("."))return;raw=(raw||"0")+"."}
+        if(s===","){if(raw.includes(".") || raw.length>=8)return;raw=(raw||"0")+"."}
         else if(raw.length<9)raw+=s;
       }
       fresh=false;
@@ -169,37 +171,29 @@ function assessment(host,p,d,api){
 
 function composer(host,p,initial,api){
   const d=structuredClone(initial);
-  function payload(){return structuredClone(d)}
+  const note="Le patient reçoit la liste des exercices à la date choisie. Le dosage suit son programme.";
   function edit(scroll=0){
     const [main,foot]=screen(host,"Composer la séance");
     btn(main,"Retour",()=>api.back());
-    el(main,"p",p.name+" · "+d.items.length+" exercices");
-    function counter(parent,obj,key,label){
-      const line=el(parent,"div",null,"row");
-      const n=el(line,"strong",label+" · "+obj[key]);
-      for(const delta of [-1,1]){
-        const b=btn(line,delta<0?"−":"+",()=>{
-          obj[key]=Math.max(1,obj[key]+delta);
-          n.textContent=label+" · "+obj[key];
-        });
-        b.setAttribute("aria-label",(delta<0?"Réduire ":"Augmenter ")+label);
-      }
-    }
-    counter(main,d,"rounds","Tours");
-    const models=el(main,"details");
-    el(models,"summary","Modèles");
-    api.templates.forEach(t=>btn(models,"Ajouter "+t.name,()=>{d.items.push(...structuredClone(t.items));edit(main.scrollTop)}));
+    el(main,"h3",p.name);
+    el(main,"p",note);
+    el(main,"small",d.items.length+" / 10 exercices");
     input(main,"Rechercher un exercice","",q=>{
       results.replaceChildren();
-      if(q.trim())api.catalog.filter(x=>x.name.toLowerCase().includes(q.trim().toLowerCase()))
-        .forEach(x=>btn(results,"Ajouter "+x.name,()=>{d.items.push(structuredClone(x));edit(main.scrollTop)}));
+      if(!q.trim())return;
+      const found=api.catalog.filter(x=>x.name.toLowerCase().includes(q.trim().toLowerCase()));
+      if(!found.length)el(results,"p","Aucun exercice trouvé");
+      found.forEach(x=>{
+        const exists=d.items.some(item=>item.name===x.name);
+        btn(results,(exists?"Déjà ajouté · ":"Ajouter ")+x.name,()=>{
+          d.items.push({name:x.name});edit(main.scrollTop);
+        },"card").disabled=exists||d.items.length>=10;
+      });
     },"search");
     const results=el(main,"div");
     d.items.forEach((x,i)=>{
       const card=el(main,"div",null,"card");
       el(card,"h3",(i+1)+" · "+x.name);
-      counter(card,x,"count",x.unit||"Répétitions");
-      input(card,"Tempo et maintiens",x.tempo,v=>x.tempo=v);
       const row=el(card,"div",null,"row");
       function move(j){
         d.items.splice(i,1);
@@ -210,34 +204,36 @@ function composer(host,p,initial,api){
       btn(row,"Descendre",()=>move(i+1)).disabled=i===d.items.length-1;
       btn(row,"Retirer",()=>move());
     });
-    btn(foot,"Voir l’aperçu",preview,"primary").disabled=!d.items.length;
+    btn(foot,"Voir l’aperçu",preview,"primary").disabled=!d.items.length||d.items.length>10;
     main.scrollTop=scroll;
   }
   function preview(){
-    const model=api.model(payload());
-    host.replaceChildren();
-    KineApercu.mount(host,model,{label:"Vérifier l’envoi",start:verify,back:()=>edit(),detail:()=>edit()});
+    const [main,foot]=screen(host,"Aperçu de la liste");
+    el(main,"h3",p.name);
+    el(main,"p",note);
+    d.items.forEach((x,i)=>el(main,"div",(i+1)+" · "+x.name,"card"));
+    btn(foot,"Modifier",()=>edit());
+    btn(foot,"Vérifier l’envoi",verify,"primary");
   }
   function verify(){
     const [main,foot]=screen(host,"Vérifier l’envoi");
-    el(main,"h3",p.name+" · "+patient(p));
-    el(main,"p",d.items.length+" exercices · "+d.rounds+" tours");
-    d.items.forEach(x=>el(main,"div",x.name+" · "+x.count+" "+(x.unit||"répétitions")));
-    if(d.replaceDate) el(main,"p","Cette séance remplacera celle du "+d.replaceDate+" pour "+p.name+".","warning");
+    el(main,"h3",p.name);
+    el(main,"p",note);
+    d.items.forEach(x=>el(main,"div",x.name));
     el(main,"h3","Quand envoyer ?");
     const row=el(main,"div",null,"row");
     btn(row,"Maintenant",()=>{d.scheduled=false;verify()},null,!d.scheduled);
     btn(row,"Programmer",()=>{d.scheduled=true;verify()},null,!!d.scheduled);
-    function valid(){send.disabled=!!d.scheduled&&!(new Date(d.at).getTime()>Date.now())}
-    if(d.scheduled)input(main,"Date et heure locales",d.at,v=>{d.at=v;valid()},"datetime-local");
-    input(main,"Consigne facultative",d.message,v=>d.message=v);
+    if(d.scheduled){
+      el(main,"p","Choisis une date après aujourd’hui.");
+      input(main,"Date d’envoi",d.at,v=>{d.at=v;valid()},"date").min=api.today(new Date(new Date().setDate(new Date().getDate()+1)));
+    }
+    if(d.hasCurrent)el(main,"p","La séance de "+p.name+(d.replaceDate?" du "+d.replaceDate:"")+" sera remplacée à la date choisie.","warning");
+    if(d.pending)el(main,"p","Cet envoi annule aussi la séance programmée le "+d.pending+".","warning");
     btn(foot,"Retour",preview);
-    const send=submit(foot,(d.scheduled?"Programmer pour ":"Envoyer à ")+p.name,()=>{
-      const out=payload();
-      out.at=d.scheduled?new Date(d.at).toISOString():null;
-      if(d.scheduled&&Date.parse(out.at)<=Date.now())throw Error("Date passée");
-      return api.send(p.id,out);
-    });
+    const send=submit(foot,(d.scheduled?"Programmer pour ":"Envoyer à ")+p.name,
+      ()=>api.send(p.id,structuredClone(d)));
+    function valid(){send.disabled=!!d.scheduled&&!(d.at>api.today())}
     valid();
   }
   edit();

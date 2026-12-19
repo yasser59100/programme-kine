@@ -32,6 +32,15 @@ test("espace kiné v2 : tâches du jour et quatre états, sans diagnostic", asyn
   await page.screenshot({ path: "/tmp/kpro-aujourdhui.png" });
   // liste des patients triée par priorité
   await page.locator("#kpro-host button", { hasText: "Voir tous les patients" }).click();
+  const size=page.viewportSize();
+  for(const width of [320,390]){
+    await page.setViewportSize({width,height:700});
+    const root=page.locator("#kpro-host");
+    expect(await root.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
+    const add=await page.locator("#kpro-host + .kcb-fab").boundingBox();
+    expect(add.y+add.height).toBeLessThanOrEqual((await root.locator(".ka2-card").first().boundingBox()).y);
+  }
+  await page.setViewportSize(size);
   const order = await page.locator("#kpro-host .ka2-card h3").allTextContents();
   expect(order).toEqual(["Alex M.", "Sarah P.", "Noé M.", "Maya S."]);
   await page.screenshot({ path: "/tmp/kpro-patients.png" });
@@ -51,4 +60,57 @@ test("espace kiné v2 : tâches du jour et quatre états, sans diagnostic", asyn
   await page.locator("button", { hasText: "Revenir à l'ancien espace" }).click();
   await expect(page.locator(".kcb-try")).toBeVisible();
   expect(errs).toEqual([]);
+});
+
+async function openPro(page,tab,label){
+  await boot(page);
+  await page.evaluate(async()=>{
+    localStorage.setItem("kf-pro-v2","1");
+    document.getElementById("kf-role")?.remove();
+    window.fbUser={uid:"k1",isAdmin:true};
+    window.pid=await fbCab.create({alias:"Test",parcours:"lca_op",cote:"G",etape:0,opts:{},exos:["Squat bilatéral"],exosD:"2026-01-01"});
+    KineCabinet.open();
+  });
+  const host=page.locator("#kpro-host");
+  await host.getByText("Voir tous les patients",{exact:true}).click();
+  await host.getByText("Ouvrir la fiche").click();
+  await host.getByText(tab,{exact:true}).click();
+  await host.getByText(label).click();
+  return page.locator("#ka2-editor");
+}
+test("K3 : saisie à gauche, zéro, absence, conservation de l’étape",async({page})=>{
+  const host=await openPro(page,"Bilans","Nouveau bilan");
+  await host.getByText("0",{exact:true}).click();
+  expect(await page.evaluate(()=>Object.keys(__db.patients[pid].bilans))).toEqual([]);
+  for(let i=0;i<20 && await host.getByText("Suivant").count();i++)await host.getByText("Suivant").click();
+  await host.getByText("Enregistrer le bilan").click();
+  await expect.poll(()=>page.evaluate(()=>Object.values(__db.patients[pid].bilans).map(x=>x.m))).toEqual([{flex:{a:0}}]);
+  expect(await page.evaluate(()=>__db.patients[pid].doc.etape)).toBe(0);
+});
+
+for (const later of [false,true]) test("K4 : envoi "+(later?"programmé":"immédiat"),async({page})=>{
+  const host=await openPro(page,"Programme","Composer la séance");
+  const search=host.getByPlaceholder("Rechercher un exercice");
+  await search.fill("Squat bilatéral");
+  await expect(host.getByText("Déjà ajouté · Squat bilatéral")).toBeDisabled();
+  await search.fill("Pont");
+  const add=host.getByText(/^Ajouter Pont/).first();
+  const name=(await add.textContent()).slice(8);
+  await add.click();
+  await host.getByText("Monter").last().click();
+  await host.getByText("Voir l’aperçu").click();
+  await host.getByText("Vérifier l’envoi").click();
+  await expect(host).toContainText("sera remplacée");
+  if(later){
+    await host.getByText("Programmer",{exact:true}).click();
+    await expect(host.getByText("Programmer pour Test")).toBeDisabled();
+    await host.locator("input[type=date]").fill("2099-01-02");
+  }
+  await host.getByText(later?"Programmer pour Test":"Envoyer à Test").click();
+  const doc=()=>page.evaluate(()=>__db.patients[pid].doc);
+  await expect.poll(async()=>(await doc())[later?"exosNext":"exos"]).toEqual([name,"Squat bilatéral"]);
+  if(later){
+    expect((await doc()).exosFrom).toBe("2099-01-02");
+    expect((await doc()).exos).toEqual(["Squat bilatéral"]);
+  }
 });

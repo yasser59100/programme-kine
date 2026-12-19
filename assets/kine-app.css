@@ -4447,3 +4447,11 @@ body.kf-hosp .signature .sig-hosp { display: inline; }
 
 /* Nouvel accueil : Yass est dans la carte, la mascotte flottante ne se montre pas en plus (un seul Yass par écran) */
 body:has(#page-home.active.ka2-on) #km-peek, body:has(#page-home.active.ka2-on) #kf-masc:not(.open) { display: none; }
+
+/* M1 : le bouton profil global conserve son action et sa pastille. */
+#page-home.active .ka2-welcome { padding:0 0 17px; }
+#page-home.active .ka2-brand { font:800 1.32rem/1.2 var(--lu-head,system-ui); letter-spacing:-.05em; min-height:48px; }
+#page-home.active .ka2-brand span { color:#4255ed; }
+#page-home.active .ka2-welcome .lu-hello { font-size:clamp(1.7rem,7.5vw,2.05rem)!important; line-height:1.13; overflow-wrap:anywhere; }
+body:has(#page-home.active .ka2-welcome) #kf-me { right:16px; width:44px; height:44px; }
+body:has(#page-home.active .ka2-welcome) .kf-snd { display:none!important; }

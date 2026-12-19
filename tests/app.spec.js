@@ -985,3 +985,17 @@ test("niveau : + ajoute du temps jusqu'à 60 s, puis montre la variante avant de
   await expect.poll(() => page.evaluate(() => SEQ_DAYS.day0.exercises[seqExIdx].name)).toBe("Position du skieur");
   await clean(errs);
 });
+
+test("M1 : profil unique et accueil sans débordement",async({page})=>{
+  await setup(page,[]);
+  await page.goto("index.html");
+  await expect(page.locator("#kf-splash")).toBeHidden({timeout:12000});
+  await page.addScriptTag({path:require("path").join(__dirname,"cabinet-mock.js")});
+  await expect(page.locator(".ka2-brand")).toHaveText("KinéForce");
+  await expect(page.locator("#kf-me")).toBeVisible();
+  await expect(page.locator(".kf-snd:visible")).toHaveCount(0);
+  for(const width of [320,390]){
+    await page.setViewportSize({width,height:720});
+    expect(await page.locator(".ka2-welcome").evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
+  }
+});

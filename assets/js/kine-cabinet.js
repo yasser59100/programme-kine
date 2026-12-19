@@ -210,13 +210,88 @@ var KineCabinet = (function () {
     });
     return { date: dfr(today), tasks: tasks, patients: patients };
   }
+  const proDrafts = new Map();
+  function proEditor(pid, render) {
+    if (!isKine()) return;
+    const uid=fbUser.uid, token=closedN;
+    view="fiche"; loading();
+    const version=showN;
+    const active=()=>isKine() && fbUser.uid===uid && closedN===token && sheetOpen();
+    fbCab.get(pid).then(p=>{
+      if (!active() || version!==showN) return;
+      if (!p || p.id!==pid) return open();
+      C=p; sel=null; sub=null; exEdit=false;
+      show("<div id='ka2-editor' style='height:100%;min-height:0'></div>");
+      const host=$("ka2-editor");
+      render(host,p,()=>active() && C===p && host.isConnected,uid);
+    },err=>{if(active() && version===showN) fail(err);});
+  }
+  function proBilan(host,p,current,uid) {
+    const path=KP.get(p.parcours), side=p.cote==="G"?"left":"right";
+    if (!path || !["G","D"].includes(p.cote)) return bilan();
+    const stage=path.etapes[p.etape||0];
+    const measures=path.mes.filter(k=>KP.M[k].s && !KP.M[k].n && !KP.M[k].ch).map(k=>{
+      const def=KP.M[k], goal=stage && stage.obj.find(o=>o.a && o.a.m===k);
+      return {key:k,name:def.l,unit:def.u||"",goal:goal?goal.t:"",left:null,right:null};
+    });
+    if (!measures.length) return bilan();
+    const key=JSON.stringify([uid,p.id,p.parcours,p.cote,p.etape,iso()]);
+    const draft=proDrafts.get(key)||{measures,side};
+    KinePro.assessment(host,{id:p.id,name:p.alias},draft,{
+      draft:(id,x)=>{if(current())proDrafts.set(key,x);},
+      back:()=>{if(current())open();},
+      complete:()=>{if(current())bilan();},
+      save:(id,x)=>{
+        if(!current() || id!==p.id) throw Error("Dossier fermé");
+        const values={}, other=side==="left"?"right":"left";
+        x.measures.forEach(m=>{
+          const v={};
+          if(Number.isFinite(m[side]))v.a=m[side];
+          if(Number.isFinite(m[other]))v.s=m[other];
+          if(Object.keys(v).length)values[m.key]=v;
+        });
+        if(!Object.keys(values).length){say("Aucune mesure saisie.");throw Error("Bilan vide");}
+        bilanEdit=null; PHOTOS=[];
+        return saveBilan(values,()=>proDrafts.delete(key));
+      }
+    });
+  }
+  function proCompose(host,p,current) {
+    const signature=x=>JSON.stringify([x.exos,x.exosD,x.exosAt,x.exosNext,x.exosFrom,x.exosAtN]);
+    const original=signature(p);
+    const pending=p.exosNext && p.exosFrom>iso();
+    const items=(p.exosNext && p.exosFrom<=iso()?p.exosNext:p.exos||[]).map(name=>({name}));
+    const prior=p.exosNext && !pending?p.exosFrom:p.exosD;
+    KinePro.composer(host,{name:p.alias,id:p.id},{
+      items,replaceDate:prior?dfr(prior):"",hasCurrent:!!items.length,pending:pending?p.exosFrom:""
+    },{
+      catalog:KineBiblio.all().map(x=>({name:x.name})),
+      back:open,today:iso,
+      send:async(id,out)=>{
+        if(!current() || id!==p.id) throw Error("Dossier fermé");
+        const names=out.items.map(x=>x.name);
+        if(!names.length || names.length>10 || new Set(names).size!==names.length ||
+          names.some(n=>!KineBiblio.find(n))) {
+          say("Vérifie la liste des exercices."); throw Error("Liste invalide");
+        }
+        const fresh=await fbCab.get(id);
+        if(!current() || !fresh || original!==signature(fresh)) {
+          if(current()) say("La séance a changé. Rouvre le dossier.");
+          throw Error("Séance modifiée");
+        }
+        if(out.scheduled && !(out.at>iso())) throw Error("Date passée");
+        sel=names; WHEN=out.scheduled?out.at:null;
+        return sendExos();
+      }
+    });
+  }
   function proAction(type, pid, line) {
     if (type === "task" && /^dem/.test(line || "")) return demandes();
     if (type === "task" && /^bil-/.test(line || "")) return bilanFor(pid);
     if (type === "review") { var R0 = (L || []).filter(function (x) { return x.id === pid; })[0]; if (R0 && flags(R0).due) return bilanFor(pid); return fiche(pid); }
     if (type === "open" && line) return ficheGo(pid, line);
-    if (type === "assess") return bilanFor(pid);
-    if (type === "compose") return fiche(pid, "maison");
+    if (type === "assess") return proEditor(pid,proBilan);
+    if (type === "compose") return proEditor(pid,proCompose);
     if (type === "library") return window.KineBiblio && KineBiblio.open ? KineBiblio.open("") : null;
     if (type === "settings") return proSet(false);
     if (type === "defer") return say("Rappel reporté à demain");
@@ -857,8 +932,11 @@ var KineCabinet = (function () {
   function sendExos() {
     var y = sheet().scrollTop, later = WHEN && WHEN > iso();
     var data = later ? { exosNext: sel.slice(), exosFrom: WHEN, exosAtN: Date.parse(WHEN + "T00:00:00") } : { exos: sel.slice(), exosD: iso(), exosAt: Date.now(), exosNext: null, exosFrom: null };
-    fbCab.save(C.id, data).then(function () { Object.keys(data).forEach(function (k) { C[k] = data[k]; }); exEdit = false; sel = null; WHEN = null; reView(); sheet().scrollTop = y;
-      say(later ? "Séance programmée : le patient la recevra le " + dfr(data.exosFrom) : "Séance envoyée au patient."); if (!later) ping("seance"); }, fail);
+    const patient=C, uid=fbUser.uid, token=closedN;
+    return fbCab.save(patient.id, data).then(function () {
+      if (C!==patient || !isKine() || fbUser.uid!==uid || closedN!==token) return;
+      Object.keys(data).forEach(function (k) { C[k] = data[k]; }); exEdit = false; sel = null; WHEN = null; reView(); sheet().scrollTop = y;
+      say(later ? "Séance programmée : le patient la recevra le " + dfr(data.exosFrom) : "Séance envoyée au patient."); if (!later) ping("seance"); }, err=>{ if (C===patient && isKine() && fbUser.uid===uid && closedN===token) fail(err); });
   }
   // Prévient le téléphone du patient (s'il a activé les notifications de son kiné)
   function ping(k) { if (C && fbCab.ping) fbCab.ping(C.id, k).catch(function () {}); }
@@ -1180,16 +1258,23 @@ var KineCabinet = (function () {
       el.textContent = t;
     });
   }
-  function saveBilan() {
-    var m = collect();
+  function saveBilan(values, onSaved) {
+    var m = values || collect(), pid=C.id, token=closedN, uid=fbUser.uid;
     if (!Object.keys(m).length && !PHOTOS.length) { say("Aucune mesure saisie."); return; }
-    var d = $("kcb-bd").value || iso();
+    var d = values ? iso() : $("kcb-bd").value || iso();
     loading("Enregistrement du bilan…");
     var ph = PHOTOS.slice(), data = { d: d, m: m };
     if (ph.length || (bilanEdit && bilanEdit.ph)) data.ph = (bilanEdit && bilanEdit.ph || 0) + ph.length;
-    fbCab.bilan(C.id, bilanEdit ? bilanEdit.id : null, data).then(function (bid) {
-      return Promise.all(ph.map(function (x) { return fbCab.photo(C.id, { b: bid, d: d, m: x.m || null, sd: x.sd || null, v: x.v != null ? x.v : null, cap: x.cap || null, img: x.img }); }));
-    }).then(function () { PHOTOS = []; PHC = { pid: null, list: null }; return fbCab.get(C.id); }).then(function (p) { C = p; sel = null; bilans(); }, fail);
+    return fbCab.bilan(pid, bilanEdit ? bilanEdit.id : null, data).then(function (bid) {
+      if (onSaved) onSaved();
+      return Promise.all(ph.map(function (x) { return fbCab.photo(pid, { b: bid, d: d, m: x.m || null, sd: x.sd || null, v: x.v != null ? x.v : null, cap: x.cap || null, img: x.img }); }));
+    }).then(function () {
+      if (closedN!==token || !isKine() || uid!==fbUser.uid || !C || C.id!==pid) return;
+      PHOTOS = []; PHC = { pid: null, list: null }; return fbCab.get(pid);
+    }).then(function (p) {
+      if (!p || closedN!==token || !isKine() || uid!==fbUser.uid || !C || C.id!==pid) return;
+      C = p; sel = null; bilans();
+    }, err=>{if (closedN===token && isKine() && uid===fbUser.uid) fail(err);});
   }
   var BNEED = [], BFROMQ = [];
   /* ════════ Questionnaires ════════ */
@@ -1719,7 +1804,7 @@ var KineCabinet = (function () {
   }
 
   // En mode kiné, l'espace kiné ne se ferme pas (seulement à la déconnexion : close(true))
-  function close(force) { if (!force && window.KineRole && KineRole.role() === "kine" && isKine()) { open(); return; } closedN++; if (!isKine()) L = null; var el = $("kcb-sheet"); if (el) el.classList.remove("open"); ["kcb-qov", "kcb-bsum", "kcb-phv", "kcb-tinfo", "kcb-fip", "kcb-cr", "kcb-mod"].forEach(function (k) { var e = $(k); if (e) e.classList.remove("open"); }); }
+  function close(force) { if(force || !isKine()) proDrafts.clear(); if (!force && window.KineRole && KineRole.role() === "kine" && isKine()) { open(); return; } closedN++; if (!isKine()) L = null; var el = $("kcb-sheet"); if (el) el.classList.remove("open"); ["kcb-qov", "kcb-bsum", "kcb-phv", "kcb-tinfo", "kcb-fip", "kcb-cr", "kcb-mod"].forEach(function (k) { var e = $(k); if (e) e.classList.remove("open"); }); }
   // Aperçu de ce que voit le patient (sans les notes du kiné)
   function asPatient() {
     var d = JSON.parse(JSON.stringify({ alias: C.alias, parcours: C.parcours, etape: C.etape, fin: C.fin, done: C.done, date0: C.date0, opts: C.opts, exos: C.exos, exosLock: C.exosLock, msg: C.msg, conseil: C.conseil, next: C.next, ref: C.ref, hist: C.hist,

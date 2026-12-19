@@ -45,3 +45,26 @@
 .ka2-pro .ka2-back{background:none;padding:6px 0;color:#24399f;font-weight:600}
 .ka2-pro h2{font-size:28px;letter-spacing:-.02em}
 .ka2-pro .ka2-card>[class^=ka2-state]+small{display:inline-block;float:right;margin:6px 0 0;font-size:13px;color:#5b6478}
+
+/* M5-M7 : réserver la place du texte et sortir le bouton + du défilement. */
+#kcb-sheet .kf-sheet-body:has(>#kpro-host) { position:relative; }
+#kcb-sheet #kpro-host + .kcb-fab {
+  position:absolute; right:18px; top:calc(15px + env(safe-area-inset-top,0px));
+  width:44px; height:44px; bottom:auto; transform:none; opacity:1; pointer-events:auto;
+}
+#kcb-sheet .kcb-pro-tog:has(+ #kpro-host) { justify-content:flex-start; padding-right:52px; }
+#kpro-host .ka2-card:has(>.ka2-who) { grid-template-columns:minmax(0,1fr) minmax(44px,max-content); }
+#kpro-host .ka2-card:has(>.ka2-who)>button { max-width:108px; padding:8px; font-size:14px; }
+#kpro-host .ka2-card:has(>.ka2-state0)>.ka2-who ~ button { background:#a71e3a; color:white; }
+#kpro-host .ka2-card:has(>.ka2-who)>div:not(.ka2-who) { grid-column:1; text-align:left; }
+#kpro-host .ka2-card:has(>.ka2-who)>small { float:none; margin:0; }
+#kpro-host .ka2-row { border-radius:14px; background:#e6ecf7; padding:3px; }
+#kpro-host .ka2-row button[aria-pressed=false] { background:transparent; color:#394964; }
+#kpro-host .ka2-row button[aria-pressed=true] { background:white; color:#24399f; box-shadow:0 1px 3px #172f5e20; }
+#kpro-host progress { height:9px; margin:10px 0; }
+@media(max-width:360px){
+  #kpro-host .ka2-card:has(>.ka2-who) { padding:11px; column-gap:6px; }
+  #kpro-host .ka2-card:has(>.ka2-who)>.ka2-who { gap:6px; }
+  #kpro-host .ka2-card:has(>.ka2-who)>.ka2-who h3 { font-size:15px; }
+  #kpro-host .ka2-card:has(>.ka2-who)>button { max-width:86px; }
+}

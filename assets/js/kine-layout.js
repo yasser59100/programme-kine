@@ -111,8 +111,8 @@
     // Le patient relié à son kiné garde pour l'instant la carte de la séance envoyée par le kiné.
     if (window.KineAccueil && window.KineEtat && !kine) {
       box.innerHTML =
-        "<div class='lu-top'><p class='lx-date'>" + cap(WD[dow]) + " " + now.getDate() + " " + MO[now.getMonth()] + "</p></div>" +
-        "<h1 class='lu-hello'>" + hello + "</h1>" +
+        "<header class='ka2-welcome'><div class='ka2-brand'>Kiné<span>Force</span></div><div class='lu-top'><p class='lx-date'>" + cap(WD[dow]) + " " + now.getDate() + " " + MO[now.getMonth()] + "</p></div>" +
+        "<h1 class='lu-hello'>" + hello + "</h1></header>" +
         (window.KineTheme && KineTheme.homeSwitchHtml ? KineTheme.homeSwitchHtml() : "") + banner +
         KineAccueil.render(KineEtat.accueil()) + repriseHome() +
         (window.KineTheme && KineTheme.homeHtml ? KineTheme.homeHtml() : "");
