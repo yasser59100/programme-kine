@@ -1,0 +1,59 @@
+--- a/assets/kine-lecteur.css
++++ b/assets/kine-lecteur.css
+@@ -27,3 +27,15 @@
+ @media(max-height:650px){.ka2-reader{gap:5px}.ka2-reader [data-act=toggle],.ka2-reader [data-act=pain]{min-height:46px}}
+ @media(max-height:480px) and (min-width:620px){.ka2-reader{position:relative;padding-left:44%}.ka2-reader .ka2-arena{position:absolute;left:1%;top:6%;width:41%;height:88%}.ka2-reader .ka2-metrics b{font-size:1.8rem}}
+ #ka2-reader-host{position:fixed;inset:0;z-index:4500}
++@media (orientation:landscape) and (min-width:500px) and (max-height:480px) {
++  .ka2-reader {
++    position:relative; gap:4px;
++    padding:calc(5px + env(safe-area-inset-top,0px)) calc(10px + env(safe-area-inset-right,0px)) calc(5px + env(safe-area-inset-bottom,0px)) calc(39% + env(safe-area-inset-left,0px));
++  }
++  .ka2-reader .ka2-arena {position:absolute; left:calc(1% + env(safe-area-inset-left,0px)); top:5%; width:37%; height:90%}
++  .ka2-reader .ka2-metrics b {font-size:1.7rem}
++  .ka2-reader [data-val=cote] {font-size:1.25rem}
++  .ka2-reader [data-val=statut] {font-size:1.5rem}
++  .ka2-reader .ka2-controls button {padding-inline:8px}
++  .ka2-reader .ka2-controls:has([data-act=pain]) {position:sticky;bottom:0;background:#0c1b33;border-radius:15px}
++}
+--- a/assets/kine-apercu.css
++++ b/assets/kine-apercu.css
+@@ -22,3 +22,9 @@
+ .ka2-prevrow small{color:#40516d;line-height:1.45}
+ .ka2-preview .ka2-begin{margin:10px 15px calc(12px + env(safe-area-inset-bottom,0px));background:#101e33;color:white;min-height:54px;font-weight:700}
+ #ka2-apercu-host{position:fixed;inset:0;z-index:3500;background:var(--bg,#f4f6fb);overflow:hidden}
++@media (orientation:landscape) and (min-width:500px) and (max-height:480px) {
++  .ka2-preview {display:grid; grid-template-columns:1fr 1fr; grid-template-rows:auto minmax(0,1fr); padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px)}
++  .ka2-preview .ka2-begin {grid-column:2;grid-row:1;min-height:44px;margin:calc(6px + env(safe-area-inset-top,0px)) 12px 6px 0}
++  .ka2-prevhead {gap:8px;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px}
++  .ka2-prevscroll {grid-column:1/-1;grid-row:2;height:100%;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
++}
+--- a/assets/js/kine-nav4.js
++++ b/assets/js/kine-nav4.js
+@@ -32,11 +32,25 @@
+     var p = window.KineEtat && KineEtat.pending(); if (p && p.d === id) data.resume = p.ex + 1;
+     host = document.createElement("div"); host.id = "ka2-apercu-host"; host.setAttribute("role", "dialog"); host.setAttribute("aria-modal", "true");
+     document.body.appendChild(host); document.body.style.overflow = "hidden";
++    var opener = document.activeElement;
++    function back() {
++      close();
++      if (opener && opener.isConnected) opener.focus({preventScroll:true});
++    }
++    host.setAttribute("aria-label","Aperçu de séance");
+     cur = KineApercu.mount(host, data, {
+       start: function () { var r = data.resume && window.KineEtat; close(); if (r) KineEtat.reprendre(); else launchSeq(id); },
+-      back: function () { close(); },
++      back: back,
+       detail: function (item) { close(); if (window.openExplain) openExplain(id, item && item.index); }
+     });
++    var first = host.querySelector(".ka2-back"), last = host.querySelector(".ka2-begin");
++    host.addEventListener("keydown",function(e) {
++      if (e.key==="Escape") { e.preventDefault(); e.stopPropagation(); back(); return; }
++      if (e.key!=="Tab") return;
++      if (e.shiftKey && e.target===first) { e.preventDefault(); last.focus(); }
++      else if (!e.shiftKey && e.target===last) { e.preventDefault(); first.focus(); }
++    });
++    first.focus({preventScroll:true});
+     return true;
+   }
+   function install() {
