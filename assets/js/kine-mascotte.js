@@ -177,7 +177,7 @@
   function busy() {
     var g = $("rep-guide"), seq = $("seq-overlay");
     if ((g && g.classList.contains("open")) || (seq && seq.classList.contains("open"))) return true;
-    return !!document.querySelector(".kf-sheet.open, #kf-routine.open, #kf-tuto");
+    return !!document.querySelector(".kf-sheet.open, #kf-routine.open, #kf-tuto, #kf-cele.open");
   }
   function currentPage() {
     var h = $("page-home"), s = $("page-suivi");

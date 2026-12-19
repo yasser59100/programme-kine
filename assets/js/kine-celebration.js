@@ -26,37 +26,35 @@
     return { week: Math.min(week, PER_WEEK), weekRaw: week, total: total, w: w, title: title, sub: sub };
   }
 
-  /* ── Confettis (légers, coupés si l'utilisateur préfère moins d'animations) ── */
-  function confetti(host) {
-    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    var c = document.createElement("canvas"); c.className = "cele-confetti"; host.appendChild(c);
-    var W = c.width = host.clientWidth * (window.devicePixelRatio || 1), H = c.height = host.clientHeight * (window.devicePixelRatio || 1);
-    var g = c.getContext("2d"), cols = ["#4B5BFF", "#7B88FF", "#3CF2B0", "#FFC56B", "#FF5C73", "#FFFFFF"], P = [];
-    for (var i = 0; i < 110; i++) P.push({ x: Math.random() * W, y: -Math.random() * H * 0.6, vx: (Math.random() - 0.5) * 2.2, vy: 2 + Math.random() * 3.5,
-      r: 4 + Math.random() * 6, a: Math.random() * 6.3, va: (Math.random() - 0.5) * 0.25, c: cols[i % cols.length] });
-    var t0 = performance.now();
-    (function tick(now) {
-      if (!c.isConnected) return;
-      var k = (now - t0) / 1000; g.clearRect(0, 0, W, H);
-      P.forEach(function (p) {
-        p.x += p.vx; p.y += p.vy * (window.devicePixelRatio || 1); p.a += p.va; p.vx *= 0.995;
-        g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.globalAlpha = Math.max(0, 1 - Math.max(0, k - 2.6) / 0.8);
-        g.fillStyle = p.c; g.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); g.restore();
-      });
-      if (k < 3.4) requestAnimationFrame(tick); else c.remove();
-    })(t0);
-  }
-
-  /* ── Yass applaudit ── */
+  // Le décor reste dans la scène, même si le bilan défile.
+  var stopCheer = function () {};
   function cheer(stage) {
-    if (!window.KineAvatar || !window.KineMascotte) return false;
-    try { KineMascotte.portrait(); } catch (e) {}           // s'assure que Yass est prêt
+    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !window.KineAvatar || !window.KineMascotte) return false;
+    try { KineMascotte.portrait(); } catch (e) {}
     if (!KineAvatar.show(stage, "__mascotte")) return false;
-    var seq = [["cheer1", 0.45], ["cheer2", 0.3], ["cheer1", 0.3], ["cheer2", 0.3], ["cheer1", 0.3], ["cheer2", 0.3], ["cheer1", 0.3], ["cheer2", 0.35], ["open", 0.7]], i = 0;
+    if (KineAvatar.zoom) KineAvatar.zoom(0.76);
+    if (KineAvatar.face) KineAvatar.face("joie", 2750);
+    var seq = [["open", 410], ["cheer1", 970], ["open", 2600]];
+    var i = 0, timer, start = performance.now();
+    stopCheer = function () { clearTimeout(timer); };
     (function next() {
-      if (!stage.isConnected || i >= seq.length) return;
-      var s = seq[i++]; KineAvatar.step({ pose: s[0], dur: s[1] }); setTimeout(next, s[1] * 1000);
+      var elapsed = performance.now() - start;
+      if (!stage.isConnected || elapsed >= 2600 || i >= seq.length) return;
+      while (i < seq.length - 1 && seq[i][1] <= elapsed + 70) i++;
+      var s = seq[i++], ms = s[1] - elapsed;
+      KineAvatar.step({ pose: s[0], dur: ms / 1000 });
+      if (i < seq.length) timer = setTimeout(next, ms);
     })();
+    var spark = document.createElement("div");
+    spark.className = "cele-rays";
+    spark.setAttribute("aria-hidden", "true");
+    for (var j = 0; j < 24; j++) {
+      var ray = document.createElement("i");
+      ray.style.transform = "rotate(" + (j * 15) + "deg)";
+      spark.appendChild(ray);
+    }
+    stage.insertBefore(spark, stage.firstChild);
     return true;
   }
 
@@ -66,6 +64,7 @@
     if (!el) { el = document.createElement("div"); el.id = "kf-cele"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Séance terminée"); document.body.appendChild(el); }
     var dots = "";
     for (var i = 1; i <= PER_WEEK; i++) dots += "<i class='" + (i < st.week ? "on" : i === st.week ? "on new" : "") + "'></i>";
+    stopCheer();
     el.innerHTML =
       "<div class='cele-in'>" +
         "<div class='cele-stage' id='cele-stage'></div>" +
@@ -81,12 +80,15 @@
         "<button class='seq-btn-main cele-go' id='cele-go'>Faire mon bilan</button>" +
       "</div>";
     el.classList.add("open");
-    if (!cheer($("cele-stage"))) $("cele-stage").innerHTML = "<div class='cele-trophy' aria-hidden='true'>🏆</div>";
-    confetti(el);
+    el.scrollTop = 0;
+    if (!cheer($("cele-stage"))) $("cele-stage").innerHTML = "<svg width='104' height='104' viewBox='0 0 100 100' aria-hidden='true'><circle cx='50' cy='50' r='46' fill='#4756ed'/><path d='M27 51l16 16 31-35' fill='none' stroke='white' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/></svg>";
+
     $("cele-go").onclick = function () {
+      this.onclick = null;
+      stopCheer();
       el.classList.remove("open");
       if (window.KineAvatar) { try { KineAvatar.hide(); } catch (e) {} }
-      setTimeout(function () { el.innerHTML = ""; }, 300);
+      setTimeout(function () { if (!el.classList.contains("open")) el.innerHTML = ""; }, 300);
       done();
     };
   }
