@@ -1,0 +1,34 @@
+--- a/assets/js/kine-avatar.js
++++ b/assets/js/kine-avatar.js
+@@ -537,6 +537,6 @@
+      camera: { yaw: 0.2, dist: 4.2 }, start: "base", thumb: "wide", bands: [["LA", "RA"]], noIso: true,
+      poses: {
+-       base: merge(STAND(0.13, 6), { pelvis: { p: [0, 0.82, -0.08], r: [14, 0, 0] }, spine: [8, 0, 0], LA: { ang: [30, 10, 0, 60] }, RA: { ang: [30, 10, 0, 60] } }),
+-       wide: merge(STAND(0.13, 6), { pelvis: { p: [0.1, 0.8, -0.08], r: [14, 0, 0] }, spine: [8, 0, 0], L: { foot: { at: [0.38, 0, 0.12], yaw: 6 } }, LA: { ang: [30, 10, 0, 60] }, RA: { ang: [30, 10, 0, 60] } })
++       base: merge(STAND(0.13, 6), { L: { foot: { at: [0.1425434, 0, 0.1193426], yaw: 6, pole: [0.105, 0.05, 0.995] } }, R: { foot: { at: [-0.1425434, 0, 0.1193426], yaw: -6, pole: [-0.105, 0.05, 0.995] } }, pelvis: { p: [0, 0.82, -0.08], r: [14, 0, 0] }, spine: [8, 0, 0], LA: { ang: [30, 10, 0, 60] }, RA: { ang: [30, 10, 0, 60] } }),
++       wide: merge(STAND(0.13, 6), { pelvis: { p: [0.12, 0.817, -0.08], r: [14, 0, 0] }, spine: [8, 0, 0], L: { foot: { at: [0.38, 0, 0.12], yaw: 6, pole: [0.46, 0.05, 1] } }, R: { foot: { at: [-0.1425434, 0, 0.1193426], yaw: -6, pole: [-0.46, 0.05, 1] } }, LA: { ang: [30, 10, 0, 60] }, RA: { ang: [30, 10, 0, 60] } })
+      },
+      steps: [step("wide", 1, "Un pas sur le côté", "Pas sur le côté", "up"), step("base", 1, "L'autre pied suit", "L'autre suit", "down")]
+--- a/assets/js/kine-nouveaux2.js
++++ b/assets/js/kine-nouveaux2.js
+@@ -44,8 +44,9 @@
+   });
+   var LAT = merge(STAND(0.1, 6), ARMS_FWD);
+-  var latDown = merge(LAT, { pelvis: { p: [0.3, 0.64, -0.12], r: [28, 0, 0] }, spine: [6, 0, 0], L: { foot: { at: [0.55, 0, 0.14], yaw: 22 } }, R: { foot: { at: [-0.12, 0, 0.14], yaw: -6 } } });
++  var latUp = STAND(0.1, 6); latUp.L.foot.pole = [0.105, 0.05, 0.995]; latUp.R.foot.pole = [-0.105, 0.05, 0.995];
++  var latDown = merge(LAT, { pelvis: { p: [0.36, 0.854, -0.12], r: [24, 0, 0] }, spine: [6, 0, 0], L: { foot: { at: [0.62, 0, 0.14], yaw: 22, pole: [0.53, 0.05, 1] } }, R: { foot: { at: [-0.12, 0, 0.14], yaw: -6, pole: [-0.5, 0.05, 1] } } });
+   reg("Fente latérale", {
+     sides: "blocks", sideWord: "jambe", labelSwap: true, camera: { yaw: 0.25, dist: 4.3 }, start: "up", thumb: "down",
+-    poses: { up: LAT, down: latDown },
++    poses: { up: merge(latUp, ARMS_FWD), down: latDown },
+     steps: [step("down", 2.5, "Grand pas de côté, on s'assoit sur la jambe", "Pas de côté, on s'assoit sur la jambe", "down"), step("up", 1.5, "On repousse pour revenir", "On revient", "up")]
+   });
+--- a/assets/js/kine-salle-ex.js
++++ b/assets/js/kine-salle-ex.js
+@@ -165,5 +165,5 @@
+   // Presse à une jambe : pied droit au centre du plateau, l'autre posé sur le cadre
+   var PRESS1 = function (k) {
+-    var b = PRESS(k); b.R.foot.at[0] = -0.04; b.L = { foot: { at: [0.2, 0.31, 0.08], yaw: 12, lift: 0, pole: [0.4, 1, 0.4] } }; return b;
++    var b = PRESS(k); b.R.foot.at[0] = -0.09; b.R.foot.pole = [0.065, 1, 0.3]; b.L = { foot: { at: [0.2, 0.31, 0.08], yaw: 12, lift: 0, pole: [0.4, 1, 0.4] } }; return b;
+   };
+   reg("Presse à une jambe", {
