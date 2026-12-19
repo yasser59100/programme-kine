@@ -108,7 +108,7 @@
       LA: { hand: { at: [0.1, 0.78, pull ? -0.1 : 0.36], pole: [1, -0.6, -1] } }, RA: { hand: { at: [-0.1, 0.78, pull ? -0.1 : 0.36], pole: [-1, -0.6, -1] } } });
   };
   reg("Tirage horizontal à la poulie", {
-    camera: { yaw: 1.35, dist: 4.2, ty: 0.85, tz: 0.3 }, props: ["bench", "pulley", "step"], bench: { x: 0, z: -0.55 }, stepAt: { x: 0, z: 0.6 }, pulley: { x: 0, z: 1.05, h: 0.78 }, cable: true, bands: [["LH", [0.0, 0.78, 0.97]], ["RH", [0.0, 0.78, 0.97]]],
+    camera: { yaw: 1.35, dist: 4.2, ty: 0.85, tz: 0.3, keep: true }, props: ["bench", "pulley", "step"], bench: { x: 0, z: -0.55 }, stepAt: { x: 0, z: 0.6 }, pulley: { x: 0, z: 1.05, h: 0.78 }, cable: true, bands: [["LH", [0.0, 0.78, 0.97]], ["RH", [0.0, 0.78, 0.97]]],
     start: "out", thumb: "in",
     poses: { out: ROW(false), in: ROW(true) },
     steps: [step("in", 1.5, "On tire, coudes le long du corps", "On tire, coudes le long du corps", "up"), step("in", 0.8, "On serre les omoplates", null, "hold"), step("out", 2.5, "Retour lent", "On revient lentement", "down")]

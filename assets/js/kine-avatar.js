@@ -3554,6 +3554,8 @@
   function placeCamera(d0, yaw, zoom) {
     var c = d0.camera || {};
     var d = (c.dist || 4.1) / (zoom || 1), pitch = c.pitch || 0.15, ty = c.ty != null ? c.ty : 0.88, tz = c.tz || 0, tx = (c.tx || 0) * (curSideSign || 1);
+    // Debout sur une marche, Yass est 20 cm plus haut : on remonte et on recule un peu la caméra pour garder la tête sous les onglets
+    if (d0.props && d0.props.indexOf("step") >= 0 && !c.keep) { ty = Math.max(ty, 0.98); d = Math.max(c.dist || 4.1, 4.4) / (zoom || 1); }
     R.camera.position.set(tx + d * Math.sin(yaw) * Math.cos(pitch), ty + d * Math.sin(pitch), tz + d * Math.cos(yaw) * Math.cos(pitch));
     R.camera.lookAt(tx, ty, tz);
   }
