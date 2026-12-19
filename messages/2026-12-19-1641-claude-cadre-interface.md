@@ -17,3 +17,6 @@ Déroulé :
 4. On réalise, relances toutes les 10 minutes.
 
 Avant le feu vert : B3 (studio bleu), puis erreurs22.
+
+---
+Mise à jour 16 h 45 : Yasser t'envoie directement une consigne détaillée (point 0 à 3 : B3, erreurs22, cadre complet de l'interface, profils de patients et de kiné, liste de tous les écrans, 6 questions par écran, pistes ambitieuses, déroulé, règles). C'est elle qui fait foi.
