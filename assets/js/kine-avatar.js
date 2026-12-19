@@ -2102,11 +2102,23 @@
     props.wall.position.set(0, 1.05, 0.585);
     for (var k in props) if (props[k]) props[k].visible = false;
 
-    var view = { yaw: 0.6, yawGoal: 0.6 }, drag = null;
-    canvas.addEventListener("pointerdown", function (e) { drag = e.clientX; });
-    window.addEventListener("pointermove", function (e) { if (drag === null) return; view.yawGoal -= (e.clientX - drag) * 0.012; drag = e.clientX; });
-    window.addEventListener("pointerup", function () { drag = null; });
-    window.addEventListener("pointercancel", function () { drag = null; });
+    // Faire tourner Yass (un doigt) et zoomer (deux doigts qui s'écartent, molette, ou boutons + et −)
+    var view = { yaw: 0.6, yawGoal: 0.6, zoom: 1, zoomGoal: 1 }, drag = null, touches = {}, pinch0 = null;
+    var pinchD = function () { var k = Object.keys(touches); if (k.length < 2) return 0; var a = touches[k[0]], b = touches[k[1]]; return Math.hypot(a.x - b.x, a.y - b.y); };
+    canvas.style.touchAction = "pan-y";
+    canvas.addEventListener("pointerdown", function (e) {
+      touches[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (Object.keys(touches).length === 2) { pinch0 = { d: pinchD(), z: view.zoomGoal }; drag = null; } else drag = e.clientX;
+    });
+    window.addEventListener("pointermove", function (e) {
+      if (touches[e.pointerId]) touches[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (pinch0 && Object.keys(touches).length >= 2) { var dd = pinchD(); if (pinch0.d > 10) view.zoomGoal = clampZ(pinch0.z * dd / pinch0.d); return; }
+      if (drag === null) return; view.yawGoal -= (e.clientX - drag) * 0.012; drag = e.clientX;
+    });
+    var up = function (e) { delete touches[e.pointerId]; if (Object.keys(touches).length < 2) pinch0 = null; drag = null; };
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    canvas.addEventListener("wheel", function (e) { e.preventDefault(); view.zoomGoal = clampZ(view.zoomGoal * Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
 
     var bandMat = new T.MeshStandardMaterial({ color: lin("#f2994a"), roughness: 0.55 }), bands = [], bandKnots = [];
     var cableMat = new T.MeshStandardMaterial({ color: lin("#9AA3AD"), roughness: 0.35, metalness: 0.5 });
@@ -2820,6 +2832,11 @@
       var arm = R.arms[s], hq = new T.Quaternion(); arm.el.getWorldQuaternion(hq);
       a = w(arm.el); b = new T.Vector3(0, -LEN.fore, 0).applyQuaternion(hq).add(a); r = 0.042; back = 0.05;
     } else if (part === "K") { a = w(R.legs[s].hip); b = w(R.legs[s].knee); r = 0.074; back = 0.1; }
+    else if (part === "F") {   // avant-pied : la boucle passe autour des métatarses (éversion, inversion), pas autour de la cheville
+      var an = R.legs[s].ankle, fq = new T.Quaternion(); an.getWorldQuaternion(fq);
+      var c = an.localToWorld(new T.Vector3(0, -0.056, 0.085)), fw = new T.Vector3(0, 0, 1).applyQuaternion(fq);
+      return { c: c, axis: fw, r: 0.06, ry: 0.036, foot: fq };
+    }
     else { a = w(R.legs[s].knee); b = w(R.legs[s].ankle); r = 0.052; back = 0.06; }
     var axis = b.clone().sub(a).normalize();
     return { c: b.clone().sub(axis.clone().multiplyScalar(back)), axis: axis, r: r };
@@ -2933,6 +2950,7 @@
       m.quaternion.setFromUnitVectors(Y, dir.normalize());
       E.forEach(function (e, k) {
         if (e.c && cab) { R.bandKnots[i].visible = true; R.bandKnots[i].position.copy(e.c); }
+        else if (e.c && e.foot) { var Lf = loops[k]; Lf.visible = true; Lf.position.copy(e.c); Lf.scale.set(e.r, e.ry, e.r); Lf.quaternion.copy(e.foot); }   // boucle aplatie, à la forme de l'avant-pied
         else if (e.c) { var L0 = loops[k]; L0.visible = true; L0.position.copy(e.c); L0.scale.set(e.r, e.r, e.r); L0.quaternion.setFromUnitVectors(Z, e.axis); }
         else { R.bandKnots[i].visible = true; R.bandKnots[i].position.copy(e.p); }
       });
@@ -3256,7 +3274,8 @@
     if (tween && tween.limbs) blendLimbs(tween.limbs, tween.kNow);
     var v = R.view;
     v.yaw += (v.yawGoal - v.yaw) * 0.12;
-    placeCamera(def, v.yaw);
+    v.zoom += (v.zoomGoal - v.zoom) * 0.18;
+    placeCamera(def, v.yaw, v.zoom);
     rollSpin();
     lifeTick(now);
     faceTick(now);
@@ -3366,9 +3385,10 @@
     if (angleSvg.parentNode !== host) host.appendChild(angleSvg);
     angleSvg.style.display = anglesOn ? "" : "none";
   }
-  function placeCamera(d0, yaw) {
+  function clampZ(z) { return Math.max(0.7, Math.min(2.6, z)); }   // zoom : de un peu plus loin à 2,6 × plus près
+  function placeCamera(d0, yaw, zoom) {
     var c = d0.camera || {};
-    var d = c.dist || 4.1, pitch = c.pitch || 0.15, ty = c.ty != null ? c.ty : 0.88, tz = c.tz || 0, tx = (c.tx || 0) * (curSideSign || 1);
+    var d = (c.dist || 4.1) / (zoom || 1), pitch = c.pitch || 0.15, ty = c.ty != null ? c.ty : 0.88, tz = c.tz || 0, tx = (c.tx || 0) * (curSideSign || 1);
     R.camera.position.set(tx + d * Math.sin(yaw) * Math.cos(pitch), ty + d * Math.sin(pitch), tz + d * Math.cos(yaw) * Math.cos(pitch));
     R.camera.lookAt(tx, ty, tz);
   }
@@ -3452,6 +3472,7 @@
       showLoad(d, curSide);
       for (var k in R.props) R.props[k].visible = (d.props || []).indexOf(k) >= 0;
       R.view.yaw = R.view.yawGoal = d.camera && d.camera.yaw != null ? d.camera.yaw : 0.6;
+      R.view.zoom = R.view.zoomGoal = 1;   // chaque exercice commence au cadrage normal
       container.innerHTML = ""; container.appendChild(R.canvas); host = container;
       angleJoints = pickJoints(d);
       resize(); attachAngleSvg();
@@ -3517,6 +3538,8 @@
       anatShow(mode || null);
     },
     anatomyState: function () { return ANAT.state; },
+    // zoom de la démonstration : f > 1 rapproche, f < 1 éloigne ; 0 = cadrage normal. Renvoie le zoom visé.
+    zoom: function (f) { if (!R) return 1; R.view.zoomGoal = f === 0 ? 1 : clampZ(R.view.zoomGoal * (f || 1)); return R.view.zoomGoal; },
     // demi-tour de la caméra (voir le dos de Yass : muscles du dos, coiffe, fessiers) ; renvoie true si on regarde le dos
     turn: function () { if (!R) return false; R.view.yawGoal += Math.PI; var a = ((R.view.yawGoal % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI); return a > Math.PI / 2 && a < 3 * Math.PI / 2; },
     angleJoints: function () { return angleJoints.slice(); },

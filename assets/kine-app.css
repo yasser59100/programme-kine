@@ -4238,3 +4238,9 @@ html.kf-printing .kfd-tag { display: none; }
 @keyframes kfInL { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
 /* Démo : l'étiquette s'efface pendant une séance ou à la caméra (elle ne doit rien cacher) */
 body:has(#seq-overlay.open, #kcam-run.open, #kr-run.open, #kf-cele.open) #kfd-tag { display: none; }
+
+/* Zoom de la démonstration : deux petits boutons ronds à droite, au-dessus de la consigne */
+.ka-zoom { position: absolute; right: 12px; bottom: 64px; z-index: 3; display: flex; flex-direction: column; gap: 6px; }
+.ka-zoom button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border2, rgba(0,0,0,0.12)); background: rgba(255,255,255,0.92); color: #1E293B; font: 700 1.15rem/1 var(--font); cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(15,23,42,0.12); }
+.v2-stage.kf-anat-on .ka-zoom button { background: rgba(15, 30, 60, 0.6); color: #E2ECF8; border-color: rgba(226, 236, 248, 0.35); }
+.km-stage .ka-zoom, .kcr-stage .ka-zoom { display: none !important; }

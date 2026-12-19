@@ -55,7 +55,7 @@ var KineTheme = (function () {
     var footAt = function (yaw) { var r = yaw * Math.PI / 180; return { at: [-0.14 + 0.12 * Math.sin(r), 0, 0.02 + 0.12 * Math.cos(r)], yaw: yaw, pole: [-0.05, 0.05, 1] }; };   // le genou reste face à l avant : seul le pied tourne
     reg("Éversion à l'élastique", {
       sides: "blocks", sideWord: "pied", labelSwap: true, camera: { yaw: 0.5, pitch: 0.45, dist: 3.2, ty: 0.35 }, props: ["chair"], start: "in", thumb: "out",
-      bands: [["RA", [0.02, 0.05, 0.16]]],
+      bands: [["RF", [0.02, 0.05, 0.16]]],   // élastique autour de l'avant-pied (métatarses)
       poses: { in: merge(SEAT0, { R: { foot: footAt(-2) } }), out: merge(SEAT0, { R: { foot: footAt(-32) } }) },
       steps: [step("out", 1.5, "Le pied tourne en dehors", "Le pied tourne vers l'extérieur", "up"), step("out", 1, "On tient", "On tient", "hold"), step("in", 2, "Retour lent", "On revient lentement", "down")]
     });

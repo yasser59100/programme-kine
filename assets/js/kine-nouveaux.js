@@ -164,7 +164,7 @@
   var footAt = function (yaw) { var r = yaw * Math.PI / 180; return { at: [-0.14 + 0.12 * Math.sin(r), 0, 0.02 + 0.12 * Math.cos(r)], yaw: yaw, pole: [-0.05, 0.05, 1] }; };
   reg("Inversion à l'élastique", {
     sides: "blocks", sideWord: "pied", labelSwap: true, camera: { yaw: 0.5, pitch: 0.45, dist: 3.2, ty: 0.35 }, props: ["chair"], start: "out", thumb: "in",
-    bands: [["RA", [-0.6, 0.05, 0.16]]],
+    bands: [["RF", [-0.6, 0.05, 0.16]]],   // élastique autour de l'avant-pied (métatarses)
     poses: { out: merge(SEAT0, { R: { foot: footAt(-6) } }), in: merge(SEAT0, { R: { foot: footAt(26) } }) },
     steps: [step("in", 1.5, "Le pied tourne en dedans", "Le pied tourne vers l'intérieur", "up"), step("in", 1, "On tient", "On tient", "hold"), step("out", 2, "Retour lent", "On revient lentement", "down")]
   });
