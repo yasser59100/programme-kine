@@ -304,6 +304,22 @@ var KineCompose = (function () {
     if (thumbs[name]) return thumbs[name];
     try { var u = window.KineAvatar && KineAvatar.supports(name) ? KineAvatar.snapshot(name, 120) : null; if (u) thumbs[name] = u; return u; } catch (e) { return null; }
   }
+  // Vignettes des familles : dessinées après l'affichage, une par une, pour ne pas retarder l'ouverture de l'appli
+  var thumbQ = [], thumbT = null;
+  function thumbLater(name) {
+    if (thumbs[name]) return thumbs[name];
+    if (thumbQ.indexOf(name) < 0) thumbQ.push(name);
+    if (!thumbT) thumbT = setTimeout(thumbNext, 600);
+    return null;
+  }
+  function thumbNext() {
+    thumbT = null; var name = thumbQ.shift(); if (!name) return;
+    var u = thumb(name);
+    if (u) document.querySelectorAll(".mx-grp").forEach(function (b) {
+      if (b.getAttribute("data-n") !== name) return; var im = b.querySelector(".mx-im"); if (im && !im.querySelector("img")) im.innerHTML = "<img src='" + u + "' alt=''>";
+    });
+    if (thumbQ.length) thumbT = setTimeout(thumbNext, 60);
+  }
   function page() {
     var root = $("mes-root"); if (!root || !window.KineBiblio) return;
     KineBiblio.wire();
@@ -320,7 +336,7 @@ var KineCompose = (function () {
     }).join("") : "<button type='button' class='mx-empty-card' onclick='KineCompose.open()'><span class='mx-plus' aria-hidden='true'>+</span><span><strong>Crée ta première séance</strong>Choisis 5 à 8 exercices, ça prend une minute.</span></button>";
     var groups = KineBiblio.groups.map(function (g) {
       var it = all.filter(function (e) { return e.group === g[0] && (!e.gear || gear[e.gear]); }); if (!it.length) return "";
-      var t = it[0].thumb || thumb(it[0].name);
+      var t = it[0].thumb || thumbLater(it[0].name);
       return "<button class='mx-grp' data-n='" + esc(it[0].name) + "' onclick='KineBiblio.open(\"" + g[0] + "\")'><span class='mx-im'>" + (t ? "<img src='" + t + "' alt=''>" : "<span class='pg-fig'></span>") + "</span>" +
         "<b>" + esc(g[1]) + "</b><small>" + it.length + " exercice" + (it.length > 1 ? "s" : "") + "</small></button>";
     }).join("");
