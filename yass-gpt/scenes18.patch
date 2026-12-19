@@ -1,0 +1,128 @@
+--- a/assets/kine-app.css
++++ b/assets/kine-app.css
+@@ -4290,2 +4290,79 @@
+ .v2-stage.kf-anat-on .ka-errbtn { bottom: 108px; }
+ .km-stage .ka-errbtn, .kcr-stage .ka-errbtn { display: none !important; }
++
++/* Deuxième série de fiches. Les compteurs restent dans le flux, les décors dans la zone de droite. */
++.lq-hero.tip:not(:is(.t0,.t1,.t3,.t4,.t5,.t6)){
++  --h:184px;--ink:#173055;--accent:#8de4ff;
++  height:auto;min-height:var(--h);box-sizing:border-box;padding:14px;container-type:inline-size;
++  display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:9px;
++  background:radial-gradient(ellipse at 90% 28%,#ffffff29,transparent 60%),linear-gradient(112deg,var(--ink) 47%,color-mix(in srgb,var(--ink),var(--accent) 34%))
++}
++.lq-hero.tip.big:not(:is(.t0,.t1,.t3,.t4,.t5,.t6)){--h:240px;padding:18px;gap:13px}
++.lq-hero.tip:is(.t7,.t9,.t16,.t19,.t24,.t26,.t27){--ink:#084841;--accent:#8af5ce}
++.lq-hero.tip:is(.t13,.t14,.t20,.t23,.t28){--ink:#762b46;--accent:#ffcf95}
++.lq-hero.tip:is(.t11,.t12,.t15,.t21,.t29){--ink:#392978;--accent:#dcd0ff}
++.lq-hero.tip:not(:is(.t0,.t1,.t3,.t4,.t5,.t6)) .lq-stat{max-width:none;width:56%;text-shadow:none}
++.lq-hero.tip:not(:is(.t0,.t1,.t3,.t4,.t5,.t6)) .lq-stat b{font-size:clamp(22px,8.4cqw,36px);color:var(--accent);line-height:1.07}
++.lq-hero.tip:not(:is(.t0,.t1,.t3,.t4,.t5,.t6)) .lq-stat span{display:block;overflow:visible;line-height:1.32;font-size:12px;margin-top:5px}
++.lq-hero.tip:not(:is(.t0,.t1,.t3,.t4,.t5,.t6)) .lq-st{
++  left:auto;right:0;bottom:50%;transform:translateY(50%);width:min(44%,var(--h));height:auto;aspect-ratio:1;animation:none
++}
++.lq-hero.tip:not(:is(.t0,.t1,.t3,.t4,.t5,.t6)) .lq-ring{width:42%;height:auto;aspect-ratio:1;right:0;top:50%;transform:translateY(-50%);background:#ffffff0c;box-shadow:0 0 0 1px #ffffff29,0 0 0 10px #ffffff08}
++.lq-hero.tip:not(:is(.t0,.t1,.t3,.t4,.t5,.t6))>:is(.tp-count,.tp-clock,.tp-sugar,.tp-zap,.tp-alarm,.tp-ok,.tp-tag,.tp-gauge,.tp-dyn,.tp-pain,.tp-screen,.tp-knee,.tp-vs,.tp-scale,.tp-kg,.tp-shield,.tp-book,.tp-cig,.tp-cake){
++  position:relative;order:1;inset:auto!important;max-width:56%;box-sizing:border-box;font-variant-numeric:tabular-nums;
++}
++.lq-hero.tip .tp-icon{width:24px;height:24px;vertical-align:middle;display:inline-block}
++.lq-hero.tip:is(.t7,.t13,.t25,.t29) :is(.tp-gauge,.tp-sugar){width:54%}
++.lq-hero.tip:is(.t7,.t13,.t25,.t29) :is(.tp-gauge,.tp-sugar) i{background:var(--accent)}
++.lq-hero.tip.t7 .tp-clock i{border-color:var(--accent)}
++.lq-hero.tip:is(.t2,.t8) .lq-bed,.lq-hero.tip.t18 .tp-table{right:2%;width:40%;bottom:calc(50% - 15cqw);height:12cqw;border-radius:6px}
++.lq-hero.tip.t18 .tp-mri{right:1%;width:25%;height:32cqw;bottom:calc(50% - 16cqw)}
++.lq-hero.tip:is(.t2,.t8) .lq-zz{left:auto;right:9%;top:8%}
++.lq-hero.tip .tp-zap{flex-wrap:wrap;gap:3px}
++.lq-hero.tip .tp-alarm,.lq-hero.tip .tp-shield,.lq-hero.tip .tp-book,.lq-hero.tip .tp-cig{font-size:1rem;color:var(--accent)}
++.lq-hero.tip .tp-tag{white-space:normal;font-size:12px;line-height:1.22;border-radius:9px;padding:6px 9px}
++.lq-hero.tip .tp-tag:empty{visibility:hidden;min-height:26px}
++.lq-hero.tip.t10 .tp-crack{right:19%;bottom:35%}
++.lq-hero.tip.t11 .tp-cloud{right:8%;top:5%;width:30%;height:16%}
++.lq-hero.tip.t11 .tp-sun{top:6%;right:7%}
++.lq-hero.tip.t13 .tp-cake{margin-top:12px}
++.lq-hero.tip.t14 .tp-dyn{width:94px}
++.lq-hero.tip:is(.t16,.t23,.t26) .tp-count{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px;padding:6px 10px}
++.lq-hero.tip:is(.t17,.t22) .tp-pain{width:55%}
++.lq-hero.tip:is(.t17,.t22) .tp-pain b{margin-left:5px;font-size:19px}
++.lq-hero.tip.t20 .tp-vs{gap:3px;width:56%}
++.lq-hero.tip.t20 .tp-op{flex:1;min-width:0;padding:6px 1px;border-radius:8px}
++.lq-hero.tip.t20 .tp-op b{font-size:clamp(10px,3.4cqw,12px)}
++.lq-hero.tip.t20 .tp-vs>i{font-size:15px}
++.lq-hero.tip.t21 .tp-book{position:absolute;left:14px!important;bottom:12px!important}
++.lq-hero.tip.t21 .tp-shield{margin-left:34px}
++.lq-hero.tip.t24 .tp-ball{right:5%;bottom:8%}
++.lq-hero.tip:is(.t26,.t29) .tp-brainw{right:6%!important;top:3%;width:15%}
++.lq-hero.tip.t28.big{padding-bottom:92px}
++.lq-hero.tip.t28 .tp-friend{width:80px!important;height:80px!important;bottom:0}
++.lq-hero.tip.t28 .tp-friend.f1{right:35%!important}
++.lq-hero.tip.t28 .tp-friend.f2{right:62%!important}
++@media(prefers-reduced-motion:reduce){
++  .lq-hero.tip *{transition:none!important;animation:none!important}
++  .lq-hero.tip>[class^=tp-],.lq-hero.tip .tp-brainw{display:none!important}
++}
++.lq-hero.tip.t13 .tp-cake{margin:0;display:flex;align-items:center;gap:6px;width:90px}
++.lq-hero.tip.t13 .tp-cake b::before{content:none}
++.lq-hero.tip.t13 .tp-cake span{width:32px;height:16px}
++.lq-hero.tip.t11 .tp-cloud{top:5%;height:12px;width:17%;right:7%}
++.lq-hero.tip.t11 .lq-st{bottom:40%;width:min(38%,130px)}
++.lq-hero.tip.t21 .tp-book{position:relative;inset:auto!important}
++.lq-hero.tip.t21 .tp-shield{margin-top:-36px}
++.lq-hero.tip.t8 .tp-alarm{font-size:13px}
++.lq-hero.tip.t8 .tp-alarm b{display:inline;margin-left:5px}
++.lq-hero.tip.t8 .tp-zap{display:flex}
++.lq-hero.tip.t8 .tp-zap b{font-size:17px}
++.lq-hero.tip.t8 .tp-zap small{font-size:11px}
++@media(prefers-reduced-motion:reduce){.lq-hero.tip.t8 .tp-zap,.lq-hero.tip.t13 .tp-cake{display:none!important}}
++.lq-hero.tip{height:max-content;align-self:start;width:100%;box-sizing:border-box}
++.lq-hero.tip>.lq-stat,.lq-hero.tip>[class^=tp-]{flex:none}
++.lq-hero.tip:is(.t1,.t8,.t10,.t13,.t14,.t18,.t19,.t24,.t27):not(.big){--h:222px}
++.lq-hero.tip.big:is(.t18,.t27){--h:270px}
++.lq-hero.tip.t19.drop .tp-kg{transform:translateY(15px);opacity:0}
++.lq-hero.tip.t27 .tp-scale{width:75px}
++.lq-hero.tip.t2.awake .lq-bed{transform:translateY(35%);opacity:0}
+--- a/assets/js/kine-ludique.js
++++ b/assets/js/kine-ludique.js
+@@ -263,5 +263,5 @@
+   // Scène sur mesure (kine-scenes.js) : Yass + accessoires, pilotés pas à pas
+   function runTip(band, slot, idx) {
+-    if ([0,1,3,4,5,6].indexOf(idx) >= 0 && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { stopScene(slot); return; }
++    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { stopScene(slot); return; }
+     var st = band.querySelector(".lq-st"), L = window.KineLumiere; if (!st || !L || !L.avatar || !window.KineAvatar) return;
+     var def = KineScenes.def(idx); if (!def) return;
+--- a/assets/js/kine-scenes.js
++++ b/assets/js/kine-scenes.js
+@@ -140,5 +140,5 @@
+     /* 9. Une nuit trop courte : il dort, le réveil sonne à 4 h, la douleur s'allume dans sa tête */
+     8: { bg: "sleep", cam: { yaw: 1.35, pitch: 0.22, dist: 5, ty: 0.85 }, poses: function () { return { lie: lie() }; },
+-      deco: "<div class='lq-bed'></div><div class='lq-zz'><i>Z</i><i>z</i><i>z</i></div><div class='tp-alarm'>⏰<b>4:00</b></div><div class='tp-zap'>⚡<b>+126 %</b><small>de douleur ressentie</small></div>",
++      deco: "<div class='lq-bed'></div><div class='lq-zz'><i>Z</i><i>z</i><i>z</i></div><div class='tp-alarm'><svg class='tp-icon' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'><path d='M12 7v6l4 2 M3 6l4-4 M17 2l4 4 M12 4a9 9 0 1 0 .01 0'/></svg><b>4:00</b></div><div class='tp-zap'><svg class='tp-icon' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'><path d='M14 2L4 14h7l-1 8 10-13h-7Z'/></svg><b>+126 %</b><small>de douleur ressentie</small></div>",
+       run: function (c) { loop(c, function () {
+         return [function () { cls(c, "ring", false); cls(c, "zap", false); }, ["lie", 0.5], ["~", 2600], function () { cls(c, "ring", true); }, ["~", 1500], function () { cls(c, "zap", true); }, ["~", 2600]];
+@@ -153,5 +153,5 @@
+     /* 11. Fumer retarde la consolidation : fissure qui se referme sans tabac, qui reste avec */
+     10: { bg: "xray", cam: CAM_FRONT, poses: function () { return yassPoses(); },
+-      deco: "<div class='tp-crack'><svg viewBox='0 0 20 40'><path d='M10 0 L4 10 L14 18 L5 27 L13 34 L9 40' fill='none' stroke='#FF4D4D' stroke-width='3.5' stroke-linejoin='round' stroke-linecap='round'/></svg></div><div class='tp-cig'>🚬<i></i><i></i></div><div class='tp-tag' data-t></div>",
++      deco: "<div class='tp-crack'><svg viewBox='0 0 20 40'><path d='M10 0 L4 10 L14 18 L5 27 L13 34 L9 40' fill='none' stroke='#FF4D4D' stroke-width='3.5' stroke-linejoin='round' stroke-linecap='round'/></svg></div><div class='tp-cig'><svg class='tp-icon' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'><path d='M2 13h19v5H2z M6 13v5 M17 13v5 M20 10c4-5-5-3-2-8'/></svg><i></i><i></i></div><div class='tp-tag' data-t></div>",
+       run: function (c) { c.xray(true); cls(c, "xr", true); loop(c, function () {
+         return [function () { cls(c, "smoke", false); cls(c, "healed", false); tag(c, "Sans tabac"); }, ["y_idle", 0.5], ["~", 1600], function () { cls(c, "healed", true); tag(c, "Os consolidé ✓"); }, ["y_thumb", 0.5], ["~", 1800],
+@@ -237,5 +237,5 @@
+     /* 21. Ménisque usé : la kiné fait aussi bien que l'opération */
+     20: { bg: "knee", cam: { yaw: 0.65, dist: 4.4, ty: 0.9, pitch: 0.06 }, poses: function () { return all(from("Squat bilatéral", ""), yassPoses()); },
+-      deco: "<div class='tp-vs'><div class='tp-op'><span>🩺</span><b>Opération</b><small data-y>…</small></div><i>=</i><div class='tp-op'><span>🏋️</span><b>Kiné</b><small data-z>…</small></div></div>",
++      deco: "<div class='tp-vs'><div class='tp-op'><span><svg class='tp-icon' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'><path d='M4 3v6a5 5 0 0 0 10 0V3 M9 14v2a5 5 0 0 0 10 0v-4 M19 8a2 2 0 1 0 .01 0'/></svg></span><b>Opération</b><small data-y>…</small></div><i>=</i><div class='tp-op'><span><svg class='tp-icon' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'><path d='M2 9v6 M5 6v12 M5 12h14 M19 6v12 M22 9v6'/></svg></span><b>Kiné</b><small data-z>…</small></div></div>",
+       run: function (c) { loop(c, function () {
+         return [function () { cls(c, "eq", false); c.q("[data-y]").textContent = "…"; c.q("[data-z]").textContent = "…"; }].concat(rep([["down", 0.9], ["up", 0.7]], 3))
+@@ -245,5 +245,5 @@
+     /* 22. Exercice et explications préviennent le mal de dos : le livre s'ouvre, le bouclier protège son dos */
+     21: { bg: "back", cam: { yaw: 1.3, pitch: 0.24, dist: 4.9, ty: 0.62, tz: 0.15 }, poses: function () { return from("Bird-dog", ""); },
+-      deco: "<div class='tp-book'>📖</div><div class='tp-shield'>🛡️</div><div class='tp-tag' data-t></div>",
++      deco: "<div class='tp-book'><svg class='tp-icon' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'><path d='M12 6Q7 2 2 5v14q5-3 10 0 5-3 10 0V5q-5-3-10 1v13'/></svg></div><div class='tp-shield'><svg class='tp-icon' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'><path d='M12 2L3 6q0 13 9 16 9-3 9-16Z M8 12l3 3 5-6'/></svg></div><div class='tp-tag' data-t></div>",
+       run: function (c) { loop(c, function () {
+         return [function () { cls(c, "book", false); cls(c, "shield", false); tag(c, ""); }, ["down", 0.6], ["~", 300], function () { cls(c, "book", true); tag(c, "Comprendre…"); }, ["~", 1400], function () { tag(c, "…et bouger"); }]
+@@ -275,5 +275,5 @@
+     /* 25. Échauffement FIFA 11+ : ballon, échauffement, bouclier contre les blessures */
+     24: { bg: "walk", cam: { yaw: 0.6, dist: 4.4, ty: 0.9, pitch: 0.08 }, poses: function () { return all(from("Montées de genoux", "m_"), from("Jumping jack sans saut", "j_"), yassPoses()); },
+-      deco: "<div class='tp-ball'>⚽</div><div class='tp-shield'>🛡️<small>−39 % de blessures</small></div><div class='tp-tag' data-t></div>",
++      deco: "<div class='tp-ball'><svg class='tp-icon' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'><path d='M12 2a10 10 0 1 0 .01 0 M12 7l5 4-2 5H9l-2-5Z M12 7V2 M17 11l5-2 M7 11L2 9 M9 16l-3 4 M15 16l3 4'/></svg></div><div class='tp-shield'><svg class='tp-icon' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'><path d='M12 2L3 6q0 13 9 16 9-3 9-16Z M8 12l3 3 5-6'/></svg><small>−39 % de blessures</small></div><div class='tp-tag' data-t></div>",
+       run: function (c) { loop(c, function () {
+         return [function () { cls(c, "shield", false); tag(c, "Échauffement 11+"); }].concat(rep([["m_kL", 0.4], ["m_up", 0.3], ["m_kR", 0.4], ["m_up", 0.3]], 2))
