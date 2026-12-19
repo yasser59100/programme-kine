@@ -232,9 +232,9 @@ test("suivi au cabinet : parcours, bilan, objectifs et patient relié", async ({
   expect(custom).toBe(2);
   // l'accueil propose la séance du kiné, le programme général reste accessible
   await page.evaluate(() => { KineMonSuivi.close(); showPage("home"); });
-  await expect(page.locator("#page-cab-today .kh-hero")).toContainText("La séance de ton kiné");
-  await expect(page.locator("#page-cab-today .kh-hero .kh-big")).toContainText("2 exercices");
-  await page.locator("#page-cab-today .kh-hero .kh-go").click();
+  await expect(page.locator("#page-cab-today .ka2-hero")).toContainText("La séance de ton kiné");
+  await expect(page.locator("#page-cab-today .ka2-hero")).toContainText("2 exercices");
+  await page.locator("#page-cab-today .ka2-action").click();
   await expect(page.locator("#seq-overlay.open, #kf-preview.open, .kf-sheet.open, #ka2-apercu-host").first()).toBeVisible();
   await clean(errs);
 });

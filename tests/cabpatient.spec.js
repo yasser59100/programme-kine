@@ -27,16 +27,18 @@ test("patient du cabinet : 4 onglets, douleur du matin avec conseil, apprendre",
   await page.evaluate(() => showPage("home")); await page.waitForTimeout(800);
   const labs = await page.evaluate(() => ["home", "guide", "suivi", "monkine"].map(i => document.getElementById("bn-" + i).innerText.trim()));
   expect(labs).toEqual(["Aujourd'hui", "Séances", "Apprendre", "Moi"]);
-  await expect(page.locator("#page-cab-today .kh-hero")).toBeVisible();
-  await expect(page.locator("#page-cab-today .kh-big").first()).toContainText("3 exercices");
+  // accueil M1 : la carte « prochaine action » porte la séance du kiné
+  await expect(page.locator("#page-cab-today .ka2-home")).toBeVisible();
+  await expect(page.locator("#page-cab-today .ka2-hero")).toContainText("La séance de ton kiné");
+  await expect(page.locator("#page-cab-today .ka2-hero")).toContainText("3 exercices");
   await page.evaluate(() => document.querySelectorAll(".kf-toast,.toast,#kf-toast").forEach(e => e.remove()));
   await page.waitForTimeout(1500); await page.screenshot({ path: "/tmp/cab2-today-a.png" });
-  await page.locator("#kc-range").evaluate(el => { el.value = 5; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); });
+  await page.locator("#page-cab-today .ka2-pain input").evaluate(el => { el.value = 5; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); });
   await expect(page.locator("#kc-adv")).toContainText("un cran plus doucement");
-  await expect(page.locator("#kc-t")).toContainText("Moyenne");
+  await expect(page.locator("#page-cab-today .ka2-pain b")).toContainText("5 / 10");
   expect(await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem("kf-checkin")))[0].pain)).toBe(5);
-  await page.locator(".kc-pain").scrollIntoViewIfNeeded(); await page.waitForTimeout(500); await page.screenshot({ path: "/tmp/cab2-today-b.png" });
-  await page.locator("#kc-range").evaluate(el => { el.value = 8; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); });
+  await page.locator("#page-cab-today .ka2-pain").scrollIntoViewIfNeeded(); await page.waitForTimeout(500); await page.screenshot({ path: "/tmp/cab2-today-b.png" });
+  await page.locator("#page-cab-today .ka2-pain input").evaluate(el => { el.value = 8; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); });
   await expect(page.locator(".kc-w")).toBeVisible();
   await page.screenshot({ path: "/tmp/cab2-today-c.png" });
   await page.screenshot({ path: "/tmp/cab2-today-full.png", fullPage: true });

@@ -50,7 +50,7 @@
   function pain(v) {
     v = +v; live(v);
     var m = jget("kf-checkin", {}), k = iso(new Date()); m[k] = m[k] || {}; m[k].pain = v; jset("kf-checkin", m);
-    var box = $("kc-adv"), a = advice(v); if (box && a) { box.hidden = false; box.innerHTML = advHtml(a); }
+    var box = $("kc-adv"), a = advice(v); if (box && a) { box.hidden = false; box.innerHTML = advHtml(a); try { if (document.querySelector(".ka2-home")) box.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {} }
     try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
     try { var st = jget("kf-cab", null); if (st && st.pid && window.KineMonSuivi && KineMonSuivi.sync) KineMonSuivi.sync(); } catch (e) {}
   }
@@ -105,8 +105,26 @@
       "<button type='button' class='kms-write' onclick=\"showPage('guide')\"><i aria-hidden='true'><svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11'/></svg></i><div><b>Programme général</b><span>Les séances sur 4 semaines et les exercices</span></div></button>" +
       "<button type='button' class='kms-write' onclick=\"showPage('suivi')\"><i aria-hidden='true'><svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 17l6-6 4 4 8-8M15 7h6v6'/></svg></i><div><b>Mes progrès</b><span>Ma douleur, ma régularité, mes courbes</span></div></button></div>";
   }
+  // État de la carte d'accueil pour le patient relié au cabinet : la séance du kiné passe avant le programme général
+  function cabEtat() {
+    var base = KineEtat.accueil(), k = kineSeance(), t = iso(new Date());
+    var done = jget("kf-sessions", []).some(function (x) { return String(x.date).slice(0, 10) === t && /kin[ée]/i.test(String(x.seance || "")); });
+    // le cabinet n'a pas de calendrier de séances : la semaine montre ce qui a été fait, sans « prévu » ni reproche
+    base.semaine = (base.semaine || []).map(function (x) { return Object.assign({}, x, { statut: x.statut === "fait" ? "fait" : x.auj ? "auj" : "passe" }); });
+    base.prevues = 0;
+    if (base.type === "reprendre") return base;
+    var cab = jget("kf-cab", {}), who = cab && cab.d && (cab.d.kineNom || cab.d.kine) || "";
+    if (k && !done) return Object.assign(base, { type: "seance", jour: "kine", titre: "La séance de ton kiné", nbEx: k.ex.length, duree: "", materiel: [], prescritPar: who ? String(who) : "ton kiné" });
+    if (k && done) return Object.assign(base, { type: "repos", fait: true, prochaine: null, titre: "Bravo !" });
+    return base;
+  }
   function todayHtml() {
     var d = new Date();
+    // Nouvel accueil (maquette M1 validée) : la même carte que le patient libre, avec la séance envoyée par le kiné
+    if (window.KineAccueil && window.KineEtat) {
+      var head = "<div class='kh-wrap'><div class='kc-date'>" + JOURS[d.getDay()] + " " + d.getDate() + " " + MOIS[d.getMonth()] + "</div><h1 class='lx-title'>Aujourd'hui</h1>";
+      return head + KineAccueil.render(cabEtat()) + "<div class='kc-adv' id='kc-adv' hidden></div>" + themesHtml() + repriseHtml() + rdvHtml() + links() + "</div>";
+    }
     return "<div class='kh-wrap'><div class='kc-date'>" + JOURS[d.getDay()] + " " + d.getDate() + " " + MOIS[d.getMonth()] + "</div><h1 class='lx-title'>Aujourd'hui</h1>" + heroHtml() + themesHtml() + repriseHtml() + painHtml() + weekHtml() + rdvHtml() + links() + "</div>";
   }
 

@@ -73,6 +73,8 @@
     input.setAttribute("aria-valuetext",value);
     input.style.setProperty("--ka2-v",v*10+"%");
     root.querySelector(".ka2-pain b").textContent=value;
+    // patient relié au cabinet : on passe par l'enregistrement existant, qui envoie aussi la douleur au kiné et affiche le conseil
+    if (save && window.KineCabPatient && KineCabPatient.isCab && KineCabPatient.isCab()) { KineCabPatient.pain(v); return; }
     if (save) root.querySelector('[role="status"]').textContent=setDouleur(v)?"":"Douleur non enregistrée. Réessaie.";
   }
   document.addEventListener("input",function(e){ if(e.target.matches(".ka2-pain input")) update(e.target,false); });
@@ -82,6 +84,7 @@
     var btn=e.target.closest(".ka2-action");
     if (!btn) return;
     var root=btn.closest(".ka2-home"), kind=root.dataset.kind;
+    if (kind==="seance" && root.dataset.jour==="kine" && window.KineCompose) return KineCompose.start("kine");   // séance envoyée par le kiné
     if (kind==="seance" && window.openPreview) return window.openPreview(root.dataset.jour);
     if (kind==="reprendre" && window.KineEtat && KineEtat.reprendre && KineEtat.reprendre() !== false) return;
     if (kind==="repos" && window.showPage) return window.showPage("guide");
