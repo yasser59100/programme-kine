@@ -1,0 +1,40 @@
+--- a/index.html
++++ b/index.html
+@@ -1928,7 +1928,7 @@
+   if (seqSerieIdx >= seqTotalSeries) {
+     // All series done — rest then next exercise
+     if (ex.restAfter > 0) {
+-      seqRestNext = { exIdx: seqExIdx + 1, serie: 1 };
++      seqRestNext = { exIdx: seqExIdx + 1, serie: 1, completed: true };
+       renderSeqRest(ex.restAfter, function() {
+         seqSerieIdx = 0;
+         seqExIdx++;
+@@ -1963,7 +1963,7 @@
+   var total = day.exercises.length;
+ 
+   if (ex.restAfter > 0) {
+-    seqRestNext = { exIdx: seqExIdx + 1, serie: 1 };
++    seqRestNext = { exIdx: seqExIdx + 1, serie: 1, completed: true };
+     renderSeqRest(ex.restAfter, function() {
+       seqSerieIdx = 0;
+       seqExIdx++;
+@@ -2007,7 +2007,8 @@
+   var block = document.createElement("div");
+   block.className = "v2-rest";
+   block.innerHTML =
+-    "<div class='v2-rest-k'>" + (window.seqRestTitle || "Récupération") + "</div>" +
++    "<div class='v2-rest-k'>" + (window.seqRestTitle || (seqRestNext && seqRestNext.completed ?
++      "<span class='ka2-complete' role='status'><svg aria-hidden='true' width='22' height='22' viewBox='0 0 24 24'><circle cx='12' cy='12' r='12' fill='#107564'/><path d='M6 12l4 4 8-8' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/></svg>Exercice terminé</span>" : "Récupération")) + "</div>" +
+     "<div class='v2-ring'><svg width='220' height='220' viewBox='0 0 220 220'>" +
+       "<circle cx='110' cy='110' r='96' fill='none' stroke='var(--surface3)' stroke-width='12'></circle>" +
+       "<circle id='seq-t-fg' cx='110' cy='110' r='96' fill='none' stroke='var(--green)' stroke-width='12' stroke-linecap='round' stroke-dasharray='" + C + "' stroke-dashoffset='0' transform='rotate(-90 110 110)'></circle></svg>" +
+--- a/assets/kine-app.css
++++ b/assets/kine-app.css
+@@ -4507,3 +4507,7 @@
+ @keyframes ka2In { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+ @keyframes ka2Pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+ @keyframes ka2Glow { 0%,100% { transform:scale(1); } 35% { transform:scale(1.12); } }
++.ka2-complete { display:inline-flex; align-items:center; gap:8px; color:#107564; }
++@media (prefers-reduced-motion:no-preference) {
++  .ka2-complete svg { animation:ka2Pop .34s cubic-bezier(.3,1.4,.5,1) both; }
++}
