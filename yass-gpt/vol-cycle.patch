@@ -1,0 +1,107 @@
+--- a/assets/js/kine-accueil.js
++++ b/assets/js/kine-accueil.js
+@@ -29,10 +29,11 @@
+     var days = (e.semaine || []).map(function (d) {
+       var s = Object.prototype.hasOwnProperty.call(labels,d.statut) ? d.statut : "passe";
+       var today = d.auj || s === "auj";
++      if(e.type==="cycle" && s!=="fait") s=today?"auj":"neutre";
+       return '<li class="ka2-'+s+'"'+(today?' aria-current="date"':'')+'>'+esc(d.j)+
+-        '<span class="ka2-day">'+esc(d.date)+'</span><span class="'+(s==="repos"?"ka2-rest":"ka2-sr")+'">'+labels[s]+'</span></li>';
++        '<span class="ka2-day">'+esc(d.date)+'</span><span class="'+(s==="repos"?"ka2-rest":"ka2-sr")+'">'+(labels[s] || "")+'</span></li>';
+     }).join("");
+-    var n = e.faites || 0, total = e.prevues || 0;
++    var n = e.faites || 0, total = e.type==="cycle" ? 0 : (e.prevues || 0);
+     return '<div class="ka2-week"><strong>Cette semaine</strong>'+
+       (total>0 && n>=total?'<span class="ka2-achieved">Objectif atteint</span>':'')+'<p>'+esc(n)+' séance'+(n>1?'s':'')+
+       (total?' sur '+esc(total)+' prévue'+(total>1?'s':''):' réalisée'+(n>1?'s':''))+'</p><ol>'+days+'</ol></div>';
+@@ -67,6 +68,10 @@
+       case "bilan":
+         tag="Après la séance"; title=title || "Mon bilan"; action="Compléter mon bilan"; image="bravo";
+         text=["Comment ça s’est passé ?","Note ton effort et ta douleur."]; note=""; break;
++      case "cycle":
++        tag="4 semaines"; title="Cycle terminé"; image="bravo";
++        action="Voir mes progrès"; note="";
++        text=[e.fait?"Ta séance du jour est faite.":"", "Vois la suite avec ton kiné."]; break;
+       case "repos":
+         tag=e.fait?"Séance terminée":"Repos prévu"; title=e.fait?"Bravo !":"Récupération";
+         if (e.fait) image="bravo";
+@@ -108,6 +113,7 @@
+     if (kind==="seance" && root.dataset.jour==="kine" && window.KineCompose) return KineCompose.start("kine");   // séance envoyée par le kiné
+     if (kind==="seance" && window.openPreview) return window.openPreview(root.dataset.jour);
+     if (kind==="reprendre" && window.KineEtat && KineEtat.reprendre && KineEtat.reprendre() !== false) return;
++    if (kind==="cycle" && window.showPage) return window.showPage("suivi");
+     if (kind==="repos" && window.showPage) return window.showPage("guide");
+     if (kind==="bilan" && !root.dispatchEvent(new CustomEvent("ka2-bilan",{bubbles:true,cancelable:true}))) return;
+     root.querySelector('[role="status"]').textContent="Cette action n’est pas encore disponible.";
+--- a/assets/js/kine-layout.js
++++ b/assets/js/kine-layout.js
+@@ -110,11 +110,16 @@
+     // Nouvel accueil (maquette M1 validée par Yasser le 19/12) : une carte « prochaine action » avec la douleur du matin, puis la semaine.
+     // Le patient relié à son kiné garde pour l'instant la carte de la séance envoyée par le kiné.
+     if (window.KineAccueil && window.KineEtat && !kine) {
++      var card = KineEtat.accueil();
++      if (st.cycleDone && !st.reset && (card.type === "seance" || card.type === "repos")) {
++        card = Object.assign({}, card, { type:"cycle", jour:"" });
++        banner = "";
++      }
+       box.innerHTML =
+         "<header class='ka2-welcome'><div class='ka2-brand'>Kiné<span>Force</span></div><div class='lu-top'><p class='lx-date'>" + cap(WD[dow]) + " " + now.getDate() + " " + MO[now.getMonth()] + "</p></div>" +
+         "<h1 class='lu-hello'>" + hello + "</h1></header>" +
+         (window.KineTheme && KineTheme.homeSwitchHtml ? KineTheme.homeSwitchHtml() : "") + banner +
+-        KineAccueil.render(KineEtat.accueil()) + repriseHome() +
++        KineAccueil.render(card) + repriseHome() +
+         (window.KineTheme && KineTheme.homeHtml ? KineTheme.homeHtml() : "");
+       var pg2 = $("page-home"); if (pg2) pg2.classList.add("lx", "ka2-on");
+       return;
+--- a/assets/kine-app.css
++++ b/assets/kine-app.css
+@@ -4528,3 +4528,10 @@
+ }
+ #kc-sheet .kc-eye { flex:none; display:grid; place-items:center; color:#3344ba; }
+ #kc-sheet .kc-pick, #kc-sheet .kc-pick span { min-width:0; overflow-wrap:anywhere; }
++
++@media (max-height:640px) {
++  .ka2-home[data-kind="cycle"] .ka2-hero { min-height:122px; padding-block:12px; }
++  .ka2-home[data-kind="cycle"] .ka2-hero h2 { margin-block:6px; }
++  .ka2-home[data-kind="cycle"] .ka2-body { padding-block:12px; }
++  .ka2-home[data-kind="cycle"] .ka2-action { margin-top:8px; }
++}
+--- /dev/null
++++ b/tests/cycle.spec.js
+@@ -0,0 +1,36 @@
++const {test,expect}=require("@playwright/test");
++test("Accueil sans historique, repos, séance faite et cycle terminé",async({page},info)=>{
++  await page.route("**/*",r=>r.request().url().startsWith("http://127.0.0.1:")?r.continue():r.abort());
++  await page.addInitScript(()=>{
++    for(const k of ["kf-install-never","kf-onboarded","kf-tour-v2"])localStorage.setItem(k,"1");
++    sessionStorage.setItem("kf-ressenti-later","1");
++  });
++  await page.goto("index.html");
++  await page.addScriptTag({path:require("path").join(__dirname,"cabinet-mock.js")});
++  await expect(page.locator("#kf-splash")).toBeHidden({timeout:12000});
++  const home=page.locator("#page-home .ka2-home").first();
++ await page.setViewportSize({width:320,height:568});
++ await page.evaluate(async()=>{await window.kfNeed("suivi");document.documentElement.classList.add("kf-big");});
++ for(const state of ["new","rest","done","end"]){
++   await page.evaluate(state=>{
++     const date=n=>{const d=new Date();d.setDate(d.getDate()-n);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")};
++     sessions.length=0;
++     window.kfDowMap=()=>state==="rest"?{}:{[new Date().getDay()]:"day0"};
++     if(state==="done") sessions.push({date:date(0),seance:SEQ_DAYS.day0.label});
++     if(state==="end"){localStorage.setItem("kf-start",date(30));sessions.push({date:date(1),seance:SEQ_DAYS.day0.label})}
++     KineLayout.render();
++   },state);
++   await page.waitForTimeout(700);
++   expect(await home.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
++   if(state==="rest")await expect(home).toContainText("Repos prévu");
++   if(state==="done")await expect(home).toContainText("Bravo");
++   if(state==="end")await expect.poll(()=>page.evaluate(()=>KineProgress.state().cycleDone)).toBe(true);
++ }
++ await expect(home.locator(".ka2-prevu")).toHaveCount(0);
++ await expect(home.locator(".ka2-week p")).not.toContainText("prévue");
++ expect(await home.locator(".ka2-action").evaluate(el=>el.getBoundingClientRect().bottom<=document.querySelector(".bottom-nav").getBoundingClientRect().top)).toBe(true);
++ await page.screenshot({path:info.outputPath("cycle.png"),scale:"css"});
++ await expect(home).toContainText("Cycle terminé");
++ await home.getByRole("button",{name:/Voir mes progrès/}).click();
++ await expect(page.locator("#page-suivi")).toBeVisible();
++});
