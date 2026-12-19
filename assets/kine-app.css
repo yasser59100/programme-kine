@@ -4455,3 +4455,7 @@ body:has(#page-home.active.ka2-on) #km-peek, body:has(#page-home.active.ka2-on) 
 #page-home.active .ka2-welcome .lu-hello { font-size:clamp(1.7rem,7.5vw,2.05rem)!important; line-height:1.13; overflow-wrap:anywhere; }
 body:has(#page-home.active .ka2-welcome) #kf-me { right:16px; width:44px; height:44px; }
 body:has(#page-home.active .ka2-welcome) .kf-snd { display:none!important; }
+
+/* Petits écrans : les titres de page ne passent plus sous les boutons ronds profil et son (fixés en haut à droite) */
+.page:not(#page-home) :is(.lu-h1, .lx-title) { padding-right: 104px; overflow-wrap: anywhere; }
+@media (max-width: 360px) { .page:not(#page-home) :is(.lu-h1, .lx-title) { font-size: clamp(1.6rem, 8.6vw, 2rem); } }
