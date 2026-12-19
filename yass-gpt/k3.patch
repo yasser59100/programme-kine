@@ -1,0 +1,158 @@
+--- a/assets/js/kine-cabinet.js
++++ b/assets/js/kine-cabinet.js
+@@ -210,12 +210,58 @@
+     });
+     return { date: dfr(today), tasks: tasks, patients: patients };
+   }
++  const proDrafts = new Map();
++  function proEditor(pid, render) {
++    if (!isKine()) return;
++    const uid=fbUser.uid, token=closedN;
++    view="fiche"; loading();
++    const version=showN;
++    const active=()=>isKine() && fbUser.uid===uid && closedN===token && sheetOpen();
++    fbCab.get(pid).then(p=>{
++      if (!active() || version!==showN) return;
++      if (!p || p.id!==pid) return open();
++      C=p; sel=null; sub=null; exEdit=false;
++      show("<div id='ka2-editor' style='height:100%;min-height:0'></div>");
++      const host=$("ka2-editor");
++      render(host,p,()=>active() && C===p && host.isConnected,uid);
++    },err=>{if(active() && version===showN) fail(err);});
++  }
++  function proBilan(host,p,current,uid) {
++    const path=KP.get(p.parcours), side=p.cote==="G"?"left":"right";
++    if (!path || !["G","D"].includes(p.cote)) return bilan();
++    const stage=path.etapes[p.etape||0];
++    const measures=path.mes.filter(k=>KP.M[k].s && !KP.M[k].n && !KP.M[k].ch).map(k=>{
++      const def=KP.M[k], goal=stage && stage.obj.find(o=>o.a && o.a.m===k);
++      return {key:k,name:def.l,unit:def.u||"",goal:goal?goal.t:"",left:null,right:null};
++    });
++    if (!measures.length) return bilan();
++    const key=JSON.stringify([uid,p.id,p.parcours,p.cote,p.etape,iso()]);
++    const draft=proDrafts.get(key)||{measures,side};
++    KinePro.assessment(host,{id:p.id,name:p.alias},draft,{
++      draft:(id,x)=>{if(current())proDrafts.set(key,x);},
++      back:()=>{if(current())open();},
++      complete:()=>{if(current())bilan();},
++      save:(id,x)=>{
++        if(!current() || id!==p.id) throw Error("Dossier fermé");
++        const values={}, other=side==="left"?"right":"left";
++        x.measures.forEach(m=>{
++          const v={};
++          if(Number.isFinite(m[side]))v.a=m[side];
++          if(Number.isFinite(m[other]))v.s=m[other];
++          if(Object.keys(v).length)values[m.key]=v;
++        });
++        if(!Object.keys(values).length){say("Aucune mesure saisie.");throw Error("Bilan vide");}
++        bilanEdit=null; PHOTOS=[];
++        return saveBilan(values,()=>proDrafts.delete(key));
++      }
++    });
++  }
+   function proAction(type, pid, line) {
+     if (type === "task" && /^dem/.test(line || "")) return demandes();
+     if (type === "task" && /^bil-/.test(line || "")) return bilanFor(pid);
+     if (type === "review") { var R0 = (L || []).filter(function (x) { return x.id === pid; })[0]; if (R0 && flags(R0).due) return bilanFor(pid); return fiche(pid); }
+     if (type === "open" && line) return ficheGo(pid, line);
+-    if (type === "assess") return bilanFor(pid);
++    if (type === "assess") return proEditor(pid,proBilan);
+     if (type === "compose") return fiche(pid, "maison");
+     if (type === "library") return window.KineBiblio && KineBiblio.open ? KineBiblio.open("") : null;
+     if (type === "settings") return proSet(false);
+@@ -1180,16 +1226,23 @@
+       el.textContent = t;
+     });
+   }
+-  function saveBilan() {
+-    var m = collect();
++  function saveBilan(values, onSaved) {
++    var m = values || collect(), pid=C.id, token=closedN, uid=fbUser.uid;
+     if (!Object.keys(m).length && !PHOTOS.length) { say("Aucune mesure saisie."); return; }
+-    var d = $("kcb-bd").value || iso();
++    var d = values ? iso() : $("kcb-bd").value || iso();
+     loading("Enregistrement du bilan…");
+     var ph = PHOTOS.slice(), data = { d: d, m: m };
+     if (ph.length || (bilanEdit && bilanEdit.ph)) data.ph = (bilanEdit && bilanEdit.ph || 0) + ph.length;
+-    fbCab.bilan(C.id, bilanEdit ? bilanEdit.id : null, data).then(function (bid) {
+-      return Promise.all(ph.map(function (x) { return fbCab.photo(C.id, { b: bid, d: d, m: x.m || null, sd: x.sd || null, v: x.v != null ? x.v : null, cap: x.cap || null, img: x.img }); }));
+-    }).then(function () { PHOTOS = []; PHC = { pid: null, list: null }; return fbCab.get(C.id); }).then(function (p) { C = p; sel = null; bilans(); }, fail);
++    return fbCab.bilan(pid, bilanEdit ? bilanEdit.id : null, data).then(function (bid) {
++      if (onSaved) onSaved();
++      return Promise.all(ph.map(function (x) { return fbCab.photo(pid, { b: bid, d: d, m: x.m || null, sd: x.sd || null, v: x.v != null ? x.v : null, cap: x.cap || null, img: x.img }); }));
++    }).then(function () {
++      if (closedN!==token || !isKine() || uid!==fbUser.uid || !C || C.id!==pid) return;
++      PHOTOS = []; PHC = { pid: null, list: null }; return fbCab.get(pid);
++    }).then(function (p) {
++      if (!p || closedN!==token || !isKine() || uid!==fbUser.uid || !C || C.id!==pid) return;
++      C = p; sel = null; bilans();
++    }, err=>{if (closedN===token && isKine() && uid===fbUser.uid) fail(err);});
+   }
+   var BNEED = [], BFROMQ = [];
+   /* ════════ Questionnaires ════════ */
+@@ -1719,7 +1772,7 @@
+   }
+ 
+   // En mode kiné, l'espace kiné ne se ferme pas (seulement à la déconnexion : close(true))
+-  function close(force) { if (!force && window.KineRole && KineRole.role() === "kine" && isKine()) { open(); return; } closedN++; if (!isKine()) L = null; var el = $("kcb-sheet"); if (el) el.classList.remove("open"); ["kcb-qov", "kcb-bsum", "kcb-phv", "kcb-tinfo", "kcb-fip", "kcb-cr", "kcb-mod"].forEach(function (k) { var e = $(k); if (e) e.classList.remove("open"); }); }
++  function close(force) { if(force || !isKine()) proDrafts.clear(); if (!force && window.KineRole && KineRole.role() === "kine" && isKine()) { open(); return; } closedN++; if (!isKine()) L = null; var el = $("kcb-sheet"); if (el) el.classList.remove("open"); ["kcb-qov", "kcb-bsum", "kcb-phv", "kcb-tinfo", "kcb-fip", "kcb-cr", "kcb-mod"].forEach(function (k) { var e = $(k); if (e) e.classList.remove("open"); }); }
+   // Aperçu de ce que voit le patient (sans les notes du kiné)
+   function asPatient() {
+     var d = JSON.parse(JSON.stringify({ alias: C.alias, parcours: C.parcours, etape: C.etape, fin: C.fin, done: C.done, date0: C.date0, opts: C.opts, exos: C.exos, exosLock: C.exosLock, msg: C.msg, conseil: C.conseil, next: C.next, ref: C.ref, hist: C.hist,
+--- a/assets/js/kine-pro.js
++++ b/assets/js/kine-pro.js
+@@ -130,10 +130,12 @@
+       });
+       el(main,"p","L’étape du programme reste inchangée.");
+       btn(foot,"Retour",()=>{i--;render()});
+-      submit(foot,"Enregistrer le bilan",()=>api.save(p.id,structuredClone(d)));
++      submit(foot,"Enregistrer le bilan",()=>api.save(p.id,structuredClone(d))).disabled=!d.measures.some(x=>x.left!=null||x.right!=null);
+       return;
+     }
+     btn(main,"Quitter le brouillon",()=>api.back());
++    if(api.complete)btn(main,"Bilan complet séparé (photos, séries et tests)",api.complete);
++    if(m.goal)el(main,"p",m.goal);
+     el(main,"p","Mesure "+(i+1)+" sur "+d.measures.length+" · "+m.unit);
+     const pair=el(main,"div",null,"row"),buttons={};
+     for(const k in sides)buttons[k]=btn(pair,sides[k],()=>{side=k;render()},null,k===side);
+@@ -150,7 +152,7 @@
+       else if(s==="Effacer")raw=raw.slice(0,-1);
+       else{
+         if(fresh)raw="";
+-        if(s===","){if(raw.includes("."))return;raw=(raw||"0")+"."}
++        if(s===","){if(raw.includes(".") || raw.length>=8)return;raw=(raw||"0")+"."}
+         else if(raw.length<9)raw+=s;
+       }
+       fresh=false;
+--- a/tests/kinepro.spec.js
++++ b/tests/kinepro.spec.js
+@@ -52,3 +52,29 @@
+   await expect(page.locator(".kcb-try")).toBeVisible();
+   expect(errs).toEqual([]);
+ });
++
++async function openPro(page,tab,label){
++  await boot(page);
++  await page.evaluate(async()=>{
++    localStorage.setItem("kf-pro-v2","1");
++    document.getElementById("kf-role")?.remove();
++    window.fbUser={uid:"k1",isAdmin:true};
++    window.pid=await fbCab.create({alias:"Test",parcours:"lca_op",cote:"G",etape:0,opts:{},exos:["Squat bilatéral"],exosD:"2026-01-01"});
++    KineCabinet.open();
++  });
++  const host=page.locator("#kpro-host");
++  await host.getByText("Voir tous les patients",{exact:true}).click();
++  await host.getByText("Ouvrir la fiche").click();
++  await host.getByText(tab,{exact:true}).click();
++  await host.getByText(label).click();
++  return page.locator("#ka2-editor");
++}
++test("K3 : saisie à gauche, zéro, absence, conservation de l’étape",async({page})=>{
++  const host=await openPro(page,"Bilans","Nouveau bilan");
++  await host.getByText("0",{exact:true}).click();
++  expect(await page.evaluate(()=>Object.keys(__db.patients[pid].bilans))).toEqual([]);
++  for(let i=0;i<20 && await host.getByText("Suivant").count();i++)await host.getByText("Suivant").click();
++  await host.getByText("Enregistrer le bilan").click();
++  await expect.poll(()=>page.evaluate(()=>Object.values(__db.patients[pid].bilans).map(x=>x.m))).toEqual([{flex:{a:0}}]);
++  expect(await page.evaluate(()=>__db.patients[pid].doc.etape)).toBe(0);
++});
