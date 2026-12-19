@@ -1,0 +1,40 @@
+--- a/assets/kine-pro.css
++++ b/assets/kine-pro.css
+@@ -79,3 +79,9 @@
+   .ka2-pro div.ka2-card:has(>.ka2-who)>.ka2-who { align-items:flex-start; margin-block:6px; }
+   #kpro-host div.ka2-card:has(>.ka2-who)>button { grid-column:1/-1; grid-row:auto; max-width:none; width:100%; min-height:44px; }
+ }
++
++.ka2-pro .ka2-pad button:last-child { font-size:14px; padding-inline:3px; color:#24399f; background:#e7ecff; }
++@media (prefers-reduced-motion:no-preference) {
++  .ka2-pro .ka2-pad button { transition:transform .1s ease-out; }
++  .ka2-pro .ka2-pad button:active { transform:scale(.96); }
++}
+--- a/assets/js/kine-pro.js
++++ b/assets/js/kine-pro.js
+@@ -144,9 +144,11 @@
+     hint.setAttribute("aria-live","polite");
+     function refresh(){
+       for(const k in sides)buttons[k].textContent=sides[k]+" · "+(k===side&&raw?raw.replace(".",",")+" "+m.unit:m[k]==null?"—":m[k]+" "+m.unit);
+-      hint.textContent=m[side]==null?"Mesure non renseignée":"Mesure saisie";
++      hint.textContent=sides[side]+" · "+(m[side]==null?"Mesure non renseignée":raw.replace(".",",")+" "+m.unit);
+     }
+     const pad=el(main,"div",null,"pad");
++    pad.setAttribute("role","group");
++    pad.setAttribute("aria-label","Saisie de "+m.name+" · "+sides[side]+" · "+m.unit);
+     function key(s){
+       if(s==="Non mesuré")raw="";
+       else if(s==="Effacer")raw=raw.slice(0,-1);
+@@ -164,7 +166,11 @@
+       refresh();api.draft(p.id,structuredClone(d));
+     }
+     refresh();
+-    "123456789,0".split("").concat("Effacer").forEach(s=>btn(pad,s,()=>key(s)));
++    "123456789,0".split("").concat("Effacer").forEach(s=>{
++      const button=btn(pad,s,()=>key(s));
++      if(s===",")button.setAttribute("aria-label","Virgule");
++      if(s==="Effacer")button.setAttribute("aria-label","Effacer le dernier caractère");
++    });
+     btn(main,"Non mesuré",()=>key("Non mesuré"));
+     btn(foot,"Précédent",()=>{i--;render()}).disabled=i===0;
+     btn(foot,"Suivant",()=>{i++;render()},"primary");
