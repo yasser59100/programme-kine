@@ -94,9 +94,10 @@ var KineLumiere = (function () {
   function exHeader() {
     var page = $("page-guide"), c = page && page.querySelector(".content"); if (!c || $("lu-exh")) return c;
     var h = document.createElement("div"); h.id = "lu-exh"; h.className = "lu-exh";
-    h.innerHTML = "<h1 class='lu-h1'>Exercices</h1><div class='lu-tabs' role='tablist'>" +
-      [["prog", "Programme"], ["lib", "Bibliothèque"]].concat(window.KineRecup ? [["rec", "Récupération"]] : []).map(function (t) {
-        return "<button role='tab' data-t='" + t[0] + "' onclick=\"KineLumiere.tab('" + t[0] + "')\">" + t[1] + "</button>"; }).join("") + "</div>";
+    h.innerHTML = "<h1 class='lu-h1'>Mes exercices</h1><div class='lu-tabs' role='tablist'>" +
+      [["prog", "Programme"], ["lib", "Bibliothèque"], ["comp", "Composer"]].concat(window.KineRecup ? [["rec", "Récupération"]] : []).map(function (t) {
+        // « Composer » ouvre la séance personnelle (page Ma séance), séparée de la prescription du kiné
+        return "<button role='tab' data-t='" + t[0] + "' onclick=\"" + (t[0] === "comp" ? "showPage('mes');window.KineCompose&&KineCompose.tab()" : "KineLumiere.tab('" + t[0] + "')") + "\">" + t[1] + "</button>"; }).join("") + "</div>";
     c.insertBefore(h, c.firstChild);
     var lib = document.createElement("div"); lib.id = "lu-lib"; lib.className = "lu-panel"; c.appendChild(lib);
     var rec = document.createElement("div"); rec.id = "lu-rec"; rec.className = "lu-panel"; c.appendChild(rec);

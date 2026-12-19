@@ -1,0 +1,26 @@
+.ka2-pro{height:100%;display:flex;flex-direction:column;background:#f3f6fc;color:#122139;font:15px/1.4 system-ui;overflow-wrap:anywhere}
+.ka2-pro *{box-sizing:border-box;min-width:0}
+.ka2-pro .ka2-body{flex:1;overflow:auto;padding:16px}
+.ka2-pro :is(h2,h3,p){margin:6px 0 12px}
+.ka2-pro :is(button,input,summary){background:white;color:#24399f;min-height:44px;min-width:44px;padding:9px;border:0;border-radius:12px;font:inherit;cursor:pointer;white-space:normal}
+.ka2-pro input{width:100%;margin:8px 0;border:1px solid #cbd6e8;color:#14203a}
+.ka2-pro .ka2-card{display:block;width:100%;text-align:left;background:white;border-radius:16px;margin:10px 0;padding:14px;box-shadow:0 4px 16px #172f5e0a;color:#122139}
+.ka2-pro small{display:block;margin:5px 0;color:#465674}
+.ka2-pro [class^=ka2-state],.ka2-pro .ka2-warning{display:inline-block;padding:5px 9px;border-radius:10px;font-size:13px;background:#e4ebfa}
+.ka2-pro .ka2-state0{color:#982039;background:#ffeaef}
+.ka2-pro :is(.ka2-state1,.ka2-warning){color:#723c00;background:#fff0d6}
+.ka2-pro .ka2-state2{background:#e5e9f1}
+.ka2-pro .ka2-state3{background:#ccf6ea;color:#075340}
+.ka2-pro :is(.ka2-row,.ka2-foot){display:flex;gap:4px;align-items:center;font-size:13px;margin:8px 0}
+.ka2-pro :is(.ka2-row,.ka2-foot)>*{flex:1;padding:5px}
+.ka2-pro .ka2-foot{background:white;margin:0;padding:8px 5px max(8px,env(safe-area-inset-bottom));font-size:clamp(11px,3vw,15px)}
+.ka2-pro .ka2-foot button{padding:3px}
+.ka2-pro button[aria-pressed=true]{background:#e7ecff;box-shadow:inset 0 0 0 2px #4058ed}
+.ka2-pro .ka2-primary{color:white;background:#122139;font-weight:650;font-size:15px}
+.ka2-pro button:disabled{opacity:.5}
+.ka2-pro .ka2-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:8px}
+.ka2-pro .ka2-pad button{font-weight:bold;font-size:18px}
+.ka2-pro progress{display:block;width:100%;accent-color:#4058ed}
+.ka2-pro .ka2-row>strong{flex:2}
+.ka2-pro h2:focus{outline:none}
+.ka2-pro .ka2-row button{background:#e8eefb}

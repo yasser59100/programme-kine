@@ -64,7 +64,10 @@
     var doneToday = todayId && faites().some(function (s) { return s.date === today && String(s.seance || "").indexOf(codeOf(todayId)) === 0; });
     if (todayId && !doneToday) {
       var day = days()[todayId], kit = window.kfKitFor ? kfKitFor(day) : [];
-      return Object.assign(base, { type: "seance", jour: todayId, titre: titreOf(todayId), duree: window.kfDur ? kfDur(todayId) : "", nbEx: day.exercises.length, materiel: kit });
+      // mêmes chiffres que l'aperçu : exercices de renforcement seulement, durée estimée à la minute
+      var nb = day.exercises.filter(function (x) { return x.phase === "work"; }).length || day.exercises.length, du = "";
+      try { du = "≈ " + Math.round(KineProgram.estimate(todayId) / 60) + " min"; } catch (e) { du = window.kfDur ? kfDur(todayId) : ""; }
+      return Object.assign(base, { type: "seance", jour: todayId, titre: titreOf(todayId), duree: du, nbEx: nb, materiel: kit });
     }
     var bilan = window.KineEtatBilan && KineEtatBilan();   // questionnaire ou bilan en attente, branché par le suivi cabinet
     if (bilan) return Object.assign(base, { type: "bilan" }, bilan);

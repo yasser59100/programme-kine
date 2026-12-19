@@ -33,8 +33,9 @@ test("accueil et ouverture", async ({ page }, info) => {
 test("onglets", async ({ page }, info) => {
   const errs = []; await setup(page, errs);
   await page.goto("index.html"); await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 12000 }); await page.evaluate(() => window.kfNeed && kfNeed("suivi"));
-  const tabs = await page.locator(".bottom-nav button, .bottom-nav a").all();
-  expect(tabs.length).toBeGreaterThanOrEqual(5);
+  // barre patient à 4 onglets (maquette M4) : le bouton « Ma séance » est caché, composer passe par Mes exercices
+  const tabs = await page.locator(".bottom-nav button:visible, .bottom-nav a:visible").all();
+  expect(tabs.length).toBe(4);
   for (let i = 0; i < tabs.length; i++) {
     await tabs[i].click(); await page.waitForTimeout(1300);
     await page.evaluate(() => { const m = document.getElementById("kf-masc"); if (m && m.classList.contains("open") && window.KineMascotte && KineMascotte.hide) KineMascotte.hide(); });
@@ -234,7 +235,7 @@ test("suivi au cabinet : parcours, bilan, objectifs et patient relié", async ({
   await expect(page.locator("#page-cab-today .kh-hero")).toContainText("La séance de ton kiné");
   await expect(page.locator("#page-cab-today .kh-hero .kh-big")).toContainText("2 exercices");
   await page.locator("#page-cab-today .kh-hero .kh-go").click();
-  await expect(page.locator("#seq-overlay.open, #kf-preview.open, .kf-sheet.open").first()).toBeVisible();
+  await expect(page.locator("#seq-overlay.open, #kf-preview.open, .kf-sheet.open, #ka2-apercu-host").first()).toBeVisible();
   await clean(errs);
 });
 
