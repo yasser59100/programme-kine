@@ -1,0 +1,45 @@
+--- a/assets/js/kine-cabinet.js
++++ b/assets/js/kine-cabinet.js
+@@ -318,7 +318,13 @@
+   function proList(rows) {
+     show("<div class='kcb-pro-tog'><button onclick='KineCabinet.proSet(false)'>Revenir à l'ancien espace</button></div><div id='kpro-host'></div>" +
+       "<button class='kcb-fab' onclick='KineCabinet.nouveau()' aria-label='Nouveau patient'>" + ICON.plus + "</button>", null, "list");
+-    KinePro.dashboard($("kpro-host"), proData(rows), proAction);
++    const host=$("kpro-host");
++    // La réponse distante peut arriver après une interaction avec la liste en cache.
++    // Garder la recherche, la fiche ou l’onglet choisi jusqu’à la prochaine ouverture.
++    function keepView(){ if(view==="list") view="proActive"; }
++    host.addEventListener("click",keepView,true);
++    host.addEventListener("input",keepView,true);
++    KinePro.dashboard(host, proData(rows), proAction);
+   }
+   function list() {
+     var rows = (L || []).slice().sort(function (a, b) { return (b.maj && b.maj.seconds || 0) - (a.maj && a.maj.seconds || 0); });
+--- a/tests/kinepro.spec.js
++++ b/tests/kinepro.spec.js
+@@ -143,3 +143,25 @@
+   await host.getByText("Enregistrer le bilan").click();
+   await expect.poll(()=>page.evaluate(()=>Object.values(__db.patients[pid].bilans).map(x=>x.m))).toEqual([{flex:{s:0.5}}]);
+ });
++
++test("K2 : une réponse tardive ne referme pas la liste déjà ouverte",async({page})=>{
++  const editor=await openPro(page,"Bilans","Nouveau bilan");
++  await page.evaluate(()=>{
++    const list=fbCab.list;
++    fbCab.list=()=>new Promise(resolve=>{window.releaseList=()=>resolve(list());});
++  });
++  await editor.getByText("Quitter le brouillon").click();
++  const host=page.locator("#kpro-host");
++  await host.getByText("Voir tous les patients").click();
++  const search=host.getByPlaceholder("Rechercher un patient");
++  await search.fill("Tes");
++  await page.evaluate(async()=>{
++    const list=window.releaseList;
++    await fbCab.create({alias:"Deuxième",parcours:"lca_op",cote:"G",etape:0,opts:{}});
++    list();
++  });
++  await expect.poll(()=>page.evaluate(()=>KineCabinet._proData().patients.length)).toBe(2);
++  await expect(search).toHaveValue("Tes");
++  await host.getByText("Ouvrir la fiche").click();
++  await expect(host.locator("h2")).toHaveText("Test");
++});

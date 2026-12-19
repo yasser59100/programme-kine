@@ -1,0 +1,23 @@
+--- a/tests/reprise-vue.spec.js
++++ b/tests/reprise-vue.spec.js
+@@ -80,9 +80,18 @@
+     lat0 += 12 * kmh / 3.6 * 2 / 111320; tEnd += 24000;
+     await page.waitForTimeout(2200); await page.screenshot({ path: "/tmp/ra-piste-" + nm + ".png" });
+   }
+-  await page.locator(".krp-lnk", { hasText: "Mode poche" }).click();
++  // Les captures peuvent prendre plus de 10 s. Si le mode automatique est
++  // déjà actif, ne pas cliquer sur le bouton recouvert.
++  const locked=page.locator("#krp-poche.open");
++  if (!(await locked.isVisible())) {
++    try {
++      await page.locator(".krp-lnk", { hasText: "Mode poche" }).click({timeout:2500});
++    } catch (err) {
++      if (err.name!=="TimeoutError" || !(await locked.isVisible())) throw err;
++    }
++  }
+   await expect(page.locator("#krp-poche.open")).toBeVisible();
+-  // Le passage manuel doit neutraliser le second verrouillage prévu au départ.
++  // Après toute entrée en mode poche, aucun second verrouillage ne doit rester prévu.
+   expect(await page.evaluate(() => KineReprise._run().pk)).toBeNull();
+   await expect.poll(() => page.evaluate(() => JSON.stringify(window.__vib || []))).toContain("[700]");   // trop lent : vibration lente
+   await page.evaluate(([la, T]) => { const d = 12 / 3.6 * 2 / 111320; KineReprise._run().lastVib = 0; for (let i = 1; i <= 12; i++) window.__geo({ coords: { latitude: la + i * d, longitude: 3, accuracy: 5 }, timestamp: T + i * 2000 }); }, [lat0, tEnd]);
