@@ -3391,6 +3391,44 @@
     // Mouvements supplémentaires (échauffements, étirements) déclarés par kine-routines.js
     register: function (name, d) { EX[name] = d; },
     _def: function (name) { return EX[name]; },
+    // Contrôle automatique (tests) : ruptures au début et à la fin des transitions, pieds sous le sol dans les poses.
+    // Reprend les mesures de GPT (continuite.py, contacts) ; mêmes étapes que l'animation (blend, jambe qui change de mode, overlap, blendLimbs).
+    _appuis: function () {
+      if (!R) R = build(); if (!R) return null;
+      var T = R.T, mm = function (x) { return Math.round(x * 1e5) / 100; }, rup = [], low = [];
+      var pts = function () { R.scene.updateMatrixWorld(true); var L = [R.pelvis]; ["L", "R"].forEach(function (s) { ["hip", "knee", "ankle", "toe"].forEach(function (k) { if (R.legs[s][k]) L.push(R.legs[s][k]); }); }); return L.map(function (o) { return o.getWorldPosition(new T.Vector3()); }); };
+      var dist = function (a, b) { var m = 0; a.forEach(function (v, i) { m = Math.max(m, v.distanceTo(b[i])); }); return mm(m); };
+      var sole = [], z0 = -0.087; for (var i = 0; i <= 8; i++) { var z = z0 + 0.284 * i / 8, u = (z - 0.055) / 0.142, hx = 0.056 * Math.sqrt(Math.max(0, 1 - u * u)); sole.push([0, z], [hx, z], [-hx, z]); }
+      var feetMin = function () { var mn = 9; ["L", "R"].forEach(function (s) { var g = R.legs[s]; sole.forEach(function (q) { var v = q[1] > 0.115 && g.toe ? g.toe.localToWorld(new T.Vector3(q[0], -0.012, q[1] - 0.115)) : g.ankle.localToWorld(new T.Vector3(q[0], -0.09, q[1])); mn = Math.min(mn, v.y); }); }); return mn; };
+      var save = { def: def, current: current, side: curSide };
+      Object.keys(EX).forEach(function (name) {
+        var d = EX[name]; if (!d || !d.poses) return;
+        def = d; for (var k0 in R.props) R.props[k0].visible = (d.props || []).indexOf(k0) >= 0;
+        (d.sides ? ["L", "R"] : ["L"]).forEach(function (side) {
+          curSide = side; showLoad(d, side);
+          var pose = function (k) { return side === "R" ? mirror(d.poses[k]) : d.poses[k]; };
+          Object.keys(d.poses).forEach(function (pn) { var pp = d.poses[pn]; if (!pp || !pp.pelvis) return; try { applyPose(pose(pn)); } catch (e) { return; } var y = feetMin(); if (y < -0.01) low.push([name, pn, side, mm(y)]); });
+          if (!Array.isArray(d.steps)) return;
+          var last = d.start, seen = {};
+          d.steps.forEach(function (st) {
+            var from = last, to = st.pose; if (!d.poses[to]) return; last = to;
+            if (!d.poses[from] || st.dur <= 0.06 || seen[from + ">" + to]) return; seen[from + ">" + to] = 1;
+            var a = pose(from), b = pose(to), mix = mismatch(a, b).filter(function (x) { return x.length === 1; }); if (!mix.length) return;
+            applyPose(b); var end = pts(); applyPose(a); var start = pts();
+            var tw = { from: a, to: b, limbs: limbTween(a, b) }, worst = 0;
+            [0, 0.0001, 0.9999].forEach(function (k) {
+              var t = easeInOut(k), c = blend(a, b, t);
+              if (tw.limbs && tw.limbs.mixed) { if (tw.limbs.yFrom != null) c.pelvis.p[1] = tw.limbs.yFrom + (tw.limbs.yTo - tw.limbs.yFrom) * t; tw.limbs.legs.forEach(function (l) { c[l] = { ang: [0, 0, 0, 0, 0] }; }); }
+              overlap(c, tw, k); applyPose(c); if (tw.limbs) blendLimbs(tw.limbs, t);
+              worst = Math.max(worst, dist(pts(), k < 0.5 ? start : end));
+            });
+            if (worst >= 1) rup.push([name, side, from, to, worst]);
+          });
+        });
+      });
+      def = save.def; current = save.current; curSide = save.side; if (def) { showLoad(def, curSide); for (var k1 in R.props) R.props[k1].visible = (def.props || []).indexOf(k1) >= 0; } if (current) applyPose(current);
+      return { ruptures: rup, piedsSousLeSol: low };
+    },
     lib: { merge: merge, STAND: STAND, feet: feet, step: step, QUAD: QUAD, FOREARMS: FOREARMS,
            SUPINE_FEET: SUPINE_FEET, SUPINE_HANDS: SUPINE_HANDS, BRIDGE_DOWN: BRIDGE_DOWN,
            SEAT: SEAT, SIDE: SIDE, CROSS: CROSS, WALL_HANDS: WALL_HANDS, lifted: lifted, L3_PRONE: L3_PRONE, L3_PRONE_W: L3_PRONE_W, ARMS_RELAXED: ARMS_RELAXED },
