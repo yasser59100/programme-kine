@@ -1,0 +1,287 @@
+--- a/assets/js/kine-avatar.js
++++ b/assets/js/kine-avatar.js
+@@ -1399,6 +1399,158 @@
+       [0.06, 0.94].forEach(function (f) { var e = new T.Mesh(new T.SphereGeometry(rb * 1.7, 14, 10), XB); e.position.y = -len * f; e.visible = false; parent.add(e); XBONES.push(e); });
+       return mesh(new T.LatheGeometry(pts, 24), m, parent);
+     }
++    // Accessoires : unités en mètres. Les supports gardent leurs boîtes de référence.
++    var graphite = mat("#28364B", .55), ardoise = mat("#536A83", .72),
++        indigo = mat("#4056C8", .68), menthe = mat("#42C6B3", .48),
++        chene = mat("#C99360", .76), gomme = mat("#182332", .91);
++    function piece(parent, geo, surface, x, y, z) {
++      var m = mesh(geo, surface, parent);
++      m.position.set(x || 0, y || 0, z || 0);
++      return m;
++    }
++    function bloc(parent, surface, w, h, d, x, y, z) {
++      return piece(parent, new T.BoxGeometry(w,h,d), surface,x,y,z);
++    }
++    // Trois segments par axe, normales radiales sur les congés uniquement.
++    function arrondir(m, rayon) {
++      var p=m.geometry.parameters, a=[p.width,p.height,p.depth];
++      var geo=new T.BoxGeometry(a[0],a[1],a[2],3,3,3), pos=geo.attributes.position, norm=geo.attributes.normal;
++      var v=new T.Vector3(), centre=new T.Vector3();
++      for(var i=0;i<pos.count;i++){
++        v.fromBufferAttribute(pos,i);
++        for(var j=0;j<3;j++){
++          var u=v.getComponent(j), signe=Math.sign(u), demi=a[j]/2;
++          centre.setComponent(j,signe*(demi-rayon));
++          v.setComponent(j,Math.abs(u)>demi*.7?signe:0);
++        }
++        v.normalize(); norm.setXYZ(i,v.x,v.y,v.z);
++        centre.addScaledVector(v,rayon); pos.setXYZ(i,centre.x,centre.y,centre.z);
++      }
++      m.geometry.dispose(); m.geometry=geo;
++      return m;
++    }
++    function disque(parent, surface, r, h, y, n) {
++      return piece(parent,new T.CylinderGeometry(r,r,h,n||12),surface,0,y,0);
++    }
++    function profil(parent, surface, xy, n) {
++      return mesh(new T.LatheGeometry(xy.map(function(p){return new T.Vector2(p[0],p[1]);}),n||16),surface,parent);
++    }
++    function construireBouteille(g) {
++      var b=group(g); b.rotation.z=-Math.PI/2;
++      profil(b,M.load,[[0,-.095],[.031,-.095],[.036,-.089],[.036,-.05],[.033,-.044],[.033,.035],[.036,.041],[.036,.066],[.032,.076],[.015,.09],[.015,.099],[0,.099]]);
++      disque(b,M.cap,.017,.024,.11,16);
++      disque(b,menthe,.0175,.004,.096);
++      disque(b,indigo,.034,.045,-.004,16);
++      disque(b,M.white,.0345,.005,.012,16);
++    }
++    function construireHaltere(g) {
++      var b=group(g); b.rotation.z=Math.PI/2;
++      disque(b,M.steel,.015,.16,0);
++      disque(b,gomme,.016,.105,0);
++      [-1,1].forEach(function(k){
++        var p=group(b);p.rotation.x=k<0?Math.PI:0;
++        profil(p,graphite,[[0,.074],[.046,.074],[.055,.082],[.055,.119],[.046,.127],[0,.127]],8);
++        disque(p,menthe,.041,.003,.128,8);
++        disque(p,gomme,.035,.005,.13,8);
++        disque(p,M.steel,.012,.007,.133);
++      });
++    }
++    function construireKettlebell(g) {
++      profil(g,graphite,[[0,-.184],[.048,-.184],[.069,-.16],[.082,-.117],[.079,-.086],[.06,-.05],[.04,-.04],[0,-.04]]);
++      var pts=[[-.043,-.063],[-.055,-.016],[-.043,0],[.043,0],[.055,-.016],[.043,-.063]];
++      mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(function(p){return new T.Vector3(p[0],p[1],0);}),false,'catmullrom',.28),20,.011,7,false),gomme,g);
++      var badge=disque(g,menthe,.025,.006,-.113);badge.position.z=.080;badge.rotation.x=Math.PI/2;
++    }
++    function construireChaise(g) {
++      arrondir(bloc(g,indigo,.5,.05,.42,0,.425,-.36),.018);
++      [-1,1].forEach(function(k){
++        [-.17,-.55].forEach(function(z){
++          bloc(g,chene,.035,.39,.035,k*.22,.205,z);
++          bloc(g,gomme,.037,.018,.037,k*.22,.009,z);
++        });
++        bloc(g,chene,.036,.419,.03,k*.22,.61,-.56);
++        bloc(g,M.wood,.03,.046,.38,k*.22,.38,-.36);
++      });
++      bloc(g,chene,.44,.04,.025,0,.38,-.18);
++      arrondir(bloc(g,chene,.50,.213,.035,0,.7885,-.56),.016);
++      arrondir(bloc(g,indigo,.444,.157,.021,0,.787,-.539),.01);
++    }
++    function construireBanc(g) {
++      arrondir(bloc(g,graphite,.3,.07,1.15,0,.415,0),.014);
++      arrondir(bloc(g,menthe,.293,.012,1.13,0,.378,0),.005);
++      bloc(g,ardoise,.075,.05,1,0,.34,0);
++      [-.45,.45].forEach(function(z){
++        bloc(g,ardoise,.26,.04,.05,0,.354,z);
++        bloc(g,graphite,.055,.32,.055,0,.18,z);
++        bloc(g,ardoise,.34,.03,.06,0,.019,z);
++        [-1,1].forEach(function(k){bloc(g,gomme,.05,.042,.065,k*.15,.021,z);});
++      });
++    }
++    function construireTable(g) {
++      arrondir(bloc(g,chene,1.1,.04,.8,0,.74,-.38),.012);
++      [-1,1].forEach(function(k){
++        [-.04,-.74].forEach(function(z){
++          bloc(g,graphite,.05,.71,.05,.5*k,.365,z);
++          bloc(g,gomme,.054,.018,.054,.5*k,.009,z);
++        });
++        bloc(g,M.wood,.04,.055,.70,.5*k,.692,-.38);
++        bloc(g,M.wood,1,.055,.04,0,.692,-.38+.35*k);
++      });
++    }
++    function construireMarche(m) {
++      arrondir(m,.016);m.material=graphite;
++      bloc(m,menthe,.701,.012,.341,0,.053,0);
++      for(var i=-3;i<=3;i++)bloc(m,ardoise,.56,.0004,.012,0,.09,i*.034);
++      [-1,1].forEach(function(k){bloc(m,gomme,.085,.035,.336,k*.29,-.072,0);});
++    }
++    function construireMur(m, lateral) {
++      var base=group(m);if(lateral)base.rotation.y=Math.PI/2;
++      bloc(base,ardoise,1.2,.085,.052,0,-1.007,0);
++      bloc(base,M.white,1.2,.009,.052,0,-.96,0);
++      [-1,1].forEach(function(k){bloc(base,M.white,.009,2,.051,k*.55,.05,0);});
++    }
++    function construireCoussin(m) {
++      arrondir(m,.038);m.material=indigo;
++      arrondir(bloc(m,menthe,.415,.009,.358,0,0,0),.004);
++    }
++    function construireRouleau(g) {
++      var b=group(g);b.rotation.z=Math.PI/2;g.userData.spin=b;
++      disque(b,indigo,.075,.9,0,24);
++      for(var j=-3;j<=3;j++)disque(b,ardoise,.077,.016,j*.12,24);
++      [-1,1].forEach(function(k){
++        disque(b,menthe,.068,.008,k*.448,24);
++        disque(b,gomme,.045,.009,k*.449,20);
++      });
++    }
++    function construirePoulie(g) {
++      bloc(g,graphite,.14,2.2,.14,0,1.1,0);
++      arrondir(bloc(g,gomme,.5,.04,.5,0,.02,0),.012);
++      [-1,1].forEach(function(k){
++        bloc(g,M.steel,.014,2.1,.014,k*.055,1.1,.071);
++        for(var i=1;i<11;i++)bloc(g,ardoise,.104,.009,.008,0,.18*i,.071);
++      });
++      for(var i=1;i<11;i++)bloc(g,ardoise,.142,.009,.06,0,.18*i,-.028);
++      var w=g.userData.wheel=disque(g,graphite,.05,.04,0,16);
++      w.position.set(0,1,.09);w.rotation.z=Math.PI/2;
++      disque(w,menthe,.032,.044,0,16);
++      disque(w,M.steel,.012,.048,0);
++    }
++    function construireBallon(m) {
++      for(var i=0;i<3;i++){
++        var j=mesh(new T.TorusGeometry(.110,.0022,5,40),M.white,m);
++        j.rotation.y=i*Math.PI/3;
++      }
++    }
++    function construireBaton(m) {
++      [-1,1].forEach(function(k){
++        disque(m,gomme,.015,.128,k*.434);
++        disque(m,menthe,.0155,.01,k*.375);
++      });
++    }
++    function construireElastique() {
++      var geo=new T.CylinderGeometry(.014,.014,1,12);
++      geo.scale(1.25,1,.56);return geo;
++    }
+     function group(parent, x, y, z) { var g = new T.Group(); g.position.set(x || 0, y || 0, z || 0); parent.add(g); return g; }
+     // os d'un segment, visibles seulement en mode « rayons X »
+     function xlimb(r0, r1, len, parent) {
+@@ -1811,16 +1963,9 @@
+       var load = new T.Group(); load.position.copy(doigts.prise); load.scale.setScalar(1 / 1.12); hand.add(load); load.visible = false;
+       // charge tenue : bouteille d'eau (par défaut), haltère ou kettlebell, selon l'exercice (loadKind)
+       var kinds = { bottle: group(load), dumbbell: group(load), kettlebell: group(load) };
+-      var bottle = mesh(new T.CylinderGeometry(0.036, 0.036, 0.19, 20), M.load, kinds.bottle); bottle.rotation.z = Math.PI / 2;
+-      var cap = mesh(new T.CylinderGeometry(0.016, 0.016, 0.03, 12), M.cap, kinds.bottle); cap.rotation.z = Math.PI / 2; cap.position.x = 0.11;
+-      var grip = mesh(new T.CylinderGeometry(0.015, 0.015, 0.15, 14), M.steel, kinds.dumbbell); grip.rotation.z = Math.PI / 2;
+-      [-1, 1].forEach(function (k) {
+-        var plate = mesh(new T.CylinderGeometry(0.052, 0.052, 0.05, 24), M.iron, kinds.dumbbell); plate.rotation.z = Math.PI / 2; plate.position.x = k * 0.1;
+-        var rim = mesh(new T.CylinderGeometry(0.045, 0.045, 0.012, 24), M.steel, kinds.dumbbell); rim.rotation.z = Math.PI / 2; rim.position.x = k * 0.131;
+-      });
+-      var kbH = mesh(new T.TorusGeometry(0.045, 0.011, 10, 28, Math.PI), M.iron, kinds.kettlebell); kbH.rotation.z = Math.PI; kbH.position.y = 0.0;
+-      var kbB = ball(0.082, M.iron, kinds.kettlebell); kbB.position.y = -0.105; kbB.scale.set(1, 0.95, 1);
+-      var kbF = mesh(new T.CylinderGeometry(0.05, 0.05, 0.012, 20), M.iron, kinds.kettlebell); kbF.position.y = -0.18;
++      construireBouteille(kinds.bottle);
++      construireHaltere(kinds.dumbbell);
++      construireKettlebell(kinds.kettlebell);
+       kinds.ball = group(load); mesh(new T.SphereGeometry(0.034, 18, 12), new T.MeshStandardMaterial({ color: 0xD8E64A, roughness: 0.7 }), kinds.ball).position.set(0, -0.03, 0.03);   // balle de tennis tenue dans la main
+       load.userData.kinds = kinds;
+       // pancarte (vrai/faux) : un manche tenu dans la main, le panneau au-dessus ; cachée par défaut
+@@ -1980,36 +2125,18 @@
+       bench: new T.Group(),
+       floorTowel: null   // serviette posée au sol (créée plus bas, avec la texture éponge)
+     };
+-    // Banc de musculation : assise rembourrée à 45 cm, dans l'axe du corps (z) par défaut
+-    scene.add(props.bench);
+-    mesh(new T.BoxGeometry(0.3, 0.07, 1.15), M.pad, props.bench).position.set(0, 0.415, 0);
+-    [-0.45, 0.45].forEach(function (z) {
+-      mesh(new T.BoxGeometry(0.26, 0.04, 0.05), M.steel, props.bench).position.set(0, 0.36, z);
+-      mesh(new T.BoxGeometry(0.05, 0.34, 0.05), M.steel, props.bench).position.set(0, 0.18, z);
+-      mesh(new T.BoxGeometry(0.34, 0.03, 0.06), M.steel, props.bench).position.set(0, 0.015, z);
+-    });
+-    // Rouleau de massage : mousse bleu nuit, rainures plus claires ; couché sur le côté (axe X) par défaut
+-    scene.add(props.roller);
+-    (function () {
+-      var foam = mat("#3A46C8", 0.88), groove = mat("#6E7BF0", 0.8), spin = new T.Group(); spin.rotation.z = Math.PI / 2; props.roller.add(spin);
+-      mesh(new T.CylinderGeometry(0.075, 0.075, 0.9, 28, 1), foam, spin);
+-      for (var gi = -3; gi <= 3; gi++) { var rg = mesh(new T.TorusGeometry(0.0755, 0.006, 6, 28), groove, spin); rg.rotation.x = Math.PI / 2; rg.position.y = gi * 0.12; }
+-      props.roller.userData.spin = spin;
+-    })();
+-    // Table solide (tirage inversé) : plateau à 74 cm, bord avant en z = 0
+-    scene.add(props.table);
+-    mesh(new T.BoxGeometry(1.1, 0.04, 0.8), M.wood, props.table).position.set(0, 0.74, -0.38);
+-    [[-0.5, -0.04], [0.5, -0.04], [-0.5, -0.74], [0.5, -0.74]].forEach(function (c) {
+-      mesh(new T.BoxGeometry(0.05, 0.72, 0.05), M.wood, props.table).position.set(c[0], 0.36, c[1]);
+-    });
++    scene.add(props.bench,props.roller,props.table,props.chair);
++    construireChaise(props.chair);
++    construireBanc(props.bench);
++    construireTable(props.table);
++    construireMarche(props.step);
++    construireRouleau(props.roller);
++    construireCoussin(props.cushion);
++    construireMur(props.wall,false);
++    construireMur(props.wallBack,false);
++    construireMur(props.wallSide,true);
+     props.cushion.position.set(-0.1, 0.04, 0.05);
+     props.wallSide.position.set(-0.62, 1.05, 0.05);
+-    scene.add(props.chair);
+-    mesh(new T.BoxGeometry(0.5, 0.05, 0.42), M.wood, props.chair).position.set(0, 0.425, -0.36);
+-    [[-0.22, -0.17], [0.22, -0.17], [-0.22, -0.55], [0.22, -0.55]].forEach(function (c) {
+-      mesh(new T.BoxGeometry(0.035, 0.42, 0.035), M.wood, props.chair).position.set(c[0], 0.2, c[1]);
+-    });
+-    mesh(new T.BoxGeometry(0.5, 0.45, 0.035), M.wood, props.chair).position.set(0, 0.67, -0.56);
+     // Téléphone posé pour la caméra (tutoriel d'installation) : sur un tabouret à hauteur de taille, ou au sol calé contre un livre,
+     // avec le champ de vision de la caméra (pyramide transparente) dirigé vers Yass
+     // Presse à cuisses inclinée : assise, dossier incliné et rails (le plateau suit les pieds)
+@@ -2046,9 +2173,7 @@
+     var ltk = mesh(new T.CylinderGeometry(0.05, 0.05, 0.5, 16), M.pad, props.latTower); ltk.position.set(0, 0.66, 0.06); ltk.rotation.z = Math.PI / 2;
+     // Colonne de poulie : montant, poulie réglable en hauteur (d.pulley = { x, z, h })
+     props.pulley = new T.Group(); scene.add(props.pulley);
+-    mesh(new T.BoxGeometry(0.14, 2.2, 0.14), M.iron, props.pulley).position.set(0, 1.1, 0);
+-    mesh(new T.BoxGeometry(0.5, 0.04, 0.5), M.iron, props.pulley).position.set(0, 0.02, 0);
+-    props.pulley.userData.wheel = mesh(new T.CylinderGeometry(0.05, 0.05, 0.04, 16), M.steel, props.pulley);
++    construirePoulie(props.pulley);
+     // Banc à lombaires à 45° : appui sous les hanches, cale-pieds et boudin sur les talons
+     props.hyperBench = new T.Group(); scene.add(props.hyperBench);
+     var hbPad = mesh(new T.BoxGeometry(0.46, 0.09, 0.34), M.pad, props.hyperBench); hbPad.position.set(0, 0.6, 0.15); hbPad.rotation.x = -Math.PI / 4;
+@@ -2123,7 +2248,7 @@
+     var bandMat = new T.MeshStandardMaterial({ color: lin("#f2994a"), roughness: 0.55 }), bands = [], bandKnots = [];
+     var cableMat = new T.MeshStandardMaterial({ color: lin("#9AA3AD"), roughness: 0.35, metalness: 0.5 });
+     for (var bi = 0; bi < 2; bi++) {
+-      var bm = mesh(new T.CylinderGeometry(0.014, 0.014, 1, 12), bandMat, scene); bm.visible = false; bands.push(bm);
++      var bm = mesh(construireElastique(), bandMat, scene); bm.visible = false; bands.push(bm);
+       var kn = mesh(new T.SphereGeometry(0.03, 12, 10), M.prop, scene); kn.visible = false; bandKnots.push(kn);
+     }
+     // Serviette : tissu éponge (petites boucles), deux bandes claires près des bouts et une frange
+@@ -2142,13 +2267,14 @@
+       for (var i = 0; i < p.count; i++) { var x = p.getX(i), y = p.getY(i); p.setZ(i, p.getZ(i) + 0.035 * Math.sin(Math.PI * (y + 0.5)) + 0.18 * x * x + 0.004 * Math.sin(y * 40)); }
+       gq.computeVertexNormals(); return gq;
+     };
+-    props.floorTowel = (function () {
++    function construireTapis() {
+       var gq = new T.BoxGeometry(1, 0.012, 1, 12, 1, 18), p = gq.attributes.position;
+       for (var i = 0; i < p.count; i++) { var x = p.getX(i), z = p.getZ(i); if (p.getY(i) > 0) p.setY(i, p.getY(i) + 0.004 * Math.sin(x * 23 + z * 9) + 0.003 * Math.sin(z * 31)); }
+       gq.computeVertexNormals();
+-      var tx = towelTex("#7FB2E0", "#FFFFFF"); tx.rotation = Math.PI / 2; tx.center.set(0.5, 0.5);
++      var tx = towelTex("#375990", "#56CFB7"); tx.rotation = Math.PI / 2; tx.center.set(0.5, 0.5);
+       return mesh(gq, new T.MeshStandardMaterial({ map: tx, roughness: 1 }), scene);
+-    })(); props.floorTowel.visible = false;
++    }
++    props.floorTowel=construireTapis(); props.floorTowel.visible = false;
+     // Balle de tennis (sous le pied), serviette roulée (sous les orteils), croix de scotch au sol (sauts en croix)
+     props.tball = mesh(new T.SphereGeometry(0.033, 20, 14), mat("#D8E64A", 0.7), scene); props.tball.visible = false;
+     props.towelRoll = mesh(new T.CylinderGeometry(0.024, 0.024, 0.2, 18), towelMat0(), scene); props.towelRoll.rotation.z = Math.PI / 2; props.towelRoll.visible = false;
+@@ -2197,8 +2323,10 @@
+       mesh(new T.BoxGeometry(0.2, 0.014, 0.2), cm, cg).position.y = 0.007;
+       cg.userData.mat = cm; cones.push(cg);
+     }
++    construireBallon(tools.ball);
++    construireBaton(tools.stick);
+     var bandLoops = [];
+-    for (var bl = 0; bl < 4; bl++) { var lp = mesh(new T.TorusGeometry(1, 0.26, 10, 28), bandMat, scene); lp.visible = false; bandLoops.push(lp); }
++    for (var bl = 0; bl < 4; bl++) { var lp = mesh(new T.TorusGeometry(1, 0.26, 6, 20), bandMat, scene); lp.visible = false; bandLoops.push(lp); }
+     return { T: T, canvas: canvas, renderer: renderer, scene: scene, camera: camera, floor: [ground, ring, podium, contact], contact: contact, pelvis: pelvis, spine: spine, lumb: lumb, shirt: shirt, hem: hem, cones: cones, curveNow: 0, xb: XBONES, xbody: XBODY, xskin: XSKIN,
+              head: head, face: FACE, legs: legs, arms: arms, trunk: trunkRef, props: props, view: view, bands: bands, bandKnots: bandKnots, bandLoops: bandLoops, tools: tools, bandMat: bandMat, cableMat: cableMat };
+   }
+@@ -2949,7 +3077,7 @@
+       var dir = B.clone().sub(A), len = Math.max(0.01, dir.length());
+       var cab = !!(bandDef && bandDef.cable);   // poulie : câble fin et sombre, poignée dans la main
+       m.material = cab ? R.cableMat : R.bandMat;
+-      m.position.copy(A.clone().add(B).multiplyScalar(0.5)); m.scale.set(cab ? 0.45 : 1, len, cab ? 0.45 : 1);
++      m.position.copy(A.clone().add(B).multiplyScalar(0.5)); m.scale.set(cab ? 0.36 : 1, len, cab ? 0.804 : 1);
+       m.quaternion.setFromUnitVectors(Y, dir.normalize());
+       E.forEach(function (e, k) {
+         if (e.c && cab) { R.bandKnots[i].visible = true; R.bandKnots[i].position.copy(e.c); }
