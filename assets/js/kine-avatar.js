@@ -443,10 +443,10 @@
    "Essuie-glace genoux pliés": {
      sides: "alternate", noIso: true, camera: { yaw: 0.35, pitch: 0.55, dist: 3.3, ty: 0.2, tz: 0.2 }, start: "mid", thumb: "left",
      poses: {
-       mid: merge(BRIDGE_DOWN, { LA: { hand: { at: [0.6, 0.05, -0.2], pole: [0, 1, 0] } }, RA: { hand: { at: [-0.6, 0.05, -0.2], pole: [0, 1, 0] } } }),
+       mid: merge(BRIDGE_DOWN, { LA: { hand: { at: [0.6, 0.042, -0.2], pole: [0, 1, 0] } }, RA: { hand: { at: [-0.6, 0.042, -0.2], pole: [0, 1, 0] } } }),
        left: merge(BRIDGE_DOWN, { pelvis: { p: [0, 0.12, 0], r: [-90, 0, 40] }, spine: [0, 0, -40],
          L: { foot: { at: [0.25, 0, 0.7], yaw: 30, pole: [1, 0.4, 0] } }, R: { foot: { at: [0.02, 0, 0.74], yaw: 30, pole: [1, 0.4, 0] } },
-         LA: { hand: { at: [0.6, 0.05, -0.2], pole: [0, 1, 0] } }, RA: { hand: { at: [-0.6, 0.05, -0.2], pole: [0, 1, 0] } } })
+         LA: { hand: { at: [0.6, 0.07, -0.2], pole: [0, 1, 0] } }, RA: { hand: { at: [-0.6, 0.07, -0.2], pole: [0, 1, 0] } } })
      },
      steps: [step("left", 2.5, "Les genoux tombent sur le côté", "Les genoux tombent doucement", "down"), step("mid", 2, "Retour au centre", "On revient", "up")]
    },
@@ -664,8 +664,8 @@
    },
    "Crunch inversé": {
      camera: { yaw: 1.2, pitch: 0.35, dist: 3.5, ty: 0.3, tz: 0 }, start: "down", thumb: "up",
-     poses: { down: { pelvis: { p: [0, 0.12, 0], r: [-90, 0, 0] }, spine: [0, 0, 0], head: 0, L: { ang: [90, 3, 0, 90, 0] }, R: { ang: [90, 3, 0, 90, 0] }, LA: { hand: { at: [0.3, 0.05, 0.25], pole: [1, 0.4, 0] } }, RA: { hand: { at: [-0.3, 0.05, 0.25], pole: [-1, 0.4, 0] } } },
-              up: { pelvis: { p: [0, 0.17, -0.04], r: [-118, 0, 0] }, spine: [-10, 0, 0], head: 0, L: { ang: [100, 3, 0, 105, 0] }, R: { ang: [100, 3, 0, 105, 0] }, LA: { hand: { at: [0.3, 0.05, 0.25], pole: [1, 0.4, 0] } }, RA: { hand: { at: [-0.3, 0.05, 0.25], pole: [-1, 0.4, 0] } } } },
+     poses: { down: { pelvis: { p: [0, 0.12, 0], r: [-90, 0, 0] }, spine: [0, 0, 0], head: 0, L: { ang: [90, 3, 0, 90, 0] }, R: { ang: [90, 3, 0, 90, 0] }, LA: { hand: { at: [0.3, 0.0, 0.25], pole: [1, 0.4, 0] } }, RA: { hand: { at: [-0.3, 0.0, 0.25], pole: [-1, 0.4, 0] } } },
+              up: { pelvis: { p: [0, 0.17, -0.04], r: [-118, 0, 0] }, spine: [-10, 0, 0], head: 0, L: { ang: [100, 3, 0, 105, 0] }, R: { ang: [100, 3, 0, 105, 0] }, LA: { hand: { at: [0.3, 0.07, 0.25], pole: [1, 0.4, 0] } }, RA: { hand: { at: [-0.3, 0.07, 0.25], pole: [-1, 0.4, 0] } } } },
      steps: [step("up", 1.5, "Les genoux vers la poitrine", "Le bassin s'enroule", "up"), step("down", 2.5, "Descente lente", "On redescend lentement", "down")]
    },
    "Fente arrière et montée de genou": {
