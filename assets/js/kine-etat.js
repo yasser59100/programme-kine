@@ -50,14 +50,14 @@
     ["L", "M", "M", "J", "V", "S", "D"].forEach(function (j, i) {
       var d = new Date(lundi); d.setDate(lundi.getDate() + i);
       var k = iso(d), id = map[d.getDay()], fait = list.some(function (s) { return s.date === k; });
-      var st = fait ? "fait" : k === iso(now) ? "auj" : !id ? "repos" : k < iso(now) ? "passe" : "prevu";   // passé non fait : neutre, sans reproche
-      out.push({ j: j, date: d.getDate(), statut: st, auj: k === iso(now) });
+      var st = fait ? "fait" : !id ? "repos" : k === iso(now) ? "auj" : k < iso(now) ? "passe" : "prevu";   // passé non fait : neutre, sans reproche ; aujourd'hui de repos reste « repos »
+      out.push({ j: j, date: d.getDate(), statut: st, auj: k === iso(now), prevu: !!id });
     });
     return out;
   }
   function accueil() {
     var map = window.kfDowMap ? kfDowMap() : {}, dow = new Date().getDay(), todayId = map[dow], today = iso(Date.now());
-    var sem = semaine(), prevues = sem.filter(function (x) { return x.statut !== "repos"; }).length, faitesSem = sem.filter(function (x) { return x.statut === "fait"; }).length;
+    var sem = semaine(), prevues = sem.filter(function (x) { return x.prevu; }).length, faitesSem = sem.filter(function (x) { return x.statut === "fait"; }).length;
     var base = { douleur: douleur(), semaine: sem, faites: faitesSem, prevues: prevues };
     var p = pending();
     if (p) return Object.assign(base, { type: "reprendre", jour: p.d, titre: titreOf(p.d), reprise: { ex: p.ex + 1, total: p.n, nom: p.nom } });
@@ -74,5 +74,5 @@
 
   window.KineEtat = { accueil: accueil, reprendre: reprendre, pending: pending, _save: save };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hook); else hook();
-  window.addEventListener("load", hook);
+  window.addEventListener("load", function () { hook(); try { if (window.KineAccueil && window.KineLayout) KineLayout.render(); } catch (e) {} });
 })();

@@ -4406,3 +4406,44 @@ body:has(#seq-overlay.open, #kcam-run.open, #kr-run.open, #kf-cele.open) #kfd-ta
 /* La mention « post-hospitalisation » ne concerne que les patients de l'hôpital */
 .signature .sig-hosp { display: none; }
 body.kf-hosp .signature .sig-hosp { display: inline; }
+
+/* Accueil patient, carte de la prochaine action */
+.ka2-home {color:#122039;text-align:left;overflow-wrap:anywhere;line-height:1.4}
+.ka2-home * {box-sizing:border-box}
+.ka2-card,.ka2-week {background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 6px 24px #1d3a7210}
+.ka2-hero {background:radial-gradient(circle at 95% 80%,#ffffff17 0 32%,transparent 32.5% 41%,#ffffff0e 41.5% 52%,transparent 52.5%),linear-gradient(120deg,#2834b7,#5264ef);color:#fff;position:relative;padding:22px 35% 22px 18px;min-height:188px}
+.ka2-home[data-kind="repos"] .ka2-hero {background:linear-gradient(130deg,#105568,#207f82)}
+.ka2-hero img {position:absolute;right:3%;top:5%;width:30%;height:90%;object-fit:contain;pointer-events:none}
+.ka2-hero>span {font-size:.73rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.ka2-home .ka2-hero h2 {font-size:clamp(1.35rem,6.6vw,1.8rem);letter-spacing:-.03em;line-height:1.14;margin:10px 0;color:inherit}
+.ka2-home .ka2-hero p {font-size:.9rem;margin:0;color:inherit}
+.ka2-body,.ka2-week {padding:17px}
+.ka2-pain {display:block}
+.ka2-pain>span {display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;font-size:.95rem;font-weight:600}
+.ka2-pain b {color:#384bc7;font-size:.84rem}
+.ka2-pain>span:last-child,.ka2-body small {font-size:.78rem;color:#52637a;font-weight:500}
+.ka2-body small {display:block;text-align:center;margin-top:10px}
+.ka2-pain input[type=range] {appearance:none;-webkit-appearance:none;width:100%;height:44px;padding:0;margin:0;display:block;cursor:pointer;background:linear-gradient(to right,#4455e9 var(--ka2-v),#dde5f1 var(--ka2-v)) center/100% 7px no-repeat;border:0}
+.ka2-pain input::-webkit-slider-thumb {-webkit-appearance:none;border:4px solid #4959eb;background:white;border-radius:50%;width:23px;height:23px}
+.ka2-pain input::-moz-range-thumb {border:4px solid #4959eb;background:white;border-radius:50%;width:15px;height:15px}
+.ka2-pain input[data-empty=true]::-webkit-slider-thumb {opacity:0}
+.ka2-pain input[data-empty=true]::-moz-range-thumb {opacity:0}
+.ka2-home :focus-visible {outline:3px solid #5262ff;outline-offset:3px}
+.ka2-action {font:inherit;font-weight:700;background:#101e33;color:#fff;border:0;border-radius:16px;width:100%;min-height:54px;padding:12px;margin-top:16px;cursor:pointer}
+.ka2-body [role=status]:not(:empty) {margin-top:8px;color:#982338}
+.ka2-week {margin-top:16px}
+.ka2-week p {margin:3px 0;color:#52637a;font-size:.9rem}
+.ka2-week ol {list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.ka2-week li {display:flex;flex-direction:column;align-items:center;gap:5px;font-size:.8rem}
+.ka2-day {display:grid;place-items:center;width:min(30px,86%);min-height:30px;border-radius:50%;font-weight:600}
+.ka2-fait .ka2-day {background:#cef4e7;color:#065646;font-size:0}
+.ka2-fait .ka2-day:after {content:"";width:6px;height:12px;border:solid #065646;border-width:0 2px 2px 0;transform:translateY(-4px) rotate(45deg)}
+.ka2-prevu .ka2-day {border:1px dashed #4956da}
+.ka2-repos .ka2-day,.ka2-passe .ka2-day {background:#edf0f6;color:#506077}
+.ka2-week [aria-current=date] .ka2-day {outline:2px solid #4553d5;outline-offset:2px}
+.ka2-rest {font-size:.66rem;color:#53617b}
+.ka2-sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:350px){.ka2-body,.ka2-week{padding:12px}.ka2-hero{padding-left:14px}.ka2-pain>span{font-size:.85rem}.ka2-pain b{font-size:.76rem}}
+
+/* Nouvel accueil : Yass est dans la carte, la mascotte flottante ne se montre pas en plus (un seul Yass par écran) */
+body:has(#page-home.active.ka2-on) #km-peek, body:has(#page-home.active.ka2-on) #kf-masc:not(.open) { display: none; }

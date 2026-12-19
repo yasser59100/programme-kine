@@ -163,7 +163,7 @@
     if (wk) M.push(wk);
     if (gap != null && gap >= 4) M.push({ id: "retour", gesture: "open", text: "Content de te revoir ! On reprend en douceur, à ton rythme.", cta: "bouge" });
     if (doneToday && !noted) M.push({ id: "ressenti-apres", gesture: "point", text: "Bravo pour la séance ! Tu me dis comment tu te sens ?", cta: "ressenti" });
-    if (!doneToday && !noted && new Date().getHours() >= 9) M.push({ id: "ressenti", gesture: "wave", text: "Tu n'as pas encore donné ton ressenti aujourd'hui. Ça prend 30 secondes !", cta: "ressenti" });
+    if (!window.KineAccueil && !doneToday && !noted && new Date().getHours() >= 9) M.push({ id: "ressenti", gesture: "wave", text: "Tu n'as pas encore donné ton ressenti aujourd'hui. Ça prend 30 secondes !", cta: "ressenti" });
     if (doneToday && noted) M.push({ id: "bravo", gesture: "cheer", text: ss.length + " séance" + (ss.length > 1 ? "s" : "") + " au compteur, continue comme ça !", cta: null });
     if (!doneToday && new Date().getHours() >= 14) M.push({ id: "bouge", gesture: "wave", text: "Pas encore bougé aujourd'hui ? Je te propose une pause de 2 minutes, avec moi.", cta: "bouge" });
     if (page === "home" && !doneToday) M.push({ id: "savoir", gesture: "point", text: "Tu connais le « Le savais-tu ? » du jour ? Jette un œil, c'est court.", cta: "savoir" });
@@ -289,6 +289,7 @@
     if (document.querySelector("#kf-role.open, #kcb-sheet.open")) return;   // choix du rôle ou espace kiné à l'écran
     var page = currentPage(); if (!page || shown[page]) return;   // une apparition au plus par page et par ouverture
     if (page === "home" && !get("kf-tour-v2")) { if (tour(0)) shown[page] = true; return; }
+    if (page === "home" && window.KineAccueil) return;   // nouvel accueil : Yass est déjà dans la carte, pas de bulle devant l'action
     var msg = pickMessage(page); if (!msg) return;
     if (show(msg)) shown[page] = true;
   }

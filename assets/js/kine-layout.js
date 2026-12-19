@@ -107,6 +107,18 @@
     var xd = window.KineIdees && KineIdees.defineExpress ? KineIdees.defineExpress(target) : null;
     var ICAM = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linejoin='round' aria-hidden='true'><path d='M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/><circle cx='12' cy='13' r='3.5'/></svg>";
     var IZAP = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linejoin='round' aria-hidden='true'><path d='M13 2 4 14h7l-1 8 9-12h-7z'/></svg>";
+    // Nouvel accueil (maquette M1 validée par Yasser le 19/12) : une carte « prochaine action » avec la douleur du matin, puis la semaine.
+    // Le patient relié à son kiné garde pour l'instant la carte de la séance envoyée par le kiné.
+    if (window.KineAccueil && window.KineEtat && !kine) {
+      box.innerHTML =
+        "<div class='lu-top'><p class='lx-date'>" + cap(WD[dow]) + " " + now.getDate() + " " + MO[now.getMonth()] + "</p></div>" +
+        "<h1 class='lu-hello'>" + hello + "</h1>" +
+        (window.KineTheme && KineTheme.homeSwitchHtml ? KineTheme.homeSwitchHtml() : "") + banner +
+        KineAccueil.render(KineEtat.accueil()) + repriseHome() +
+        (window.KineTheme && KineTheme.homeHtml ? KineTheme.homeHtml() : "");
+      var pg2 = $("page-home"); if (pg2) pg2.classList.add("lx", "ka2-on");
+      return;
+    }
     box.innerHTML =
       "<div class='lu-top'><p class='lx-date'>" + cap(WD[dow]) + " " + now.getDate() + " " + MO[now.getMonth()] + "</p>" + "</div>" +
       "<h1 class='lu-hello'>" + hello + "</h1>" +
