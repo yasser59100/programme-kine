@@ -271,6 +271,8 @@ var seqSkipped = 0;       // exercices passés pendant la séance
       "<div class='v2-h'>Faire une autre séance</div><div class='v2-other'>" + others + "</div>";
   }
   window.renderToday = renderToday;
+  // Pour le nouvel accueil (kine-etat.js) : jours de séance, durée estimée, matériel
+  window.kfDowMap = dowMap; window.kfDur = dur; window.kfKitFor = kitFor;
 
   /* ════════ APERÇU AVANT DE COMMENCER ════════ */
   window.openPreview = function (dayId) {
