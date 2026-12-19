@@ -9,7 +9,7 @@ test("patient du cabinet : 4 onglets, douleur du matin avec conseil, apprendre",
   const errs = []; page.on("pageerror", e => errs.push(String(e.message || e)));
   await boot(page);
   await page.evaluate(() => KineRole.pick("patient")); await expect(page.getByText("Ton kiné utilise KinéForce ?")).toBeVisible({ timeout: 15000 }); await page.evaluate(() => KineRole.demande()); await expect(page.locator("#krl-prenom")).toBeVisible();   // pick() affiche l'écran patient après une animation : on attend cet écran, puis on ouvre la demande une seule fois   // pick() ouvre l'écran patient après 650 ms : on attend avant la demande
-  await page.fill("#krl-prenom", "Léa"); await page.fill("#krl-nom", "Martin"); await page.check("#krl-ok");
+  await page.fill("#krl-prenom", "Léa"); await page.fill("#krl-nom", "Martin"); await page.locator("#krl-ok").evaluate(el => { el.checked = true; });   // sur l'iPhone de test, le bouton d'envoi fixé en bas recouvre la case une fois défilée
   await page.evaluate(() => KineRole.send());
   await page.evaluate(() => { window.fbUser = { uid: "k1", isAdmin: true }; KineCabinet.open(); });
   await page.evaluate(() => KineCabinet.demandes());

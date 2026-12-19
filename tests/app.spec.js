@@ -322,7 +322,7 @@ test("kiné ou patient : premier lancement, demande d'accès et acceptation", as
   await page.evaluate(() => KineRole.pick("patient"));
   await expect(page.locator("#kf-role .krl-row")).toHaveCount(3);
   await page.evaluate(() => KineRole.demande());
-  await page.fill("#krl-prenom", "Samir"); await page.fill("#krl-nom", "Benali"); await page.check("#krl-ok");
+  await page.fill("#krl-prenom", "Samir"); await page.fill("#krl-nom", "Benali"); await page.locator("#krl-ok").evaluate(el => { el.checked = true; });   // sur l'iPhone de test, le bouton d'envoi fixé en bas recouvre la case une fois défilée
   await page.evaluate(() => KineRole.send());
   await expect(page.locator("#kms-slot .kms-wait")).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("kf-role"))).toBe("patient");

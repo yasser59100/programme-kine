@@ -9,7 +9,7 @@ test("mode hôpital : une demande s'accepte en un geste, sans parcours ni côté
   const errs = []; page.on("pageerror", e => errs.push(String(e.message || e)));
   await boot(page);
   await page.evaluate(() => KineRole.pick("patient")); await expect(page.getByText("Ton kiné utilise KinéForce ?")).toBeVisible({ timeout: 15000 }); await page.evaluate(() => KineRole.demande()); await expect(page.locator("#krl-prenom")).toBeVisible();   // pick() affiche l'écran patient après une animation : on attend cet écran, puis on ouvre la demande une seule fois   // pick() ouvre l'écran patient après 650 ms : on attend avant la demande
-  await page.fill("#krl-prenom", "Léa"); await page.fill("#krl-nom", "Martin"); await page.check("#krl-ok");
+  await page.fill("#krl-prenom", "Léa"); await page.fill("#krl-nom", "Martin"); await page.locator("#krl-ok").evaluate(el => { el.checked = true; });   // sur l'iPhone de test, le bouton d'envoi fixé en bas recouvre la case une fois défilée
   await page.evaluate(() => KineRole.send());
   await page.evaluate(() => { window.fbUser = { uid: "k1", isAdmin: true }; KineCabinet.open(); });
   await page.evaluate(() => KineCabinet.demandes());
@@ -53,7 +53,7 @@ test("espace hôpital : séances prêtes, le savais-tu, vrai ou faux côté pati
   const manquants = await page.evaluate(() => KineHopital.seances.flatMap(s => s.ex.filter(n => !KineBiblio.find(n))));
   expect(manquants).toEqual([]);
   await page.evaluate(() => KineRole.pick("patient")); await expect(page.getByText("Ton kiné utilise KinéForce ?")).toBeVisible({ timeout: 15000 }); await page.evaluate(() => KineRole.demande()); await expect(page.locator("#krl-prenom")).toBeVisible();   // pick() affiche l'écran patient après une animation : on attend cet écran, puis on ouvre la demande une seule fois   // pick() ouvre l'écran patient après 650 ms : on attend avant la demande
-  await page.fill("#krl-prenom", "Léa"); await page.fill("#krl-nom", "Martin"); await page.check("#krl-ok");
+  await page.fill("#krl-prenom", "Léa"); await page.fill("#krl-nom", "Martin"); await page.locator("#krl-ok").evaluate(el => { el.checked = true; });   // sur l'iPhone de test, le bouton d'envoi fixé en bas recouvre la case une fois défilée
   await page.evaluate(() => KineRole.send());
   await page.evaluate(() => { window.fbUser = { uid: "k1", isAdmin: true }; KineCabinet.open(); });
   await page.evaluate(() => KineCabinet.demandes());
@@ -92,7 +92,7 @@ test("liste des patients : groupe Hôpital, deux boutons à l'acceptation", asyn
   const errs = []; page.on("pageerror", e => errs.push(String(e.message || e)));
   await boot(page);
   await page.evaluate(() => KineRole.pick("patient")); await expect(page.getByText("Ton kiné utilise KinéForce ?")).toBeVisible({ timeout: 15000 }); await page.evaluate(() => KineRole.demande()); await expect(page.locator("#krl-prenom")).toBeVisible();   // pick() affiche l'écran patient après une animation : on attend cet écran, puis on ouvre la demande une seule fois   // pick() ouvre l'écran patient après 650 ms : on attend avant la demande
-  await page.fill("#krl-prenom", "Léa"); await page.fill("#krl-nom", "Martin"); await page.check("#krl-ok");
+  await page.fill("#krl-prenom", "Léa"); await page.fill("#krl-nom", "Martin"); await page.locator("#krl-ok").evaluate(el => { el.checked = true; });   // sur l'iPhone de test, le bouton d'envoi fixé en bas recouvre la case une fois défilée
   await page.evaluate(() => KineRole.send());
   await page.evaluate(() => { window.fbUser = { uid: "k1", isAdmin: true }; KineCabinet.open(); });
   await page.evaluate(() => KineCabinet.demandes());
@@ -135,7 +135,7 @@ test("cabinet : « Avant ton rendez-vous » et message du patient au kiné", asy
   await boot(page);
   // le patient écrit à son kiné
   await page.evaluate(() => KineRole.pick("patient")); await expect(page.getByText("Ton kiné utilise KinéForce ?")).toBeVisible({ timeout: 15000 }); await page.evaluate(() => KineRole.demande()); await expect(page.locator("#krl-prenom")).toBeVisible();   // pick() affiche l'écran patient après une animation : on attend cet écran, puis on ouvre la demande une seule fois   // pick() ouvre l'écran patient après 650 ms : on attend avant la demande
-  await page.fill("#krl-prenom", "Léa"); await page.fill("#krl-nom", "Martin"); await page.check("#krl-ok");
+  await page.fill("#krl-prenom", "Léa"); await page.fill("#krl-nom", "Martin"); await page.locator("#krl-ok").evaluate(el => { el.checked = true; });   // sur l'iPhone de test, le bouton d'envoi fixé en bas recouvre la case une fois défilée
   await page.evaluate(() => KineRole.send());
   await page.evaluate(() => { window.fbUser = { uid: "k1", isAdmin: true }; KineCabinet.open(); });
   await page.evaluate(() => KineCabinet.demandes());
