@@ -72,7 +72,9 @@
     var bilan = window.KineEtatBilan && KineEtatBilan();   // questionnaire ou bilan en attente, branché par le suivi cabinet
     if (bilan) return Object.assign(base, { type: "bilan" }, bilan);
     var next = null; for (var i = 1; i <= 7; i++) { var n = map[(dow + i) % 7]; if (n) { next = { jour: n, titre: titreOf(n), dans: i }; break; } }
-    return Object.assign(base, { type: "repos", fait: !!doneToday, prochaine: next });
+    // une séance faite aujourd'hui (même un jour de repos, ou une séance composée) se fête dans la carte
+    var anyToday = faites().some(function (x) { return String(x.date).slice(0, 10) === today; });
+    return Object.assign(base, { type: "repos", fait: !!doneToday || anyToday, prochaine: next });
   }
 
   window.KineEtat = { accueil: accueil, reprendre: reprendre, pending: pending, _save: save };
