@@ -44,8 +44,11 @@ var KineMonSuivi = (function () {
     var done = function () { try { localStorage.removeItem(KEY); } catch (e) {} slot(); };
     if (window.fbPat && fbPat.cancel) fbPat.cancel().then(done, done); else done();
   }
+  var again = false;
   function refresh(force) {
     var s = state(); if (s && s.pending) return checkRequest(force);
+    // une lecture est déjà en route : si on en redemande une « fraîche », on la relance juste après (sinon une séance programmée arrivée entre-temps n'apparaîtrait pas)
+    if (busy && force) { again = true; return Promise.resolve(s); }
     if (!s || !s.pid || !window.fbPat || busy) return Promise.resolve(s);
     if (!force && s.at && Date.now() - s.at < 60000) return Promise.resolve(s);
     busy = true;
@@ -63,8 +66,9 @@ var KineMonSuivi = (function () {
       if ($("kms-sheet") && $("kms-sheet").classList.contains("open")) view();
       page();
       if (window.KineLayout && KineLayout.render && d.course) try { KineLayout.render(); } catch (e) {}   // reprise de course rappelée sur l'accueil
+      if (again) { again = false; return refresh(true); }
       return ns;
-    }, function (e) { busy = false; console.log("Suivi cabinet indisponible", e); return s; });
+    }, function (e) { busy = false; console.log("Suivi cabinet indisponible", e); if (again) { again = false; return refresh(true); } return s; });
   }
   /* ════════ Journal : les séances faites à la maison, sauvegardées dans le suivi (avec l'accord du patient) ════════
      Un document par mois (séances, douleurs signalées, ressenti du jour) et un pour le carnet de salle.
