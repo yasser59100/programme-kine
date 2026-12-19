@@ -1,0 +1,29 @@
+
+.ka2-reader {height:100%;width:100%;box-sizing:border-box;overflow:auto;display:flex;flex-direction:column;align-items:center;text-align:center;background:radial-gradient(ellipse at 51% 42%,#234368,#0c1b33 54%,#081426);color:white;padding:calc(10px + env(safe-area-inset-top,0px)) 14px calc(10px + env(safe-area-inset-bottom,0px));gap:10px}
+.ka2-reader>* {width:100%;max-width:540px;flex-shrink:0;overflow-wrap:anywhere}
+.ka2-reader button {line-height:1.2;font-family:inherit;font-weight:600;font-size:1rem;cursor:pointer;background:#ffffff1a;border:none;color:white;border-radius:15px;min-height:44px;min-width:44px;padding:8px 12px}
+.ka2-reader button:focus-visible {outline:3px solid #fff;outline-offset:3px}
+.ka2-controls,.ka2-metrics {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ka2-reader progress {height:6px;accent-color:#79edda;border:0;border-radius:6px;overflow:hidden}
+.ka2-reader progress::-webkit-progress-bar {background:#3c526f}
+.ka2-reader progress::-webkit-progress-value {background:#79edda}
+.ka2-reader [data-val=titre],.ka2-reader [data-val=suite] {color:#ceddf4}
+.ka2-reader [data-val=cote] {color:#7debdc;font-size:clamp(1.7rem,8vw,2.4rem);line-height:1.1}
+.ka2-reader [data-val]:empty {display:none}
+.ka2-arena {position:relative;min-height:155px;flex:1;display:grid;place-items:center;container-type:size}
+.ka2-reader .ka2-model {position:relative;width:min(100cqw,100cqh);aspect-ratio:1;max-height:100%}
+.ka2-arena [data-val=statut] {position:absolute;inset:0;display:grid;place-items:center}
+.ka2-model canvas {width:100%!important;height:100%!important;max-width:100%;max-height:100%;aspect-ratio:1;object-fit:contain}
+.ka2-frozen .ka2-model {opacity:.25;pointer-events:none}
+.ka2-arena [data-val=statut] {font-size:clamp(1.8rem,8vw,2.5rem);line-height:1.2;pointer-events:none}
+.ka2-metrics>div {flex:1;min-width:0}
+.ka2-metrics>div+div {border-left:1px solid #536986}
+.ka2-metrics span {font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:#ceddf4}
+.ka2-metrics b {display:block;font-size:clamp(2rem,10vw,3rem);line-height:1.2;font-variant-numeric:tabular-nums}
+.ka2-reader [data-act=toggle],.ka2-reader [data-act=pain] {min-height:58px;font-size:1.125rem}
+.ka2-reader [data-act=toggle] {background:#79edda;color:#082232;flex:1}
+.ka2-reader [data-act=pain] {background:#ffb7bc;color:#721425;width:38%}
+.ka2-reader [data-act=review] {background:none}
+@media(max-height:650px){.ka2-reader{gap:5px}.ka2-reader [data-act=toggle],.ka2-reader [data-act=pain]{min-height:46px}}
+@media(max-height:480px) and (min-width:620px){.ka2-reader{position:relative;padding-left:44%}.ka2-reader .ka2-arena{position:absolute;left:1%;top:6%;width:41%;height:88%}.ka2-reader .ka2-metrics b{font-size:1.8rem}}
+#ka2-reader-host{position:fixed;inset:0;z-index:4500}
