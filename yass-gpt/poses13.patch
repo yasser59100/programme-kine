@@ -1,0 +1,40 @@
+--- a/assets/js/kine-avatar.js
++++ b/assets/js/kine-avatar.js
+@@ -412,9 +412,9 @@
+      sides: "blocks", sideWord: "pied", labelSwap: true, noIso: true, camera: { yaw: 0.8, dist: 4.2 }, start: "up", thumb: "side",
+      poses: {
+        up: L4_one({ L: { ang: [0, 3, 0, 10, 0] } }),
+-       front: merge(L4_one(), { pelvis: { p: [0, 0.78, -0.05], r: [12, 0, 0] }, spine: [8, 0, 0], L: { foot: { at: [0.02, 0, 0.62], yaw: 0, lift: 10 } } }, L4_ARMS_OUT),
++       front: merge(L4_one(), { pelvis: { p: [0, 0.749, -0.05], r: [12, 0, 0] }, spine: [8, 0, 0], L: { foot: { at: [0.02, 0, 0.62], yaw: 0, lift: 10 } } }, L4_ARMS_OUT),
+        side: merge(L4_one(), { pelvis: { p: [-0.05, 0.78, -0.06], r: [14, 0, -4] }, spine: [8, 0, 0], L: { foot: { at: [0.55, 0, 0.22], yaw: 30, lift: 10 } } }, L4_ARMS_OUT),
+-       back: merge(L4_one(), { pelvis: { p: [0, 0.78, 0.04], r: [30, 0, 0] }, spine: [12, 0, 0], L: { foot: { at: [0.3, 0, -0.45], yaw: 20, lift: 30 } } }, L4_ARMS_OUT)
++       back: merge(L4_one(), { pelvis: { p: [0, 0.774, 0.04], r: [30, 0, 0] }, spine: [12, 0, 0], L: { foot: { at: [0.3, 0, -0.45], yaw: 20, lift: 30 } } }, L4_ARMS_OUT)
+      },
+      steps: [step("front", 1.5, "Devant", "Devant", "down"), step("up", 1, "Retour", null, "up"), step("side", 1.5, "Sur le côté", "Côté", "down"), step("up", 1, "Retour", null, "up"),
+              step("back", 1.5, "Derrière", "Derrière", "down"), step("up", 1, "Retour", null, "up")]
+--- a/assets/js/kine-cheville-ex.js
++++ b/assets/js/kine-cheville-ex.js
+@@ -131,7 +131,7 @@
+     sides: "blocks", sideWord: "jambe", noIso: true, camera: { yaw: 1.25, dist: 4.4, ty: 0.7, tz: 0.15 }, props: ["step"], stepAt: { x: 0, z: -0.25 }, start: "top", thumb: "land",
+     poses: { top: merge(STAND(0.11, 6), { pelvis: { p: [0, "auto", -0.25], r: [0, 0, 0] }, L: { foot: { at: [0.11, 0.18, -0.15], yaw: 6 } }, R: { foot: { at: [-0.11, 0.18, -0.15], yaw: -6 } } }),
+              air: merge(STAND(0.11, 6), { pelvis: { p: [0, "auto", 0.1], r: [0, 0, 0] }, L: { foot: { at: [0.11, 0.14, 0.24], yaw: 6, lift: 30 } }, R: { foot: { at: [-0.11, 0.18, 0.2], yaw: -6, lift: 30 } }, LA: { ang: [40, 12, 0, 30] }, RA: { ang: [40, 12, 0, 30] } }),
+-             land: merge(A_RUN, { pelvis: { p: [0.04, 0.8, 0.34], r: [16, 0, 0] }, spine: [14, 0, 0], head: -8, L: { foot: { at: [0.1, 0, 0.46], yaw: 4 } }, R: { ang: [30, 3, 0, 85, 0] }, LA: { ang: [50, 25, 0, 20] }, RA: { ang: [50, 25, 0, 20] } }) },
++             land: merge(A_RUN, { pelvis: { p: [0.04, 0.8, 0.34], r: [16, 0, 0] }, spine: [14, 0, 0], head: -8, L: { foot: { at: [0.1, 0, 0.53], yaw: 4 } }, R: { ang: [30, 3, 0, 85, 0] }, LA: { ang: [50, 25, 0, 20] }, RA: { ang: [50, 25, 0, 20] } }) },
+     steps: [step("air", 0.35, "On saute de la marche", "On saute", "up"), step("land", 0.35, "Réception sur une jambe", "Réception sur une jambe, genou souple", "down"), step("land", 3, "On tient 3 secondes", "On tient, sans bouger", "hold"), step("top", 1.5, "On remonte sur la marche", null, "up")]
+   });
+   var ROPE = function (y, a) { return merge(STAND(0.08, 0), { pelvis: { p: [0, "auto", 0], r: [2, 0, 0] }, spine: [2, 0, 0], L: { foot: { at: [0.08, y, 0.12], yaw: 0, lift: 34 } }, R: { foot: { at: [-0.08, y, 0.12], yaw: 0, lift: 34 } }, LA: { ang: [a, 30, 0, 50] }, RA: { ang: [a, 30, 0, 50] } }); };
+--- a/assets/js/kine-nouveaux.js
++++ b/assets/js/kine-nouveaux.js
+@@ -184,10 +184,10 @@
+     return d;
+   };
+   var COP_FOOT_UP = cop(0.41, -72, 18, 90, -12), COP_FOOT_DN = cop(0.15, -59, 58, 90, -48);   // tronc plus à plat : le pied du dessus reste posé sur le banc quand la hanche descend
+-  var COP_KNEE_UP = cop(0.47, -69, 14, 90, -12, 90), COP_KNEE_DN = cop(0.2, -54, 65, 90, -36, 90);
++  var COP_KNEE_UP = cop(0.49, -69, 14, 90, -4, 90), COP_KNEE_DN = cop(0.304, -70, 46, 90, -18, 90);
+   // Copenhague inversée (abducteurs) : la malléole externe du pied du dessous est posée sur la chaise, l'autre jambe repose dessus
+   var abdP = function (py, rz, aL) { return merge({ pelvis: { p: [0, py, 0], r: [0, 0, rz] }, spine: [0, 0, 0], head: 0, L: { ang: [0, aL, 0, 0, 0] }, R: { ang: [0, -aL, 0, 0, 0] } }, COP_ARM); };
+-  var ABD_UP = abdP(0.47, -70, -30), ABD_DN = abdP(0.29, -66, -45);
++  var ABD_UP = abdP(0.479, -70, -30), ABD_DN = abdP(0.301, -82, -34);
+   reg("Copenhague inversée (abducteurs)", merge(copDef(-0.79, ABD_UP, ABD_DN, false), { timed: { byWeek: [15, 20, 20, 25] } }));
+   reg("Copenhague inversée dynamique", copDef(-0.79, ABD_UP, ABD_DN, true));
+   reg("Planche Copenhague", merge(copDef(-0.885, COP_FOOT_UP, COP_FOOT_DN, false), { timed: { byWeek: [15, 20, 20, 25] } }));
