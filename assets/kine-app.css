@@ -4459,3 +4459,30 @@ body:has(#page-home.active .ka2-welcome) .kf-snd { display:none!important; }
 /* Petits écrans : les titres de page ne passent plus sous les boutons ronds profil et son (fixés en haut à droite) */
 .page:not(#page-home) :is(.lu-h1, .lx-title) { padding-right: 104px; overflow-wrap: anywhere; }
 @media (max-width: 360px) { .page:not(#page-home) :is(.lu-h1, .lx-title) { font-size: clamp(1.6rem, 8.6vw, 2rem); } }
+
+/* ── Envie d'utiliser l'appli : micro-animations sobres (transform et opacité seulement, coupées si le téléphone demande moins d'animations) ── */
+@media (prefers-reduced-motion: no-preference) {
+  /* accueil : la carte arrive en douceur, puis la semaine se remplit jour après jour */
+  #page-home.active .ka2-home { animation: ka2In .45s cubic-bezier(.2,.8,.2,1) both; }
+  #page-home.active .ka2-week { animation: ka2In .45s .12s cubic-bezier(.2,.8,.2,1) both; }
+  #page-home.active .ka2-week li { animation: ka2Pop .32s cubic-bezier(.3,1.4,.5,1) both; }
+  #page-home.active .ka2-week li:nth-child(1) { animation-delay: .22s } #page-home.active .ka2-week li:nth-child(2) { animation-delay: .26s }
+  #page-home.active .ka2-week li:nth-child(3) { animation-delay: .30s } #page-home.active .ka2-week li:nth-child(4) { animation-delay: .34s }
+  #page-home.active .ka2-week li:nth-child(5) { animation-delay: .38s } #page-home.active .ka2-week li:nth-child(6) { animation-delay: .42s }
+  #page-home.active .ka2-week li:nth-child(7) { animation-delay: .46s }
+  /* une séance faite : la pastille respire une fois */
+  #page-home.active .ka2-week li.ka2-fait .ka2-day { animation: ka2Glow 1.2s .7s ease-out 1; }
+  /* tout ce qu'on touche répond au doigt */
+  :is(.ka2-action, .ka2-reader button, #ka2-apercu-host button, .ka2-pro button, .lu-tabs button):active { transform: scale(.97); }
+  :is(.ka2-action, .ka2-reader button, #ka2-apercu-host button, .ka2-pro button, .lu-tabs button) { transition: transform .12s ease, background-color .2s, box-shadow .2s; }
+  /* Progrès : la courbe de douleur se dessine, les points apparaissent */
+  .ka2-painplot line[stroke-width="3"] { stroke-dasharray: 200; stroke-dashoffset: 200; animation: ka2Draw .5s .15s ease-out forwards; }
+  .ka2-painplot circle { transform-box: fill-box; transform-origin: center; animation: ka2Pop .3s .45s cubic-bezier(.3,1.4,.5,1) both; }
+  /* espace kiné : les cartes glissent à peine, pour rester rapide */
+  #kpro-host .ka2-card { animation: ka2In .28s cubic-bezier(.2,.8,.2,1) both; }
+  #kpro-host .ka2-card:nth-child(2) { animation-delay: .04s } #kpro-host .ka2-card:nth-child(3) { animation-delay: .08s } #kpro-host .ka2-card:nth-child(n+4) { animation-delay: .12s }
+}
+@keyframes ka2In { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes ka2Pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes ka2Draw { to { stroke-dashoffset: 0; } }
+@keyframes ka2Glow { 0% { box-shadow: 0 0 0 0 rgba(25,195,160,.55); } 100% { box-shadow: 0 0 0 12px rgba(25,195,160,0); } }
