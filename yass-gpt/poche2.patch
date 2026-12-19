@@ -1,0 +1,25 @@
+--- a/assets/js/kine-reprise.js
++++ b/assets/js/kine-reprise.js
+@@ -438,7 +438,10 @@
+   var PT = null;
+   function more() { if (!RUN) return; RUN.more = !RUN.more; paint(); }
+   function poche() {
+-    if (!RUN) return; var el = $("krp-poche");
++    if (!RUN) return;
++    // Une entrée manuelle consomme aussi le verrouillage automatique prévu au départ.
++    clearTimeout(RUN.pk); RUN.pk = null;
++    var el = $("krp-poche");
+     if (!el) { el = document.createElement("div"); el.id = "krp-poche"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Mode poche"); document.body.appendChild(el); }
+     el.innerHTML = "<div class='kp-t' id='krp-pt'></div><button type='button' id='krp-pw'>Maintiens 2 secondes pour réveiller</button>";
+     var b = $("krp-pw"), go = function () { clearTimeout(PT); b.classList.add("hold"); PT = setTimeout(function () { el.classList.remove("open"); }, 1800); }, no = function () { clearTimeout(PT); b.classList.remove("hold"); };
+--- a/tests/reprise-vue.spec.js
++++ b/tests/reprise-vue.spec.js
+@@ -82,6 +82,8 @@
+   }
+   await page.locator(".krp-lnk", { hasText: "Mode poche" }).click();
+   await expect(page.locator("#krp-poche.open")).toBeVisible();
++  // Le passage manuel doit neutraliser le second verrouillage prévu au départ.
++  expect(await page.evaluate(() => KineReprise._run().pk)).toBeNull();
+   await expect.poll(() => page.evaluate(() => JSON.stringify(window.__vib || []))).toContain("[700]");   // trop lent : vibration lente
+   await page.evaluate(([la, T]) => { const d = 12 / 3.6 * 2 / 111320; KineReprise._run().lastVib = 0; for (let i = 1; i <= 12; i++) window.__geo({ coords: { latitude: la + i * d, longitude: 3, accuracy: 5 }, timestamp: T + i * 2000 }); }, [lat0, tEnd]);
+   await expect.poll(() => page.evaluate(() => JSON.stringify(window.__vib || []))).toContain("[70,50,70,50,70,50,70]");   // trop vite : vibrations rapides
