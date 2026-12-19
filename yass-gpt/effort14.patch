@@ -1,0 +1,15 @@
+--- a/assets/js/kine-avatar.js
++++ b/assets/js/kine-avatar.js
+@@ -3236,4 +3236,5 @@
+     try { lv = typeof window.kfVoiceLevel === "function" ? window.kfVoiceLevel() : 0; } catch (e) {}
+     if (!lv && window.speechSynthesis && speechSynthesis.speaking) lv = 0.25 + 0.25 * Math.abs(Math.sin(now / 95)) * (0.6 + 0.4 * Math.sin(now / 410));
++    if (!lv && F.goal.breath) lv = F.goal.breath * (0.85 + 0.15 * Math.sin(now / 170));
+     F.open += (Math.min(1, lv) - F.open) * (lv > F.open ? 0.55 : 0.3);
+     var o = F.open, sm = F.smile * (1 - o * 0.6);
+@@ -3246,5 +3247,5 @@
+   function faceSet(kind, ms) {
+     if (!R || !R.face) return;
+-    var G = { joie: { smile: 1, brow: 1, frown: 0 }, attention: { smile: 0, brow: 0, frown: 1 }, surpris: { smile: 0.2, brow: 1.4, frown: 0 }, neutre: { smile: 0.35, brow: 0, frown: 0 } }[kind] || null;
++    var G = { effort: { smile: 0.02, brow: -0.12, frown: 0.48, breath: 0.17 }, joie: { smile: 1, brow: 1, frown: 0 }, attention: { smile: 0, brow: 0, frown: 1 }, surpris: { smile: 0.2, brow: 1.4, frown: 0 }, neutre: { smile: 0.35, brow: 0, frown: 0 } }[kind] || null;
+     if (!G) return; R.face.goal = G; R.face.until = ms ? performance.now() + ms : 0;
+   }
