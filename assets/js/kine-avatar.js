@@ -3024,10 +3024,14 @@
   function limbTween(from, to) {
     if (!R) return null;
     var list = mismatch(from, to); if (!list.length) return null;
-    var f = grab(list);                      // ce qui est affiché maintenant
-    applyPose(to); var t = grab(list);       // la pose d'arrivée
+    var f = grab(list), yF = R.pelvis.position.y;   // ce qui est affiché maintenant
+    applyPose(to); var t = grab(list), yT = R.pelvis.position.y;   // la pose d'arrivée
     applyPose(from);
-    return { list: list, from: f, to: t };
+    // Bassin en « auto » aux deux bouts et une jambe qui change de mode (angles ↔ pied posé) : on interpole les hauteurs
+    // déjà résolues des deux poses, sinon le bassin saute dès la première image (analyse de GPT, 19/12)
+    var legs = list.filter(function (l) { return l.length === 1; });
+    var auto = from.pelvis && to.pelvis && from.pelvis.p[1] === "auto" && to.pelvis.p[1] === "auto" && legs.length > 0;
+    return { list: list, from: f, to: t, yFrom: auto ? yF : null, yTo: auto ? yT : null, legs: legs, mixed: legs.length > 0 };
   }
   // Position des doigts : charge tenue → prise d'haltère ; pancarte → poing ; main au sol → appui à plat ; sinon main ouverte
   var GRIP_KIND = { bottle: "haltere", dumbbell: "haltere", kettlebell: "poing", ball: "haltere" };
@@ -3201,6 +3205,11 @@
       var k = Math.max(0, Math.min(1, (now - tween.start) / tween.dur)); // borné : pas d'extrapolation au-delà des poses
       tween.kNow = easeInOut(k);
       current = blend(tween.from, tween.to, tween.kNow);
+      if (tween.limbs && tween.limbs.mixed) {
+        // la jambe qui change de mode est menée par blendLimbs : elle ne contraint plus le bassin pendant le trajet
+        if (tween.limbs.yFrom != null) current.pelvis.p[1] = tween.limbs.yFrom + (tween.limbs.yTo - tween.limbs.yFrom) * tween.kNow;
+        tween.limbs.legs.forEach(function (l) { current[l] = { ang: [0, 0, 0, 0, 0] }; });
+      }
       if (!REDUCED && k < 1) overlap(current, tween, k);
       if (k >= 1) { current = tween.to; tween.kNow = 1; if (tween.limbs) { applyPose(current); } tween = null; }
     }
