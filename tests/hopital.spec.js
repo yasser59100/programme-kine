@@ -8,7 +8,7 @@ async function boot(page) {
 test("mode hôpital : une demande s'accepte en un geste, sans parcours ni côté", async ({ page }) => {
   const errs = []; page.on("pageerror", e => errs.push(String(e.message || e)));
   await boot(page);
-  await page.evaluate(() => { KineRole.pick("patient"); return KineRole.demande(); });
+  await page.evaluate(() => KineRole.pick("patient")); await page.waitForTimeout(900); await page.evaluate(() => KineRole.demande());   // pick() ouvre l'écran patient après 650 ms : on attend avant la demande
   await page.fill("#krl-prenom", "Léa"); await page.fill("#krl-nom", "Martin"); await page.check("#krl-ok");
   await page.evaluate(() => KineRole.send());
   await page.evaluate(() => { window.fbUser = { uid: "k1", isAdmin: true }; KineCabinet.open(); });
@@ -52,7 +52,7 @@ test("espace hôpital : séances prêtes, le savais-tu, vrai ou faux côté pati
   // toutes les séances ne contiennent que des exercices existants
   const manquants = await page.evaluate(() => KineHopital.seances.flatMap(s => s.ex.filter(n => !KineBiblio.find(n))));
   expect(manquants).toEqual([]);
-  await page.evaluate(() => { KineRole.pick("patient"); return KineRole.demande(); });
+  await page.evaluate(() => KineRole.pick("patient")); await page.waitForTimeout(900); await page.evaluate(() => KineRole.demande());   // pick() ouvre l'écran patient après 650 ms : on attend avant la demande
   await page.fill("#krl-prenom", "Léa"); await page.fill("#krl-nom", "Martin"); await page.check("#krl-ok");
   await page.evaluate(() => KineRole.send());
   await page.evaluate(() => { window.fbUser = { uid: "k1", isAdmin: true }; KineCabinet.open(); });
@@ -91,7 +91,7 @@ test("espace hôpital : séances prêtes, le savais-tu, vrai ou faux côté pati
 test("liste des patients : groupe Hôpital, deux boutons à l'acceptation", async ({ page }) => {
   const errs = []; page.on("pageerror", e => errs.push(String(e.message || e)));
   await boot(page);
-  await page.evaluate(() => { KineRole.pick("patient"); return KineRole.demande(); });
+  await page.evaluate(() => KineRole.pick("patient")); await page.waitForTimeout(900); await page.evaluate(() => KineRole.demande());   // pick() ouvre l'écran patient après 650 ms : on attend avant la demande
   await page.fill("#krl-prenom", "Léa"); await page.fill("#krl-nom", "Martin"); await page.check("#krl-ok");
   await page.evaluate(() => KineRole.send());
   await page.evaluate(() => { window.fbUser = { uid: "k1", isAdmin: true }; KineCabinet.open(); });
@@ -134,7 +134,7 @@ test("cabinet : « Avant ton rendez-vous » et message du patient au kiné", asy
   const errs = []; page.on("pageerror", e => errs.push(String(e.message || e)));
   await boot(page);
   // le patient écrit à son kiné
-  await page.evaluate(() => { KineRole.pick("patient"); return KineRole.demande(); });
+  await page.evaluate(() => KineRole.pick("patient")); await page.waitForTimeout(900); await page.evaluate(() => KineRole.demande());   // pick() ouvre l'écran patient après 650 ms : on attend avant la demande
   await page.fill("#krl-prenom", "Léa"); await page.fill("#krl-nom", "Martin"); await page.check("#krl-ok");
   await page.evaluate(() => KineRole.send());
   await page.evaluate(() => { window.fbUser = { uid: "k1", isAdmin: true }; KineCabinet.open(); });

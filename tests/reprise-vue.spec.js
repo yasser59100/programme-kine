@@ -9,7 +9,7 @@ async function boot(page) {
 test("reprise de course : allure, questionnaire, alertes, bouton ralentir", async ({ page }) => {
   const errs = []; page.on("pageerror", e => errs.push(String(e.message || e)));
   await boot(page);
-  await page.evaluate(() => { KineRole.pick("patient"); return KineRole.demande(); });
+  await page.evaluate(() => KineRole.pick("patient")); await page.waitForTimeout(900); await page.evaluate(() => KineRole.demande());   // pick() ouvre l'écran patient après 650 ms : on attend avant la demande
   await page.fill("#krl-prenom", "Léa"); await page.fill("#krl-nom", "Martin"); await page.check("#krl-ok");
   await page.evaluate(() => KineRole.send());
   await page.evaluate(() => { window.fbUser = { uid: "k1", isAdmin: true }; KineCabinet.open(); });
