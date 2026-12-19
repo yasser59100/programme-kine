@@ -12,6 +12,7 @@ const APP_FILES = [
   'assets/js/kine-flow.js',
   'assets/js/kine-avatar.js',
   'assets/js/kine-muscles.js',
+  'assets/js/kine-erreurs.js',
   'assets/js/kine-routines.js',
   'assets/js/kine-suivi.js',
   'assets/js/kine-programme.js',

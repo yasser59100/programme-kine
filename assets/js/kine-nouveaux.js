@@ -183,7 +183,7 @@
     else { d.poses.hold = up; d.poses.rest = down; d.start = "rest"; d.thumb = "hold"; }
     return d;
   };
-  var COP_FOOT_UP = cop(0.41, -72, 18, 90, -12), COP_FOOT_DN = cop(0.15, -59, 58, 90, -48);   // tronc plus à plat : le pied du dessus reste posé sur le banc quand la hanche descend
+  var COP_FOOT_UP = cop(0.418, -72, 18, 90, -12), COP_FOOT_DN = cop(0.189, -61.5, 48, 90, -48);   // tronc plus à plat : le pied du dessus reste posé sur le banc quand la hanche descend
   var COP_KNEE_UP = cop(0.49, -69, 14, 90, -4, 90), COP_KNEE_DN = cop(0.304, -70, 46, 90, -18, 90);
   // Copenhague inversée (abducteurs) : la malléole externe du pied du dessous est posée sur la chaise, l'autre jambe repose dessus
   var abdP = function (py, rz, aL) { return merge({ pelvis: { p: [0, py, 0], r: [0, 0, rz] }, spine: [0, 0, 0], head: 0, L: { ang: [0, aL, 0, 0, 0] }, R: { ang: [0, -aL, 0, 0, 0] } }, COP_ARM); };

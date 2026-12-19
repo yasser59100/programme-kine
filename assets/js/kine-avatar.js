@@ -127,12 +127,12 @@
      steps: [step("down", 2, "On recule et on descend", "On recule, on descend", "down"), step("up", 1, "On revient", "On pousse, on revient", "up")]
    },
    "Squat bulgare": {
-     sides: "blocks", sideWord: "jambe", labelSwap: true, camera: { yaw: 1.25, dist: 4.4, ty: 0.7, tz: 0 }, props: ["chair"], chair: { z: -0.14 }, start: "up", thumb: "down",
+     sides: "blocks", sideWord: "jambe", labelSwap: true, camera: { yaw: 1.25, dist: 4.4, ty: 0.7, tz: 0 }, props: ["chair"], chair: { z: -0.204 }, start: "up", thumb: "down",
      poses: {
        up: merge(STAND(0.1, 0), { pelvis: { p: [0, 0.88, 0.2], r: [6, 0, 0] }, spine: [4, 0, 0],
-         L: { foot: { at: [0.1, 0.53, -0.5], yaw: 0, lift: 75, pole: [0, -1, 0.45] } }, R: { foot: { at: [-0.1, 0, 0.36], yaw: 0 } } }),
+         L: { foot: { at: [0.1, 0.535, -0.5], yaw: 0, lift: 75, pole: [0, -1, 0.45] } }, R: { foot: { at: [-0.1, 0, 0.36], yaw: 0 } } }),
        down: merge(STAND(0.1, 0), { pelvis: { p: [0, 0.6, -0.02], r: [12, 0, 0] }, spine: [8, 0, 0],
-         L: { foot: { at: [0.1, 0.53, -0.5], yaw: 0, lift: 75, pole: [0, -1, 0.45] } }, R: { foot: { at: [-0.1, 0, 0.36], yaw: 0 } } })
+         L: { foot: { at: [0.1, 0.535, -0.5], yaw: 0, lift: 75, pole: [0, -1, 0.45] } }, R: { foot: { at: [-0.1, 0, 0.36], yaw: 0 } } })
      },
      steps: [step("down", 2, "On descend", "On descend", "down"), step("up", 1, "On remonte", "On pousse dans le talon avant", "up")]
    },
@@ -2696,15 +2696,45 @@
   function anatFocus(list) {
     ANAT.focus = list && list.length ? list.slice() : null;
     if (ANAT.state !== 2) return;
-    var m = ANAT.muscles, base = m.userData.base, grp = m.userData.grp, col = m.geometry.attributes.color, on = {};
+    var m = ANAT.muscles, base = m.userData.base, grp = m.userData.grp, col = m.geometry.attributes.color, on = {}, onIdx = [];
     (ANAT.focus || []).forEach(function (k) { for (var i = 0; i < ANAT_GROUPS.length; i++) if (ANAT_GROUPS[i][0] === k) on[i + 1] = true; });
     for (var v = 0; v < grp.length; v++) {
       var r = base[v * 3], g = base[v * 3 + 1], b = base[v * 3 + 2];
       if (ANAT.focus && !on[grp[v]]) { var y = 0.3 * r + 0.59 * g + 0.11 * b; r = 0.05 + y * 0.18; g = 0.045 + y * 0.12; b = 0.05 + y * 0.12; }
-      else if (ANAT.focus) { r = Math.min(1, r * 1.35 + 0.08); g = g * 1.1 + 0.02; b = b * 0.9; }
+      else if (ANAT.focus) { r = Math.min(1, r * 1.35 + 0.08); g = g * 1.1 + 0.02; b = b * 0.9; onIdx.push(v); }
       col.array[v * 3] = r; col.array[v * 3 + 1] = g; col.array[v * 3 + 2] = b;
     }
+    // muscles travaillés : couleur vive (hi) et couleur au repos (lo, plus sombre), pour l'intensité selon la phase
+    ANAT.onIdx = onIdx; ANAT.hi = new Float32Array(onIdx.length * 3); ANAT.lo = new Float32Array(onIdx.length * 3);
+    onIdx.forEach(function (v, i) {
+      for (var c = 0; c < 3; c++) { var h = col.array[v * 3 + c]; ANAT.hi[i * 3 + c] = h; ANAT.lo[i * 3 + c] = h * 0.42 + 0.03; }
+    });
+    ANAT.lightShown = 1;
     col.needsUpdate = true;
+  }
+  // Intensité des muscles travaillés (0 à 1) : vive quand ils travaillent, plus sombre au repos (profils de GPT, kineLumierePhase)
+  function anatLight(k) {
+    if (ANAT.state !== 2 || !ANAT.onIdx || !ANAT.onIdx.length) return;
+    var col = ANAT.muscles.geometry.attributes.color, a = col.array, hi = ANAT.hi, lo = ANAT.lo;
+    ANAT.onIdx.forEach(function (v, i) { for (var c = 0; c < 3; c++) a[v * 3 + c] = lo[i * 3 + c] + (hi[i * 3 + c] - lo[i * 3 + c]) * k; });
+    col.needsUpdate = true; ANAT.lightShown = k;
+  }
+  // Profils visuels par famille d'exercice et par phase (GPT, 19/12) : pas une mesure physiologique
+  function kineLumierePhase(nom, d, etape, reduit) {
+    if (reduit || !d || !nom) return 1;
+    var kind = etape && etape.kind, pose = etape && etape.pose;
+    if (kind === "rest" || kind === "pause" || pose === "rest") return 0.24;
+    if (!etape) return 1;
+    if (/^move:|étirement|respiration|pendulaire|mobilisation|relâchement/i.test(nom)) return 0.65;
+    if (pose === "land") return kind === "hold" ? 0.83 : 1;
+    if (pose === "air") return 0.55;
+    if (/réacti|sur signal/i.test(nom)) return pose === "mid" ? 0.46 : 0.92;
+    if (/excentrique|nordic|descente (en|de marche)/i.test(nom)) { if (kind === "down") return 1; if (kind === "up") return 0.66; if (kind === "hold") return 0.82; }
+    if (!d.steps || !d.steps.length) return 0.95;
+    if (/marche|course|montées de genoux|pas chassés|vélo|ciseaux|skater/i.test(nom) && !/montée de marche|sur (la |une )?marche/i.test(nom)) return kind === "hold" ? 0.72 : 0.88;
+    if (kind === "hold") return /planche|gainage|pont|équilibre/i.test(nom) ? 0.92 : 0.78;
+    if (kind === "down") return /squat|fente|pompe|soulevé|copenhague/i.test(nom) ? 0.86 : 0.76;
+    return kind === "up" ? 1 : 0.8;
   }
   // mode : "os" (squelette réel), "muscles" (muscles et os), ou null (rien)
   function anatShow(mode) {
@@ -3002,6 +3032,7 @@
   }
 
   /* ── Lecture ── */
+  var errPlay = false, frameN = 0;   // « Erreur à éviter » en cours ; compteur d'images (intensité des muscles)
   var def = null, current = null, tween = null, raf = 0, host = null, paused = false, lastNow = 0, curSide = "L";
   function curWeek() { try { return window.KineProgress ? KineProgress.week() : 1; } catch (e) { return 1; } }
   function startPose(d) { return d.easyUntil && curWeek() <= d.easyUntil && d.poses[d.start + "K"] ? d.start + "K" : d.start; }
@@ -3238,6 +3269,7 @@
     var lv = 0;
     try { lv = typeof window.kfVoiceLevel === "function" ? window.kfVoiceLevel() : 0; } catch (e) {}
     if (!lv && window.speechSynthesis && speechSynthesis.speaking) lv = 0.25 + 0.25 * Math.abs(Math.sin(now / 95)) * (0.6 + 0.4 * Math.sin(now / 410));
+    if (!lv && F.goal.breath) lv = F.goal.breath * (0.85 + 0.15 * Math.sin(now / 170));
     F.open += (Math.min(1, lv) - F.open) * (lv > F.open ? 0.55 : 0.3);
     var o = F.open, sm = F.smile * (1 - o * 0.6);
     F.inner.scale.y = 0.05 + o * 0.85; F.inner.position.y = -0.003 - o * 0.0055;
@@ -3248,7 +3280,7 @@
   // Expression du moment : « joie » (grand sourire, sourcils levés), « attention » (sourcils froncés), « neutre »
   function faceSet(kind, ms) {
     if (!R || !R.face) return;
-    var G = { joie: { smile: 1, brow: 1, frown: 0 }, attention: { smile: 0, brow: 0, frown: 1 }, surpris: { smile: 0.2, brow: 1.4, frown: 0 }, neutre: { smile: 0.35, brow: 0, frown: 0 } }[kind] || null;
+    var G = { effort: { smile: 0.02, brow: -0.12, frown: 0.48, breath: 0.17 }, joie: { smile: 1, brow: 1, frown: 0 }, attention: { smile: 0, brow: 0, frown: 1 }, surpris: { smile: 0.2, brow: 1.4, frown: 0 }, neutre: { smile: 0.35, brow: 0, frown: 0 } }[kind] || null;
     if (!G) return; R.face.goal = G; R.face.until = ms ? performance.now() + ms : 0;
   }
   var lastW = 0, lastH = 0;
@@ -3285,6 +3317,8 @@
     if (R.signOn) orientSigns(v.yaw);
     if (axesOn) updateAxes();
     handGrips();
+    if (ANAT.mode === "muscles" && ANAT.lightGoal != null && ANAT.lightShown != null && Math.abs(ANAT.lightGoal - ANAT.lightShown) > 0.03 && (frameN = (frameN + 1) % 2) === 0)
+      anatLight(ANAT.lightShown + (ANAT.lightGoal - ANAT.lightShown) * 0.35);
     if (ANAT.mode) anatUpdate();
     R.renderer.render(R.scene, R.camera);
     if (anglesOn) drawAngles();
@@ -3490,8 +3524,29 @@
       var dur = def.snapSideChange && side !== curSide ? 0.05 : s.dur;
       if (def.camFlip && side !== curSide && R) { var y0 = def.camera && def.camera.yaw != null ? def.camera.yaw : 0.6; R.view.yawGoal = side === "R" ? -y0 : y0; }   // la caméra passe du côté qui travaille
       curSide = side; showLoad(def, side);
+      if (errPlay) return;   // « Erreur à éviter » en cours : la démonstration reprend juste après
       var target = side === "R" ? mirror(to) : to;
       tween = { from: current, to: target, start: performance.now(), dur: Math.max(0.05, dur) * 1000, kNow: 0, limbs: dur > 0.06 ? limbTween(current, target) : null };
+      // Visage d'effort (GPT) pendant la phase difficile ; intensité des muscles travaillés selon la phase (mode Muscles)
+      var hard = (s.kind === "up" || s.kind === "hold") && !/^move:|étirement|respiration|mobilisation|relâchement/i.test(curName || "");
+      if (hard && s.dur >= 0.6) faceSet("effort", Math.min(2500, s.dur * 1000));
+      var ER = window.KineErreurs && KineErreurs[curName], lk = ER && ER.light && ER.light[s.kind];
+      ANAT.lightGoal = lk != null ? lk : kineLumierePhase(curName, def, s, REDUCED);
+    },
+    // « Erreur à éviter » : Yass part de la bonne position, montre l'erreur fréquente, puis revient (démonstration seulement)
+    hasError: function (name) { var n = name || curName, e = window.KineErreurs && KineErreurs[n]; return !!(e && EX[n] && EX[n].poses && EX[n].poses[e.key]); },
+    showError: function (done) {
+      var e = window.KineErreurs && KineErreurs[curName];
+      if (!e || !def || !def.poses[e.key] || errPlay || !R) return false;
+      var side = curSide, mir = function (p) { return side === "R" ? mirror(p) : p; };
+      var good = mir(def.poses[e.key]), bad = mir(JSON.parse(JSON.stringify(e.pose)));
+      var go = function (to, sec) { tween = { from: current, to: to, start: performance.now(), dur: sec * 1000, kNow: 0, limbs: limbTween(current, to) }; };
+      errPlay = true; go(good, 0.7); faceSet("neutre");
+      setTimeout(function () { go(bad, 1.1); }, 800);
+      setTimeout(function () { faceSet("attention", 1400); }, 1300);
+      setTimeout(function () { go(good, 1.0); }, 3300);
+      setTimeout(function () { errPlay = false; if (done) done(); }, 4400);
+      return e.label;
     },
 
     pause: function (on) { paused = !!on; },

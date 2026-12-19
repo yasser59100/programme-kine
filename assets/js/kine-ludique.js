@@ -262,6 +262,7 @@
   var running = {};
   // Scène sur mesure (kine-scenes.js) : Yass + accessoires, pilotés pas à pas
   function runTip(band, slot, idx) {
+    if ([0,1,3,4,5,6].indexOf(idx) >= 0 && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { stopScene(slot); return; }
     var st = band.querySelector(".lq-st"), L = window.KineLumiere; if (!st || !L || !L.avatar || !window.KineAvatar) return;
     var def = KineScenes.def(idx); if (!def) return;
     stopScene(slot);
