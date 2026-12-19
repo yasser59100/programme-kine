@@ -536,8 +536,8 @@
    "Marche latérale élastique": {
      camera: { yaw: 0.2, dist: 4.2 }, start: "base", thumb: "wide", bands: [["LA", "RA"]], noIso: true,
      poses: {
-       base: merge(STAND(0.13, 6), { pelvis: { p: [0, 0.82, -0.08], r: [14, 0, 0] }, spine: [8, 0, 0], LA: { ang: [30, 10, 0, 60] }, RA: { ang: [30, 10, 0, 60] } }),
-       wide: merge(STAND(0.13, 6), { pelvis: { p: [0.1, 0.8, -0.08], r: [14, 0, 0] }, spine: [8, 0, 0], L: { foot: { at: [0.38, 0, 0.12], yaw: 6 } }, LA: { ang: [30, 10, 0, 60] }, RA: { ang: [30, 10, 0, 60] } })
+       base: merge(STAND(0.13, 6), { L: { foot: { at: [0.1425434, 0, 0.1193426], yaw: 6, pole: [0.105, 0.05, 0.995] } }, R: { foot: { at: [-0.1425434, 0, 0.1193426], yaw: -6, pole: [-0.105, 0.05, 0.995] } }, pelvis: { p: [0, 0.82, -0.08], r: [14, 0, 0] }, spine: [8, 0, 0], LA: { ang: [30, 10, 0, 60] }, RA: { ang: [30, 10, 0, 60] } }),
+       wide: merge(STAND(0.13, 6), { pelvis: { p: [0.12, 0.817, -0.08], r: [14, 0, 0] }, spine: [8, 0, 0], L: { foot: { at: [0.38, 0, 0.12], yaw: 6, pole: [0.46, 0.05, 1] } }, R: { foot: { at: [-0.1425434, 0, 0.1193426], yaw: -6, pole: [-0.46, 0.05, 1] } }, LA: { ang: [30, 10, 0, 60] }, RA: { ang: [30, 10, 0, 60] } })
      },
      steps: [step("wide", 1, "Un pas sur le côté", "Pas sur le côté", "up"), step("base", 1, "L'autre pied suit", "L'autre suit", "down")]
    },

@@ -164,7 +164,7 @@
   });
   // Presse à une jambe : pied droit au centre du plateau, l'autre posé sur le cadre
   var PRESS1 = function (k) {
-    var b = PRESS(k); b.R.foot.at[0] = -0.04; b.L = { foot: { at: [0.2, 0.31, 0.08], yaw: 12, lift: 0, pole: [0.4, 1, 0.4] } }; return b;
+    var b = PRESS(k); b.R.foot.at[0] = -0.09; b.R.foot.pole = [0.065, 1, 0.3]; b.L = { foot: { at: [0.2, 0.31, 0.08], yaw: 12, lift: 0, pole: [0.4, 1, 0.4] } }; return b;
   };
   reg("Presse à une jambe", {
     camera: { yaw: 1.2, dist: 4.2, ty: 0.65, pitch: 0.25 }, props: ["legPress"], tool: "legPlate", plateFoot: "R", start: "up", thumb: "down",

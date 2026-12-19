@@ -139,7 +139,7 @@ var KineScenes = (function () {
 
     /* 9. Une nuit trop courte : il dort, le réveil sonne à 4 h, la douleur s'allume dans sa tête */
     8: { bg: "sleep", cam: { yaw: 1.35, pitch: 0.22, dist: 5, ty: 0.85 }, poses: function () { return { lie: lie() }; },
-      deco: "<div class='lq-bed'></div><div class='lq-zz'><i>Z</i><i>z</i><i>z</i></div><div class='tp-alarm'>⏰<b>4:00</b></div><div class='tp-zap'>⚡<b>+126 %</b><small>de douleur ressentie</small></div>",
+      deco: "<div class='lq-bed'></div><div class='lq-zz'><i>Z</i><i>z</i><i>z</i></div><div class='tp-alarm'><svg class='tp-icon' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'><path d='M12 7v6l4 2 M3 6l4-4 M17 2l4 4 M12 4a9 9 0 1 0 .01 0'/></svg><b>4:00</b></div><div class='tp-zap'><svg class='tp-icon' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'><path d='M14 2L4 14h7l-1 8 10-13h-7Z'/></svg><b>+126 %</b><small>de douleur ressentie</small></div>",
       run: function (c) { loop(c, function () {
         return [function () { cls(c, "ring", false); cls(c, "zap", false); }, ["lie", 0.5], ["~", 2600], function () { cls(c, "ring", true); }, ["~", 1500], function () { cls(c, "zap", true); }, ["~", 2600]];
       }); } },
@@ -152,7 +152,7 @@ var KineScenes = (function () {
 
     /* 11. Fumer retarde la consolidation : fissure qui se referme sans tabac, qui reste avec */
     10: { bg: "xray", cam: CAM_FRONT, poses: function () { return yassPoses(); },
-      deco: "<div class='tp-crack'><svg viewBox='0 0 20 40'><path d='M10 0 L4 10 L14 18 L5 27 L13 34 L9 40' fill='none' stroke='#FF4D4D' stroke-width='3.5' stroke-linejoin='round' stroke-linecap='round'/></svg></div><div class='tp-cig'>🚬<i></i><i></i></div><div class='tp-tag' data-t></div>",
+      deco: "<div class='tp-crack'><svg viewBox='0 0 20 40'><path d='M10 0 L4 10 L14 18 L5 27 L13 34 L9 40' fill='none' stroke='#FF4D4D' stroke-width='3.5' stroke-linejoin='round' stroke-linecap='round'/></svg></div><div class='tp-cig'><svg class='tp-icon' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'><path d='M2 13h19v5H2z M6 13v5 M17 13v5 M20 10c4-5-5-3-2-8'/></svg><i></i><i></i></div><div class='tp-tag' data-t></div>",
       run: function (c) { c.xray(true); cls(c, "xr", true); loop(c, function () {
         return [function () { cls(c, "smoke", false); cls(c, "healed", false); tag(c, "Sans tabac"); }, ["y_idle", 0.5], ["~", 1600], function () { cls(c, "healed", true); tag(c, "Os consolidé ✓"); }, ["y_thumb", 0.5], ["~", 1800],
           function () { cls(c, "healed", false); cls(c, "smoke", true); tag(c, "Avec tabac"); }, ["y_open", 0.6], ["~", 2400], function () { tag(c, "Toujours fissuré ×2,2"); }, ["~", 1800]];
@@ -236,7 +236,7 @@ var KineScenes = (function () {
 
     /* 21. Ménisque usé : la kiné fait aussi bien que l'opération */
     20: { bg: "knee", cam: { yaw: 0.65, dist: 4.4, ty: 0.9, pitch: 0.06 }, poses: function () { return all(from("Squat bilatéral", ""), yassPoses()); },
-      deco: "<div class='tp-vs'><div class='tp-op'><span>🩺</span><b>Opération</b><small data-y>…</small></div><i>=</i><div class='tp-op'><span>🏋️</span><b>Kiné</b><small data-z>…</small></div></div>",
+      deco: "<div class='tp-vs'><div class='tp-op'><span><svg class='tp-icon' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'><path d='M4 3v6a5 5 0 0 0 10 0V3 M9 14v2a5 5 0 0 0 10 0v-4 M19 8a2 2 0 1 0 .01 0'/></svg></span><b>Opération</b><small data-y>…</small></div><i>=</i><div class='tp-op'><span><svg class='tp-icon' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'><path d='M2 9v6 M5 6v12 M5 12h14 M19 6v12 M22 9v6'/></svg></span><b>Kiné</b><small data-z>…</small></div></div>",
       run: function (c) { loop(c, function () {
         return [function () { cls(c, "eq", false); c.q("[data-y]").textContent = "…"; c.q("[data-z]").textContent = "…"; }].concat(rep([["down", 0.9], ["up", 0.7]], 3))
           .concat([function () { cls(c, "eq", true); c.q("[data-y]").textContent = "après 2 ans"; c.q("[data-z]").textContent = "après 2 ans"; }, ["y_thumb", 0.5], ["~", 2400], ["up", 0.5]]);
@@ -244,7 +244,7 @@ var KineScenes = (function () {
 
     /* 22. Exercice et explications préviennent le mal de dos : le livre s'ouvre, le bouclier protège son dos */
     21: { bg: "back", cam: { yaw: 1.3, pitch: 0.24, dist: 4.9, ty: 0.62, tz: 0.15 }, poses: function () { return from("Bird-dog", ""); },
-      deco: "<div class='tp-book'>📖</div><div class='tp-shield'>🛡️</div><div class='tp-tag' data-t></div>",
+      deco: "<div class='tp-book'><svg class='tp-icon' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'><path d='M12 6Q7 2 2 5v14q5-3 10 0 5-3 10 0V5q-5-3-10 1v13'/></svg></div><div class='tp-shield'><svg class='tp-icon' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'><path d='M12 2L3 6q0 13 9 16 9-3 9-16Z M8 12l3 3 5-6'/></svg></div><div class='tp-tag' data-t></div>",
       run: function (c) { loop(c, function () {
         return [function () { cls(c, "book", false); cls(c, "shield", false); tag(c, ""); }, ["down", 0.6], ["~", 300], function () { cls(c, "book", true); tag(c, "Comprendre…"); }, ["~", 1400], function () { tag(c, "…et bouger"); }]
           .concat(rep([["up", 1.2], ["~", 300], ["down", 1]], 2)).concat([function () { cls(c, "shield", true); tag(c, "Dos protégé ✓"); }, ["~", 2400]]);
@@ -274,7 +274,7 @@ var KineScenes = (function () {
 
     /* 25. Échauffement FIFA 11+ : ballon, échauffement, bouclier contre les blessures */
     24: { bg: "walk", cam: { yaw: 0.6, dist: 4.4, ty: 0.9, pitch: 0.08 }, poses: function () { return all(from("Montées de genoux", "m_"), from("Jumping jack sans saut", "j_"), yassPoses()); },
-      deco: "<div class='tp-ball'>⚽</div><div class='tp-shield'>🛡️<small>−39 % de blessures</small></div><div class='tp-tag' data-t></div>",
+      deco: "<div class='tp-ball'><svg class='tp-icon' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'><path d='M12 2a10 10 0 1 0 .01 0 M12 7l5 4-2 5H9l-2-5Z M12 7V2 M17 11l5-2 M7 11L2 9 M9 16l-3 4 M15 16l3 4'/></svg></div><div class='tp-shield'><svg class='tp-icon' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'><path d='M12 2L3 6q0 13 9 16 9-3 9-16Z M8 12l3 3 5-6'/></svg><small>−39 % de blessures</small></div><div class='tp-tag' data-t></div>",
       run: function (c) { loop(c, function () {
         return [function () { cls(c, "shield", false); tag(c, "Échauffement 11+"); }].concat(rep([["m_kL", 0.4], ["m_up", 0.3], ["m_kR", 0.4], ["m_up", 0.3]], 2))
           .concat(rep([["j_oL", 0.45], ["j_up", 0.35], ["j_oR", 0.45], ["j_up", 0.35]], 2)).concat([function () { cls(c, "shield", true); tag(c, ""); }, ["y_thumb", 0.5], ["~", 2200], ["m_up", 0.4]]);

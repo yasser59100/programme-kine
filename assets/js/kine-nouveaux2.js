@@ -43,10 +43,11 @@
     steps: [step("down", 3, "Les genoux avancent, le buste part en arrière", "Les genoux avancent, talons levés", "down"), step("up", 2, "On remonte", "On remonte", "up")]
   });
   var LAT = merge(STAND(0.1, 6), ARMS_FWD);
-  var latDown = merge(LAT, { pelvis: { p: [0.3, 0.64, -0.12], r: [28, 0, 0] }, spine: [6, 0, 0], L: { foot: { at: [0.55, 0, 0.14], yaw: 22 } }, R: { foot: { at: [-0.12, 0, 0.14], yaw: -6 } } });
+  var latUp = STAND(0.1, 6); latUp.L.foot.pole = [0.105, 0.05, 0.995]; latUp.R.foot.pole = [-0.105, 0.05, 0.995];
+  var latDown = merge(LAT, { pelvis: { p: [0.36, 0.854, -0.12], r: [24, 0, 0] }, spine: [6, 0, 0], L: { foot: { at: [0.62, 0, 0.14], yaw: 22, pole: [0.53, 0.05, 1] } }, R: { foot: { at: [-0.12, 0, 0.14], yaw: -6, pole: [-0.5, 0.05, 1] } } });
   reg("Fente latérale", {
     sides: "blocks", sideWord: "jambe", labelSwap: true, camera: { yaw: 0.25, dist: 4.3 }, start: "up", thumb: "down",
-    poses: { up: LAT, down: latDown },
+    poses: { up: merge(latUp, ARMS_FWD), down: latDown },
     steps: [step("down", 2.5, "Grand pas de côté, on s'assoit sur la jambe", "Pas de côté, on s'assoit sur la jambe", "down"), step("up", 1.5, "On repousse pour revenir", "On revient", "up")]
   });
   // Variante glissée : le pied glisse sur la serviette, jambe tendue ; on s'assoit sur la jambe d'appui
