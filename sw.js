@@ -18,6 +18,8 @@ const APP_FILES = [
   'assets/js/kine-lecteur.js',
   'assets/js/kine-lecteur-pont.js',
   'assets/kine-lecteur.css',
+  'assets/js/kine-navigation.js',
+  'assets/kine-navigation.css',
   'assets/js/kine-nav4.js',
   'assets/js/kine-apercu.js',
   'assets/kine-apercu.css',

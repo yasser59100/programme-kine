@@ -217,6 +217,22 @@
       "</div>" +
       (fresh ? sendBtn() : "") +
       beforeAfter();
+    // Progrès (maquette M4) : douleur du matin sur 7 jours ; un jour non noté coupe la ligne, jamais de valeur inventée
+    if (window.KineNavigation && KineNavigation.pain) {
+      try {
+        var ck = JSON.parse(localStorage.getItem("kf-checkin") || "{}") || {}, days7 = [];
+        for (var i7 = 6; i7 >= 0; i7--) {
+          var dd7 = new Date(); dd7.setHours(12, 0, 0, 0); dd7.setDate(dd7.getDate() - i7);
+          var c7 = ck[iso(dd7)], v7 = c7 && c7.pain !== "" && c7.pain != null ? +c7.pain : null;
+          days7.push({ j: WS[dd7.getDay()].charAt(0), date: dd7.getDate() + " " + MO[dd7.getMonth()], pain: v7 });
+        }
+        if (days7.some(function (x) { return x.pain !== null; })) {
+          var ph = document.createElement("div"); ph.className = "ka2-progpain";
+          var anchor = box.querySelector(".lx-chart") || box.children[1] || null; box.insertBefore(ph, anchor);
+          KineNavigation.pain(ph, days7);
+        }
+      } catch (e) {}
+    }
     // Les badges ne sont plus affichés
     ["badges-suivi", "badges-home"].forEach(function (id) {
       var b = $(id); if (!b) return;
