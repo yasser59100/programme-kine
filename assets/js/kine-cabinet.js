@@ -235,13 +235,14 @@ var KineCabinet = (function () {
       return {key:k,name:def.l,unit:def.u||"",goal:goal?goal.t:"",left:null,right:null};
     });
     if (!measures.length) return bilan();
-    const key=JSON.stringify([uid,p.id,p.parcours,p.cote,p.etape,iso()]);
+    const draftKey=patient=>JSON.stringify([uid,patient.id,patient.parcours,patient.cote,patient.etape,iso()]);
+    const key=draftKey(p);
     const draft=proDrafts.get(key)||{measures,side};
-    KinePro.assessment(host,{id:p.id,name:p.alias},draft,{
+    KinePro.assessment(host,{id:p.id,name:p.alias,tracked:side},draft,{
       draft:(id,x)=>{if(current())proDrafts.set(key,x);},
       back:()=>{if(current())open();},
       complete:()=>{if(current())bilan();},
-      save:(id,x)=>{
+      save:async(id,x)=>{
         if(!current() || id!==p.id) throw Error("Dossier fermé");
         const values={}, other=side==="left"?"right":"left";
         x.measures.forEach(m=>{
@@ -251,6 +252,15 @@ var KineCabinet = (function () {
           if(Object.keys(v).length)values[m.key]=v;
         });
         if(!Object.keys(values).length){say("Aucune mesure saisie.");throw Error("Bilan vide");}
+        // Ne pas attribuer une mesure à un côté ou une étape modifiés depuis l’ouverture.
+        const fresh=await fbCab.get(id);
+        if(!current()) throw Error("Dossier fermé");
+        if(!fresh || draftKey(fresh)!==key){
+          proDrafts.delete(key);
+          open();
+          say("Dossier ou date modifiés. Bilan non enregistré, rouvre la fiche.");
+          return;
+        }
         bilanEdit=null; PHOTOS=[];
         return saveBilan(values,()=>proDrafts.delete(key));
       }
@@ -308,7 +318,13 @@ var KineCabinet = (function () {
   function proList(rows) {
     show("<div class='kcb-pro-tog'><button onclick='KineCabinet.proSet(false)'>Revenir à l'ancien espace</button></div><div id='kpro-host'></div>" +
       "<button class='kcb-fab' onclick='KineCabinet.nouveau()' aria-label='Nouveau patient'>" + ICON.plus + "</button>", null, "list");
-    KinePro.dashboard($("kpro-host"), proData(rows), proAction);
+    const host=$("kpro-host");
+    // La réponse distante peut arriver après une interaction avec la liste en cache.
+    // Garder la recherche, la fiche ou l’onglet choisi jusqu’à la prochaine ouverture.
+    function keepView(){ if(view==="list") view="proActive"; }
+    host.addEventListener("click",keepView,true);
+    host.addEventListener("input",keepView,true);
+    KinePro.dashboard(host, proData(rows), proAction);
   }
   function list() {
     var rows = (L || []).slice().sort(function (a, b) { return (b.maj && b.maj.seconds || 0) - (a.maj && a.maj.seconds || 0); });

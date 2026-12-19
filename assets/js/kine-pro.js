@@ -121,7 +121,7 @@ function assessment(host,p,d,api){
   function render(){
     const m=d.measures[i];
     const [main,foot]=screen(host,m?m.name:"Résumé du bilan");
-    el(main,"p",p.name+" · "+patient(p));
+    el(main,"p",[p.name,patient(p),p.tracked?"Côté suivi · "+sides[p.tracked]:null].filter(Boolean).join(" · "));
     if(!m){
       d.measures.forEach((x,j)=>{
         const card=btn(main,x.name,()=>{i=j;render()},"card");
@@ -152,11 +152,14 @@ function assessment(host,p,d,api){
       else if(s==="Effacer")raw=raw.slice(0,-1);
       else{
         if(fresh)raw="";
-        if(s===","){if(raw.includes(".") || raw.length>=8)return;raw=(raw||"0")+"."}
+        if(s===","){
+          if(raw.includes(".") || raw.length>=8)return;
+          raw=(raw||"0")+".";
+        }
         else if(raw.length<9)raw+=s;
       }
       fresh=false;
-      m[side]=raw===""?null:Number(raw);
+      m[side]=raw==="" || (s==="," && raw==="0." && m[side]!==0)?null:Number(raw);
       d.index=i;d.side=side;
       refresh();api.draft(p.id,structuredClone(d));
     }
@@ -224,16 +227,34 @@ function composer(host,p,initial,api){
     const row=el(main,"div",null,"row");
     btn(row,"Maintenant",()=>{d.scheduled=false;verify()},null,!d.scheduled);
     btn(row,"Programmer",()=>{d.scheduled=true;verify()},null,!!d.scheduled);
+    let field, hint;
     if(d.scheduled){
-      el(main,"p","Choisis une date après aujourd’hui.");
-      input(main,"Date d’envoi",d.at,v=>{d.at=v;valid()},"date").min=api.today(new Date(new Date().setDate(new Date().getDate()+1)));
+      const tomorrow=new Date();
+      tomorrow.setDate(tomorrow.getDate()+1);
+      field=input(main,"Date d’envoi",d.at,v=>{d.at=v;valid()},"date");
+      field.min=api.today(tomorrow);
+      field.required=true;
+      field.setAttribute("aria-describedby","ka2-date-hint");
     }
     if(d.hasCurrent)el(main,"p","La séance de "+p.name+(d.replaceDate?" du "+d.replaceDate:"")+" sera remplacée à la date choisie.","warning");
     if(d.pending)el(main,"p","Cet envoi annule aussi la séance programmée le "+d.pending+".","warning");
     btn(foot,"Retour",preview);
     const send=submit(foot,(d.scheduled?"Programmer pour ":"Envoyer à ")+p.name,
       ()=>api.send(p.id,structuredClone(d)));
-    function valid(){send.disabled=!!d.scheduled&&!(d.at>api.today())}
+    if(field){
+      hint=el(foot,"small");
+      hint.id="ka2-date-hint";
+      hint.setAttribute("role","status");
+      foot.prepend(hint);
+      send.setAttribute("aria-describedby",hint.id);
+    }
+    function valid(){
+      if(!field)return;
+      send.disabled=!field.validity.valid || !(d.at>api.today());
+      hint.textContent=!field.value?"Choisis une date":send.disabled?"Choisis une date après aujourd’hui.":"";
+      hint.hidden=!send.disabled;
+      field.setAttribute("aria-invalid",String(!!field.value && send.disabled));
+    }
     valid();
   }
   edit();

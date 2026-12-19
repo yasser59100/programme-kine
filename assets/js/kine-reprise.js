@@ -438,7 +438,10 @@ var KineReprise = (function () {
   var PT = null;
   function more() { if (!RUN) return; RUN.more = !RUN.more; paint(); }
   function poche() {
-    if (!RUN) return; var el = $("krp-poche");
+    if (!RUN) return;
+    // Une entrée manuelle consomme aussi le verrouillage automatique prévu au départ.
+    clearTimeout(RUN.pk); RUN.pk = null;
+    var el = $("krp-poche");
     if (!el) { el = document.createElement("div"); el.id = "krp-poche"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Mode poche"); document.body.appendChild(el); }
     el.innerHTML = "<div class='kp-t' id='krp-pt'></div><button type='button' id='krp-pw'>Maintiens 2 secondes pour réveiller</button>";
     var b = $("krp-pw"), go = function () { clearTimeout(PT); b.classList.add("hold"); PT = setTimeout(function () { el.classList.remove("open"); }, 1800); }, no = function () { clearTimeout(PT); b.classList.remove("hold"); };

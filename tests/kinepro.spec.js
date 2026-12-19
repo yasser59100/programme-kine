@@ -104,7 +104,12 @@ for (const later of [false,true]) test("K4 : envoi "+(later?"programmé":"imméd
   if(later){
     await host.getByText("Programmer",{exact:true}).click();
     await expect(host.getByText("Programmer pour Test")).toBeDisabled();
+    await expect(host.locator("#ka2-date-hint")).toHaveText("Choisis une date");
+    await host.locator("input[type=date]").fill("2000-01-02");
+    await expect(host.locator("#ka2-date-hint")).toContainText("après aujourd’hui");
+    await expect(host.getByText("Programmer pour Test")).toBeDisabled();
     await host.locator("input[type=date]").fill("2099-01-02");
+    await expect(host.locator("#ka2-date-hint")).toBeHidden();
   }
   await host.getByText(later?"Programmer pour Test":"Envoyer à Test").click();
   const doc=()=>page.evaluate(()=>__db.patients[pid].doc);
@@ -113,4 +118,55 @@ for (const later of [false,true]) test("K4 : envoi "+(later?"programmé":"imméd
     expect((await doc()).exosFrom).toBe("2099-01-02");
     expect((await doc()).exos).toEqual(["Squat bilatéral"]);
   }
+});
+
+test("K3 : une modification du côté empêche la sauvegarde du bilan ouvert",async({page})=>{
+  const host=await openPro(page,"Bilans","Nouveau bilan");
+  await expect(host).toContainText("Côté suivi · Gauche");
+  await host.getByText("1",{exact:true}).click();
+  await host.getByText("2",{exact:true}).click();
+  await host.getByText("Droite · —",{exact:true}).click();
+  await host.getByText(",",{exact:true}).click();
+  for(let i=0;i<20 && await host.getByText("Suivant").count();i++)await host.getByText("Suivant").click();
+  await expect(host.locator(".ka2-card").first()).toContainText("Droite · Non mesuré");
+  await page.evaluate(()=>fbCab.save(pid,{cote:"D"}));
+  await host.getByText("Enregistrer le bilan").click();
+  await expect(page.locator("#kpro-host")).toBeVisible();
+  expect(await page.evaluate(()=>Object.keys(__db.patients[pid].bilans))).toEqual([]);
+});
+
+test("K3 : le côté de référence et une décimale sont conservés dans le brouillon",async({page})=>{
+  const host=await openPro(page,"Bilans","Nouveau bilan");
+  await host.getByText("Droite · —",{exact:true}).click();
+  for(const key of [",","5"])await host.getByText(key,{exact:true}).click();
+  await host.getByText("Quitter le brouillon").click();
+  const list=page.locator("#kpro-host");
+  for(const label of ["Voir tous les patients","Ouvrir la fiche","Bilans","Nouveau bilan"])
+    await list.getByText(label,{exact:true}).click();
+  await expect(host).toContainText("Droite · 0,5");
+  for(let i=0;i<20 && await host.getByText("Suivant").count();i++)await host.getByText("Suivant").click();
+  await host.getByText("Enregistrer le bilan").click();
+  await expect.poll(()=>page.evaluate(()=>Object.values(__db.patients[pid].bilans).map(x=>x.m))).toEqual([{flex:{s:0.5}}]);
+});
+
+test("K2 : une réponse tardive ne referme pas la liste déjà ouverte",async({page})=>{
+  const editor=await openPro(page,"Bilans","Nouveau bilan");
+  await page.evaluate(()=>{
+    const list=fbCab.list;
+    fbCab.list=()=>new Promise(resolve=>{window.releaseList=()=>resolve(list());});
+  });
+  await editor.getByText("Quitter le brouillon").click();
+  const host=page.locator("#kpro-host");
+  await host.getByText("Voir tous les patients").click();
+  const search=host.getByPlaceholder("Rechercher un patient");
+  await search.fill("Tes");
+  await page.evaluate(async()=>{
+    const list=window.releaseList;
+    await fbCab.create({alias:"Deuxième",parcours:"lca_op",cote:"G",etape:0,opts:{}});
+    list();
+  });
+  await expect.poll(()=>page.evaluate(()=>KineCabinet._proData().patients.length)).toBe(2);
+  await expect(search).toHaveValue("Tes");
+  await host.getByText("Ouvrir la fiche").click();
+  await expect(host.locator("h2")).toHaveText("Test");
 });

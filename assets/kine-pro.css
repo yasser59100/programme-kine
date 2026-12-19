@@ -68,3 +68,7 @@
   #kpro-host .ka2-card:has(>.ka2-who)>.ka2-who h3 { font-size:15px; }
   #kpro-host .ka2-card:has(>.ka2-who)>button { max-width:86px; }
 }
+
+#ka2-editor .ka2-foot:has(#ka2-date-hint){flex-wrap:wrap}
+#ka2-editor #ka2-date-hint{flex:0 0 100%;text-align:center;color:#723c00;margin:0}
+#ka2-editor #ka2-date-hint[hidden]{display:none}
