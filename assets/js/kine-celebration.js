@@ -33,19 +33,17 @@
     if (reduce || !window.KineAvatar || !window.KineMascotte) return false;
     try { KineMascotte.portrait(); } catch (e) {}
     if (!KineAvatar.show(stage, "__mascotte")) return false;
-    if (KineAvatar.zoom) KineAvatar.zoom(0.76);
+    if (KineAvatar.zoom) KineAvatar.zoom(0.7);
     if (KineAvatar.face) KineAvatar.face("joie", 2750);
-    var seq = [["open", 410], ["cheer1", 970], ["open", 2600]];
-    var i = 0, timer, start = performance.now();
+    // Commencer par le geste de victoire, même si la première image WebGL tarde.
+    var start = performance.now();
+    KineAvatar.step({ pose: "cheer1", dur: 0.52 });
+    var timer = setTimeout(function () {
+      if (!stage.isConnected) return;
+      var left = 2750 - (performance.now() - start);
+      if (left >= 50) KineAvatar.step({ pose: "open", dur: Math.max(0.05, Math.min(0.85, left / 1000)) });
+    }, 1200);
     stopCheer = function () { clearTimeout(timer); };
-    (function next() {
-      var elapsed = performance.now() - start;
-      if (!stage.isConnected || elapsed >= 2600 || i >= seq.length) return;
-      while (i < seq.length - 1 && seq[i][1] <= elapsed + 70) i++;
-      var s = seq[i++], ms = s[1] - elapsed;
-      KineAvatar.step({ pose: s[0], dur: ms / 1000 });
-      if (i < seq.length) timer = setTimeout(next, ms);
-    })();
     var spark = document.createElement("div");
     spark.className = "cele-rays";
     spark.setAttribute("aria-hidden", "true");
