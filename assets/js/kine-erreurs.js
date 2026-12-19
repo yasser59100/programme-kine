@@ -1,5 +1,5 @@
 /* ═══════════ KinéForce — « Erreur à éviter » : Yass montre l'erreur fréquente, puis revient à la bonne position ═══════════
-   Poses d'erreur proposées par GPT (19/12), sur 30 exercices clés (10 + 20 le 19/12 après-midi). key = pose correcte de départ ; pose = pose d'erreur ;
+   Poses d'erreur proposées par GPT (19/12), sur 40 exercices clés (10 + 20 + 10, genou en dedans revu, le 19/12 après-midi). key = pose correcte de départ ; pose = pose d'erreur ;
    light = luminosité des muscles travaillés par phase (mode Muscles). Montré seulement en démonstration : le patient ne le reproduit pas. */
 window.KineErreurs = {
  "Squat bilatéral": {
@@ -1039,25 +1039,25 @@ window.KineErreurs = {
   }
  },
  "Step-up sur marche": {
-  "key": "top",
-  "label": "Le buste reste incliné sur le côté",
+  "key": "place",
+  "label": "Le genou rentre à la montée",
   "pose": {
    "pelvis": {
     "p": [
      0,
      "auto",
-     0.3
+     0.02
     ],
     "r": [
-     0,
+     4,
      0,
      0
     ]
    },
    "spine": [
-    2,
+    6,
     0,
-    -23
+    0
    ],
    "head": 0,
    "L": {
@@ -1067,15 +1067,20 @@ window.KineErreurs = {
       0.18,
       0.4
      ],
-     "yaw": 0
+     "yaw": 0,
+     "pole": [
+      -0.24,
+      0.05,
+      1
+     ]
     }
    },
    "R": {
     "foot": {
      "at": [
       -0.1,
-      0.18,
-      0.4
+      0,
+      0.12
      ],
      "yaw": 0
     }
@@ -1407,7 +1412,7 @@ window.KineErreurs = {
  },
  "Squat sur une jambe vers la chaise": {
   "key": "down",
-  "label": "La tête tombe vers la poitrine",
+  "label": "Le genou rentre vers l’intérieur",
   "pose": {
    "LA": {
     "ang": [
@@ -1442,7 +1447,7 @@ window.KineErreurs = {
     0,
     0
    ],
-   "head": 32,
+   "head": -14,
    "L": {
     "foot": {
      "at": [
@@ -1450,7 +1455,12 @@ window.KineErreurs = {
       0,
       0.12
      ],
-     "yaw": 0
+     "yaw": 0,
+     "pole": [
+      -0.24,
+      0.05,
+      1
+     ]
     }
    },
    "R": {
@@ -1615,7 +1625,7 @@ window.KineErreurs = {
  },
  "Descente de marche sur le côté": {
   "key": "down",
-  "label": "Le buste bascule vers la jambe d’appui",
+  "label": "Le genou d’appui rentre à la descente",
   "pose": {
    "LA": {
     "ang": [
@@ -1648,7 +1658,7 @@ window.KineErreurs = {
    "spine": [
     10,
     0,
-    -24
+    0
    ],
    "head": 0,
    "R": {
@@ -1658,7 +1668,12 @@ window.KineErreurs = {
       0.18,
       0.1
      ],
-     "yaw": 0
+     "yaw": 0,
+     "pole": [
+      0.24,
+      0.05,
+      1
+     ]
     }
    },
    "L": {
@@ -1826,7 +1841,7 @@ window.KineErreurs = {
  },
  "Réception de saut stabilisée": {
   "key": "land",
-  "label": "Le tronc penche à la réception",
+  "label": "Les genoux se rapprochent à la réception",
   "pose": {
    "LA": {
     "ang": [
@@ -1859,7 +1874,7 @@ window.KineErreurs = {
    "spine": [
     14,
     0,
-    23
+    0
    ],
    "head": -10,
    "L": {
@@ -1869,7 +1884,12 @@ window.KineErreurs = {
       0,
       0.5
      ],
-     "yaw": 8
+     "yaw": 8,
+     "pole": [
+      -0.24,
+      0.05,
+      1
+     ]
     }
    },
    "R": {
@@ -1879,7 +1899,12 @@ window.KineErreurs = {
       0,
       0.5
      ],
-     "yaw": -8
+     "yaw": -8,
+     "pole": [
+      0.24,
+      0.05,
+      1
+     ]
     }
    }
   },
@@ -2103,7 +2128,7 @@ window.KineErreurs = {
  },
  "Saut sur une jambe, réception tenue": {
   "key": "land",
-  "label": "Le tronc bascule de côté à la réception",
+  "label": "Le genou rentre à la réception",
   "pose": {
    "LA": {
     "ang": [
@@ -2136,7 +2161,7 @@ window.KineErreurs = {
    "spine": [
     14,
     0,
-    24
+    0
    ],
    "head": 0,
    "L": {
@@ -2146,7 +2171,12 @@ window.KineErreurs = {
       0,
       0.62
      ],
-     "yaw": 0
+     "yaw": 0,
+     "pole": [
+      -0.24,
+      0.05,
+      1
+     ]
     }
    },
    "R": {
@@ -2157,6 +2187,761 @@ window.KineErreurs = {
      90,
      0
     ]
+   }
+  },
+  "light": {
+   "rest": 0.24,
+   "hold": 0.7,
+   "up": 1,
+   "down": 0.78
+  }
+ },
+ "Fente latérale": {
+  "key": "down",
+  "label": "Le talon de la jambe fléchie se soulève",
+  "pose": {
+   "pelvis": {
+    "p": [
+     0.36,
+     0.854,
+     -0.12
+    ],
+    "r": [
+     24,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    6,
+    0,
+    0
+   ],
+   "head": 0,
+   "L": {
+    "foot": {
+     "at": [
+      0.62,
+      0,
+      0.14
+     ],
+     "yaw": 22,
+     "pole": [
+      0.53,
+      0.05,
+      1
+     ],
+     "lift": 27
+    }
+   },
+   "R": {
+    "foot": {
+     "at": [
+      -0.12,
+      0,
+      0.14
+     ],
+     "yaw": -6,
+     "pole": [
+      -0.5,
+      0.05,
+      1
+     ]
+    }
+   },
+   "LA": {
+    "ang": [
+     85,
+     8,
+     0,
+     0
+    ]
+   },
+   "RA": {
+    "ang": [
+     85,
+     8,
+     0,
+     0
+    ]
+   }
+  },
+  "light": {
+   "rest": 0.24,
+   "hold": 0.7,
+   "up": 1,
+   "down": 0.78
+  }
+ },
+ "Leg extension": {
+  "key": "up",
+  "label": "Un genou reste fléchi en fin de mouvement",
+  "pose": {
+   "pelvis": {
+    "p": [
+     0,
+     0.53,
+     -0.36
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    0,
+    0,
+    0
+   ],
+   "head": 0,
+   "L": {
+    "ang": [
+     90,
+     5,
+     0,
+     43,
+     -5
+    ]
+   },
+   "R": {
+    "ang": [
+     90,
+     5,
+     0,
+     8,
+     -5
+    ]
+   },
+   "LA": {
+    "hand": {
+     "at": [
+      0.27,
+      0.47,
+      -0.25
+     ],
+     "pole": [
+      1,
+      0,
+      -0.3
+     ]
+    }
+   },
+   "RA": {
+    "hand": {
+     "at": [
+      -0.27,
+      0.47,
+      -0.25
+     ],
+     "pole": [
+      -1,
+      0,
+      -0.3
+     ]
+    }
+   }
+  },
+  "light": {
+   "rest": 0.24,
+   "hold": 0.7,
+   "up": 1,
+   "down": 0.78
+  }
+ },
+ "Rotation externe à l'élastique": {
+  "key": "out",
+  "label": "Le coude s’écarte du flanc",
+  "pose": {
+   "pelvis": {
+    "p": [
+     0,
+     "auto",
+     0
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    2,
+    0,
+    0
+   ],
+   "head": 0,
+   "L": {
+    "foot": {
+     "at": [
+      0.12254341559211841,
+      0,
+      0.11934262744419279
+     ],
+     "yaw": 6
+    }
+   },
+   "R": {
+    "foot": {
+     "at": [
+      -0.12254341559211841,
+      0,
+      0.11934262744419279
+     ],
+     "yaw": -6
+    }
+   },
+   "LA": {
+    "ang": [
+     4,
+     7,
+     0,
+     10
+    ]
+   },
+   "RA": {
+    "ang": [
+     0,
+     44,
+     40,
+     90
+    ]
+   }
+  },
+  "light": {
+   "rest": 0.24,
+   "hold": 0.7,
+   "up": 1,
+   "down": 0.78
+  }
+ },
+ "Relevé de jambe tendue couché": {
+  "key": "up",
+  "label": "Le genou se plie en levant la jambe",
+  "pose": {
+   "pelvis": {
+    "p": [
+     0,
+     0.12,
+     0
+    ],
+    "r": [
+     -90,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    0,
+    0,
+    0
+   ],
+   "head": 0,
+   "L": {
+    "ang": [
+     42,
+     4,
+     0,
+     38,
+     -10
+    ]
+   },
+   "R": {
+    "foot": {
+     "at": [
+      -0.13,
+      0,
+      0.74
+     ],
+     "yaw": 0,
+     "pole": [
+      -0.15,
+      1,
+      0
+     ]
+    }
+   },
+   "LA": {
+    "hand": {
+     "at": [
+      0.29,
+      0.05,
+      0.02
+     ],
+     "pole": [
+      1,
+      0.4,
+      0
+     ]
+    }
+   },
+   "RA": {
+    "hand": {
+     "at": [
+      -0.29,
+      0.05,
+      0.02
+     ],
+     "pole": [
+      -1,
+      0.4,
+      0
+     ]
+    }
+   }
+  },
+  "light": {
+   "rest": 0.24,
+   "hold": 0.7,
+   "up": 1,
+   "down": 0.78
+  }
+ },
+ "Toucher en étoile unipodal": {
+  "key": "front",
+  "label": "Le talon du pied d’appui décolle",
+  "pose": {
+   "pelvis": {
+    "p": [
+     0,
+     0.749,
+     -0.05
+    ],
+    "r": [
+     12,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    8,
+    0,
+    0
+   ],
+   "head": 0,
+   "R": {
+    "foot": {
+     "at": [
+      -0.1,
+      0,
+      0.12
+     ],
+     "yaw": 0,
+     "lift": 24
+    }
+   },
+   "L": {
+    "foot": {
+     "at": [
+      0.02,
+      0,
+      0.62
+     ],
+     "yaw": 0,
+     "lift": 10
+    }
+   },
+   "LA": {
+    "ang": [
+     10,
+     30,
+     0,
+     15
+    ]
+   },
+   "RA": {
+    "ang": [
+     10,
+     30,
+     0,
+     15
+    ]
+   }
+  },
+  "light": {
+   "rest": 0.24,
+   "hold": 0.7,
+   "up": 1,
+   "down": 0.78
+  }
+ },
+ "Mini-squat sur une jambe, tenu": {
+  "key": "hold",
+  "label": "Le bassin tombe du côté sans appui",
+  "pose": {
+   "LA": {
+    "ang": [
+     80,
+     6,
+     0,
+     0
+    ]
+   },
+   "RA": {
+    "ang": [
+     80,
+     6,
+     0,
+     0
+    ]
+   },
+   "pelvis": {
+    "p": [
+     0.03,
+     "auto",
+     -0.06
+    ],
+    "r": [
+     12,
+     0,
+     13
+    ],
+    "dy": -0.08
+   },
+   "spine": [
+    10,
+    0,
+    -13
+   ],
+   "head": 0,
+   "L": {
+    "foot": {
+     "at": [
+      0.08,
+      0,
+      0.12
+     ],
+     "yaw": 4
+    }
+   },
+   "R": {
+    "ang": [
+     20,
+     4,
+     0,
+     70,
+     0
+    ]
+   }
+  },
+  "light": {
+   "rest": 0.24,
+   "hold": 0.95,
+   "up": 1,
+   "down": 0.78
+  }
+ },
+ "Talons levés assis": {
+  "key": "up",
+  "label": "Un talon monte moins que l’autre",
+  "pose": {
+   "pelvis": {
+    "p": [
+     0,
+     0.53,
+     -0.36
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    6,
+    0,
+    0
+   ],
+   "head": 0,
+   "L": {
+    "foot": {
+     "at": [
+      0.14,
+      0,
+      0.14
+     ],
+     "yaw": 6,
+     "lift": 11
+    }
+   },
+   "R": {
+    "foot": {
+     "at": [
+      -0.14,
+      0,
+      0.14
+     ],
+     "yaw": -6,
+     "lift": 42
+    }
+   },
+   "LA": {
+    "hand": {
+     "at": [
+      0.2,
+      0.6,
+      -0.02
+     ],
+     "pole": [
+      1,
+      -0.2,
+      -0.4
+     ]
+    }
+   },
+   "RA": {
+    "hand": {
+     "at": [
+      -0.2,
+      0.6,
+      -0.02
+     ],
+     "pole": [
+      -1,
+      -0.2,
+      -0.4
+     ]
+    }
+   }
+  },
+  "light": {
+   "rest": 0.24,
+   "hold": 0.7,
+   "up": 1,
+   "down": 0.78
+  }
+ },
+ "Fentes en marchant, bras au ciel": {
+  "key": "lL",
+  "label": "Un bras retombe pendant la fente",
+  "pose": {
+   "LA": {
+    "ang": [
+     172,
+     8,
+     0,
+     4
+    ]
+   },
+   "RA": {
+    "ang": [
+     105,
+     8,
+     0,
+     4
+    ]
+   },
+   "pelvis": {
+    "p": [
+     0,
+     0.6,
+     0.04
+    ],
+    "r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    2,
+    0,
+    0
+   ],
+   "head": 0,
+   "L": {
+    "foot": {
+     "at": [
+      0.1,
+      0,
+      0.52
+     ],
+     "yaw": 0
+    }
+   },
+   "R": {
+    "foot": {
+     "at": [
+      -0.1,
+      0,
+      -0.42
+     ],
+     "yaw": 0,
+     "lift": 45
+    }
+   }
+  },
+  "light": {
+   "rest": 0.24,
+   "hold": 0.7,
+   "up": 1,
+   "down": 0.78
+  }
+ },
+ "Presse à une jambe": {
+  "key": "down",
+  "view": "side",
+  "label": "Le genou rentre vers l’intérieur",
+  "pose": {
+   "pelvis": {
+    "p": [
+     0,
+     0.47,
+     -0.32
+    ],
+    "r": [
+     -62,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    0,
+    0,
+    0
+   ],
+   "head": 20,
+   "L": {
+    "foot": {
+     "at": [
+      0.2,
+      0.31,
+      0.08
+     ],
+     "yaw": 12,
+     "lift": 0,
+     "pole": [
+      0.4,
+      1,
+      0.4
+     ]
+    }
+   },
+   "R": {
+    "foot": {
+     "at": [
+      -0.09,
+      0.746,
+      0.24599999999999997
+     ],
+     "yaw": -4,
+     "lift": -70,
+     "pole": [
+      0.34,
+      1,
+      0.3
+     ]
+    }
+   },
+   "LA": {
+    "hand": {
+     "at": [
+      0.32,
+      0.45,
+      -0.25
+     ],
+     "pole": [
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   "RA": {
+    "hand": {
+     "at": [
+      -0.32,
+      0.45,
+      -0.25
+     ],
+     "pole": [
+      -1,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "light": {
+   "rest": 0.24,
+   "hold": 0.7,
+   "up": 1,
+   "down": 0.78
+  }
+ },
+ "Pont fessier unilatéral": {
+  "key": "up",
+  "label": "La jambe libre se replie",
+  "pose": {
+   "pelvis": {
+    "p": [
+     0,
+     0.288,
+     -0.029
+    ],
+    "r": [
+     -110,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    0,
+    0,
+    0
+   ],
+   "head": 20,
+   "L": {
+    "ang": [
+     -20,
+     0,
+     0,
+     48,
+     0
+    ]
+   },
+   "R": {
+    "foot": {
+     "at": [
+      -0.13,
+      0,
+      0.74
+     ],
+     "yaw": 0,
+     "pole": [
+      -0.15,
+      1,
+      0
+     ]
+    }
+   },
+   "LA": {
+    "hand": {
+     "at": [
+      0.29,
+      0.05,
+      0.02
+     ],
+     "pole": [
+      1,
+      0.4,
+      0
+     ]
+    }
+   },
+   "RA": {
+    "hand": {
+     "at": [
+      -0.29,
+      0.05,
+      0.02
+     ],
+     "pole": [
+      -1,
+      0.4,
+      0
+     ]
+    }
    }
   },
   "light": {

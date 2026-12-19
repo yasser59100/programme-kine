@@ -3152,6 +3152,14 @@
     var p = lerp(withY(a), withY(b), k);
     ["L", "R"].forEach(function (s) { // un pied qui se déplace se lève (passe au-dessus de la marche)
       var fa = a[s] && a[s].foot, fb = b[s] && b[s].foot;
+      // Démonstration d’erreur : interpoler aussi la direction implicite du genou.
+      if (errPlay && fa && fb && !!fa.pole !== !!fb.pole) {
+        var poleOf = function (f) {
+          var yaw = (f.yaw || 0) * D2R;
+          return f.pole || [Math.sin(yaw), 0.05, Math.cos(yaw)];
+        };
+        p[s].foot.pole = lerp(poleOf(fa), poleOf(fb), k);
+      }
       if (fa && fb && Math.hypot(fa.at[0] - fb.at[0], fa.at[1] - fb.at[1], fa.at[2] - fb.at[2]) > 0.05)
         p[s].foot.at[1] += 4 * k * (1 - k) * 0.13;
     });
@@ -3671,10 +3679,13 @@
       var side = curSide, mir = function (p) { return side === "R" ? mirror(p) : p; };
       var good = mir(def.poses[e.key]), bad = mir(JSON.parse(JSON.stringify(e.pose)));
       var go = function (to, sec) { tween = { from: current, to: to, start: performance.now(), dur: sec * 1000, kNow: 0, limbs: limbTween(current, to) }; };
+      // Genou qui rentre : ça ne se voit que de face, on tourne la caméra le temps de l'erreur puis on revient
+      var front = e.view === "front" || (e.view == null && /genou/i.test(e.label) && /rentr|rapproch/i.test(e.label)), yaw0 = R.view.yawGoal;
+      if (front) { var f = 0.12 * (curSideSign || 1); R.view.yawGoal = f + Math.round((yaw0 - f) / (2 * Math.PI)) * 2 * Math.PI; }
       errPlay = true; go(good, 0.7); faceSet("neutre");
       setTimeout(function () { go(bad, 1.1); }, 800);
       setTimeout(function () { faceSet("attention", 1400); }, 1300);
-      setTimeout(function () { go(good, 1.0); }, 3300);
+      setTimeout(function () { go(good, 1.0); if (front && R) R.view.yawGoal = yaw0; }, 3300);
       setTimeout(function () { errPlay = false; if (done) done(); }, 4400);
       return e.label;
     },
