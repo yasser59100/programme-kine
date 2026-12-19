@@ -33,3 +33,12 @@
 | O4 | « Erreur à éviter » animée sur 10 exercices clés | GPT poses / Claude bouton | à faire |
 | O5 | Visage d'effort pendant la phase difficile | GPT forme / Claude déclenchement | à faire |
 | O6 | Ouverture < 3 s (vignettes de l'accueil en cache) | Claude | en cours |
+
+## Chantier visuel (19/12, 12 h 40)
+| # | Objectif | Qui | État |
+|---|---|---|---|
+| G1 | Écran d'entrée : nouveau logo K penché, entrée plus marquante (≤ 2,5 s) | GPT | à faire |
+| G2 | Animations en planches (mal de dos, dos raide, entorse, marche…) refaites avec le Yass actuel | GPT | à faire |
+| G3 | Scènes « Le saviez-vous ? » : refonte, 6 premières | GPT | à faire |
+| C1 | Avant-bras en position neutre au repos (paumes vers les cuisses) | Claude | en cours |
+| C2 | Zoom pendant la démonstration ; élastique autour de l'avant-pied (éversion, inversion) | Claude | fait (14b5332) |
