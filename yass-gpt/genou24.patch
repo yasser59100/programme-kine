@@ -1,0 +1,17 @@
+--- a/assets/js/kine-avatar.js
++++ b/assets/js/kine-avatar.js
+@@ -3152,6 +3152,14 @@
+     var p = lerp(withY(a), withY(b), k);
+     ["L", "R"].forEach(function (s) { // un pied qui se déplace se lève (passe au-dessus de la marche)
+       var fa = a[s] && a[s].foot, fb = b[s] && b[s].foot;
++      // Démonstration d’erreur : interpoler aussi la direction implicite du genou.
++      if (errPlay && fa && fb && !!fa.pole !== !!fb.pole) {
++        var poleOf = function (f) {
++          var yaw = (f.yaw || 0) * D2R;
++          return f.pole || [Math.sin(yaw), 0.05, Math.cos(yaw)];
++        };
++        p[s].foot.pole = lerp(poleOf(fa), poleOf(fb), k);
++      }
+       if (fa && fb && Math.hypot(fa.at[0] - fb.at[0], fa.at[1] - fb.at[1], fa.at[2] - fb.at[2]) > 0.05)
+         p[s].foot.at[1] += 4 * k * (1 - k) * 0.13;
+     });
