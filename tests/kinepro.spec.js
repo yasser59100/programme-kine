@@ -35,6 +35,18 @@ test("espace kiné v2 : tâches du jour et quatre états, sans diagnostic", asyn
   const order = await page.locator("#kpro-host .ka2-card h3").allTextContents();
   expect(order).toEqual(["Alex M.", "Sarah P.", "Noé M.", "Maya S."]);
   await page.screenshot({ path: "/tmp/kpro-patients.png" });
+  // fiche (M7) : prochaine action en tête, onglets Suivi / Programme / Bilans, chaque ligne ouvre la fiche complète
+  await page.locator("#kpro-host .ka2-card", { hasText: "Alex M." }).getByRole("button", { name: "Ouvrir la fiche" }).click();
+  await expect(page.locator("#kpro-host h2")).toHaveText("Alex M.");
+  await expect(page.locator("#kpro-host")).toContainText("Douleur 8/10 ce matin");
+  await expect(page.locator("#kpro-host")).toContainText("Séances à la maison");
+  await page.screenshot({ path: "/tmp/kpro-fiche.png" });
+  await page.locator("#kpro-host button", { hasText: /^Programme$/ }).click();
+  await expect(page.locator("#kpro-host")).toContainText("Exercices à la maison");
+  await page.locator("#kpro-host button", { hasText: "Étape 2 sur" }).click();
+  await expect(page.locator("#kcb-sheet")).toContainText("Les étapes");
+  await page.evaluate(() => KineCabinet.open());
+  await expect(page.locator("#kpro-host .ka2-pro")).toBeVisible({ timeout: 8000 });
   // retour à l'ancien espace, toujours disponible
   await page.locator("button", { hasText: "Revenir à l'ancien espace" }).click();
   await expect(page.locator(".kcb-try")).toBeVisible();

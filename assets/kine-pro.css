@@ -44,3 +44,4 @@
 .ka2-pro .ka2-who i.ka2-av3{background:#ccf6ea;color:#075340}
 .ka2-pro .ka2-back{background:none;padding:6px 0;color:#24399f;font-weight:600}
 .ka2-pro h2{font-size:28px;letter-spacing:-.02em}
+.ka2-pro .ka2-card>[class^=ka2-state]+small{display:inline-block;float:right;margin:6px 0 0;font-size:13px;color:#5b6478}

@@ -44,7 +44,7 @@ function dashboard(host,data,action){
     const [main,foot]=screen(host,selected?selected.name:pages[page]);
     if(selected){
       const p=selected;
-      btn(main,"Retour aux patients",()=>{selected=null;render()});
+      main.prepend(btn(main,"‹ Patients",()=>{selected=null;page=1;render()},"back"));
       el(main,"p",patient(p));
       el(main,"strong",p.stage);
       if(p.total>0){

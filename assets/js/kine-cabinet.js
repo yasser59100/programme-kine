@@ -180,7 +180,7 @@ var KineCabinet = (function () {
     if (w && w.dou != null && w.dou >= 7) return ["À revoir", "Douleur " + KP.fmt(w.dou) + "/10 en moyenne à la maison", w.der || today];
     if (w && w2 && w.dou != null && w2.dou != null && w.dou - w2.dou >= 2) return ["À revoir", "Douleur en hausse à la maison (" + KP.fmt(w2.dou) + " puis " + KP.fmt(w.dou) + "/10)", w.der || today];
     var last = w && w.der, recent = (cp != null) || (majD && daysSince(majD) < 7);
-    if (!w && cp == null) return ["Pas de nouvelles", p.uid ? "Aucune donnée reçue pour l'instant" : "Téléphone pas encore relié", majD || ""];
+    if (!w && cp == null) return ["Pas de nouvelles", p.membres ? "Aucune donnée reçue pour l'instant" : "Téléphone pas encore relié", majD || ""];
     if (daysSince(last) >= 7 && recent) return ["Suivi à vérifier", "Aucune séance depuis " + (isFinite(daysSince(last)) ? daysSince(last) + " jours" : "le début"), last || ""];
     if (daysSince(last) >= 7) return ["Pas de nouvelles", "Aucune donnée depuis " + (isFinite(daysSince(last)) ? daysSince(last) + " jours" : "longtemps"), last || ""];
     return ["Suit son programme", (w ? w.n + " séance" + (w.n > 1 ? "s" : "") + " cette semaine" : "") + (w && w.dou != null ? ", douleur " + KP.fmt(w.dou) + "/10" : ""), last || ""];
@@ -192,7 +192,17 @@ var KineCabinet = (function () {
       var P = KP.get(p.parcours), st = proStatus(p), f = flags(p), u = unread(p);
       var o = { id: p.id, name: p.alias || "Patient", group: p.parcours === "hopital" ? "Hôpital" : "Cabinet", condition: P ? P.nom : "Parcours à choisir",
         status: st[0], reason: st[1], date: st[2] ? dfr(st[2]) : "", stage: P ? "Étape " + ((p.etape || 0) + 1) + " sur " + P.etapes.length : "", total: P ? P.etapes.length : 0, step: (p.etape || 0) + 1,
-        action: f.due ? "Faire le bilan" : u.length ? "Lire le message" : "Ouvrir la fiche", follow: [], program: [], reports: [] };
+        action: f.due ? "Faire le bilan" : u.length ? "Lire le message" : "Ouvrir la fiche complète", follow: [], program: [], reports: [] };
+      // Fiche (M7) : ce qui est déjà connu dans la liste ; chaque ligne ouvre la partie correspondante de la fiche complète
+      var w = (p.maison || [])[0], c = p.ce || {};
+      o.follow.push({ id: "maison", title: "Séances à la maison", detail: w ? w.n + " cette semaine" + (w.dou != null ? ", douleur moyenne " + KP.fmt(w.dou) + "/10" : "") : "Rien reçu cette semaine" });
+      if (c.pain != null && c.pain !== "") o.follow.push({ id: "fiche", title: "Douleur ce matin", detail: c.pain + "/10" });
+      if (u.length) o.follow.push({ id: "fiche", title: "Message non lu", detail: String(u[0].txt).slice(0, 80) });
+      o.program.push({ id: "maison", title: "Exercices à la maison", detail: p.exos && p.exos.length ? p.exos.length + " exercice" + (p.exos.length > 1 ? "s" : "") + (p.exosD ? ", envoyés le " + dfr(p.exosD) : "") : "Aucune séance envoyée" });
+      if (P) o.program.push({ id: "etapes", title: "Étape " + ((p.etape || 0) + 1) + " sur " + P.etapes.length, detail: (P.etapes[p.etape || 0] || {}).nom || "" });
+      o.reports.push({ id: "bilans", title: "Bilans", detail: p.next ? "Prochain le " + dfr(p.next) : "Aucun bilan prévu" });
+      if ((p.qdone || []).length) o.reports.push({ id: "quest", title: "Questionnaires", detail: p.qdone.length + " réponse" + (p.qdone.length > 1 ? "s" : "") });
+      o._do = f.due ? "bilan" : "fiche";
       if (st[0] === "À revoir") tasks.push({ id: "rev-" + p.id, patientId: p.id, name: o.name, status: st[0], date: o.date, reason: st[1], action: "Voir" });
       else if (f.due) tasks.push({ id: "bil-" + p.id, patientId: p.id, name: o.name, status: "Bilan prévu", date: dfr(p.next), reason: f.today ? "Bilan aujourd'hui" : "Bilan en retard", action: "Faire le bilan" });
       if (u.length) tasks.push({ id: "msg-" + p.id, patientId: p.id, name: o.name, status: "Message", date: dfr(iso(new Date(u[0].t))), reason: "« " + String(u[0].txt).slice(0, 60) + (String(u[0].txt).length > 60 ? "…" : "") + " »", action: "Lire" });
@@ -203,12 +213,22 @@ var KineCabinet = (function () {
   function proAction(type, pid, line) {
     if (type === "task" && /^dem/.test(line || "")) return demandes();
     if (type === "task" && /^bil-/.test(line || "")) return bilanFor(pid);
+    if (type === "review") { var R0 = (L || []).filter(function (x) { return x.id === pid; })[0]; if (R0 && flags(R0).due) return bilanFor(pid); return fiche(pid); }
+    if (type === "open" && line) return ficheGo(pid, line);
     if (type === "assess") return bilanFor(pid);
     if (type === "compose") return fiche(pid, "maison");
     if (type === "library") return window.KineBiblio && KineBiblio.open ? KineBiblio.open("") : null;
     if (type === "settings") return proSet(false);
     if (type === "defer") return say("Rappel reporté à demain");
     if (pid) return fiche(pid);
+  }
+  // Ouvre la fiche complète directement sur la bonne partie (étapes, séances à la maison, bilans, questionnaires)
+  function ficheGo(pid, part) {
+    if (part === "quest") return fiche(pid, "quest");
+    if (part === "fiche") return fiche(pid);
+    view = "fiche"; loading(); seenSet(pid);
+    fbCab.get(pid).then(function (p) { if (!p) { open(); return; } C = p; sel = null; exEdit = false; dueExos();
+      if (part === "etapes") etapes(); else if (part === "maison") maison(); else if (part === "bilans") bilans(); else ficheView(); }, fail);
   }
   function proList(rows) {
     show("<div class='kcb-pro-tog'><button onclick='KineCabinet.proSet(false)'>Revenir à l'ancien espace</button></div><div id='kpro-host'></div>" +
