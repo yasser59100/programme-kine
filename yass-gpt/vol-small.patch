@@ -1,0 +1,64 @@
+--- a/assets/kine-app.css
++++ b/assets/kine-app.css
+@@ -4511,3 +4511,20 @@
+ @media (prefers-reduced-motion:no-preference) {
+   .ka2-complete svg { animation:ka2Pop .34s cubic-bezier(.3,1.4,.5,1) both; }
+ }
++
++/* Composer : garder la hauteur des commandes dans le panneau défilant. */
++#kc-sheet .kf-sheet-body > * { flex-shrink:0; }
++#kc-sheet :is(.kf-back,.kb-chip,.kf-clear,.kf-fchips button,.kf-search input,.kx-ok,.kc-name) { min-height:44px; }
++#kc-sheet .kf-clear { min-width:44px; }
++#kc-sheet .kf-search { scroll-margin-block-start:6px; }
++@media (max-width:360px) {
++  #kc-sheet .kf-sheet-foot { padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px)); gap:5px; }
++}
++@media (max-width:420px) {
++  html.kf-guide-scrolled body:has(#page-guide.active) :is(.kf-me,.kf-snd:not(.warn)):not(:focus-visible) { opacity:0; pointer-events:none; transform:translateY(-84px); }
++}
++@media (prefers-reduced-motion:reduce) {
++  .kf-me,.kf-snd { transition:none; }
++}
++#kc-sheet .kc-eye { flex:none; display:grid; place-items:center; color:#3344ba; }
++#kc-sheet .kc-pick, #kc-sheet .kc-pick span { min-width:0; overflow-wrap:anywhere; }
+--- a/assets/js/kine-fiable.js
++++ b/assets/js/kine-fiable.js
+@@ -48,6 +48,7 @@
+       requestAnimationFrame(function () {
+         ticking = false;
+         var y = window.pageYOffset || 0, d = y - lastY;
++        root.classList.toggle("kf-guide-scrolled", y > 12);
+         if (y < 80 || d < -6) root.classList.remove("kf-scroll-down");
+         else if (d > 6) root.classList.add("kf-scroll-down");
+         lastY = y;
+--- a/assets/js/kine-compose.js
++++ b/assets/js/kine-compose.js
+@@ -181,7 +181,7 @@
+             "<button type='button' class='kc-pick' onclick='KineCompose.toggle(" + q(e.name) + ")'" + (lock && !on ? " aria-disabled='true'" : "") + ">" +
+               "<i class='kb-dot c" + c + "'></i><span><b>" + esc(e.name) + "</b><small>" + (lock ? "🔒 " + esc(lock) : esc(KineBiblio.colors[c][1]) + ", " + esc(e.repsLabel)) + "</small></span>" +
+               "<em aria-hidden='true'>" + (on ? "✓" : lock ? "" : "+") + "</em></button>" +
+-            "<button type='button' class='kc-eye' aria-label='Voir la démonstration' onclick='KineBiblio.demo(" + q(e.name) + ")'>▶</button></div>";
++            "<button type='button' class='kc-eye' aria-label='Voir la démonstration de " + esc(e.name).replace(/'/g, "&#39;") + "' onclick='KineBiblio.demo(" + q(e.name) + ")'><svg aria-hidden='true' width='20' height='20' viewBox='0 0 20 20'><path fill='currentColor' d='M5 3L17 10L5 17Z'/></svg></button></div>";
+         }).join("");
+     }).join("");
+     var el = sheet();
+@@ -197,7 +197,7 @@
+       (needEarly() ? "<button type='button' class='kc-early-card' onclick='KineCompose.early()'><b>🔓 Rééducation terminée ?</b><small>Accès anticipé aux exercices difficiles : 6 questions</small></button>" : "") +
+       (chosen ? "<div class='kc-tray'>" + chosen + "<div class='kf-sub'>L'ordre alterne les groupes musculaires pour que chacun récupère.</div></div>" : "") +
+       KineBiblio.searchUI("KineCompose", cq, cf) + groups + "</div>" +
+-      "<div class='kf-sheet-foot kc-foot'><input id='kc-name' class='kc-name' maxlength='30' placeholder='Nom de la séance' value='" + esc(title) + "' oninput='KineCompose.name(this.value)'>" +
++      "<div class='kf-sheet-foot kc-foot'><input id='kc-name' aria-label='Nom de la séance' class='kc-name' maxlength='30' placeholder='Nom de la séance' value='" + esc(title) + "' oninput='KineCompose.name(this.value)'>" +
+         "<button class='seq-btn-main' " + (ok ? "" : "disabled ") + "onclick='KineCompose.save(true)'>Enregistrer et lancer</button>" +
+         "<button class='seq-btn-secondary' " + (ok ? "" : "disabled ") + "onclick='KineCompose.save(false)'>Enregistrer</button></div>";
+     KineBiblio.applyFind(el, ".kc-row", cq, cf);
+--- a/assets/js/kine-biblio.js
++++ b/assets/js/kine-biblio.js
+@@ -672,7 +672,7 @@
+   // Barre de recherche + puces de filtre. ns : nom de l'objet global qui reçoit q(texte) et f(filtre)
+   function searchUI(ns, q, f, ph, noChips) {
+     var qa = esc(q || "").replace(/'/g, "&#39;");
+-    return "<div class='kf-find'><label class='kf-search'>" + SVG_S + "<input type='search' enterkeyhint='search' autocomplete='off' placeholder='" + esc(ph || "Rechercher un exercice") + "' value='" + qa + "' oninput='" + ns + ".q(this.value)'>" +
++    return "<div class='kf-find'><label class='kf-search'>" + SVG_S + "<input type='search' enterkeyhint='search' autocomplete='off' aria-label='" + esc(ph || "Rechercher un exercice").replace(/'/g,"&#39;") + "' placeholder='" + esc(ph || "Rechercher un exercice") + "' value='" + qa + "' oninput='" + ns + ".q(this.value)'>" +
+       "<button type='button' class='kf-clear' aria-label='Effacer' onclick='" + ns + ".q(\"\");this.parentNode.querySelector(\"input\").value=\"\"'" + (q ? "" : " hidden") + ">✕</button></label>" +
+       (noChips ? "" : "<div class='kf-fchips' role='group' aria-label='Filtrer'>" + FILTERS.map(function (x) {
+         return "<button type='button' class='" + ((f || "") === x[0] ? "on" : "") + "' onclick='" + ns + ".f(\"" + x[0] + "\")'>" + (x[0].length === 2 ? "<i class='kb-dot " + x[0] + "'></i>" : "") + x[1] + "</button>";
