@@ -1,0 +1,24 @@
+--- a/assets/kine-pro.css
++++ b/assets/kine-pro.css
+@@ -72,3 +72,10 @@
+ #ka2-editor .ka2-foot:has(#ka2-date-hint){flex-wrap:wrap}
+ #ka2-editor #ka2-date-hint{flex:0 0 100%;text-align:center;color:#723c00;margin:0}
+ #ka2-editor #ka2-date-hint[hidden]{display:none}
++
++@media (max-width:360px) {
++  .ka2-pro div.ka2-card:has(>.ka2-who)>.ka2-who,
++  #kpro-host div.ka2-card:has(>.ka2-who)>div:not(.ka2-who) { grid-column:1/-1; }
++  .ka2-pro div.ka2-card:has(>.ka2-who)>.ka2-who { align-items:flex-start; margin-block:6px; }
++  #kpro-host div.ka2-card:has(>.ka2-who)>button { grid-column:1/-1; grid-row:auto; max-width:none; width:100%; min-height:44px; }
++}
+--- a/assets/js/kine-pro.js
++++ b/assets/js/kine-pro.js
+@@ -97,7 +97,7 @@
+         const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+         data.patients.filter(p=>(group==="Tous"||p.group===group)&&norm(p.name).includes(norm(search.trim())))
+           .sort((a,b)=>rank(a)-rank(b)).forEach(p=>row(results,p,false));
+-        if(!results.children.length) el(results,"p","Aucun patient trouvé");
++        if(!results.children.length) el(results,"p",!data.patients.length ? "Aucun patient pour le moment. Utilise le bouton + pour ajouter une fiche." : search.trim() ? "Aucun résultat. Essaie une autre orthographe ou change de filtre." : "Aucun patient dans ce groupe. Sélectionne Tous pour voir la liste complète.").setAttribute("aria-live","polite");
+       }
+       list();
+     }
