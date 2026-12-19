@@ -1,0 +1,98 @@
+--- a/index.html
++++ b/index.html
+@@ -46,8 +46,8 @@
+ html.kf-boot[data-theme="light"]{background:#F0F4F8}
+ html.kf-boot body{visibility:hidden}
+ #kf-splash{visibility:visible;position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+-  background:radial-gradient(120% 70% at 50% 38%,#FFFFFF 0,#F6F8FB 55%,#E9EEFF 100%);font-family:"Bricolage","Figtree",system-ui,-apple-system,sans-serif;overflow:hidden;transition:opacity .25s ease,transform .25s ease}
+-#kf-splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
++  background:radial-gradient(120% 70% at 50% 38%,#FFFFFF 0,#F6F8FB 55%,#E9EEFF 100%);font-family:"Bricolage","Figtree",system-ui,-apple-system,sans-serif;overflow:hidden;transition:opacity .25s ease,transform .25s ease,visibility 0s linear .25s}
++#kf-splash.out{visibility:hidden;opacity:0;transform:scale(1.04);pointer-events:none}
+ #kf-splash .sp-mark{position:relative;width:104px;height:104px;margin-bottom:22px}
+ #kf-splash .sp-ring{position:absolute;inset:0;border-radius:30px;border:3px solid #19C3A0;opacity:0;animation:spRing .74s .87s ease-out 1}
+ #kf-splash .sp-ring.b{animation-delay:1.14s;border-color:#4B5BFF}
+@@ -439,7 +439,17 @@
+   }
+   setTimeout(beat,1000);
+   function hide(){if(done)return;done=true;var w=Math.max(0,DUR-(performance.now()-T0));
+-    setTimeout(function(){sp.classList.add('out');setTimeout(function(){sp.style.display='none';},500);},w);}
++    function exitSplash(){
++      var current=sp;
++      current.classList.add('out');
++      function finish(){if(current.classList.contains('out'))current.style.display='none';}
++      if(reduced)finish();
++      else {
++        current.addEventListener('transitionend',function(e){if(e.target===current && e.propertyName==='opacity')finish();});
++        setTimeout(finish,500);
++      }
++    }
++    if(w>0)setTimeout(exitSplash,w);else exitSplash();}
+   new MutationObserver(function(){if(!d.classList.contains('kf-boot'))hide();}).observe(d,{attributes:true,attributeFilter:['class']});
+   setTimeout(hide,6000);
+   window.KineSplash={show:function(){done=true;sp.style.display='';sp.classList.remove('out');var c=sp.cloneNode(true);sp.parentNode.replaceChild(c,sp);sp=c;setTimeout(beat,1000);}};
+--- a/assets/js/kine-flow.js
++++ b/assets/js/kine-flow.js
+@@ -369,11 +369,23 @@
+     if (ex && !tutoSeen(exName)) { showTuto(ex, exName, cue, n); return; }
+     if (n) countdown(n);
+   };
++  // Le patient garde la main dès qu’il commence à régler son niveau.
++  var pendingStart=null;
++  function adjustLevel(e) {
++    if (!pendingStart || pendingStart.id!==rgState.runId || rgState.phase!=="ready" ||
++        !e.target.closest || !e.target.closest("#kv-level button")) return;
++    pendingStart=null;
++    setPhaseLabel("Prêt ?", "up");
++    if (typeof stopSpeech==="function") stopSpeech();
++  }
++  ["pointerdown","focusin","click"].forEach(function(event){
++    document.addEventListener(event,adjustLevel,true);
++  });
+   function countdown(n) {
+-    var id = rgState.runId;
++    var id = rgState.runId, pending = pendingStart = {id:id};
+     (function tick() {
+-      if (!rgState.active || rgState.runId !== id || rgState.phase !== "ready") return;
+-      if (n <= 0) { repGuideStart(); return; }
++      if (pendingStart!==pending || !rgState.active || rgState.runId !== id || rgState.phase !== "ready") return;
++      if (n <= 0) { pendingStart=null; repGuideStart(); return; }
+       setPhaseLabel("Départ dans " + n, "hold");
+       if (n <= 3) { speak(String(n), { prio: 2, ttl: 700 }); playBeep(700, 0.05, 0.12); }
+       n--;
+--- a/tests/app.spec.js
++++ b/tests/app.spec.js
+@@ -48,15 +48,14 @@
+   const errs = []; await setup(page, errs);
+   await page.goto("index.html"); await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 12000 }); await page.evaluate(() => window.kfNeed && kfNeed("suivi"));
+   await page.evaluate(() => { showPage("guide"); KineLumiere.tab && KineLumiere.tab("lib"); });
+-  await page.waitForTimeout(1200);
+   const q = page.locator("#lu-lib .kf-search input"); await expect(q).toBeVisible();
+-  await q.fill("squat"); await page.waitForTimeout(500);
+-  const n = await page.locator("#lu-lib .lu-card:not([hidden])").count(); expect(n).toBeGreaterThan(2);
++  await q.fill("squat");
++  await expect(page.locator("#lu-lib .lu-card:visible").nth(2)).toBeVisible();
+   await q.blur(); await page.waitForTimeout(400); await navOk(page);
+   await shot(page, info, "4-biblio-recherche");
+-  await page.evaluate(() => KineCompose.open()); await page.waitForTimeout(600);
+-  await page.locator("#kc-sheet .kf-search input").fill("épaule"); await page.waitForTimeout(400);
+-  expect(await page.locator("#kc-sheet .kc-row:not([hidden])").count()).toBeGreaterThan(1);
++  await page.evaluate(() => KineCompose.open());
++  await page.locator("#kc-sheet .kf-search input").fill("épaule");
++  await expect(page.locator("#kc-sheet .kc-row:visible").nth(1)).toBeVisible();
+   await shot(page, info, "5-creer-seance");
+   await clean(errs);
+ });
+@@ -969,7 +968,12 @@
+   await page.evaluate(() => { window.speak = () => {}; launchSeq("day0"); });
+   for (let i = 0; i < 6 && await page.evaluate(() => seqExIdx) < 3; i++) { await page.evaluate(() => seqSkipExercise()); await page.waitForTimeout(500); }
+   expect(await page.evaluate(() => SEQ_DAYS.day0.exercises[seqExIdx].name)).toBe("Chaise contre le mur");
+-  await page.evaluate(() => { const t = document.getElementById("kf-tuto-go"); if (t) t.click(); });
++  await page.locator("#kf-tuto-go").click();
++  const plus=page.locator("#kv-level .kv-btn.up");
++  await plus.focus();
++  // Laisser passer le décompte de 3 s pour vérifier le réglage sans départ forcé.
++  await page.waitForTimeout(3300);
++  await expect(plus).toBeVisible();
+   await expect(page.locator("#kv-hint")).toContainText("jusqu'à 60 s");
+   for (const s of ["40 s", "50 s", "60 s"]) { await page.locator("#kv-level .kv-btn.up").click(); await expect(page.locator("#kv-hint")).toContainText(s); }
+   // au seuil : la variante est montrée, l'exercice ne change pas encore
