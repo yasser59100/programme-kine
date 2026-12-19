@@ -23,6 +23,8 @@ const APP_FILES = [
   'assets/js/kine-nav4.js',
   'assets/js/kine-apercu.js',
   'assets/kine-apercu.css',
+  'assets/js/kine-pro.js',
+  'assets/kine-pro.css',
   'assets/js/kine-routines.js',
   'assets/js/kine-suivi.js',
   'assets/js/kine-programme.js',

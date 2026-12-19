@@ -167,11 +167,61 @@ var KineCabinet = (function () {
       (chips ? "<div class='kcb-mat-c'>" + chips + "</div>" : (ans ? "<div class='kcb-mat-c'><em>Rien à signaler</em></div>" : "")) + lines +
       "<button class='kcb-svc' onclick='KineCabinet.service()'><span><b>Bilan pour le service</b><em>4 semaines, chiffres anonymes, à imprimer</em></span><i>›</i></button></div>";
   }
+  /* ── Nouvel espace kiné (maquettes M5-M7 validées) : version d'essai, réglage kf-pro-v2 = "1".
+     Statuts calculés seulement avec les données déjà reçues (arbitrage du 19/12) : on ne pose aucun diagnostic. ── */
+  function proOn() { try { return localStorage.getItem("kf-pro-v2") === "1" && !!window.KinePro; } catch (e) { return false; } }
+  function proSet(v) { try { localStorage.setItem("kf-pro-v2", v ? "1" : "0"); } catch (e) {} list(); }
+  function daysSince(d) { if (!d) return Infinity; var p = String(d).slice(0, 10).split("-"); return Math.round((Date.now() - new Date(+p[0], +p[1] - 1, +p[2], 12).getTime()) / 864e5); }
+  function proStatus(p) {
+    var w = (p.maison || [])[0], w2 = (p.maison || [])[1], c = p.ce || {}, today = iso(), u = unread(p);
+    var cp = c.pain != null && c.pain !== "" ? +c.pain : null;
+    var maj = p.maj && p.maj.seconds ? new Date(p.maj.seconds * 1000) : null, majD = maj ? iso(maj) : null;
+    if (cp != null && cp >= 7) return ["À revoir", "Douleur " + cp + "/10 ce matin", today];
+    if (w && w.dou != null && w.dou >= 7) return ["À revoir", "Douleur " + KP.fmt(w.dou) + "/10 en moyenne à la maison", w.der || today];
+    if (w && w2 && w.dou != null && w2.dou != null && w.dou - w2.dou >= 2) return ["À revoir", "Douleur en hausse à la maison (" + KP.fmt(w2.dou) + " puis " + KP.fmt(w.dou) + "/10)", w.der || today];
+    var last = w && w.der, recent = (cp != null) || (majD && daysSince(majD) < 7);
+    if (!w && cp == null) return ["Pas de nouvelles", p.uid ? "Aucune donnée reçue pour l'instant" : "Téléphone pas encore relié", majD || ""];
+    if (daysSince(last) >= 7 && recent) return ["Suivi à vérifier", "Aucune séance depuis " + (isFinite(daysSince(last)) ? daysSince(last) + " jours" : "le début"), last || ""];
+    if (daysSince(last) >= 7) return ["Pas de nouvelles", "Aucune donnée depuis " + (isFinite(daysSince(last)) ? daysSince(last) + " jours" : "longtemps"), last || ""];
+    return ["Suit son programme", (w ? w.n + " séance" + (w.n > 1 ? "s" : "") + " cette semaine" : "") + (w && w.dou != null ? ", douleur " + KP.fmt(w.dou) + "/10" : ""), last || ""];
+  }
+  function proData(rows) {
+    var today = iso(), tasks = [];
+    D.forEach(function (d, i) { tasks.push({ id: "dem" + i, patientId: "", name: (d.prenom || "") + " " + String(d.nom || "").charAt(0) + ".", status: "Nouvelle demande", date: dfr(today), reason: "Demande d'accès", action: "Voir la demande" }); });
+    var patients = rows.map(function (p) {
+      var P = KP.get(p.parcours), st = proStatus(p), f = flags(p), u = unread(p);
+      var o = { id: p.id, name: p.alias || "Patient", group: p.parcours === "hopital" ? "Hôpital" : "Cabinet", condition: P ? P.nom : "Parcours à choisir",
+        status: st[0], reason: st[1], date: st[2] ? dfr(st[2]) : "", stage: P ? "Étape " + ((p.etape || 0) + 1) + " sur " + P.etapes.length : "", total: P ? P.etapes.length : 0, step: (p.etape || 0) + 1,
+        action: f.due ? "Faire le bilan" : u.length ? "Lire le message" : "Ouvrir la fiche", follow: [], program: [], reports: [] };
+      if (st[0] === "À revoir") tasks.push({ id: "rev-" + p.id, patientId: p.id, name: o.name, status: st[0], date: o.date, reason: st[1], action: "Voir" });
+      else if (f.due) tasks.push({ id: "bil-" + p.id, patientId: p.id, name: o.name, status: "Bilan prévu", date: dfr(p.next), reason: f.today ? "Bilan aujourd'hui" : "Bilan en retard", action: "Faire le bilan" });
+      if (u.length) tasks.push({ id: "msg-" + p.id, patientId: p.id, name: o.name, status: "Message", date: dfr(iso(new Date(u[0].t))), reason: "« " + String(u[0].txt).slice(0, 60) + (String(u[0].txt).length > 60 ? "…" : "") + " »", action: "Lire" });
+      return o;
+    });
+    return { date: dfr(today), tasks: tasks, patients: patients };
+  }
+  function proAction(type, pid, line) {
+    if (type === "task" && /^dem/.test(line || "")) return demandes();
+    if (type === "task" && /^bil-/.test(line || "")) return bilanFor(pid);
+    if (type === "assess") return bilanFor(pid);
+    if (type === "compose") return fiche(pid, "maison");
+    if (type === "library") return window.KineBiblio && KineBiblio.open ? KineBiblio.open("") : null;
+    if (type === "settings") return proSet(false);
+    if (type === "defer") return say("Rappel reporté à demain");
+    if (pid) return fiche(pid);
+  }
+  function proList(rows) {
+    show("<div class='kcb-pro-tog'><button onclick='KineCabinet.proSet(false)'>Revenir à l'ancien espace</button></div><div id='kpro-host'></div>" +
+      "<button class='kcb-fab' onclick='KineCabinet.nouveau()' aria-label='Nouveau patient'>" + ICON.plus + "</button>", null, "list");
+    KinePro.dashboard($("kpro-host"), proData(rows), proAction);
+  }
   function list() {
     var rows = (L || []).slice().sort(function (a, b) { return (b.maj && b.maj.seconds || 0) - (a.maj && a.maj.seconds || 0); });
     var F = rows.map(function (p) { return flags(p); });
+    if (proOn()) return proList(rows);
     var nPain = F.filter(function (f) { return f.pain; }).length, nDue = F.filter(function (f) { return f.due; }).length;
     var html = head("Mes patients");
+    if (window.KinePro) html += "<button class='v2-row kcb-try' onclick='KineCabinet.proSet(true)'><b>Essayer le nouvel espace kiné</b><span>›</span></button>";
     if (window.KineRole && KineRole.role() !== "kine") html += "<div class='kcb-ok kcb-setk'><span>Ouvrir directement l'espace kiné à chaque lancement sur ce téléphone ?</span><button class='kcb-mode' onclick='KineCabinet.setKine()'>Oui</button></div>";
     if (D.length) html += "<button class='kcb-dem' onclick='KineCabinet.demandes()'><i>" + D.length + "</i><span><b>" + (D.length > 1 ? "Nouvelles demandes d'accès" : "Nouvelle demande d'accès") + "</b><span>" + esc(D.slice(0, 3).map(function (d) { return d.prenom + " " + String(d.nom || "").charAt(0) + "."; }).join(", ")) + "</span></span>" + ICON.next + "</button>";
     html += "<div class='kcb-stats'><div><b>" + rows.length + "</b><span>patient" + (rows.length > 1 ? "s" : "") + " suivi" + (rows.length > 1 ? "s" : "") + "</span></div><div><b>" + nDue + "</b><span>bilan" + (nDue > 1 ? "s" : "") + " à faire</span></div><div class='" + (nPain ? "warn" : "") + "'><b>" + nPain + "</b><span>douleur en hausse</span></div></div>";
@@ -1661,6 +1711,7 @@ var KineCabinet = (function () {
     service: service, hopital: hopital, acceptHopital: acceptHopital, open: open, close: close, filter: filter, psearch: psearch, setKine: setKine, push: push, journal: journal, varTake: varTake, sv: sv, pfilter: pfilter, codeShare: codeShare, demandes: demandes, accept: accept, refuse: refuse, bilanPick: bilanPick, bilanFor: bilanFor, asPatient: asPatient, nouveau: nouveau, reglages: reglages, set: set, opt: opt, saveForm: saveForm, remove: remove,
     course: function () { if (window.KineReprise) KineReprise.edit(); }, prefab: prefab, mob: mob, mobZone: mobZone, lock: lock, fin: fin, when: whenSet, exUnplan: exUnplan, modUse: modUse, modSave: modSave, modGerer: modGerer, modDel: modDel, pickAdd: pickAdd, ficheP: ficheP, cr: cr, crGo: crGo, crClose: crClose, papier: function (t, s) { papier(t || 0, s); }, fiche: fiche, code: codeView, newCode: newCode, tick: tick, etape: etape, pick: pick, sendExos: sendExos, exEdit: exEditGo, exCancel: exCancel, recu: function (at) { return recu(at); }, saveMsg: saveMsg,
     bilan: bilan, ch: ch, live: live, saveBilan: saveBilan, delBilan: delBilan, bF: bF, bS: bS, bCheck: bCheck, qOv: qOv,
+    proSet: proSet, _proData: function () { return proData((L || []).slice()); },
     etapes: etapes, maison: maison, questView: questView, bilans: bilans, phAdd: phAdd, phDrop: phDrop, phView: phView, phDel: phDel,
     seance: seance, sswap: sswap, sl: sl, sr: sr, srm: srm, sadd: sadd, sd: sd, saveSeance: saveSeance, sall: function () { S.all = !S.all; seanceView(); }, shome: function (v) { S.home = !!v; }, snote: function (v) { S.note = v; },
     incl: incl, saut: saut, inclPhone: inclPhone, photo: photo, photoHyper: photoHyper, photoUse: photoUse, photoClose: photoClose, _photoTest: function (src, m, sd) { PH = { m: m || "flex", sd: sd || "a", hyper: false, src: src }; photoLoad(); }, inclTake: inclTake, inclUse: inclUse, inclClose: inclClose,

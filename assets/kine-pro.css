@@ -24,3 +24,6 @@
 .ka2-pro .ka2-row>strong{flex:2}
 .ka2-pro h2:focus{outline:none}
 .ka2-pro .ka2-row button{background:#e8eefb}
+/* Version d'essai dans l'espace kiné : bouton de retour discret, une seule barre d'onglets */
+.kcb-pro-tog{display:flex;justify-content:flex-end;padding:4px 0}
+.kcb-pro-tog button{background:none;border:0;color:var(--text2,#5b6478);font:inherit;font-size:.85rem;text-decoration:underline;min-height:44px;cursor:pointer}
