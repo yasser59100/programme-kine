@@ -1,0 +1,51 @@
+--- a/assets/js/kine-flow.js
++++ b/assets/js/kine-flow.js
+@@ -594,6 +594,7 @@
+       "<button class='kf-back' onclick='closeDemo()' aria-label='Fermer'>←</button>" +
+       "<div><div class='kf-h1'>" + esc(ex.name) + "</div><div class='kf-sub'>" + (col ? "<i class='kb-dot c" + col + "'></i>" + esc(KineBiblio.colors[col][1]) + ", " : "") + esc(KineProgress.repsLabel(ex)) + (t ? ", " + esc(t) : "") + "</div></div>" +
+       "<div class='v2-stage' style='min-height:340px' data-ex=\"" + esc(ex.name) + "\"><div class='rg-phase-label up' id='kf-demo-label'>Démonstration</div><div id='kf-demo-stage' style='display:flex;justify-content:center;padding-top:30px'></div>" + angleBtn() + anatBtns() + zoomBtns() + errBtn(ex.name) + "</div>" +
++      (window.KineAvatar && KineAvatar.hasError && KineAvatar.hasError(ex.name) ? "<div class='ka-err' role='status'></div>" : "") +
+       (CUES[ex.name] ? "<div class='pg-cue'>" + esc(CUES[ex.name]) + "</div>" : "") +
+       "<div class='pg-desc'>" + esc(ex.desc || "") + "</div>" +
+       (window.KineProgram && dayId ? KineProgram.weeksTable(ex, dayId, idx) : "") +
+@@ -650,15 +651,19 @@
+   // « Erreur à éviter » : Yass montre l'erreur fréquente puis revient (si l'exercice en a une)
+   function errBtn(name) {
+     if (!(window.KineAvatar && KineAvatar.hasError && KineAvatar.hasError(name))) return "";
+-    return "<button type='button' class='ka-errbtn' onclick='kfErr(this)'>Erreur à éviter</button><div class='ka-err' aria-live='polite'></div>";
++    return "<button type='button' class='ka-errbtn' onclick='kfErr(this)'>Erreur à éviter</button>";
+   }
+   window.kfErr = function (btn) {
+     if (!window.KineAvatar || !KineAvatar.showError) return;
+-    var st = btn.closest(".v2-stage"), box = st && st.querySelector(".ka-err");
+-    var label = KineAvatar.showError(function () { if (box) box.classList.remove("on"); btn.disabled = false; });
++    var st = btn.closest(".v2-stage"), box = st && st.nextElementSibling && st.nextElementSibling.matches(".ka-err") ? st.nextElementSibling : null;
++    var label = KineAvatar.showError(function () { if (box) { box.classList.remove("on"); box.textContent = ""; } btn.disabled = false; });
+     if (!label) return;
+     btn.disabled = true;
+-    if (box) { box.innerHTML = "<b>Erreur à éviter</b><span>" + esc(label) + "</span>"; setTimeout(function () { box.classList.add("on"); }, 700); }
++    if (box) setTimeout(function () {
++      if (!btn.disabled || !box.isConnected) return;
++      box.innerHTML = "<b>Erreur à éviter</b><span>" + esc(label) + "</span>";
++      box.classList.add("on");
++    }, 700);
+   };
+   function zoomBtns() {
+     return "<div class='ka-zoom' role='group' aria-label='Zoom'><button type='button' aria-label='Rapprocher' onclick='kfZoom(1.25)'>+</button><button type='button' aria-label='Éloigner' onclick='kfZoom(0.8)'>−</button></div>";
+--- a/assets/kine-app.css
++++ b/assets/kine-app.css
+@@ -4284,9 +4284,11 @@
+ /* « Erreur à éviter » : bouton en bas à gauche, bandeau rouge doux en haut au centre pendant la démonstration de l'erreur */
+ .ka-errbtn { position: absolute; left: 10px; bottom: 56px; z-index: 3; min-height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid rgba(220, 38, 38, 0.35); background: rgba(255, 255, 255, 0.94); color: #B91C1C; font: 600 0.8rem var(--font); cursor: pointer; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12); }
+ .ka-errbtn:disabled { opacity: 0.55; }
+-.ka-err { position: absolute; left: 50%; top: 56px; transform: translate(-50%, -6px); z-index: 3; max-width: 78%; padding: 8px 14px; border-radius: 14px; background: rgba(254, 242, 242, 0.96); border: 1px solid rgba(220, 38, 38, 0.3); color: #7F1D1D; text-align: center; font: 500 0.82rem/1.3 var(--font); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; }
+-.ka-err.on { opacity: 1; transform: translate(-50%, 0); }
+-.ka-err b { display: block; color: #B91C1C; font-weight: 700; font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 2px; }
++#kf-demo .ka-errbtn:disabled { visibility:hidden }
++#kf-demo .ka-err { display:none }
++#kf-demo .ka-err.on { display:block; flex:none; padding:9px 12px; border-radius:12px; background:#fff1f1; border-left:4px solid #c72d38; color:#751721; font:600 .92rem/1.35 var(--font); overflow-wrap:anywhere }
++#kf-demo .ka-err b { display:block; color:#a61827; font-size:.73rem; letter-spacing:.04em; text-transform:uppercase; margin-bottom:2px }
++#kf-demo .v2-stage:has(.ka-errbtn:disabled) .rg-phase-label { visibility:hidden }
+ .v2-stage.kf-anat-on .ka-errbtn { bottom: 108px; }
+ .km-stage .ka-errbtn, .kcr-stage .ka-errbtn { display: none !important; }
+ 
