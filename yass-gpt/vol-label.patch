@@ -1,0 +1,14 @@
+--- a/tests/label.spec.js
++++ b/tests/label.spec.js
+@@ -2,10 +2,9 @@
+ test("Libellés et stabilité du lecteur",async({page},info)=>{
+   await page.route("**/*",r=>r.request().url().startsWith("http://127.0.0.1:")?r.continue():r.abort());
+   await page.addInitScript(()=>{
+-    for(const k of ["kf-install-never","kf-onboarded","kf-tour-v2"])localStorage.setItem(k,"1");
++    for(const k of ["kf-masc-off","kf-install-never","kf-onboarded","kf-tour-v2"])localStorage.setItem(k,"1");
+     sessionStorage.setItem("kf-ressenti-later","1");
+   });
+- if(process.env.THREE_LOCAL) await page.route("**/cdnjs.cloudflare.com/ajax/libs/three.js/**",r=>r.fulfill({path:process.env.THREE_LOCAL,contentType:"application/javascript"}));
+   await page.goto("index.html");
+   await page.addScriptTag({path:require("path").join(__dirname,"cabinet-mock.js")});
+   await expect(page.locator("#kf-splash")).toBeHidden({timeout:12000});

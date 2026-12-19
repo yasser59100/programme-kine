@@ -1,0 +1,98 @@
+--- a/assets/js/kine-lecteur.js
++++ b/assets/js/kine-lecteur.js
+@@ -68,11 +68,47 @@
+       e.preventDefault();
+       (e.shiftKey ? last : buttons.stop).focus();
+     });
++    // Le moteur affiche le dialogue de douleur en dehors du lecteur.
++    var pain = document.getElementById("rg-pain"), observer, wasOpen = false;
++    function painKeys(e) {
++      if (e.key !== "Tab" || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
++      var items = Array.from(pain.querySelectorAll("button:enabled,input:enabled")).filter(function(el) {
++        return el.tabIndex >= 0 && el.getClientRects().length;
++      });
++      var first = items[0], last = items[items.length-1];
++      if (!first || e.target !== (e.shiftKey ? first : last)) return;
++      e.preventDefault();
++      (e.shiftKey ? last : first).focus();
++    }
++    if (pain) {
++      observer = new MutationObserver(function() {
++        var open = pain.classList.contains("open");
++        if (open) {
++          var question = pain.querySelector("#rg-pain-coach");
++          if (question) {
++            question.tabIndex = -1;
++            question.focus();
++          }
++        } else if (wasOpen && (pain.contains(document.activeElement) || document.activeElement === document.body)) {
++          buttons.pain.focus();
++        }
++        wasOpen = open;
++      });
++      observer.observe(pain,{attributes:true,attributeFilter:["class","data-step"]});
++      pain.addEventListener("keydown",painKeys);
++    }
+     var notice = root.querySelector(".ka2-no-model");
+     var wait = setTimeout(function(){ notice.hidden=false; },1500);
+     update({});
+     host.appendChild(root);
+-    return {stage:root.querySelector(".ka2-model"),update:update,destroy:function(){ clearTimeout(wait); root.remove(); }};
++    return {stage:root.querySelector(".ka2-model"),update:update,destroy:function(){
++      if (observer) {
++        observer.disconnect();
++        pain.removeEventListener("keydown",painKeys);
++      }
++      clearTimeout(wait);
++      root.remove();
++    }};
+   }
+   window.KineLecteur = { mount:mount };
+ })();
+--- /dev/null
++++ b/tests/guide-focus.spec.js
+@@ -0,0 +1,44 @@
++const {test,expect}=require("@playwright/test");
++test("Douleur et arrêt dans le lecteur",async({page},info)=>{
++  await page.route("**/*",r=>r.request().url().startsWith("http://127.0.0.1:")?r.continue():r.abort());
++  await page.addInitScript(()=>{
++    for(const k of ["kf-masc-off","kf-install-never","kf-onboarded","kf-tour-v2"])localStorage.setItem(k,"1");
++    sessionStorage.setItem("kf-ressenti-later","1");
++  });
++  await page.goto("index.html");
++  await page.addScriptTag({path:require("path").join(__dirname,"cabinet-mock.js")});
++  await expect(page.locator("#kf-splash")).toBeHidden({timeout:12000});
++  await page.evaluate(()=>{
++    launchRepGuide("Squat bilatéral","10 reps",1,3,()=>{});
++    repGuideStart();
++  });
++  const root=page.locator(".ka2-reader"), pain=root.locator("[data-act=pain]");
++  await expect(pain).toBeVisible();
++  await pain.press("Enter");
++  const box=page.locator("#rg-pain.open");
++  await expect(box).toBeVisible();
++  await page.keyboard.press("Tab");
++  await box.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
++  await page.screenshot({path:info.outputPath("pain.png"),scale:"css"});
++  await expect(box.locator(":focus")).toHaveCount(1,{timeout:1500});
++  const close=box.getByRole("button",{name:"Fermer",exact:true});
++  await close.press("Shift+Tab");
++  await expect(box.locator("button:visible").last()).toBeFocused();
++  await page.keyboard.press("Tab");
++  await expect(close).toBeFocused();
++  await box.locator("#rg-pain-zones button").first().press("Enter");
++  await expect(box.locator(":focus")).toHaveCount(1);
++  await box.locator("#rg-pain-scale button").last().press("Enter");
++  await expect(box.locator(":focus")).toHaveCount(1);
++  await box.locator(".rgp-edit").press("Enter");
++  await box.locator("#rg-pain-zones button").first().press("Enter");
++  await box.locator("#rg-pain-scale button").first().press("Enter");
++  await expect(box.locator("#rg-pain-coach")).toBeFocused();
++  await box.locator(".rgp-yn button").last().press("Enter");
++  await expect(box.locator("#rg-pain-coach")).toBeFocused();
++  await close.press("Enter");
++  await expect(pain).toBeFocused();
++  await root.locator("[data-act=stop]").press("Enter");
++  await expect(root).toHaveCount(0);
++  await expect(page.locator("#rep-guide")).not.toHaveClass(/open/);
++});
