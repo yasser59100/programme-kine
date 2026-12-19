@@ -1,0 +1,37 @@
+--- a/index.html
++++ b/index.html
+@@ -2014,6 +2014,18 @@
+       "<circle id='seq-t-fg' cx='110' cy='110' r='96' fill='none' stroke='var(--green)' stroke-width='12' stroke-linecap='round' stroke-dasharray='" + C + "' stroke-dashoffset='0' transform='rotate(-90 110 110)'></circle></svg>" +
+       "<div class='v2-ring-in'><div class='v2-ring-num' id='seq-t-num'>" + fmt(secs) + "</div><div class='v2-ring-sub' id='seq-t-sub'>sur " + fmt(secs) + "</div></div></div>" +
+     "<div class='v2-rest-msg'>Respire calmement. Bois un peu d'eau si besoin.</div>";
++  if (block.querySelector(".ka2-complete")) {
++    var ring = block.querySelector(".v2-ring");
++    var row = document.createElement("div");
++    row.className = "ka2-recovery";
++    ring.before(row);
++    row.appendChild(ring);
++    var gesture = document.createElement("span");
++    gesture.className = "ka2-cheer";
++    gesture.setAttribute("aria-hidden","true");
++    gesture.innerHTML = '<img alt="" src="assets/lumiere/yass-anim/pouce.webp">';
++    row.appendChild(gesture);
++  }
+   body.appendChild(block);
+   window.seqRestTitle = null;
+   seqRenderRestNext(body);
+--- a/assets/kine-app.css
++++ b/assets/kine-app.css
+@@ -4542,3 +4542,13 @@
+ @media (prefers-reduced-motion:no-preference) {
+   .kms-et.kms-recent > i { animation:ka2Pop .34s cubic-bezier(.3,1.4,.5,1); }
+ }
++
++/* La place du geste est distincte de celle du minuteur. */
++.ka2-recovery { width:100%; display:flex; align-items:center; justify-content:center; gap:8px; }
++.ka2-recovery .v2-ring { flex:none; }
++.ka2-cheer { display:block; width:min(26vw,110px); min-width:0; overflow:hidden; aspect-ratio:247/300; }
++.ka2-cheer img { display:block; width:1000%; max-width:none; height:auto; transform:translateX(-60%); }
++@media (prefers-reduced-motion:no-preference) {
++  .ka2-cheer img { animation:ka2Cheer 1.5s steps(9,end) both; }
++}
++@keyframes ka2Cheer { from { transform:translateX(0); } to { transform:translateX(-90%); } }
