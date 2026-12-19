@@ -48,15 +48,14 @@ test("exercices : recherche et bibliothèque", async ({ page }, info) => {
   const errs = []; await setup(page, errs);
   await page.goto("index.html"); await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 12000 }); await page.evaluate(() => window.kfNeed && kfNeed("suivi"));
   await page.evaluate(() => { showPage("guide"); KineLumiere.tab && KineLumiere.tab("lib"); });
-  await page.waitForTimeout(1200);
   const q = page.locator("#lu-lib .kf-search input"); await expect(q).toBeVisible();
-  await q.fill("squat"); await page.waitForTimeout(500);
-  const n = await page.locator("#lu-lib .lu-card:not([hidden])").count(); expect(n).toBeGreaterThan(2);
+  await q.fill("squat");
+  await expect(page.locator("#lu-lib .lu-card:visible").nth(2)).toBeVisible();
   await q.blur(); await page.waitForTimeout(400); await navOk(page);
   await shot(page, info, "4-biblio-recherche");
-  await page.evaluate(() => KineCompose.open()); await page.waitForTimeout(600);
-  await page.locator("#kc-sheet .kf-search input").fill("épaule"); await page.waitForTimeout(400);
-  expect(await page.locator("#kc-sheet .kc-row:not([hidden])").count()).toBeGreaterThan(1);
+  await page.evaluate(() => KineCompose.open());
+  await page.locator("#kc-sheet .kf-search input").fill("épaule");
+  await expect(page.locator("#kc-sheet .kc-row:visible").nth(1)).toBeVisible();
   await shot(page, info, "5-creer-seance");
   await clean(errs);
 });
@@ -969,7 +968,12 @@ test("niveau : + ajoute du temps jusqu'à 60 s, puis montre la variante avant de
   await page.evaluate(() => { window.speak = () => {}; launchSeq("day0"); });
   for (let i = 0; i < 6 && await page.evaluate(() => seqExIdx) < 3; i++) { await page.evaluate(() => seqSkipExercise()); await page.waitForTimeout(500); }
   expect(await page.evaluate(() => SEQ_DAYS.day0.exercises[seqExIdx].name)).toBe("Chaise contre le mur");
-  await page.evaluate(() => { const t = document.getElementById("kf-tuto-go"); if (t) t.click(); });
+  await page.locator("#kf-tuto-go").click();
+  const plus=page.locator("#kv-level .kv-btn.up");
+  await plus.focus();
+  // Laisser passer le décompte de 3 s pour vérifier le réglage sans départ forcé.
+  await page.waitForTimeout(3300);
+  await expect(plus).toBeVisible();
   await expect(page.locator("#kv-hint")).toContainText("jusqu'à 60 s");
   for (const s of ["40 s", "50 s", "60 s"]) { await page.locator("#kv-level .kv-btn.up").click(); await expect(page.locator("#kv-hint")).toContainText(s); }
   // au seuil : la variante est montrée, l'exercice ne change pas encore

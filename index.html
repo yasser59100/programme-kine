@@ -46,8 +46,8 @@ html.kf-boot{background:#0B0F17}
 html.kf-boot[data-theme="light"]{background:#F0F4F8}
 html.kf-boot body{visibility:hidden}
 #kf-splash{visibility:visible;position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
-  background:radial-gradient(120% 70% at 50% 38%,#FFFFFF 0,#F6F8FB 55%,#E9EEFF 100%);font-family:"Bricolage","Figtree",system-ui,-apple-system,sans-serif;overflow:hidden;transition:opacity .25s ease,transform .25s ease}
-#kf-splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
+  background:radial-gradient(120% 70% at 50% 38%,#FFFFFF 0,#F6F8FB 55%,#E9EEFF 100%);font-family:"Bricolage","Figtree",system-ui,-apple-system,sans-serif;overflow:hidden;transition:opacity .25s ease,transform .25s ease,visibility 0s linear .25s}
+#kf-splash.out{visibility:hidden;opacity:0;transform:scale(1.04);pointer-events:none}
 #kf-splash .sp-mark{position:relative;width:104px;height:104px;margin-bottom:22px}
 #kf-splash .sp-ring{position:absolute;inset:0;border-radius:30px;border:3px solid #19C3A0;opacity:0;animation:spRing .74s .87s ease-out 1}
 #kf-splash .sp-ring.b{animation-delay:1.14s;border-color:#4B5BFF}
@@ -439,7 +439,17 @@ window.dispatchEvent(new Event("kf-fb-ready"));
   }
   setTimeout(beat,1000);
   function hide(){if(done)return;done=true;var w=Math.max(0,DUR-(performance.now()-T0));
-    setTimeout(function(){sp.classList.add('out');setTimeout(function(){sp.style.display='none';},500);},w);}
+    function exitSplash(){
+      var current=sp;
+      current.classList.add('out');
+      function finish(){if(current.classList.contains('out'))current.style.display='none';}
+      if(reduced)finish();
+      else {
+        current.addEventListener('transitionend',function(e){if(e.target===current && e.propertyName==='opacity')finish();});
+        setTimeout(finish,500);
+      }
+    }
+    if(w>0)setTimeout(exitSplash,w);else exitSplash();}
   new MutationObserver(function(){if(!d.classList.contains('kf-boot'))hide();}).observe(d,{attributes:true,attributeFilter:['class']});
   setTimeout(hide,6000);
   window.KineSplash={show:function(){done=true;sp.style.display='';sp.classList.remove('out');var c=sp.cloneNode(true);sp.parentNode.replaceChild(c,sp);sp=c;setTimeout(beat,1000);}};

@@ -369,11 +369,23 @@ var seqSkipped = 0;       // exercices passés pendant la séance
     if (ex && !tutoSeen(exName)) { showTuto(ex, exName, cue, n); return; }
     if (n) countdown(n);
   };
+  // Le patient garde la main dès qu’il commence à régler son niveau.
+  var pendingStart=null;
+  function adjustLevel(e) {
+    if (!pendingStart || pendingStart.id!==rgState.runId || rgState.phase!=="ready" ||
+        !e.target.closest || !e.target.closest("#kv-level button")) return;
+    pendingStart=null;
+    setPhaseLabel("Prêt ?", "up");
+    if (typeof stopSpeech==="function") stopSpeech();
+  }
+  ["pointerdown","focusin","click"].forEach(function(event){
+    document.addEventListener(event,adjustLevel,true);
+  });
   function countdown(n) {
-    var id = rgState.runId;
+    var id = rgState.runId, pending = pendingStart = {id:id};
     (function tick() {
-      if (!rgState.active || rgState.runId !== id || rgState.phase !== "ready") return;
-      if (n <= 0) { repGuideStart(); return; }
+      if (pendingStart!==pending || !rgState.active || rgState.runId !== id || rgState.phase !== "ready") return;
+      if (n <= 0) { pendingStart=null; repGuideStart(); return; }
       setPhaseLabel("Départ dans " + n, "hold");
       if (n <= 3) { speak(String(n), { prio: 2, ttl: 700 }); playBeep(700, 0.05, 0.12); }
       n--;
