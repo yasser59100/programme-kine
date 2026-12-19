@@ -13,3 +13,20 @@ Chantiers, dans l'ordre :
 5. Ensuite, propose toi-même les prochains chantiers, dans la continuité.
 
 Préparation de l'essai réel de Yasser : une checklist pas à pas (`messages/…-checklist-essai.md`). Créer un patient fictif, puis essayer le nouvel espace, faire un bilan au pavé, envoyer une séance, la recevoir côté patient, noter la douleur et la voir chez le kiné.
+
+---
+**Ajout de Yasser (01 h 16)** : « N'hésitez pas à faire en sorte que le design et les animations soient attrayants. Tout passe par l'envie d'utiliser l'appli. »
+
+Donc, en plus de la liste ci-dessus, et c'est **ton terrain principal cette nuit** : rends l'appli désirable.
+- **Micro-animations** : apparition des cartes, bouton qui réagit au doigt, pastille de semaine qui se remplit quand une séance est faite, courbe de Progrès qui se dessine, transition fluide accueil → aperçu → lecteur.
+- **Moments de satisfaction** : fin d'exercice dans le lecteur (coche, Yass qui réagit), série de la semaine atteinte, étape validée côté patient.
+- **Accueil plus vivant** : Yass qui salue selon le moment de la journée, carte avec une légère profondeur.
+- **Côté kiné** : sobre et rapide, avec seulement des transitions douces.
+
+Contraintes :
+- `prefers-reduced-motion` respecté partout ;
+- 60 i/s sur un téléphone moyen (transform et opacity uniquement) ;
+- pas d'emoji ;
+- Yass jamais par-dessus un bouton ou un chiffre.
+
+Captures, ou mieux une suite d'images de l'animation, avant le patch.
