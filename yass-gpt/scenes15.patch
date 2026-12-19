@@ -1,0 +1,49 @@
+--- a/assets/kine-app.css
++++ b/assets/kine-app.css
+@@ -4245,2 +4245,38 @@
+ .v2-stage.kf-anat-on .ka-zoom button { background: rgba(15, 30, 60, 0.6); color: #E2ECF8; border-color: rgba(226, 236, 248, 0.35); }
+ .km-stage .ka-zoom, .kcr-stage .ka-zoom { display: none !important; }
++/* Fiches activité, douleur et calendrier : une colonne dédiée aux chiffres. */
++.lq-hero.tip:is(.t0,.t1,.t3,.t4,.t5,.t6){
++ --ink:#133361;--accent:#92ecff;--pad:14px;--h:184px;
++ display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:10px;
++ padding:var(--pad);height:auto;min-height:var(--h);container-type:inline-size;
++ background:radial-gradient(ellipse at 92% 23%,#ffffff24,transparent 58%),linear-gradient(115deg,var(--ink) 45%,color-mix(in srgb,var(--ink),var(--accent) 35%));
++}
++.lq-hero.tip:is(.t0,.t1){--ink:#084841;--accent:#8af5ce}
++.lq-hero.tip:is(.t4,.t5){--ink:#762b46;--accent:#ffcf95}
++.lq-hero.tip.t6{--ink:#392978;--accent:#dcd0ff}
++.lq-hero.big.tip:is(.t0,.t1,.t3,.t4,.t5,.t6){--h:240px;--pad:18px;gap:17px}
++.tip:is(.t0,.t1,.t3,.t4,.t5,.t6) .lq-ring{width:45%;height:auto;aspect-ratio:1;right:-1%;top:50%;transform:translateY(-50%);background:#ffffff0d;box-shadow:0 0 0 1px #ffffff20,0 0 0 14px #ffffff08}
++.lq-hero.tip:is(.t0,.t1,.t3,.t4,.t5,.t6) .lq-st{width:min(44%,var(--h));height:auto;aspect-ratio:1;bottom:50%;transform:translateY(50%);right:0;left:auto;animation:none}
++.lq-hero.tip:is(.t0,.t1,.t3,.t4,.t5,.t6) .lq-stat{width:56%;max-width:none;text-shadow:none}
++.lq-hero.tip:is(.t0,.t1,.t3,.t4,.t5,.t6) .lq-stat b{color:var(--accent);font-size:clamp(23px,9cqw,38px)}
++.lq-hero.tip:is(.t0,.t1,.t3,.t4,.t5,.t6) .lq-stat span{display:block;overflow:visible;font-size:12px;line-height:1.28;margin-top:4px}
++.lq-hero.tip:is(.t0,.t1,.t3,.t4,.t5,.t6)>[class^=tp-]{position:relative;inset:auto!important;order:2;width:56%;box-sizing:border-box;font-variant-numeric:tabular-nums}
++.lq-hero.t0 .tp-count{display:flex;align-items:baseline;gap:6px;color:white!important;background:none;padding:0}
++.lq-hero.t0 .tp-count b{font-size:17px;white-space:nowrap}
++.lq-hero.t0 .tp-gauge{margin-top:-6px}
++.lq-hero:is(.t0,.t1) :is(.tp-gauge,.tp-bars) span{height:5px;background:#ffffff30}
++.lq-hero:is(.t0,.t1) :is(.tp-gauge,.tp-bars) span:not(.g) i{background:var(--accent)}
++.lq-hero:is(.t0,.t1) .lq-road{left:60%;width:40%;opacity:.25}
++.lq-hero.t3 .tp-pain small{margin-right:8px;font-size:12px}
++.lq-hero.t3 .tp-pain b{font-size:20px}
++.lq-hero.t4 .tp-chrono{gap:6px;flex-wrap:wrap}
++.lq-hero.t4 .tp-chrono b{font-size:19px;color:var(--accent);background:#240a244d}
++.lq-hero.t4 .tp-checks{gap:3px}
++.lq-hero.t4 .tp-checks i{width:14px;height:14px;border-width:1px}
++.lq-hero:is(.t5,.t6) .tp-week{gap:2px}
++.lq-hero:is(.t5,.t6) .tp-week i{height:36px;border-radius:5px;background:#ffffff1a;border-top:3px solid #ffffff45}
++.lq-hero:is(.t5,.t6) .tp-week i.on{background:var(--accent);color:var(--ink);border-color:white;transform:none}
++.lq-hero.t6 .tp-week i.rest em::after{content:"–"}
++@media(prefers-reduced-motion:reduce){.tip:is(.t0,.t1,.t3,.t4,.t5,.t6) *{animation:none!important;transition:none!important}}
++.lq-hero.tip.t0 .tp-count small{color:#d2f9ec}
++.lq-hero.tip:is(.t0,.t1,.t3,.t4,.t5,.t6) .lq-st canvas{max-width:100%;max-height:100%}
+--- a/assets/js/kine-ludique.js
++++ b/assets/js/kine-ludique.js
+@@ -263,4 +263,5 @@
+   // Scène sur mesure (kine-scenes.js) : Yass + accessoires, pilotés pas à pas
+   function runTip(band, slot, idx) {
++    if ([0,1,3,4,5,6].indexOf(idx) >= 0 && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { stopScene(slot); return; }
+     var st = band.querySelector(".lq-st"), L = window.KineLumiere; if (!st || !L || !L.avatar || !window.KineAvatar) return;
+     var def = KineScenes.def(idx); if (!def) return;
