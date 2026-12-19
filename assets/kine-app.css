@@ -4402,3 +4402,7 @@ body:has(#seq-overlay.open, #kcam-run.open, #kr-run.open, #kf-cele.open) #kfd-ta
 #kf-demo .ka-studio .rg-phase-label, #kf-routine .ka-studio .rg-phase-label {
   color:#12365c !important; background:#f8fcff !important; border-color:#b3cde2 !important; text-shadow:none;
 }
+
+/* La mention « post-hospitalisation » ne concerne que les patients de l'hôpital */
+.signature .sig-hosp { display: none; }
+body.kf-hosp .signature .sig-hosp { display: inline; }

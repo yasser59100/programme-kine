@@ -1,7 +1,7 @@
 {
   "name": "KinéForce — Programme de Rééducation",
   "short_name": "KinéForce",
-  "description": "Programme de renforcement musculaire post-hospitalisation, Yasser Ladraa, kinésithérapeute",
+  "description": "Programme de rééducation et de renforcement musculaire, Yasser Ladraa, kinésithérapeute",
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
