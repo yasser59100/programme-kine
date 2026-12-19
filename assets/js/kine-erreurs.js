@@ -1670,7 +1670,7 @@ window.KineErreurs = {
      ],
      "yaw": 0,
      "pole": [
-      0.24,
+      0.36,
       0.05,
       1
      ]
@@ -2871,7 +2871,7 @@ window.KineErreurs = {
  },
  "Pont fessier unilatéral": {
   "key": "up",
-  "label": "La jambe libre se replie",
+  "label": "Le bassin s’abaisse du côté de la jambe libre",
   "pose": {
    "pelvis": {
     "p": [
@@ -2880,15 +2880,15 @@ window.KineErreurs = {
      -0.029
     ],
     "r": [
-     -110,
-     0,
-     0
+     -113.197,
+     -29.736,
+     31.86
     ]
    },
    "spine": [
-    0,
-    0,
-    0
+    -0.402,
+    -4.078,
+    -11.267
    ],
    "head": 20,
    "L": {
@@ -2896,7 +2896,7 @@ window.KineErreurs = {
      -20,
      0,
      0,
-     48,
+     0,
      0
     ]
    },

@@ -168,6 +168,7 @@ var KineLumiere = (function () {
     }, { rootMargin: "300px" });
     [].forEach.call(imgs, function (im) { io.observe(im); });
   }
+  var wait = [], waitT = null;
   function pump() {
     if (busy || !queue.length) return;
     busy = true;
@@ -176,9 +177,13 @@ var KineLumiere = (function () {
       while (queue.length && Date.now() - t0 < 40) {
         var im = queue.shift(), n = im.getAttribute("data-n"); if (!im.isConnected) continue;
         if (!thumbs[n]) { try { thumbs[n] = window.KineAvatar && KineAvatar.supports(n) ? KineAvatar.snapshot(n, 200) : null; } catch (e) { thumbs[n] = null; } }
-        if (thumbs[n]) { im.src = thumbs[n]; im.removeAttribute("data-n"); } else im.parentNode.classList.add("lu-none");
+        if (thumbs[n]) { im.src = thumbs[n]; im.removeAttribute("data-n"); }
+        // Moteur 3D pas encore chargé : on retentera la vignette dans un instant au lieu de laisser une case vide
+        else if (!window.THREE && (im.__try = (im.__try || 0) + 1) < 40) wait.push(im);
+        else im.parentNode.classList.add("lu-none");
       }
       busy = false; if (queue.length) pump();
+      if (wait.length && !waitT) waitT = setTimeout(function () { waitT = null; queue = queue.concat(wait); wait = []; pump(); }, 500);
     }, 16);
   }
   function filter(f) { filt = f; renderLib(); var c = document.querySelector("#lu-lib .lu-chips"); if (c) { var on = c.querySelector(".on"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "center" }); } }

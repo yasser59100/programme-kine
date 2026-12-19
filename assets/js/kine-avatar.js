@@ -1348,7 +1348,7 @@
 
     var scene = new T.Scene();
     var camera = new T.PerspectiveCamera(32, 1, 0.1, 50);
-    scene.add(new T.HemisphereLight(0xffffff, 0x9fb3b0, 0.8));
+    var sky = new T.HemisphereLight(0xffffff, 0x9fb3b0, 0.8); scene.add(sky);
     var sun = new T.DirectionalLight(0xffffff, 0.8);
     sun.position.set(1.5, 3.2, 2); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 4; sun.shadow.bias = -0.0004;
     sun.shadow.camera.left = -1.4; sun.shadow.camera.right = 1.4; sun.shadow.camera.top = 1.4; sun.shadow.camera.bottom = -1.4;
@@ -1370,6 +1370,59 @@
     podium.rotation.x = -Math.PI / 2; podium.position.y = -0.002; podium.renderOrder = -2; scene.add(podium);
     var contact = new T.Mesh(new T.CircleGeometry(0.5, 48), new T.MeshBasicMaterial({ map: radial([[0, "rgba(20,28,48,0.42)"], [0.45, "rgba(20,28,48,0.18)"], [1, "rgba(20,28,48,0)"]]), transparent: true, depthWrite: false }));
     contact.rotation.x = -Math.PI / 2; contact.position.y = 0.0015; contact.renderOrder = -1; scene.add(contact);
+
+    // Éclairage limité à la scène d’exercice. Deux disques partagent la texture du sol.
+    var studioStage = null, blue = false, anklePos = new T.Vector3(), toePos = new T.Vector3();
+    var pads = ["L", "R"].map(function () {
+      var pad = contact.clone();
+      pad.material = contact.material.clone();
+      pad.rotation.order = "YXZ";
+      pad.scale.set(0.29, 0.52, 1);
+      pad.visible = false;
+      scene.add(pad);
+      return pad;
+    });
+    function studio(stage) {
+      if (studioStage !== stage) {
+        if (studioStage) studioStage.classList.remove("ka-studio");
+        studioStage = stage;
+        if (stage) stage.classList.add("ka-studio");
+      }
+      var on = !!stage;
+      if (blue !== on) {
+        blue = on;
+        renderer.shadowMap.enabled = !on;
+        ground.visible = !on;
+        renderer.toneMappingExposure = on ? 1.06 : 1.12;
+        sky.color.set(on ? 0xe8f4ff : 0xffffff);
+        sky.groundColor.set(on ? 0x8fa9d1 : 0x9fb3b0);
+        sky.intensity = on ? 0.68 : 0.8;
+        sun.color.set(on ? 0xfff8f1 : 0xffffff);
+        sun.position.set(on ? 2.4 : 1.5, on ? 4.6 : 3.2, on ? 2.6 : 2);
+        sun.intensity = on ? 1.18 : 0.8;
+        fill.color.set(on ? 0xc3e8ff : 0xffffff);
+        fill.position.set(-2, on ? 1.3 : 1.5, on ? 1 : -1);
+        fill.intensity = on ? 0.31 : 0.35;
+        rim.color.set(on ? 0xadf1ff : 0x9fdcff);
+        rim.intensity = on ? 1.02 : 0.55;
+        ring.material.color.set(on ? 0xe3fbff : 0x3d8ef0);
+        ring.scale.setScalar(on ? 1.36 : 1);
+        podium.material.color.set(on ? 0x779abd : 0xffffff);
+        if (!on) pads[0].visible = pads[1].visible = false;
+      }
+      if (!on) return;
+      for (var j = 0; j < 2; j++) {
+        var leg = R.legs[j ? "R" : "L"], pad = pads[j];
+        leg.ankle.getWorldPosition(anklePos);
+        leg.toe.getWorldPosition(toePos);
+        var h = Math.min(anklePos.y, toePos.y);
+        pad.visible = h < 0.15;
+        if (!pad.visible) continue;
+        pad.position.set((anklePos.x + toePos.x) / 2, 0.003, (anklePos.z + toePos.z) / 2);
+        pad.rotation.y = Math.atan2(toePos.x - anklePos.x, toePos.z - anklePos.z);
+        pad.material.opacity = Math.min(1, (0.15 - h) * 11);
+      }
+    }
 
     var lin = function (c) { return new T.Color(c).convertSRGBToLinear(); };
     var mat = function (c, r) { return new T.MeshStandardMaterial({ color: lin(c), roughness: r || 0.85, side: T.DoubleSide }); };
@@ -2327,7 +2380,7 @@
     construireBaton(tools.stick);
     var bandLoops = [];
     for (var bl = 0; bl < 4; bl++) { var lp = mesh(new T.TorusGeometry(1, 0.26, 6, 20), bandMat, scene); lp.visible = false; bandLoops.push(lp); }
-    return { T: T, canvas: canvas, renderer: renderer, scene: scene, camera: camera, floor: [ground, ring, podium, contact], contact: contact, pelvis: pelvis, spine: spine, lumb: lumb, shirt: shirt, hem: hem, cones: cones, curveNow: 0, xb: XBONES, xbody: XBODY, xskin: XSKIN,
+    return { T: T, canvas: canvas, renderer: renderer, scene: scene, camera: camera, studio: studio, floor: [ground, ring, podium, contact], contact: contact, pelvis: pelvis, spine: spine, lumb: lumb, shirt: shirt, hem: hem, cones: cones, curveNow: 0, xb: XBONES, xbody: XBODY, xskin: XSKIN,
              head: head, face: FACE, legs: legs, arms: arms, trunk: trunkRef, props: props, view: view, bands: bands, bandKnots: bandKnots, bandLoops: bandLoops, tools: tools, bandMat: bandMat, cableMat: cableMat };
   }
 
@@ -3456,6 +3509,7 @@
     if (ANAT.mode === "muscles" && ANAT.lightGoal != null && ANAT.lightShown != null && Math.abs(ANAT.lightGoal - ANAT.lightShown) > 0.03 && (frameN = (frameN + 1) % 2) === 0)
       anatLight(ANAT.lightShown + (ANAT.lightGoal - ANAT.lightShown) * 0.35);
     if (ANAT.mode) anatUpdate();
+    R.studio(!ANAT.mode && host ? host.closest(".v2-stage") : null);
     R.renderer.render(R.scene, R.camera);
     if (anglesOn) drawAngles();
   }
@@ -3937,6 +3991,7 @@
       syncCones(d);
       var th = d.thumb || d.start; if (d.easyUntil && curWeek() <= d.easyUntil && d.poses[th + "K"]) th = th + "K";
       var bd0 = bandDef, bs0 = bandSide; bandDef = d; bandSide = "L";
+      R.studio(null);
       applyPose(d.poses[th]);
       R.renderer.setSize(px, px, false); R.camera.aspect = 1; R.camera.updateProjectionMatrix();
       placeCamera(d, d.camera && d.camera.yaw != null ? d.camera.yaw : 0.6);
@@ -3952,6 +4007,7 @@
 
     hide: function () {
       if (raf) cancelAnimationFrame(raf);
+      if (R) R.studio(null);
       raf = 0; host = null; tween = null; paused = false; lastSigns = null;
       if (R && R.signOn) API.signs(null);
       if (R && R.canvas.parentNode) R.canvas.parentNode.removeChild(R.canvas);

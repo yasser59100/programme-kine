@@ -4394,3 +4394,11 @@ body:has(#seq-overlay.open, #kcam-run.open, #kr-run.open, #kf-cele.open) #kfd-ta
  -webkit-mask-image:linear-gradient(to bottom,#000 61%,transparent 78%);
  mask-image:linear-gradient(to bottom,#000 61%,transparent 78%);
 }
+
+#kf-demo .v2-stage.ka-studio, #kf-routine .v2-stage.ka-studio, #rep-guide.lx .v2-stage.ka-studio,
+.v2-stage.ka-studio:not(.kf-anat-on) {
+  background: radial-gradient(ellipse at 50% 32%, #e9f6ff, #c7e1f1 54%, #96b6d0) !important;
+}
+#kf-demo .ka-studio .rg-phase-label, #kf-routine .ka-studio .rg-phase-label {
+  color:#12365c !important; background:#f8fcff !important; border-color:#b3cde2 !important; text-shadow:none;
+}

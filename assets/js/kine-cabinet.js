@@ -1175,7 +1175,7 @@ var KineCabinet = (function () {
   function snap(n) { if (SNAP[n]) return SNAP[n]; try { var e = window.KineBiblio && KineBiblio.find(n), u = e && e.thumb || (window.KineAvatar && KineAvatar.supports(n) ? KineAvatar.snapshot(n, 160) : null); if (u) SNAP[n] = u; return u; } catch (er) { return null; } }
   function imgOf(n) { var u = snap(n); return "<img data-n='" + esc(n) + "' alt=''" + (u ? " src='" + u + "'" : "") + ">"; }
   function snapLater(tries) {
-    var miss = [].filter.call(sheet().querySelectorAll(".kss-im img[data-n]"), function (im) { return !im.getAttribute("src"); }); if (!miss.length || tries > 20) return;
+    var miss = [].filter.call(sheet().querySelectorAll(".kss-im img[data-n]"), function (im) { return !im.getAttribute("src"); }); if (!miss.length || tries > 60) return;
     setTimeout(function () { miss.forEach(function (im) { var u = snap(im.getAttribute("data-n")); if (u) im.src = u; }); snapLater(tries + 1); }, 500);
   }
   function seanceView() {
