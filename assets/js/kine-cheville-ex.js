@@ -131,7 +131,7 @@
     sides: "blocks", sideWord: "jambe", noIso: true, camera: { yaw: 1.25, dist: 4.4, ty: 0.7, tz: 0.15 }, props: ["step"], stepAt: { x: 0, z: -0.25 }, start: "top", thumb: "land",
     poses: { top: merge(STAND(0.11, 6), { pelvis: { p: [0, "auto", -0.25], r: [0, 0, 0] }, L: { foot: { at: [0.11, 0.18, -0.15], yaw: 6 } }, R: { foot: { at: [-0.11, 0.18, -0.15], yaw: -6 } } }),
              air: merge(STAND(0.11, 6), { pelvis: { p: [0, "auto", 0.1], r: [0, 0, 0] }, L: { foot: { at: [0.11, 0.14, 0.24], yaw: 6, lift: 30 } }, R: { foot: { at: [-0.11, 0.18, 0.2], yaw: -6, lift: 30 } }, LA: { ang: [40, 12, 0, 30] }, RA: { ang: [40, 12, 0, 30] } }),
-             land: merge(A_RUN, { pelvis: { p: [0.04, 0.8, 0.34], r: [16, 0, 0] }, spine: [14, 0, 0], head: -8, L: { foot: { at: [0.1, 0, 0.46], yaw: 4 } }, R: { ang: [30, 3, 0, 85, 0] }, LA: { ang: [50, 25, 0, 20] }, RA: { ang: [50, 25, 0, 20] } }) },
+             land: merge(A_RUN, { pelvis: { p: [0.04, 0.8, 0.34], r: [16, 0, 0] }, spine: [14, 0, 0], head: -8, L: { foot: { at: [0.1, 0, 0.53], yaw: 4 } }, R: { ang: [30, 3, 0, 85, 0] }, LA: { ang: [50, 25, 0, 20] }, RA: { ang: [50, 25, 0, 20] } }) },
     steps: [step("air", 0.35, "On saute de la marche", "On saute", "up"), step("land", 0.35, "Réception sur une jambe", "Réception sur une jambe, genou souple", "down"), step("land", 3, "On tient 3 secondes", "On tient, sans bouger", "hold"), step("top", 1.5, "On remonte sur la marche", null, "up")]
   });
   var ROPE = function (y, a) { return merge(STAND(0.08, 0), { pelvis: { p: [0, "auto", 0], r: [2, 0, 0] }, spine: [2, 0, 0], L: { foot: { at: [0.08, y, 0.12], yaw: 0, lift: 34 } }, R: { foot: { at: [-0.08, y, 0.12], yaw: 0, lift: 34 } }, LA: { ang: [a, 30, 0, 50] }, RA: { ang: [a, 30, 0, 50] } }); };

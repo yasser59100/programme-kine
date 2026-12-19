@@ -184,16 +184,17 @@
     return d;
   };
   var COP_FOOT_UP = cop(0.41, -72, 18, 90, -12), COP_FOOT_DN = cop(0.15, -59, 58, 90, -48);   // tronc plus à plat : le pied du dessus reste posé sur le banc quand la hanche descend
-  var COP_KNEE_UP = cop(0.47, -69, 14, 90, -12, 90), COP_KNEE_DN = cop(0.2, -54, 65, 90, -36, 90);
+  var COP_KNEE_UP = cop(0.49, -69, 14, 90, -4, 90), COP_KNEE_DN = cop(0.304, -70, 46, 90, -18, 90);
   // Copenhague inversée (abducteurs) : la malléole externe du pied du dessous est posée sur la chaise, l'autre jambe repose dessus
   var abdP = function (py, rz, aL) { return merge({ pelvis: { p: [0, py, 0], r: [0, 0, rz] }, spine: [0, 0, 0], head: 0, L: { ang: [0, aL, 0, 0, 0] }, R: { ang: [0, -aL, 0, 0, 0] } }, COP_ARM); };
-  var ABD_UP = abdP(0.47, -70, -30), ABD_DN = abdP(0.29, -66, -45);
+  var ABD_UP = abdP(0.479, -70, -30), ABD_DN = abdP(0.301, -82, -34);
   reg("Copenhague inversée (abducteurs)", merge(copDef(-0.79, ABD_UP, ABD_DN, false), { timed: { byWeek: [15, 20, 20, 25] } }));
   reg("Copenhague inversée dynamique", copDef(-0.79, ABD_UP, ABD_DN, true));
   reg("Planche Copenhague", merge(copDef(-0.885, COP_FOOT_UP, COP_FOOT_DN, false), { timed: { byWeek: [15, 20, 20, 25] } }));
   reg("Planche Copenhague genou", merge(copDef(-0.46, COP_KNEE_UP, COP_KNEE_DN, false), { timed: { byWeek: [20, 25, 25, 30] } }));
   reg("Copenhague dynamique", copDef(-0.885, COP_FOOT_UP, COP_FOOT_DN, true));
-  reg("Copenhague dynamique genou", copDef(-0.46, COP_KNEE_UP, COP_KNEE_DN, true));
+  // version genou (levier court) : la hanche descend sans toucher le sol, sinon la cuisse du dessus traverserait le banc
+  reg("Copenhague dynamique genou", merge(copDef(-0.46, COP_KNEE_UP, COP_KNEE_DN, true), { steps: [step("down", 1.5, "La hanche descend vers le sol", "La hanche descend vers le sol", "down"), step("down", 0.4, "On descend le plus bas possible", null, "hold"), step("up", 1.2, "On remonte à l'horizontale", "On remonte", "up")] }));
 
   /* ════════ 7. DOS ════════ */
   var PRONE = { pelvis: { p: [0, 0.12, 0], r: [90, 0, 0] }, spine: [0, 0, 0], head: -12, L: { ang: [0, 4, 0, 0, -60] }, R: { ang: [0, 4, 0, 0, -60] } };

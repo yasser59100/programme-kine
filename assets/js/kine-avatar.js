@@ -412,9 +412,9 @@
      sides: "blocks", sideWord: "pied", labelSwap: true, noIso: true, camera: { yaw: 0.8, dist: 4.2 }, start: "up", thumb: "side",
      poses: {
        up: L4_one({ L: { ang: [0, 3, 0, 10, 0] } }),
-       front: merge(L4_one(), { pelvis: { p: [0, 0.78, -0.05], r: [12, 0, 0] }, spine: [8, 0, 0], L: { foot: { at: [0.02, 0, 0.62], yaw: 0, lift: 10 } } }, L4_ARMS_OUT),
+       front: merge(L4_one(), { pelvis: { p: [0, 0.749, -0.05], r: [12, 0, 0] }, spine: [8, 0, 0], L: { foot: { at: [0.02, 0, 0.62], yaw: 0, lift: 10 } } }, L4_ARMS_OUT),
        side: merge(L4_one(), { pelvis: { p: [-0.05, 0.78, -0.06], r: [14, 0, -4] }, spine: [8, 0, 0], L: { foot: { at: [0.55, 0, 0.22], yaw: 30, lift: 10 } } }, L4_ARMS_OUT),
-       back: merge(L4_one(), { pelvis: { p: [0, 0.78, 0.04], r: [30, 0, 0] }, spine: [12, 0, 0], L: { foot: { at: [0.3, 0, -0.45], yaw: 20, lift: 30 } } }, L4_ARMS_OUT)
+       back: merge(L4_one(), { pelvis: { p: [0, 0.774, 0.04], r: [30, 0, 0] }, spine: [12, 0, 0], L: { foot: { at: [0.3, 0, -0.45], yaw: 20, lift: 30 } } }, L4_ARMS_OUT)
      },
      steps: [step("front", 1.5, "Devant", "Devant", "down"), step("up", 1, "Retour", null, "up"), step("side", 1.5, "Sur le côté", "Côté", "down"), step("up", 1, "Retour", null, "up"),
              step("back", 1.5, "Derrière", "Derrière", "down"), step("up", 1, "Retour", null, "up")]
