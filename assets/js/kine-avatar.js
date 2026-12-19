@@ -2422,6 +2422,7 @@
       localStorage.setItem(SNAP_LS, JSON.stringify(st));
     } catch (e) { try { localStorage.removeItem(SNAP_LS); } catch (e2) {} }
   }
+  function supinated() { return !!curName && /curl/i.test(curName) && !/curl-up/i.test(curName); }
   function applyPose(p) {
     var T = R.T, py = p.pelvis.p[1];
     if (py === "auto") py = autoY(p);
@@ -2521,7 +2522,9 @@
         if (Math.abs(rw - gh.rotation) > 0.2) g.sh.quaternion.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), sg * (rw - gh.rotation) * D2R));
       }
       // poignet (facultatif) : flexion / extension et rotation de l'avant-bras ; 0 par défaut
-      if (g.hand) g.hand.rotation.set(-(A.wrist || 0) * D2R, (A.roll || 0) * D2R * sg, 0);
+      // Avant-bras : position neutre par défaut (paume vers la cuisse, pouce en avant), comme au naturel ;
+      // paume en avant (supination) seulement pour les curls, ou si la pose le précise (roll)
+      if (g.hand) g.hand.rotation.set(-(A.wrist || 0) * D2R, (A.roll != null ? A.roll : supinated() ? 0 : -90) * D2R * sg, 0);
     });
     hangKB();
     updateBands();
