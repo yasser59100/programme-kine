@@ -112,7 +112,7 @@
     if (typeof showPage === "function") { try { showPage("home"); } catch (e) {} }
     setTimeout(function () {
       if (what === "savoir" && window.KineSavoir) KineSavoir.open(KineSavoir.today ? KineSavoir.today() : 0);
-      else if (what === "vf") { var c = $("ki-vf"); if (c) { c.scrollIntoView({ behavior: "smooth", block: "center" }); c.classList.add("kf-flash"); setTimeout(function () { c.classList.remove("kf-flash"); }, 1600); } }
+      else if (what === "vf") { if (window.KineEdu) KineEdu.show("vf"); var c = $("ki-vf"); if (c) { c.scrollIntoView({ behavior: "smooth", block: "center" }); c.classList.add("kf-flash"); setTimeout(function () { c.classList.remove("kf-flash"); }, 1600); } }
     }, 600);
   }
   function fromUrl() {

@@ -62,6 +62,13 @@
       "<button class='lx-cta lu-go' onclick=\"KineCompose.start('kine')\">" + IPLAY + (done ? "La refaire" : "Commencer") + "</button>" +
       "<button class='lx-link lu-see' onclick=\"showPage('monkine')\">Voir mon suivi avec mon kiné</button></div>";
   }
+  // Coin savoir : la question vrai ou faux du jour d'abord ; le « Le savais-tu ? » est la récompense, ouverte depuis la réponse
+  function eduShow(w) {
+    if (w === "ks" && window.KineSavoir) { KineSavoir.open(KineSavoir.today()); return; }
+    var pg = $("page-home"); if (pg) { pg.classList.add("ka2-edu-vf"); pg.classList.remove("ka2-edu-ks"); }
+  }
+  window.KineEdu = { show: eduShow };
+
   function renderHome() {
     var box = $("today-card"); if (!box || typeof SEQ_DAYS === "undefined") return;
     var now = new Date(), dow = now.getDay(), map = dayMap(), todayId = map[dow];
@@ -122,8 +129,8 @@
         KineAccueil.render(card) + repriseHome() +
         (window.KineTheme && KineTheme.homeHtml ? KineTheme.homeHtml() : "");
       var pg2 = $("page-home"); if (pg2) pg2.classList.add("lx", "ka2-on");
-      // Écran plus léger : une seule carte « apprendre » par jour, en alternance (le savais-tu un jour, le vrai ou faux le lendemain)
-      if (pg2) { var dn = Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / 86400000); pg2.classList.toggle("ka2-edu-vf", dn % 2 === 1); pg2.classList.toggle("ka2-edu-ks", dn % 2 === 0); }
+      // Écran plus léger : une seule carte « apprendre », le vrai ou faux ; le savais-tu se débloque en répondant
+      if (pg2) { pg2.classList.add("ka2-edu-vf"); pg2.classList.remove("ka2-edu-ks"); }
       return;
     }
     box.innerHTML =
