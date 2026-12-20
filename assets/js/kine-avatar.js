@@ -210,12 +210,12 @@
    },
    "Élévation des talons genoux fléchis": {
      camera: { yaw: 1.3 }, props: ["wall"], start: "down", thumb: "up",
-     poses: { down: SOL_DOWN, up: merge(lifted(SOL_DOWN, 38), { pelvis: { p: [0, 0.87, -0.04], r: [6, 0, 0] } }) },
+     poses: { down: SOL_DOWN, up: merge(lifted(SOL_DOWN, 20), { pelvis: { p: [0, 0.837, -0.04], r: [6, 0, 0] } }) },
      steps: [step("up", 2, "On monte", "On monte, genoux pliés", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 3, "Descente lente", "On descend lentement", "down")]
    },
    "Élévation des talons unipodale": {
      sides: "blocks", sideWord: "jambe", labelSwap: true, camera: { yaw: 1.3 }, props: ["wall"], start: "down", thumb: "up",
-     poses: { down: ONE, up: lifted(ONE, 38) },
+     poses: { down: ONE, up: lifted(ONE, 20) },
      steps: [step("up", 2, "On monte", "On monte", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 3, "Descente lente", "On descend lentement", "down")]
    },
    "Excentrique mollet sur marche": {
@@ -756,7 +756,7 @@
    "Élévation des talons bras au plafond": {
      camera: { yaw: 1.2, dist: 4.1, ty: 1.1 }, start: "down", thumb: "up",
      poses: { down: merge(STAND(0.09, 0), { LA: { ang: [170, 10, 0, 5] }, RA: { ang: [170, 10, 0, 5] } }),
-              up: lifted(merge(STAND(0.09, 0), { LA: { ang: [172, 10, 0, 5] }, RA: { ang: [172, 10, 0, 5] } }), 35) },
+              up: lifted(merge(STAND(0.09, 0), { LA: { ang: [172, 10, 0, 5] }, RA: { ang: [172, 10, 0, 5] } }), 20) },
      steps: [step("up", 1.5, "On se grandit", "On monte sur la pointe des pieds", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 2, "Descente lente", "On redescend", "down")]
    },
    "Fente avant et rotation ballon": {
@@ -1194,7 +1194,7 @@
   (function () { // talons levés : avant-pied fixe, talons décollés
     var t = EX["Élévation des talons"].poses;
     t.up = JSON.parse(JSON.stringify(t.down));
-    t.up.L.foot.lift = 38; t.up.R.foot.lift = 38;
+    t.up.L.foot.lift = 20; t.up.R.foot.lift = 20;
   })();
 
   /* ════════════════ 2. RYTHME : répétitions, côtés, durées ════════════════ */
@@ -3854,6 +3854,9 @@
       ["L", "R"].forEach(function (s2) {
         var g = R.legs[s2], a = R.arms[s2];
         out[s2] = { hip: W(g.hip), knee: W(g.knee), ankle: W(g.ankle), toe: W(g.ankle, 0, -0.06, 0.17) };
+        out[s2].heel = W(g.ankle, 0, -0.09, -0.06);
+        out[s2].ball = W(g.toe, 0, -0.012, 0);
+        out[s2].tip = W(g.toe, 0, -0.012, 0.075);
         out[s2 + "A"] = { sh: W(a.sh), el: W(a.el), hand: W(a.el, 0, -LEN.fore, 0) };
       });
       var ro = R.props.roller; if (ro && ro.visible) { var spin = ro.userData.spin; out.roller = { a: W(spin, 0, -0.45, 0), b: W(spin, 0, 0.45, 0), r: 0.075 }; }
