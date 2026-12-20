@@ -1,0 +1,105 @@
+--- a/assets/js/kine-avatar.js
++++ b/assets/js/kine-avatar.js
+@@ -490,20 +490,20 @@
+      steps: [step("out", 1.5, "On écarte", "On écarte, omoplates serrées", "up"), step("out", 1, "On tient", "On tient", "hold"), step("in", 2, "Retour lent", "On revient", "down")]
+    },
+    "Tirage horizontal à l'élastique": {
+-     camera: { yaw: 1.2, dist: 4.0, ty: 1.0, tz: 0.2 }, start: "in", thumb: "out", bands: [["LH", [0, 1.05, 0.95]], ["RH", [0, 1.05, 0.95]]],
++     gripBand: true, camera: { yaw: 1.2, dist: 4.0, ty: 1.0, tz: 0.2 }, start: "out", thumb: "in", bands: [["LH", [0, 1.05, 0.95]], ["RH", [0, 1.05, 0.95]]],
+      poses: {
+-       in: merge(STAND(0.12, 6), { pelvis: { p: [0, "auto", 0], r: [4, 0, 0] }, LA: { hand: { at: [0.16, 1.1, 0.62], pole: [1, -0.4, 0] } }, RA: { hand: { at: [-0.16, 1.1, 0.62], pole: [-1, -0.4, 0] } } }),
+-       out: merge(STAND(0.12, 6), { pelvis: { p: [0, "auto", 0], r: [4, 0, 0] }, LA: { hand: { at: [0.22, 1.06, 0.18], pole: [0.4, 0, -1] } }, RA: { hand: { at: [-0.22, 1.06, 0.18], pole: [-0.4, 0, -1] } } })
++       out: merge(STAND(0.12, 6), { pelvis: { p: [0, "auto", 0], r: [4, 0, 0] }, LA: { hand: { at: [0.16, 1.18, 0.54], pole: [1, -0.4, 0] } }, RA: { hand: { at: [-0.16, 1.18, 0.54], pole: [-1, -0.4, 0] } } }),
++       in: merge(STAND(0.12, 6), { pelvis: { p: [0, "auto", 0], r: [0, 0, 0] }, LA: { hand: { at: [0.22, 1.09, 0.16], pole: [0.25, -0.3, -1] } }, RA: { hand: { at: [-0.22, 1.09, 0.16], pole: [-0.25, -0.3, -1] } } })
+      },
+-     steps: [step("out", 1.5, "On tire", "Coudes vers l'arrière", "up"), step("out", 1, "On serre", "On serre les omoplates", "hold"), step("in", 2, "Retour lent", "On revient", "down")]
++     steps: [step("in", 1.5, "On tire", "Coudes vers l'arrière", "up"), step("in", 1, "On serre", "On serre les omoplates", "hold"), step("out", 2, "Retour lent", "On revient", "down")]
+    },
+    "Face pull à l'élastique": {
+-     camera: { yaw: 1.2, dist: 4.0, ty: 1.15, tz: 0.2 }, start: "in", thumb: "out", bands: [["LH", [0, 1.62, 0.95]], ["RH", [0, 1.62, 0.95]]],
++     gripBand: true, camera: { yaw: 1.2, dist: 4.0, ty: 1.15, tz: 0.2 }, start: "out", thumb: "in", bands: [["LH", [0, 1.62, 0.95]], ["RH", [0, 1.62, 0.95]]],
+      poses: {
+-       in: merge(STAND(0.12, 6), { LA: { hand: { at: [0.12, 1.5, 0.58], pole: [1, 0, 0] } }, RA: { hand: { at: [-0.12, 1.5, 0.58], pole: [-1, 0, 0] } } }),
+-       out: merge(STAND(0.12, 6), { LA: { hand: { at: [0.26, 1.64, 0.14], pole: [1, 0.4, -0.4] } }, RA: { hand: { at: [-0.26, 1.64, 0.14], pole: [-1, 0.4, -0.4] } } })
++       out: merge(STAND(0.12, 6), { LA: { hand: { at: [0.12, 1.48, 0.56], pole: [1, 0, 0] } }, RA: { hand: { at: [-0.12, 1.48, 0.56], pole: [-1, 0, 0] } } }),
++       in: merge(STAND(0.12, 6), { LA: { hand: { at: [0.24, 1.68, 0.15], pole: [1, -0.45, -0.4] } }, RA: { hand: { at: [-0.24, 1.68, 0.15], pole: [-1, -0.45, -0.4] } } })
+      },
+-     steps: [step("out", 1.5, "On tire vers le visage", "Mains vers les oreilles", "up"), step("out", 1, "On tient", "On tient", "hold"), step("in", 2, "Retour lent", "On revient", "down")]
++     steps: [step("in", 1.5, "On tire vers le visage", "Mains vers les oreilles", "up"), step("in", 1, "On tient", "On tient", "hold"), step("out", 2, "Retour lent", "On revient", "down")]
+    },
+    "Rotation interne à l'élastique": {
+      sides: "blocks", sideWord: "épaule", labelSwap: true, camera: { yaw: 0.25, dist: 3.6, ty: 1.0 }, start: "out", thumb: "in",
+@@ -646,7 +646,7 @@
+    },
+    "Relevé de jambe tendue couché": {
+      sides: "blocks", sideWord: "jambe", camera: { yaw: 1.25, pitch: 0.35, dist: 3.5, ty: 0.25, tz: 0.1 }, start: "down", thumb: "up",
+-     poses: { down: merge(BRIDGE_DOWN, { L: { ang: [0, 4, 0, 0, -10] } }),
++     poses: { down: merge(BRIDGE_DOWN, { L: { ang: [-2, 4, 0, 0, 0] } }),
+               up: merge(BRIDGE_DOWN, { L: { ang: [42, 4, 0, 0, -10] } }) },
+      steps: [step("up", 1.5, "On monte la jambe tendue", "On monte, genou tendu", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 2.5, "Descente lente", "On redescend", "down")]
+    },
+--- a/assets/js/kine-renfo-ex.js
++++ b/assets/js/kine-renfo-ex.js
+@@ -38,7 +38,10 @@
+   V("Squat bulgare, descente en 4 secondes", "Squat bulgare", { tempo: { down: 4 } });
+   V("Descente de marche lestée, en 4 secondes", "Descente de marche", { def: { load: "both", loadKind: "dumbbell" }, tempo: { down: 4 } });
+   V("Squat sur une jambe complet (pistol)", "Squat sur une jambe vers la chaise", { def: { props: [] },
+-    poses: function (p) { var d = copy(p.down); d.pelvis = { p: [0.03, 0.46, -0.2], r: [32, 0, 0] }; d.spine = [24, 0, 0]; d.R = { ang: [82, 4, 0, 0, 0] }; return { down: d }; },
++    poses: function (p) { var d = copy(p.down); d.pelvis = { p: [0.03, 0.46, -0.2], r: [32, 0, 0] }; d.spine = [24, 0, 0]; d.R = { ang: [112, 4, 0, 0, 0] };
++      d.LA = { ang: [146, 6, 0, 0] };
++      d.RA = { ang: [146, 6, 0, 0] };
++      return { down: d }; },
+     steps: [step("down", 3, "On descend sur une jambe, jusqu'en bas", "On descend tout en bas, sur une jambe, l'autre tendue devant", "down"), step("up", 2, "On remonte sur la même jambe", "On pousse, on remonte", "up")] });
+   V("Spanish squat tenu lourd", "Spanish squat à l'élastique", { def: { timed: { byWeek: [30, 45, 45, 45] }, noIso: true, start: "down", thumb: "down", holdSay: { L: "On tient, genoux à 70 degrés, le plus fort possible", R: "On tient" } },
+     steps: [] });
+--- /dev/null
++++ b/tests/tirages.spec.js
+@@ -0,0 +1,48 @@
++const { test, expect } = require("@playwright/test");
++test("Tirages, jambe tendue et pistol : gestes et appuis", async ({ page }, info) => {
++  test.skip(info.project.name !== "android", "mesure géométrique : un seul navigateur suffit");
++  test.setTimeout(300000);
++  if (process.env.THREE_LOCAL) await page.route("**/cdnjs.cloudflare.com/ajax/libs/three.js/**", (r) => r.fulfill({ path: process.env.THREE_LOCAL, contentType: "application/javascript" }));
++  await page.addInitScript(() => { try { localStorage.setItem("kf-onboarded", "1"); localStorage.setItem("kf-install-never", "1"); localStorage.setItem("kf-tour-v2", "1"); sessionStorage.setItem("kf-ressenti-later", "1"); } catch (e) {} });
++  await page.goto("index.html");
++  await page.addScriptTag({path:require("path").join(__dirname,"cabinet-mock.js")});
++  await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 20000 });
++  await page.evaluate(() => KineAvatar.snapshot("Squat bilatéral", 32));
++  await page.waitForFunction(() => window.THREE, null, { timeout: 30000 });
++  for (const name of ["Relevé de jambe tendue couché", "Tirage horizontal à l'élastique", "Face pull à l'élastique", "Face pull à la poulie", "Squat sur une jambe complet (pistol)"]) {
++    for (const side of ["L", "R"]) {
++      const {start, end, frames} = await page.evaluate(([n,s]) => {
++        const d = KineAvatar._def(n), end = d.steps[0].pose;
++        return {start:d.start, end, frames:Array.from({length:11}, (_,i) => KineAvatar._pose3d(n,end,s,null,0,i/10))};
++      }, [name,side]);
++      const a = frames[0], b = frames[10], other = side === "L" ? "R" : "L";
++      if (name.startsWith("Relevé")) {
++        expect(a[side].heel[1]).toBeLessThan(.06);
++        expect(b[side].heel[1]).toBeGreaterThan(.5);
++        for (const r of frames) {
++          const {hip, ankle} = r[side];
++          expect(Math.hypot(...hip.map((v,i) => v-ankle[i]))).toBeGreaterThan(.85);
++          expect(Math.abs(r[other].heel[1])).toBeLessThan(.01);
++        }
++      } else if (name.includes("pistol")) {
++        for (const r of frames) expect(Math.abs(r[side].heel[1])).toBeLessThan(.01);
++        expect(b[other].heel[1]).toBeGreaterThan(.1);
++        expect(b[other].heel[2]-b.pelvis[2]).toBeGreaterThan(.75);
++        for (const arm of [b.LA,b.RA]) expect(arm.hand[2]-arm.sh[2]).toBeGreaterThan(.47);
++      } else {
++        expect([start,end]).toEqual(["out","in"]);
++        for (const frame of frames) {
++          expect(frame.gap).toHaveLength(2);
++          for (const gap of frame.gap) expect(gap).toBeLessThan(.02);
++        }
++        for (const key of ["LA","RA"]) {
++          expect(a[key].hand[2]-b[key].hand[2]).toBeGreaterThan(.25);
++          if (name.startsWith("Face")) {
++            expect(Math.abs(b[key].el[1]-b[key].sh[1])).toBeLessThan(.13);
++            expect(b[key].hand[1]).toBeGreaterThan(1.6);
++          } else expect(b[key].el[2]).toBeLessThan(b[key].sh[2]);
++        }
++      }
++    }
++  }
++});
