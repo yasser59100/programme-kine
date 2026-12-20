@@ -53,6 +53,13 @@
   (function () {
     var d = from("Soulevé de terre roumain avec charge"); if (!d) return;
     d.load = null; d.tool = "barbell";
+    // Recul du bassin et genoux souples pour garder la barre près des jambes.
+    d.poses.down.pelvis.p[2] = -0.31;
+    d.poses.down.pelvis.dy = -0.035;
+    ["LA", "RA"].forEach(function (side) {
+      d.poses.up[side] = { ang: [10, 7, 0, 2] };
+      d.poses.down[side] = { ang: [60, 7, 0, 2] };
+    });
     reg("Soulevé de terre roumain à la barre", d);
   })();
   (function () {

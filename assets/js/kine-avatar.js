@@ -3938,10 +3938,12 @@
     },
 
     // Contrôle 3D d'une pose (outil de mise au point) : positions des articulations, du rouleau, et rendu sous un angle libre
-    _pose3d: function (name, poseName, side, cam, px) {
+    _pose3d: function (name, poseName, side, cam, px, progress) {
       var d = EX[name]; if (!d || !d.poses || !window.THREE) return null;
       if (!R) { R = build(); if (!R) return null; }
-      var T = R.T, p = d.poses[poseName]; if (side === "R") p = mirror(p);
+      var T = R.T, p = d.poses[poseName];
+      if (progress != null) p = blend(d.poses[d.start], p, progress);
+      if (side === "R") p = mirror(p);
       for (var k0 in R.props) R.props[k0].visible = (d.props || []).indexOf(k0) >= 0;
       var d0 = def; def = d; showLoad(d, side === "R" ? "R" : "L"); applyPose(p); R.pelvis.updateMatrixWorld(true); R.scene.updateMatrixWorld(true);
       var W = function (g, lx, ly, lz) { var v = new T.Vector3(lx || 0, ly || 0, lz || 0); g.localToWorld(v); return [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)]; };
@@ -4000,6 +4002,10 @@
       }
       if (rigidBar(d)) {
         var bar = R.tools[d.tool.indexOf("stick") === 0 ? "stick" : d.tool === "latbar" ? "latbar" : "barbell"];
+        out.bar = W(bar);
+        if (d.tool === "barbell") out.discs = bar.children.filter(function (m) {
+          return m.geometry.parameters.radiusTop > 0.1;
+        }).map(function (m) { return W(m); });
         out.gap = ["L", "R"].map(function (side) {
           var a = R.arms[side], v = bar.worldToLocal(a.hand.localToWorld(a.doigts.prise.clone()));
           return a.grip === "haltere" ? Math.hypot(v.x, v.z) : Infinity;
