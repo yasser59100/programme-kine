@@ -1,0 +1,95 @@
+--- a/assets/js/kine-avatar.js
++++ b/assets/js/kine-avatar.js
+@@ -102,7 +102,7 @@
+      camera: { yaw: 1.2, dist: 4.0, ty: 0.75 }, props: ["chair"], start: "sit", thumb: "lean",
+      poses: {
+        sit: merge(SEAT, ARMS_FWD),
+-       lean: merge(SEAT, ARMS_FWD, { pelvis: { p: [0, 0.55, -0.3], r: [35, 0, 0] }, spine: [8, 0, 0], head: -20 }),
++       lean: merge(SEAT, { LA: { ang: [133, 6, 0, 0] }, RA: { ang: [133, 6, 0, 0] } }, { pelvis: { p: [0, 0.55, -0.3], r: [35, 0, 0] }, spine: [8, 0, 0], head: -20 }),
+        up: merge(STAND(0.14, 6), { pelvis: { p: [0, "auto", 0.02], r: [0, 0, 0] } }, ARMS_FWD)
+      },
+      steps: [step("lean", 0.8, "Buste en avant", "Buste en avant", "up"), step("up", 1.2, "On se lève", "On pousse dans les talons", "up"),
+@@ -774,7 +774,7 @@
+         // Flexion de genou ≈ 90°, talons au sol, rachis neutre, genoux dans l'axe des pieds
+         // 90° de flexion de hanche (cuisse / tronc) et 90° de flexion de genou, talons au sol, genoux dans l'axe des pieds
+         down: merge(STAND(0.13, 12), { pelvis: { p: [0, 0.657, -0.222], r: [13, 0, 0] }, spine: [12, 0, 0], head: -14,
+-                                        LA: { ang: [80, 6, 0, 0] }, RA: { ang: [80, 6, 0, 0] } })
++                                        LA: { ang: [115, 6, 0, 0] }, RA: { ang: [115, 6, 0, 0] } })
+       },
+       steps: [step("down", 2, "On descend", "On descend", "down"),
+               step("up", 1, "On monte", "On monte, on expire", "up")],
+@@ -1109,11 +1109,11 @@
+     },
+ 
+     "Pont fessier unilatéral": {
+-      // Pont de hanche sur une jambe, l'autre tendue à l'horizontale, bassin horizontal
++      // Pont de hanche sur une jambe, l'autre tendue légèrement relevée, bassin horizontal
+       sides: "blocks", camera: { yaw: 1.2, pitch: 0.38, dist: 3.4, ty: 0.25, tz: 0 }, start: "down", thumb: "up",
+       poses: {
+-        down: merge(BRIDGE_DOWN, { L: { ang: [45, 0, 0, 0, 0] } }),
+-        up:   merge(BRIDGE_UP, { L: { ang: [-20, 0, 0, 0, 0] } })
++        down: merge(BRIDGE_DOWN, { L: { ang: [18, 0, 0, 0, 0] } }),
++        up:   merge(BRIDGE_UP, { spine: [4, 0, 0], head: 28, L: { ang: [-8, 0, 0, 0, 0] } })
+       },
+       steps: [step("up", 1.5, "On monte", "On monte", "up"), step("up", 2, "On tient", "On tient", "hold"), step("down", 3, "Descente lente", "On descend", "down")]
+     },
+--- a/assets/js/kine-genou-ex.js
++++ b/assets/js/kine-genou-ex.js
+@@ -104,11 +104,11 @@
+     },
+     steps: [step("down", 2.5, "Le talon descend sur le côté", "On descend lentement, genou au-dessus du pied", "down"), step("down", 0.5, "Le talon effleure le sol", null, "hold"), step("up", 1.5, "On remonte", "On remonte", "up")]
+   });
+-  var FAR = { L: { foot: { at: [0.13, 0, 0.98], yaw: 0, lift: -20, pole: [0.15, 1, 0] } }, R: { foot: { at: [-0.13, 0, 0.98], yaw: 0, lift: -20, pole: [-0.15, 1, 0] } } };
++  var FAR = { L: { foot: { at: [0.13, 0, 0.975], yaw: 0, lift: -20, pole: [0.15, 1, 0] } }, R: { foot: { at: [-0.13, 0, 0.975], yaw: 0, lift: -20, pole: [-0.15, 1, 0] } } };
+   reg("Pont des ischios, talons loin", {
+     camera: SUP_CAM, start: "down", thumb: "up",
+     poses: { down: merge(LIE, SUPINE_HANDS, FAR),
+-             up: merge(SUPINE_HANDS, FAR, { pelvis: { p: [0, 0.33, -0.02], r: [-108, 0, 0] }, spine: [0, 0, 0], head: 18 }) },
++             up: merge(SUPINE_HANDS, FAR, { pelvis: { p: [0, 0.32, -0.02], r: [-110, 0, 0] }, spine: [0, 0, 0], head: 27 }) },
+     steps: [step("up", 1.5, "On pousse dans les talons", "On pousse dans les talons, les fesses montent", "up"), step("up", 2, "On tient", "On tient", "hold"), step("down", 3, "Descente lente", "On redescend lentement", "down")]
+   });
+   reg("Fente statique", {
+--- /dev/null
++++ b/tests/amplitude.spec.js
+@@ -0,0 +1,41 @@
++const { test, expect } = require("@playwright/test");
++test("Chaise, squat, ponts et crunch : amplitude et appuis", async ({ page }, info) => {
++  test.skip(info.project.name !== "android", "mesure géométrique : un seul navigateur suffit");
++  test.setTimeout(300000);
++  if (process.env.THREE_LOCAL) await page.route("**/cdnjs.cloudflare.com/ajax/libs/three.js/**", (r) => r.fulfill({ path: process.env.THREE_LOCAL, contentType: "application/javascript" }));
++  await page.addInitScript(() => { try { localStorage.setItem("kf-onboarded", "1"); localStorage.setItem("kf-install-never", "1"); localStorage.setItem("kf-tour-v2", "1"); sessionStorage.setItem("kf-ressenti-later", "1"); } catch (e) {} });
++  await page.goto("index.html");
++  await page.addScriptTag({path:require("path").join(__dirname,"cabinet-mock.js")});
++  await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 20000 });
++  await page.evaluate(() => KineAvatar.snapshot("Squat bilatéral", 32));
++  await page.waitForFunction(() => window.THREE, null, { timeout: 30000 });
++  const cases = [
++    ["Squat bilatéral", "up", "down"],
++    ["Assis-debout de chaise", "sit", "lean"],
++    ["Pont fessier unilatéral", "down", "up"],
++    ["Pont des ischios, talons loin", "down", "up"],
++    ["Crunch abdominal contrôlé", "down", "up"]
++  ];
++  for (const [name, start, end] of cases) {
++    for (const side of ["L", "R"]) {
++      const [a, b] = await page.evaluate(([n, s, p, q]) =>
++        [p, q].map(k => KineAvatar._pose3d(n, k, s)), [name, side, start, end]);
++      const label = name + " " + side;
++      if (end !== "up") {
++        for (const {sh, hand} of [b.LA, b.RA]) {
++          expect(hand[2] - sh[2], label).toBeGreaterThan(.48);
++          expect(Math.abs(hand[1] - sh[1]), label).toBeLessThan(.08);
++        }
++      } else if (name.startsWith("Pont")) {
++        expect(b.head[1], label).toBeGreaterThan(.095);
++        expect(b.pelvis[1] - a.pelvis[1], label).toBeGreaterThan(.15);
++        if (name.includes("unilatéral")) {
++          for (const r of [a, b]) expect(r[side].heel[1], label).toBeGreaterThan(.2);
++        }
++      } else {
++        expect(b.LA.sh[1] - a.LA.sh[1], label).toBeGreaterThan(.12);
++        expect(b.head[1] - a.head[1], label).toBeGreaterThan(.15);
++      }
++    }
++  }
++});
