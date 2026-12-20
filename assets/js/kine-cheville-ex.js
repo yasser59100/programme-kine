@@ -31,7 +31,7 @@
   });
   reg("Talons levés assis", {
     props: ["chair"], camera: SEAT_CAM, start: "down", thumb: "up",
-    poses: { down: merge(SEAT, THIGHS), up: merge(lifted(SEAT, 42), THIGHS) },
+    poses: { down: merge(SEAT, THIGHS), up: merge(lifted(SEAT, 20), THIGHS) },
     steps: [step("up", 1.5, "Les talons montent", "On monte les talons, pointes au sol", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 2, "Descente lente", "On redescend lentement", "down")]
   });
   var SHIFT = function (sg) { return merge(STAND(0.15, 6), { pelvis: { p: [0.12 * sg, "auto", 0], r: [0, 0, -5 * sg] }, spine: [2, 0, 5 * sg], LA: { ang: [6, 12, 0, 12] }, RA: { ang: [6, 12, 0, 12] } }); };
@@ -72,30 +72,30 @@
   });
   var talons = KineAvatar._def("Élévation des talons");
   if (talons) {
-    reg("Pointes de pieds tenues", { noIso: true, timed: { byWeek: [30, 45, 45, 45] }, props: ["wall"], camera: { yaw: 1.3 }, start: "up", thumb: "up",
+    reg("Pointes de pieds tenues", { support: "wall", noIso: true, timed: { byWeek: [30, 45, 45, 45] }, props: ["wall"], camera: { yaw: 1.3 }, start: "up", thumb: "up",
       holdSay: { L: "On reste sur la pointe des pieds, sans bouger", R: "On reste sur la pointe des pieds" }, poses: { up: copy(talons.poses.up) } });
   }
 
   /* ════════ NIVEAU 2 : renforcer ════════ */
-  var STEP_FEET = function (lift) { return { L: { foot: { at: [0.1, 0.18, 0.34], yaw: 0, lift: lift } }, R: { foot: { at: [-0.1, 0.18, 0.34], yaw: 0, lift: lift } } }; };
+  var STEP_FEET = function (lift) { return { L: { foot: { at: [0.1, 0.18, 0.34], yaw: 0, lift: lift, stepToe: 0 } }, R: { foot: { at: [-0.1, 0.18, 0.34], yaw: 0, lift: lift, stepToe: 0 } } }; };
   var STEP_HANDS = { LA: { hand: { at: [0.2, 1.42, 0.55], pole: [0.5, -1, -0.3] } }, RA: { hand: { at: [-0.2, 1.42, 0.55], pole: [-0.5, -1, -0.3] } } };
   var ON_STEP = merge(STAND(0.1, 0), { pelvis: { p: [0, "auto", 0.24], r: [0, 0, 0] } }, STEP_HANDS);
   reg("Élévation des talons sur une marche", {
-    camera: { yaw: 1.5, dist: 4.5, ty: 0.98 }, props: ["step", "wall"], start: "low", thumb: "top",
-    poses: { low: merge(ON_STEP, STEP_FEET(-22)), top: merge(ON_STEP, STEP_FEET(35)) },
+    stepAt: { z: 0.51 }, camera: { yaw: 1.5, dist: 4.5, ty: 0.98 }, props: ["step", "wall"], start: "low", thumb: "top",
+    poses: { low: merge(ON_STEP, STEP_FEET(-22)), top: merge(ON_STEP, STEP_FEET(20)) },
     steps: [step("top", 2, "On monte le plus haut possible", "On monte le plus haut possible", "up"), step("top", 1, "On tient", "On tient", "hold"), step("low", 3, "Les talons descendent sous la marche", "On descend lentement, talons sous la marche", "down")]
   });
   var SOLB = merge(STAND(0.09, 0), { pelvis: { p: [0, 0.8, -0.06], r: [6, 0, 0] }, spine: [4, 0, 0] }, WALL_HANDS, { L: { ang: [10, 3, 0, 75, 0] } });
   reg("Élévation du talon sur une jambe, genou plié", {
-    sides: "blocks", sideWord: "jambe", labelSwap: true, camera: { yaw: 1.3 }, props: ["wall"], start: "down", thumb: "up",
-    poses: { down: SOLB, up: merge(lifted(SOLB, 38), { pelvis: { p: [0, 0.87, -0.04], r: [6, 0, 0] } }) },
+    support: "wall", sides: "blocks", sideWord: "jambe", labelSwap: true, camera: { yaw: 1.3 }, props: ["wall"], start: "down", thumb: "up",
+    poses: { down: SOLB, up: merge(lifted(SOLB, 20), { pelvis: { p: [0, 0.837, -0.04], r: [6, 0, 0] } }) },
     steps: [step("up", 2, "On monte, genou plié", "On monte sur la pointe, le genou reste plié", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 3, "Descente lente", "On descend lentement", "down")]
   });
-  var ONE_STEP = function (lift) { return merge(ON_STEP, { R: { foot: { at: [-0.1, 0.18, 0.34], yaw: 0, lift: lift } }, L: { ang: [10, 3, 0, 70, 0] } }); };
+  var ONE_STEP = function (lift) { return merge(ON_STEP, { R: { foot: { at: [-0.1, 0.18, 0.34], yaw: 0, lift: lift, stepToe: -36 } }, L: { ang: [10, 3, 0, 70, 0] } }); };
   reg("Montée sur pointe, serviette sous les orteils", {
-    sides: "blocks", sideWord: "jambe", labelSwap: true, camera: { yaw: 1.45, dist: 4.4, ty: 0.95 }, props: ["step", "wall", "towelRoll"], towelRoll: { x: -0.1, y: 0.204, z: 0.47 },
+    stepAt: { z: 0.51 }, sides: "blocks", sideWord: "jambe", labelSwap: true, camera: { yaw: 1.45, dist: 4.4, ty: 0.95 }, props: ["step", "wall", "towelRoll"], towelRoll: { x: -0.1, y: 0.204, z: 0.4 },
     start: "low", thumb: "top",
-    poses: { low: ONE_STEP(-18), top: ONE_STEP(36) },
+    poses: { low: ONE_STEP(-18), top: ONE_STEP(20) },
     steps: [step("top", 3, "On monte en 3 secondes", "On monte en trois secondes, orteils relevés sur la serviette", "up"), step("top", 2, "On tient 2 secondes", "On tient", "hold"), step("low", 3, "On descend en 3 secondes", "On descend en trois secondes", "down")]
   });
   reg("Équilibre sur un pied, bras qui bougent", {

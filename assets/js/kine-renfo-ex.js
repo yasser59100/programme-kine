@@ -65,7 +65,7 @@
 
   /* ════════ CHEVILLE : mollet, éverseurs et inverseurs ════════ */
   V("Élévation du talon lestée sur une marche", "Montée sur pointe, serviette sous les orteils", { def: { props: ["step", "wall"], load: "R", loadKind: "dumbbell" },
-    poses: function (p) { var o = {}; Object.keys(p).forEach(function (k) { var x = copy(p[k]); x.RA = { ang: [4, 8, 0, 6] }; o[k] = x; }); return o; } });
+    poses: function (p) { var o = {}; Object.keys(p).forEach(function (k) { var x = copy(p[k]); x.R.foot.stepToe = 0; x.RA = { ang: [4, 8, 0, 6] }; o[k] = x; }); return o; } });
   V("Mollet assis lourd, descente en 3 secondes", "Mollet assis avec charge", { tempo: { down: 3 } });
   V("Sauts répétés sur une jambe (pogo)", "Sauts sur une jambe", { def: { timed: { seconds: 20 } },
     steps: [step("air", 0.2, "Petits rebonds, cheville raide", "Rebonds rapides, la cheville comme un ressort", "up"), step("ground", 0.2, "Contact bref", null, "down")] });

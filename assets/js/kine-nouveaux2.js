@@ -151,7 +151,7 @@
     LA: { hand: { at: [0.14, 0.58, 0.04], pole: [1, -0.2, -0.4] } }, RA: { hand: { at: [-0.14, 0.58, 0.04], pole: [-1, -0.2, -0.4] } } }); };
   reg("Mollet assis avec charge", {
     camera: FOOT_CAM, props: ["chair"], start: "down", thumb: "up",
-    poses: { down: SEATC(0), up: SEATC(40) },
+    poses: { down: SEATC(0), up: SEATC(20) },
     steps: [step("up", 1.5, "Les talons montent", "Les talons montent", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 2.5, "Descente lente", "On redescend lentement", "down")]
   });
   reg("Yoga des orteils", {

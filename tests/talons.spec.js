@@ -24,4 +24,35 @@ test("Élévations : talon à 5–7 cm et avant-pied au sol", async ({ page }, i
       }
     }
   }
+  const variants = [
+    "Talons levés assis", "Mollet assis avec charge", "Mollet assis lourd, descente en 3 secondes",
+    "Élévation du talon sur une jambe, genou plié", "Pointes de pieds tenues",
+    "Élévation des talons sur une marche", "Élévation du talon lestée sur une marche",
+    "Montée sur pointe, serviette sous les orteils", "Excentrique mollet sur marche",
+    "Marche sur la pointe des pieds", "Marche sur la pointe des pieds lestée"
+  ];
+  for (const name of variants) {
+    const poses = await page.evaluate(n => {
+      const d = KineAvatar._def(n);
+      return Object.keys(d.poses).flatMap(p => ["L", "R"].map(s =>
+        [p, s, KineAvatar._pose3d(n, p, s)]));
+    }, name);
+    for (const [pose, side, body] of poses) {
+      const step = name.includes("marche") || name.includes("serviette");
+      const level = step ? 0.18 : 0;
+      const leg = pose === "c" ? "L" : "R";
+      const foot = body[side === "L" ? leg : leg === "L" ? "R" : "L"];
+      const label = [name, pose, side].join(" ");
+      expect(Math.abs(foot.ball[1] - level), label).toBeLessThan(0.005);
+      if (name.includes("serviette")) expect(foot.tip[1], label).toBeGreaterThan(0.22);
+      else expect(Math.abs(foot.tip[1] - level), label).toBeLessThan(0.005);
+      const height = foot.heel[1] - level;
+      if (pose === "low") expect(height, label).toBeLessThan(-0.03);
+      else if (pose === "down") expect(Math.abs(height), label).toBeLessThan(0.005);
+      else {
+        expect(height, label).toBeGreaterThanOrEqual(0.05);
+        expect(height, label).toBeLessThanOrEqual(0.07);
+      }
+    }
+  }
 });

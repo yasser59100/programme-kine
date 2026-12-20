@@ -153,9 +153,9 @@
   reg("Marche sur la pointe des pieds", {
     timed: { seconds: 30 }, noIso: true, camera: { yaw: 1.2 }, start: "a", thumb: "b",
     poses: {
-      a: lifted(TOE_BASE, 42),
-      b: merge(lifted(TOE_BASE, 42), { L: { foot: { at: [0.11, 0.05, 0.3], yaw: 4, lift: 42 } } }),
-      c: merge(lifted(TOE_BASE, 42), { R: { foot: { at: [-0.11, 0.05, 0.3], yaw: -4, lift: 42 } } })
+      a: lifted(TOE_BASE, 20),
+      b: merge(lifted(TOE_BASE, 20), { L: { foot: { at: [0.11, 0.05, 0.3], yaw: 4, lift: 20 } } }),
+      c: merge(lifted(TOE_BASE, 20), { R: { foot: { at: [-0.11, 0.05, 0.3], yaw: -4, lift: 20 } } })
     },
     steps: [step("b", 0.6, "Sur la pointe des pieds", null, "up"), step("a", 0.5, "Sur la pointe des pieds", null, "down"), step("c", 0.6, "Sur la pointe des pieds", null, "up"), step("a", 0.5, "Sur la pointe des pieds", null, "down")]
   });

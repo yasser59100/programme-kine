@@ -69,7 +69,7 @@
   function lifted(p, lift) { var q = JSON.parse(JSON.stringify(p)); ["L","R"].forEach(function(s){ if (q[s] && q[s].foot) q[s].foot.lift = lift; }); return q; }
   var SOL_DOWN = merge(STAND(0.09, 0), { pelvis: { p: [0, 0.8, -0.06], r: [6, 0, 0] }, spine: [4, 0, 0] }, WALL_HANDS);
   var ONE = merge(STAND(0.09, 0), WALL_HANDS, { L: { ang: [10, 3, 0, 75, 0] } });
-  var STEP_FEET = function (lift) { return { L: { foot: { at: [0.1, 0.18, 0.34], yaw: 0, lift: lift } }, R: { foot: { at: [-0.1, 0.18, 0.34], yaw: 0, lift: lift } } }; };
+  var STEP_FEET = function (lift) { return { L: { foot: { at: [0.1, 0.18, 0.34], yaw: 0, lift: lift, stepToe: 0 } }, R: { foot: { at: [-0.1, 0.18, 0.34], yaw: 0, lift: lift, stepToe: 0 } } }; };
   var STEP_HANDS = { LA: { hand: { at: [0.2, 1.42, 0.55], pole: [0.5, -1, -0.3] } }, RA: { hand: { at: [-0.2, 1.42, 0.55], pole: [-0.5, -1, -0.3] } } };
 
   // ── Bibliothèque, lot 3 : dos, gainage, haut du corps ──
@@ -219,10 +219,10 @@
      steps: [step("up", 2, "On monte", "On monte", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 3, "Descente lente", "On descend lentement", "down")]
    },
    "Excentrique mollet sur marche": {
-     sides: "blocks", sideWord: "jambe", labelSwap: true, noIso: true, camera: { yaw: 1.5, dist: 4.5, ty: 0.98 }, props: ["step", "wall"], start: "top2", thumb: "low",
+     sides: "blocks", sideWord: "jambe", labelSwap: true, noIso: true, stepAt: { z: 0.51 }, camera: { yaw: 1.5, dist: 4.5, ty: 0.98 }, props: ["step", "wall"], start: "top2", thumb: "low",
      poses: {
-       top2: merge(STAND(0.1, 0), { pelvis: { p: [0, "auto", 0.24], r: [0, 0, 0] } }, STEP_FEET(35), STEP_HANDS),
-       top1: merge(STAND(0.1, 0), { pelvis: { p: [0, "auto", 0.24], r: [0, 0, 0] } }, STEP_FEET(35), STEP_HANDS, { L: { ang: [10, 3, 0, 70, 0] } }),
+       top2: merge(STAND(0.1, 0), { pelvis: { p: [0, "auto", 0.24], r: [0, 0, 0] } }, STEP_FEET(20), STEP_HANDS),
+       top1: merge(STAND(0.1, 0), { pelvis: { p: [0, "auto", 0.24], r: [0, 0, 0] } }, STEP_FEET(20), STEP_HANDS, { L: { ang: [10, 3, 0, 70, 0] } }),
        low: merge(STAND(0.1, 0), { pelvis: { p: [0, "auto", 0.22], r: [0, 0, 0] } }, STEP_FEET(-22), STEP_HANDS, { L: { ang: [10, 3, 0, 70, 0] } })
      },
      steps: [step("top2", 1.5, "On monte sur deux pieds", "On monte sur deux pieds", "up"), step("top1", 0.8, "On lève un pied", "On lève un pied", "hold"),
@@ -2499,6 +2499,11 @@
   }
   // Cible de la cheville pour un pied guidé : orteils à plat quand on est sur la pointe, et jamais sous le sol
   function footTarget(f) {
+    if (f.stepToe != null) {
+      // Pivot métatarsien fixe au bord de la marche.
+      var pivot = V(f.at); pivot.y += 0.012;
+      return { at: pivot.sub(V(TOE_P).applyQuaternion(footQuat(f.yaw, f.lift))), toe: f.stepToe - f.lift };
+    }
     if (f.plateAngle != null) return { at: V(f.at), toe: f.plateAngle - f.lift };
     var T = R.T, A = ankleFromBall(f), Q = footQuat(f.yaw, f.lift);
     var fw = new T.Vector3(0, 0, 1).applyQuaternion(Q), down = Math.asin(Math.max(-1, Math.min(1, -fw.y))) / D2R;
