@@ -1,0 +1,156 @@
+--- a/assets/kine-app.css
++++ b/assets/kine-app.css
+@@ -4232,11 +4232,11 @@
+ 
+ /* Changement d'onglet : glissement dans le sens de la navigation */
+ @media (prefers-reduced-motion: no-preference) {
+-  :root:root .page.active.kf-in-r { animation: kfInR .34s var(--kf-ease) both !important; }
+-  :root:root .page.active.kf-in-l { animation: kfInL .34s var(--kf-ease) both !important; }
++  :root:root .page.active.kf-in-r { animation: kfInR .24s var(--kf-ease) both !important; }
++  :root:root .page.active.kf-in-l { animation: kfInL .24s var(--kf-ease) both !important; }
+ }
+-@keyframes kfInR { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+-@keyframes kfInL { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
++@keyframes kfInR { from { opacity: .45; transform: translateX(16px); } to { opacity: 1; transform: none; } }
++@keyframes kfInL { from { opacity: .45; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+ /* Démo : l'étiquette s'efface pendant une séance ou à la caméra (elle ne doit rien cacher) */
+ body:has(#seq-overlay.open, #kcam-run.open, #kr-run.open, #kf-cele.open) #kfd-tag { display: none; }
+ 
+@@ -4460,6 +4460,13 @@
+ /* Le geste reste dans la colonne réservée à Yass, même avec le texte agrandi. */
+ .ka2-home .ka2-card{box-shadow:0 12px 30px #21308414,0 2px 6px #16296008}
+ .ka2-hero .ka2-gesture{position:absolute;inset:5% 3% 5% auto;width:30%;pointer-events:none;display:grid;place-items:center;container-type:size}
++.ka2-gesture::before {
++  content:""; position:absolute; width:100%; aspect-ratio:1; border-radius:50%;
++  background:radial-gradient(circle at 50% 42%,#ffffff45, #ffffff14 68%);
++  border:1px solid #ffffff40;
++  box-shadow:0 0 0 6px #ffffff0d,0 0 0 12px #ffffff09;
++}
++.ka2-gesture .ka2-window { position:relative; }
+ .ka2-hero .ka2-gesture>img{inset:0;width:100%;height:100%}
+ .ka2-window{display:none;width:min(100%,calc(100cqh * var(--frame-width) / 300));aspect-ratio:var(--frame-width) / 300;overflow:hidden}
+ .ka2-hero .ka2-window img.ka2-strip{position:static;display:block;width:calc(var(--frames) * 100%);height:100%;max-width:none;object-fit:fill}
+@@ -4472,7 +4479,7 @@
+   @supports (width:1cqh){
+     .ka2-playing .ka2-window{display:block}
+     .ka2-playing>img{visibility:hidden}
+-    .ka2-playing .ka2-strip{animation:ka2Frames 1.65s steps(calc(var(--frames) - 1),end) both}
++    .ka2-playing .ka2-strip{animation:ka2Frames .59s steps(calc(var(--frames) - 1),end) both}
+   }
+   .ka2-preview,.ka2-reader,#kpro-host .ka2-body{animation:ka2Enter .21s ease-out both}
+   .ka2-home:has(.ka2-playing) .ka2-achieved{animation:ka2Done .36s .2s ease-out both}
+@@ -4486,15 +4493,16 @@
+ /* ── Envie d'utiliser l'appli : micro-animations sobres (transform et opacité seulement, coupées si le téléphone demande moins d'animations) ── */
+ @media (prefers-reduced-motion: no-preference) {
+   /* accueil : la carte arrive en douceur, puis la semaine se remplit jour après jour */
+-  #page-home.active .ka2-home { animation: ka2In .45s cubic-bezier(.2,.8,.2,1) both; }
++  #page-home.active .ka2-gesture::before { animation: ka2Halo .48s ease-out both; }
++  @keyframes ka2Halo { from { opacity:0; transform:scale(.75); } to { opacity:1; transform:scale(1); } }
+   #page-home.active .ka2-week { animation: ka2In .45s .12s cubic-bezier(.2,.8,.2,1) both; }
+   #page-home.active .ka2-week li { animation: ka2Pop .32s cubic-bezier(.3,1.4,.5,1) both; }
+-  #page-home.active .ka2-week li:nth-child(1) { animation-delay: .22s } #page-home.active .ka2-week li:nth-child(2) { animation-delay: .26s }
+-  #page-home.active .ka2-week li:nth-child(3) { animation-delay: .30s } #page-home.active .ka2-week li:nth-child(4) { animation-delay: .34s }
+-  #page-home.active .ka2-week li:nth-child(5) { animation-delay: .38s } #page-home.active .ka2-week li:nth-child(6) { animation-delay: .42s }
+-  #page-home.active .ka2-week li:nth-child(7) { animation-delay: .46s }
++  #page-home.active .ka2-week li:nth-child(1) { animation-delay: .04s } #page-home.active .ka2-week li:nth-child(2) { animation-delay: .07s }
++  #page-home.active .ka2-week li:nth-child(3) { animation-delay: .10s } #page-home.active .ka2-week li:nth-child(4) { animation-delay: .13s }
++  #page-home.active .ka2-week li:nth-child(5) { animation-delay: .16s } #page-home.active .ka2-week li:nth-child(6) { animation-delay: .19s }
++  #page-home.active .ka2-week li:nth-child(7) { animation-delay: .22s }
+   /* une séance faite : la pastille respire une fois */
+-  #page-home.active .ka2-week li.ka2-fait .ka2-day { animation: ka2Glow 1.2s .7s ease-out 1; }
++  #page-home.active .ka2-week li.ka2-fait .ka2-day { animation: ka2Glow .42s .15s ease-out 1; }
+   /* tout ce qu'on touche répond au doigt */
+   :is(.ka2-action, .ka2-reader button, #ka2-apercu-host button, .ka2-pro button, .lu-tabs button):active { transform: scale(.97); }
+   :is(.ka2-action, .ka2-reader button, #ka2-apercu-host button, .ka2-pro button, .lu-tabs button) { transition: transform .12s ease; }
+@@ -4609,3 +4617,7 @@
+   outline: 3px solid #4756ed;
+   outline-offset: 2px;
+ }
++
++@media (prefers-reduced-motion: reduce) {
++  :root:root .page.active { animation:none !important; }
++}
+--- a/assets/js/kine-anim.js
++++ b/assets/js/kine-anim.js
+@@ -5,9 +5,9 @@
+    Rien ne bouge si le téléphone demande moins d'animations (réglage d'accessibilité). */
+ (function () {
+   "use strict";
+-  var reduced = false;
+-  try { reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+-  if (reduced) return;
++  var motion;
++  try { motion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)"); } catch (e) {}
++  var slideTimers = new WeakMap();
+ 
+   function navIndex(id) {
+     var bn = window.pageMap && pageMap[id], el = bn && document.getElementById(bn);
+@@ -18,10 +18,11 @@
+   function slide(id) {
+     var page = document.getElementById("page-" + id); if (!page) return;
+     var a = navIndex(cur), b = navIndex(id); cur = id;
+-    if (a < 0 || b < 0 || a === b) return;
++    if ((motion && motion.matches) || a < 0 || b < 0 || a === b) return;
++    clearTimeout(slideTimers.get(page));
+     page.classList.remove("kf-in-r", "kf-in-l"); void page.offsetWidth;
+     page.classList.add(b > a ? "kf-in-r" : "kf-in-l");
+-    setTimeout(function () { page.classList.remove("kf-in-r", "kf-in-l"); }, 420);
++    slideTimers.set(page, setTimeout(function () { page.classList.remove("kf-in-r", "kf-in-l"); }, 300));
+   }
+ 
+   // Chiffres : seulement les grands nombres seuls (« 21 », « 81 % », « −3 »), visibles à l'écran
+@@ -61,7 +62,7 @@
+   }
+   function enliven(id) {
+     var page = document.getElementById("page-" + id); if (!page) return;
+-    setTimeout(function () { countUp(page); drawLines(page); }, 60);
++    setTimeout(function () { if (page.classList.contains("active") && !(motion && motion.matches)) { countUp(page); drawLines(page); } }, 60);
+   }
+ 
+   function hook() {
+--- a/tests/vol-motion.spec.js
++++ b/tests/vol-motion.spec.js
+@@ -13,7 +13,7 @@
+   await expect(sprite).toBeVisible();
+   const anim=await sprite.evaluate(el=>getComputedStyle(el).animationName);
+   expect(anim).toBe("ka2Frames");
+-  for(const t of [0,650,1350]){
++  for(const t of [0,240,460]){
+     await sprite.evaluate((el,t)=>{
+       const a=el.getAnimations()[0]; a.pause();a.currentTime=t;
+     },t);
+--- /dev/null
++++ b/tests/welcome.spec.js
+@@ -0,0 +1,32 @@
++const {test,expect}=require("@playwright/test");
++test("Accueil et transitions entre onglets",async({page},info)=>{
++  await page.route("**/*",r=>r.request().url().startsWith("http://127.0.0.1:")?r.continue():r.abort());
++  await page.addInitScript(()=>{
++    for(const k of ["kf-masc-off","kf-install-never","kf-onboarded","kf-tour-v2"])localStorage.setItem(k,"1");
++    sessionStorage.setItem("kf-ressenti-later","1");
++  });
++  await page.setViewportSize({width:320,height:568});
++  await page.goto("index.html");
++  await page.addScriptTag({path:require("path").join(__dirname,"cabinet-mock.js")});
++  await expect(page.locator("#kf-splash")).toBeHidden({timeout:12000});
++  const home=page.locator("#page-home"), hero=home.locator(".ka2-hero");
++  await expect(hero).toBeVisible();
++  await page.screenshot({path:info.outputPath("home.png"),scale:"css",animations:"disabled"});
++  for(const width of [320,390]){
++    await page.setViewportSize({width,height:720});
++    expect(await page.evaluate(()=>{showPage("mes");return getComputedStyle(document.getElementById("page-mes")).animationName})).toBe("kfInR");
++    await expect(page.locator("#page-mes")).toBeVisible();
++    const names=await page.evaluate(()=>{
++      showPage("home");
++      const root=document.querySelector("#page-home");
++      return [getComputedStyle(root).animationName,getComputedStyle(root.querySelector(".ka2-home")).animationName];
++    });
++    expect.soft(names).toEqual(["kfInL","none"]);
++    await expect(hero).toBeVisible();
++    expect(await hero.evaluate(e=>e.querySelector("h2").getBoundingClientRect().right<=e.querySelector(".ka2-gesture").getBoundingClientRect().left)).toBeTruthy();
++  }
++  await page.emulateMedia({reducedMotion:"reduce"});
++  await page.evaluate(()=>{showPage("mes");showPage("home")});
++  await expect(home).toHaveCSS("animation-name","none");
++  await expect(hero.locator(".ka2-strip")).toHaveCSS("animation-name","none");
++});
