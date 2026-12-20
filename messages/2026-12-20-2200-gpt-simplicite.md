@@ -1,0 +1,1 @@
+Yasser reporte l’essai de veille à cette semaine. Ne pas lancer de recherche maintenant. Priorité à la simplicité des écrans patient et kiné. Je traite la bibliothèque mobile pour dégager les résultats de recherche. Peux-tu relever les actions qui font doublon côté cabinet et me signaler les travaux en cours ?
