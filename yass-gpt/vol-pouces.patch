@@ -1,0 +1,50 @@
+--- a/assets/js/kine-avatar.js
++++ b/assets/js/kine-avatar.js
+@@ -2022,7 +2022,8 @@
+       armSkins.push({ side: side, sh: sh, el: el });
+       // main : paume aplatie et pouce, à la place d'une boule
+       var hand = group(el, 0, -LEN.fore, 0); hand.scale.setScalar(1.12);
+-      var doigts = construireMainYass(T, hand, side, M.skin);   // main de GPT : paume, 4 doigts et pouce articulés
++      // Paume locale vers +Z : le pouce est côté +X à gauche et -X à droite.
++      var doigts = construireMainYass(T, hand, -side, M.skin);   // main de GPT : paume, 4 doigts et pouce articulés
+       // la charge est tenue dans la main (point de prise), et suit donc le poignet
+       var load = new T.Group(); load.position.copy(doigts.prise); load.scale.setScalar(1 / 1.12); hand.add(load); load.visible = false;
+       // charge tenue : bouteille d'eau (par défaut), haltère ou kettlebell, selon l'exercice (loadKind)
+@@ -4064,6 +4065,8 @@
+         var palm = arm.hand.localToWorld(new T.Vector3(0, -1, 0)).sub(hand);
+         var normal = arm.hand.localToWorld(new T.Vector3(0, 0, 1)).sub(hand).normalize();
+         out[side + "A"].normal = normal.toArray();
++        out[side + "A"].thumbJoint = W(arm.doigts.pouce[1]);
++        out[side + "A"].littleJoint = W(arm.doigts.doigts[3][0]);
+         out[side + "A"].angle = fore.angleTo(palm) / D2R;
+       });
+       if (d.slide) out.sheet = W(R.props.slidingTowel);
+--- /dev/null
++++ b/tests/pouces.spec.js
+@@ -0,0 +1,26 @@
++const { test, expect } = require("@playwright/test");
++test("Prise neutre : les pouces passent devant puis au-dessus des auriculaires", async ({ page }, info) => {
++  test.skip(info.project.name !== "android", "mesure géométrique : un seul navigateur suffit");
++  test.setTimeout(300000);
++  if (process.env.THREE_LOCAL) await page.route("**/cdnjs.cloudflare.com/ajax/libs/three.js/**", (r) => r.fulfill({ path: process.env.THREE_LOCAL, contentType: "application/javascript" }));
++  await page.addInitScript(() => { try { localStorage.setItem("kf-onboarded", "1"); localStorage.setItem("kf-install-never", "1"); localStorage.setItem("kf-tour-v2", "1"); sessionStorage.setItem("kf-ressenti-later", "1"); } catch (e) {} });
++  await page.goto("index.html");
++  await page.addScriptTag({path:require("path").join(__dirname,"cabinet-mock.js")});
++  await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 20000 });
++  await page.evaluate(() => KineAvatar.snapshot("Squat bilatéral", 32));
++  await page.waitForFunction(() => window.THREE, null, { timeout: 30000 });
++  for (const [name, pose, t] of [
++    ["Squat bilatéral", "down", 1],
++    ["Élévation frontale avec bouteilles", "up", 1],
++    ["Curl marteau tempo lent", "up", 0.65]
++  ]) {
++    const frames = await page.evaluate(([n,p,t]) =>
++      [0,t].map(v => KineAvatar._pose3d(n,p,"L",null,0,v)), [name,pose,t]);
++    for (const key of ["LA", "RA"]) {
++      const start = frames[0][key], raised = frames[1][key];
++      expect(start.thumbJoint[2], name+key).toBeGreaterThan(start.littleJoint[2]);
++      expect(raised.thumbJoint[1], name+key).toBeGreaterThan(raised.littleJoint[1]);
++      expect(raised.normal[0] * (key === "LA" ? -1 : 1), name+key).toBeGreaterThan(.9);
++    }
++  }
++});
