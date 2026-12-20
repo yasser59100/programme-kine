@@ -1,0 +1,128 @@
+--- a/assets/js/kine-avatar.js
++++ b/assets/js/kine-avatar.js
+@@ -3041,12 +3041,13 @@
+   var bandDef = null, bandSide = "L";
+   // Un point d'accroche : soit fixe [x, y, z], soit autour d'un membre (main, genou, cheville).
+   // Autour d'un membre, l'élastique fait une boucle qui entoure le membre, orientée selon son axe.
+-  function bandEnd(spec, side) {
++  function bandEnd(spec, side, cableEnd) {
+     var T = R.T;
+     if (Array.isArray(spec)) return { p: new T.Vector3(side === "R" ? -spec[0] : spec[0], spec[1], spec[2]) };
+     var s = spec.charAt(0), part = spec.charAt(1); if (side === "R") s = s === "L" ? "R" : "L";
+     var w = function (g) { var v = new T.Vector3(); g.getWorldPosition(v); return v; }, a, b, r, back;
+     if (part === "H") {
++      if (bandDef && bandDef.tool === "latbar" && bandDef.cable && cableEnd) return { p: w(R.arms[s].load) };
+       var arm = R.arms[s], hq = new T.Quaternion(); arm.el.getWorldQuaternion(hq);
+       a = w(arm.el); b = new T.Vector3(0, -LEN.fore, 0).applyQuaternion(hq).add(a); r = 0.042; back = 0.05;
+     } else if (part === "K") { a = w(R.legs[s].hip); b = w(R.legs[s].knee); r = 0.074; back = 0.1; }
+@@ -3065,6 +3066,35 @@
+     if (v.lengthSq() < 1e-6) v.set(1, 0, 0);
+     return e.c.clone().add(v.normalize().multiplyScalar(e.r));
+   }
++  function rigidBar(d) {
++    return d && ["barBack", "barHips", "barbell", "latbar"].indexOf(d.tool) >= 0;
++  }
++  // Axe local X dans la prise. Le poignet reste dans le prolongement de l'avant-bras.
++  function holdBar(bar, fixed) {
++    var T = R.T, axis = new T.Vector3(0, 1, 0).applyQuaternion(bar.quaternion);
++    if (axis.x < 0) axis.negate();
++    var world = function (o) { return o.getWorldPosition(new T.Vector3()); };
++    ["L", "R"].forEach(function (s) {
++      var a = R.arms[s], wrist = world(a.hand), elbow = world(a.el);
++      var y = elbow.clone().sub(wrist).projectOnPlane(axis).normalize();
++      var z = axis.clone().cross(y);
++      var q = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(axis, y, z));
++      if (fixed) {
++        var span = bandDef.tool === "barBack" ? 0.42 : 0.30;
++        var target = bar.position.clone().addScaledVector(axis, s === "L" ? span : -span);
++        target.sub(a.doigts.prise.clone().multiplyScalar(a.hand.scale.x).applyQuaternion(q));
++        ik2(a.sh, a.el, target, LEN.upper, LEN.fore, elbow.sub(world(a.sh)), true);
++      }
++      localize(a.hand, q);
++      a.load.position.copy(a.doigts.prise);
++      a.grip = "haltere"; a.doigts.pose(a.grip);
++    });
++    if (!fixed) {
++      var left = world(R.arms.L.load), right = world(R.arms.R.load);
++      bar.position.copy(left).lerp(right, 0.5);
++      bar.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), right.sub(left).normalize());
++    }
++  }
+   function updateTools() {
+     if (!R || !R.tools) return;
+     var tool = bandDef && bandDef.tool, T = R.T, Y = new T.Vector3(0, 1, 0);
+@@ -3107,7 +3137,7 @@
+       var qq = new T.Quaternion(), bb = R.tools.barbell, src = tool === "barBack" ? R.spine : R.pelvis; src.getWorldQuaternion(qq);
+       bb.position.copy(src.localToWorld(tool === "barBack" ? new T.Vector3(0, 0.44, -0.15) : new T.Vector3(0, -0.02, 0.17)));
+       bb.quaternion.copy(qq).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), Math.PI / 2));
+-      bb.visible = true; return;
++      holdBar(bb, true); bb.visible = true; return;
+     }
+     if (tool === "legPlate" || tool === "padFront" || tool === "padBack") {
+       var aL = w(R.legs.L.ankle), aR = w(R.legs.R.ankle), kL2 = w(R.legs.L.knee), kR2 = w(R.legs.R.knee);
+@@ -3142,7 +3172,7 @@
+     }
+     var A = bandEnd("LH", "L"), B = bandEnd("RH", "L"); A = A.c || A.p; B = B.c || B.p;
+     var mid = A.clone().add(B).multiplyScalar(0.5), dir = B.clone().sub(A), len = Math.max(0.01, dir.length());
+-    if (tool === "barbell" || tool === "latbar") { var bm = R.tools[tool]; bm.visible = true; bm.position.copy(mid); bm.quaternion.setFromUnitVectors(Y, dir.normalize()); return; }
++    if (tool === "barbell" || tool === "latbar") { var bm = R.tools[tool]; bm.visible = true; bm.position.copy(mid); bm.quaternion.setFromUnitVectors(Y, dir.normalize()); holdBar(bm, false); return; }
+     var m = R.tools[tool === "ball" ? "ball" : tool]; if (!m) return;
+     m.visible = true; m.position.copy(mid);
+     if (tool === "ball") { m.scale.set(1, 1, 1); return; }
+@@ -3158,7 +3188,7 @@
+       var b = list[i], loops = [R.bandLoops[2 * i], R.bandLoops[2 * i + 1]];
+       m.visible = !!b; R.bandKnots[i].visible = false; loops[0].visible = loops[1].visible = false;
+       if (!b) return;
+-      var E = [bandEnd(b[0], bandSide), bandEnd(b[1], bandSide)];
++      var E = [bandEnd(b[0], bandSide, true), bandEnd(b[1], bandSide, true)];
+       var ref = [E[0].c || E[0].p, E[1].c || E[1].p];
+       var A = edge(E[0], ref[1]), B = edge(E[1], ref[0]);
+       var dir = B.clone().sub(A), len = Math.max(0.01, dir.length());
+@@ -3344,6 +3374,7 @@
+   // Position des doigts : charge tenue → prise d'haltère ; pancarte → poing ; main posée → appui à plat ; sinon main ouverte
+   var GRIP_KIND = { bottle: "haltere", dumbbell: "haltere", kettlebell: "poing", ball: "haltere" };
+   function handGrips() {
++    if (rigidBar(bandDef)) return;
+     var T = R.T, w = new T.Vector3();
+     ["L", "R"].forEach(function (s) {
+       var a = R.arms[s]; if (!a.doigts) return;
+@@ -3871,6 +3902,13 @@
+       }
+       def = d0; if (def) { for (var k2 in R.props) R.props[k2].visible = (def.props || []).indexOf(k2) >= 0; showLoad(def, curSide); applyPose(current); }
+       lastW = 0; if (host) resize();
++      if (rigidBar(d)) {
++        var bar = R.tools[d.tool === "latbar" ? "latbar" : "barbell"];
++        out.gap = ["L", "R"].map(function (side) {
++          var a = R.arms[side], v = bar.worldToLocal(a.hand.localToWorld(a.doigts.prise.clone()));
++          return a.grip === "haltere" ? Math.hypot(v.x, v.z) : Infinity;
++        });
++      }
+       out.img = img; return out;
+     },
+     // Ajustement d'une pose sur des points filmés (créateur par caméra) : position des articulations d'une pose brute,
+--- /dev/null
++++ b/tests/prises.spec.js
+@@ -0,0 +1,23 @@
++// Appuis et transitions de Yass (mesures de GPT, reprises dans le moteur) : aucun saut en début ou fin de transition,
++// et aucun pied enfoncé de plus de 1 cm dans le sol, hors exceptions connues listées ci-dessous.
++const { test, expect } = require("@playwright/test");
++const CONNUS = [];   // exceptions connues (aucune pour l'instant)
++test("Barres : prise fermée à moins de 2 cm", async ({ page }, info) => {
++  test.skip(info.project.name !== "android", "mesure géométrique : un seul navigateur suffit");
++  test.setTimeout(180000);
++  if (process.env.THREE_LOCAL) await page.route("**/cdnjs.cloudflare.com/ajax/libs/three.js/**", (r) => r.fulfill({ path: process.env.THREE_LOCAL, contentType: "application/javascript" }));
++  await page.addInitScript(() => { try { localStorage.setItem("kf-onboarded", "1"); localStorage.setItem("kf-install-never", "1"); localStorage.setItem("kf-tour-v2", "1"); sessionStorage.setItem("kf-ressenti-later", "1"); } catch (e) {} });
++  await page.goto("index.html");
++  await page.addScriptTag({path:require("path").join(__dirname,"cabinet-mock.js")});
++  await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 20000 });
++  await page.evaluate(() => KineAvatar.snapshot("Squat bilatéral", 32));
++  await page.waitForFunction(() => window.THREE, null, { timeout: 30000 });
++  for (const name of ["Squat à la barre", "Hip thrust à la barre", "Tirage vertical",
++    "Soulevé de terre roumain à la barre", "Tirage bras tendus à la poulie"]) {
++    for (const pose of ["up", name.includes("bras tendus") ? "dn" : "down"]) {
++      const gaps = await page.evaluate(([n, p]) => KineAvatar._pose3d(n, p, "L").gap, [name, pose]);
++      expect(gaps, name).toHaveLength(2);
++      for (const gap of gaps) expect(gap, name + " " + pose).toBeLessThan(0.02);
++    }
++  }
++});
