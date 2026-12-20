@@ -1305,14 +1305,17 @@
   try { var tee0 = JSON.parse(localStorage.getItem("kf-tee") || "null"); if (tee0) teeApply(tee0); } catch (e) {}
   var LEN = { thigh: 0.44, shank: 0.42, upper: 0.28, fore: 0.26, hipX: 0.095, shX: 0.205, shY: 0.49 };
 
-  var loading = null;
+  // Le lecteur vérifie la scène toutes les 150 ms, y compris hors connexion.
+  var loading = null, retryThree = 0, retryRenderer = 0;
+  window.addEventListener("online", function () { retryThree = 0; });
   function loadThree() {
     if (window.THREE) return Promise.resolve();
     if (loading) return loading;
+    if (Date.now() < retryThree) return Promise.resolve(false);
     loading = new Promise(function (resolve, reject) {
       var s = document.createElement("script");
       s.src = THREE_URL; s.crossOrigin = "anonymous"; s.async = true;
-      s.onload = resolve; s.onerror = function () { loading = null; reject(); };
+      s.onload = resolve; s.onerror = function () { loading = null; retryThree = Date.now() + 15000; s.remove(); reject(); };
       document.head.appendChild(s);
     });
     return loading;
@@ -1332,13 +1335,14 @@
     if (c && n && c.isConnected) { API.show(c, n); if (sg) API.signs(sg); }
   }
   function build() {
+    if (Date.now() < retryRenderer) return null;
     if (ANAT.state === 2) { ANAT.state = 0; ANAT.root = null; }   // nouvelle scène (contexte 3D perdu) : l'anatomie sera rechargée
     var T = window.THREE;
     var canvas = document.createElement("canvas");
     canvas.setAttribute("aria-label", "Démonstration animée de l'exercice");
     canvas.style.cssText = "display:block;width:min(320px,82vw);aspect-ratio:1/1;touch-action:pan-y;cursor:grab;";
     var renderer;
-    try { renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true }); } catch (e) { return null; }
+    try { renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true }); } catch (e) { retryRenderer = Date.now() + 15000; return null; }
     // Le téléphone peut couper la 3D (mémoire pleine, appli en arrière-plan) : on reconstruit l'avatar au lieu de laisser une image figée
     canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); lostGL = true; }, false);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, navigator.deviceMemory && navigator.deviceMemory <= 3 ? 1.5 : 2));   // petits téléphones : image un peu moins fine, beaucoup moins de mémoire

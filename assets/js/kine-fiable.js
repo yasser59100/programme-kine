@@ -48,6 +48,7 @@
       requestAnimationFrame(function () {
         ticking = false;
         var y = window.pageYOffset || 0, d = y - lastY;
+        root.classList.toggle("kf-guide-scrolled", y > 12);
         if (y < 80 || d < -6) root.classList.remove("kf-scroll-down");
         else if (d > 6) root.classList.add("kf-scroll-down");
         lastY = y;

@@ -170,3 +170,23 @@ test("K2 : une réponse tardive ne referme pas la liste déjà ouverte",async({p
   await host.getByText("Ouvrir la fiche").click();
   await expect(host.locator("h2")).toHaveText("Test");
 });
+
+test("K3 : conserver le focus et les valeurs en changeant de côté",async({page},info)=>{
+  const host=await openPro(page,"Bilans","Nouveau bilan");
+  const right=host.getByRole("button",{name:/^Droite ·/});
+  const left=host.getByRole("button",{name:/^Gauche ·/});
+  await host.getByText("0",{exact:true}).click();
+  await right.press("Enter");
+  await page.screenshot({path:info.outputPath("focus.png"),scale:"css"});
+  await expect(right).toBeFocused({timeout:1500});
+  await expect(right).toHaveAttribute("aria-pressed","true");
+  await expect(host.getByRole("group",{name:/Droite/})).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(host.getByText("1",{exact:true})).toBeFocused();
+  await page.keyboard.press("Enter");
+  await left.press("Enter");
+  await expect(left).toBeFocused();
+  await expect(left).toContainText("Gauche · 0");
+  await expect(right).toContainText("Droite · 1");
+  await expect(right).toHaveAttribute("aria-pressed","false");
+});

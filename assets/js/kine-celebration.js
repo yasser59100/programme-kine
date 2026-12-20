@@ -56,6 +56,19 @@
     return true;
   }
 
+  function cycleTab(e) {
+    if (e.key !== "Tab" || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+    var controls = Array.from(e.currentTarget.querySelectorAll("button:enabled, textarea:enabled")).filter(function (item) {
+      return item.tabIndex >= 0 && item.getClientRects().length;
+    });
+    var first = controls[0], last = controls[controls.length - 1];
+    if (!first) return;
+    if (e.target.tabIndex < 0 || e.target === (e.shiftKey ? first : last)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    }
+  }
+
   function show(duration, done) {
     var PER_WEEK = perWeek(), st = stats(), day = (window.SEQ_DAYS && SEQ_DAYS[seqCurrentDay]) ? SEQ_DAYS[seqCurrentDay].label.replace(" — ", " · ") : "";
     var el = $("kf-cele");
@@ -79,7 +92,25 @@
       "</div>";
     el.classList.add("open");
     el.scrollTop = 0;
-    if (!cheer($("cele-stage"))) $("cele-stage").innerHTML = "<svg width='104' height='104' viewBox='0 0 100 100' aria-hidden='true'><circle cx='50' cy='50' r='46' fill='#4756ed'/><path d='M27 51l16 16 31-35' fill='none' stroke='white' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/></svg>";
+    el.setAttribute("aria-modal", "true");
+    el.addEventListener("keydown", cycleTab);
+    var title = el.querySelector(".cele-h");
+    title.tabIndex = -1;
+    title.focus({preventScroll:true});
+    var stage = $("cele-stage");
+    if (!cheer(stage)) {
+      stage.innerHTML = "<svg width='104' height='104' viewBox='0 0 100 100' aria-hidden='true'><circle cx='50' cy='50' r='46' fill='#4756ed'/><path d='M27 51l16 16 31-35' fill='none' stroke='white' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/></svg>";
+      // Garder la coche si la planche de Yass est indisponible.
+      var pose = document.createElement("div"), strip = new Image();
+      pose.className = "cele-pose";
+      pose.setAttribute("aria-hidden", "true");
+      strip.alt = "";
+      strip.onload = function () {
+        if (stage.isConnected && el.classList.contains("open")) stage.replaceChildren(pose);
+      };
+      pose.appendChild(strip);
+      strip.src = "assets/lumiere/yass-anim/joie.webp";
+    }
 
     $("cele-go").onclick = function () {
       this.onclick = null;
@@ -88,6 +119,8 @@
       if (window.KineAvatar) { try { KineAvatar.hide(); } catch (e) {} }
       setTimeout(function () { if (!el.classList.contains("open")) el.innerHTML = ""; }, 300);
       done();
+      var sheet = $("seq-bilan");
+      if (sheet) sheet.addEventListener("keydown", cycleTab);
     };
   }
 

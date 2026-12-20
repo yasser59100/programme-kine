@@ -510,6 +510,13 @@ var seqSkipped = 0;       // exercices passés pendant la séance
 
   /* ════════ BILAN DE FIN DE SÉANCE ════════ */
   var bilan = null;
+  function focusBilanTitle() {
+    var title = $("seq-bilan").querySelector(".kf-h1");
+    title.tabIndex = -1;
+    title.setAttribute("role", "heading");
+    title.setAttribute("aria-level", "1");
+    title.focus({preventScroll:true});
+  }
   window.renderSeqBilan = function (duration) {
     var day = SEQ_DAYS[seqCurrentDay], total = day.exercises.length, done = Math.max(0, total - (seqSkipped || 0));
     var pains = []; try { pains = JSON.parse(localStorage.getItem("kf-pain") || "[]").filter(function (p) { return p.ts >= seqStartTime; }).reverse(); } catch (e) {}
@@ -537,22 +544,26 @@ var seqSkipped = 0;       // exercices passés pendant la séance
       "<button class='seq-btn-main green' onclick='saveSeqBilan()'>✓ Enregistrer ma séance</button>" +
       "<button class='seq-btn-secondary' onclick='discardSeqBilan()'>Ne pas enregistrer</button></div>";
 
+    sheet.querySelectorAll("[data-borg],[data-pain],[data-chip]").forEach(function (el) {
+      el.setAttribute("aria-pressed", "false");
+    });
     sheet.querySelectorAll("[data-borg]").forEach(function (el) { el.onclick = function () {
       bilan.borg = +el.dataset.borg;
-      sheet.querySelectorAll("[data-borg]").forEach(function (x) { x.classList.toggle("sel", x === el); });
+      sheet.querySelectorAll("[data-borg]").forEach(function (x) { x.classList.toggle("sel", x === el); x.setAttribute("aria-pressed", String(x === el)); });
       $("kf-borg-hint").textContent = bilan.borg + ", " + BORG[bilan.borg][0];
     }; });
     sheet.querySelectorAll("[data-pain]").forEach(function (el) { el.onclick = function () {
       bilan.pain = +el.dataset.pain;
-      sheet.querySelectorAll("[data-pain]").forEach(function (x) { x.classList.toggle("sel", x === el); });
+      sheet.querySelectorAll("[data-pain]").forEach(function (x) { x.classList.toggle("sel", x === el); x.setAttribute("aria-pressed", String(x === el)); });
       $("kf-pain-hint").textContent = bilan.pain + " sur 10, " + PAIN_WORDS[bilan.pain];
     }; });
     sheet.querySelectorAll("[data-chip]").forEach(function (el) { el.onclick = function () {
-      el.classList.toggle("sel");
+      el.setAttribute("aria-pressed", String(el.classList.toggle("sel")));
       var c = el.dataset.chip, i = bilan.chips.indexOf(c);
       if (i < 0) bilan.chips.push(c); else bilan.chips.splice(i, 1);
     }; });
     sheet.classList.add("open");
+    focusBilanTitle();
   };
 
   window.saveSeqBilan = function () {
@@ -576,6 +587,7 @@ var seqSkipped = 0;       // exercices passés pendant la séance
       "<div style='color:var(--green);display:flex;justify-content:center'>" + (window.KFI ? KFI.check : "") + "</div><div class='kf-h1'>Séance enregistrée</div>" +
       "<div class='kf-sub'>Retrouve-la dans ton suivi. Pense à bien t'hydrater.</div></div>";
     $("kf-bilan-foot").innerHTML = "<button class='seq-btn-main' onclick=\"closeSeqBilan();showPage('home')\">Retour à l'accueil</button>";
+    focusBilanTitle();
   };
   window.discardSeqBilan = function () {
     if (!confirm("Cette séance ne sera pas enregistrée dans ton suivi, et ton kiné ne la verra pas. Continuer ?")) return;

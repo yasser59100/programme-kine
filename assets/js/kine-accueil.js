@@ -29,12 +29,34 @@
     var days = (e.semaine || []).map(function (d) {
       var s = Object.prototype.hasOwnProperty.call(labels,d.statut) ? d.statut : "passe";
       var today = d.auj || s === "auj";
+      if(e.type==="cycle" && s!=="fait") s=today?"auj":"neutre";
       return '<li class="ka2-'+s+'"'+(today?' aria-current="date"':'')+'>'+esc(d.j)+
-        '<span class="ka2-day">'+esc(d.date)+'</span><span class="'+(s==="repos"?"ka2-rest":"ka2-sr")+'">'+labels[s]+'</span></li>';
+        '<span class="ka2-day">'+esc(d.date)+'</span><span class="'+(s==="repos"?"ka2-rest":"ka2-sr")+'">'+(labels[s] || "")+'</span></li>';
     }).join("");
-    var n = e.faites || 0, total = e.prevues || 0;
-    return '<div class="ka2-week"><strong>Cette semaine</strong><p>'+esc(n)+' séance'+(n>1?'s':'')+
+    var n = e.faites || 0, total = e.type==="cycle" ? 0 : (e.prevues || 0);
+    return '<div class="ka2-week"><strong>Cette semaine</strong>'+
+      (total>0 && n>=total?'<span class="ka2-achieved">Objectif atteint</span>':'')+'<p>'+esc(n)+' séance'+(n>1?'s':'')+
       (total?' sur '+esc(total)+' prévue'+(total>1?'s':''):' réalisée'+(n>1?'s':''))+'</p><ol>'+days+'</ol></div>';
+  }
+  function play(el) {
+    if(!el.isConnected || !el.naturalWidth || matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    var splash=document.getElementById("kf-splash");
+    if(splash && splash.offsetHeight && !splash.classList.contains("out")){
+      setTimeout(function(){play(el);},160);return;
+    }
+    el.closest(".ka2-gesture").classList.add("ka2-playing");
+  }
+  document.addEventListener("load",function(event){
+    if(event.target.matches && event.target.matches("img.ka2-strip"))play(event.target);
+  },true);
+  function gesture(e,image) {
+    var hour=new Date().getHours();
+    var g=e.fait?"joie":image==="bravo"?"pouce":
+      e.type==="repos"?"etire":hour<12?"salut":hour<18?"biceps":"pouce";
+    var frames={salut:[12,239],joie:[13,244],etire:[12,244],pouce:[10,247],biceps:[10,245]}[g];
+    return '<span class="ka2-gesture" aria-hidden="true" style="--frames:'+frames[0]+';--frame-width:'+frames[1]+'">'+
+      '<img alt="" src="assets/lumiere/yass-'+image+'.webp">'+
+      '<span class="ka2-window"><img class="ka2-strip" alt="" src="assets/lumiere/yass-anim/'+g+'.webp"></span></span>';
   }
   function render(e) {
     var r = e.reprise || {}, next = e.prochaine, title = e.titre, text, tag, action, kind=e.type;
@@ -46,6 +68,10 @@
       case "bilan":
         tag="Après la séance"; title=title || "Mon bilan"; action="Compléter mon bilan"; image="bravo";
         text=["Comment ça s’est passé ?","Note ton effort et ta douleur."]; note=""; break;
+      case "cycle":
+        tag="4 semaines"; title="Cycle terminé"; image="bravo";
+        action="Voir mes progrès"; note="";
+        text=[e.fait?"Ta séance du jour est faite.":"", "Vois la suite avec ton kiné."]; break;
       case "repos":
         tag=e.fait?"Séance terminée":"Repos prévu"; title=e.fait?"Bravo !":"Récupération";
         if (e.fait) image="bravo";
@@ -59,7 +85,7 @@
     var pain=valid(e.douleur)?e.douleur:null, value=pain===null?"Pas encore notée":pain+" / 10";
     return '<div class="ka2-home" data-kind="'+kind+'" data-jour="'+esc(e.jour)+'">'+
       '<div class="ka2-card"><div class="ka2-hero"><span>'+tag+'</span><h2>'+esc(title || "Ma séance")+'</h2><p>'+
-      text.filter(Boolean).map(esc).join("<br>")+'</p><img alt="" src="assets/lumiere/yass-'+image+'.webp"></div>'+
+      text.filter(Boolean).map(esc).join("<br>")+'</p>'+gesture(e,image)+'</div>'+
       '<div class="ka2-body"><label class="ka2-pain"><span>Douleur ce matin <b>'+value+'</b></span>'+
       '<input type="range" min="0" max="10" step="1" aria-label="Douleur ce matin" aria-valuetext="'+value+
       '" data-empty="'+(pain===null)+'" value="'+(pain || 0)+'" style="--ka2-v:'+((pain || 0)*10)+'%">'+
@@ -87,6 +113,7 @@
     if (kind==="seance" && root.dataset.jour==="kine" && window.KineCompose) return KineCompose.start("kine");   // séance envoyée par le kiné
     if (kind==="seance" && window.openPreview) return window.openPreview(root.dataset.jour);
     if (kind==="reprendre" && window.KineEtat && KineEtat.reprendre && KineEtat.reprendre() !== false) return;
+    if (kind==="cycle" && window.showPage) return window.showPage("suivi");
     if (kind==="repos" && window.showPage) return window.showPage("guide");
     if (kind==="bilan" && !root.dispatchEvent(new CustomEvent("ka2-bilan",{bubbles:true,cancelable:true}))) return;
     root.querySelector('[role="status"]').textContent="Cette action n’est pas encore disponible.";

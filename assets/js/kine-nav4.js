@@ -32,11 +32,25 @@
     var p = window.KineEtat && KineEtat.pending(); if (p && p.d === id) data.resume = p.ex + 1;
     host = document.createElement("div"); host.id = "ka2-apercu-host"; host.setAttribute("role", "dialog"); host.setAttribute("aria-modal", "true");
     document.body.appendChild(host); document.body.style.overflow = "hidden";
+    var opener = document.activeElement;
+    function back() {
+      close();
+      if (opener && opener.isConnected) opener.focus({preventScroll:true});
+    }
+    host.setAttribute("aria-label","Aperçu de séance");
     cur = KineApercu.mount(host, data, {
       start: function () { var r = data.resume && window.KineEtat; close(); if (r) KineEtat.reprendre(); else launchSeq(id); },
-      back: function () { close(); },
+      back: back,
       detail: function (item) { close(); if (window.openExplain) openExplain(id, item && item.index); }
     });
+    var first = host.querySelector(".ka2-back"), last = host.querySelector(".ka2-begin");
+    host.addEventListener("keydown",function(e) {
+      if (e.key==="Escape") { e.preventDefault(); e.stopPropagation(); back(); return; }
+      if (e.key!=="Tab") return;
+      if (e.shiftKey && e.target===first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && e.target===last) { e.preventDefault(); first.focus(); }
+    });
+    first.focus({preventScroll:true});
     return true;
   }
   function install() {

@@ -97,7 +97,7 @@ function dashboard(host,data,action){
         const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
         data.patients.filter(p=>(group==="Tous"||p.group===group)&&norm(p.name).includes(norm(search.trim())))
           .sort((a,b)=>rank(a)-rank(b)).forEach(p=>row(results,p,false));
-        if(!results.children.length) el(results,"p","Aucun patient trouvé");
+        if(!results.children.length) el(results,"p",!data.patients.length ? "Aucun patient pour le moment. Utilise le bouton + pour ajouter une fiche." : search.trim() ? "Aucun résultat. Essaie une autre orthographe ou change de filtre." : "Aucun patient dans ce groupe. Sélectionne Tous pour voir la liste complète.").setAttribute("aria-live","polite");
       }
       list();
     }
@@ -138,15 +138,27 @@ function assessment(host,p,d,api){
     if(m.goal)el(main,"p",m.goal);
     el(main,"p","Mesure "+(i+1)+" sur "+d.measures.length+" · "+m.unit);
     const pair=el(main,"div",null,"row"),buttons={};
-    for(const k in sides)buttons[k]=btn(pair,sides[k],()=>{side=k;render()},null,k===side);
+    for(const k in sides)buttons[k]=btn(pair,sides[k],()=>{
+      side=k;
+      raw=String(m[side]??"");
+      fresh=true;
+      for(const name in buttons)buttons[name].setAttribute("aria-pressed",name===side);
+      labelPad();
+      refresh();
+    },null,k===side);
     let raw=String(m[side]??""),fresh=true;
     const hint=el(main,"p");
     hint.setAttribute("aria-live","polite");
     function refresh(){
       for(const k in sides)buttons[k].textContent=sides[k]+" · "+(k===side&&raw?raw.replace(".",",")+" "+m.unit:m[k]==null?"—":m[k]+" "+m.unit);
-      hint.textContent=m[side]==null?"Mesure non renseignée":"Mesure saisie";
+      hint.textContent=sides[side]+" · "+(m[side]==null?"Mesure non renseignée":raw.replace(".",",")+" "+m.unit);
     }
     const pad=el(main,"div",null,"pad");
+    pad.setAttribute("role","group");
+    function labelPad(){
+      pad.setAttribute("aria-label","Saisie de "+m.name+" · "+sides[side]+" · "+m.unit);
+    }
+    labelPad();
     function key(s){
       if(s==="Non mesuré")raw="";
       else if(s==="Effacer")raw=raw.slice(0,-1);
@@ -164,7 +176,11 @@ function assessment(host,p,d,api){
       refresh();api.draft(p.id,structuredClone(d));
     }
     refresh();
-    "123456789,0".split("").concat("Effacer").forEach(s=>btn(pad,s,()=>key(s)));
+    "123456789,0".split("").concat("Effacer").forEach(s=>{
+      const button=btn(pad,s,()=>key(s));
+      if(s===",")button.setAttribute("aria-label","Virgule");
+      if(s==="Effacer")button.setAttribute("aria-label","Effacer le dernier caractère");
+    });
     btn(main,"Non mesuré",()=>key("Non mesuré"));
     btn(foot,"Précédent",()=>{i--;render()}).disabled=i===0;
     btn(foot,"Suivant",()=>{i++;render()},"primary");

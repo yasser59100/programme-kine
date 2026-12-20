@@ -110,11 +110,16 @@
     // Nouvel accueil (maquette M1 validée par Yasser le 19/12) : une carte « prochaine action » avec la douleur du matin, puis la semaine.
     // Le patient relié à son kiné garde pour l'instant la carte de la séance envoyée par le kiné.
     if (window.KineAccueil && window.KineEtat && !kine) {
+      var card = KineEtat.accueil();
+      if (st.cycleDone && !st.reset && (card.type === "seance" || card.type === "repos")) {
+        card = Object.assign({}, card, { type:"cycle", jour:"" });
+        banner = "";
+      }
       box.innerHTML =
         "<header class='ka2-welcome'><div class='ka2-brand'>Kiné<span>Force</span></div><div class='lu-top'><p class='lx-date'>" + cap(WD[dow]) + " " + now.getDate() + " " + MO[now.getMonth()] + "</p></div>" +
         "<h1 class='lu-hello'>" + hello + "</h1></header>" +
         (window.KineTheme && KineTheme.homeSwitchHtml ? KineTheme.homeSwitchHtml() : "") + banner +
-        KineAccueil.render(KineEtat.accueil()) + repriseHome() +
+        KineAccueil.render(card) + repriseHome() +
         (window.KineTheme && KineTheme.homeHtml ? KineTheme.homeHtml() : "");
       var pg2 = $("page-home"); if (pg2) pg2.classList.add("lx", "ka2-on");
       return;

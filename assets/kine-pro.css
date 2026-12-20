@@ -72,3 +72,16 @@
 #ka2-editor .ka2-foot:has(#ka2-date-hint){flex-wrap:wrap}
 #ka2-editor #ka2-date-hint{flex:0 0 100%;text-align:center;color:#723c00;margin:0}
 #ka2-editor #ka2-date-hint[hidden]{display:none}
+
+@media (max-width:360px) {
+  .ka2-pro div.ka2-card:has(>.ka2-who)>.ka2-who,
+  #kpro-host div.ka2-card:has(>.ka2-who)>div:not(.ka2-who) { grid-column:1/-1; }
+  .ka2-pro div.ka2-card:has(>.ka2-who)>.ka2-who { align-items:flex-start; margin-block:6px; }
+  #kpro-host div.ka2-card:has(>.ka2-who)>button { grid-column:1/-1; grid-row:auto; max-width:none; width:100%; min-height:44px; }
+}
+
+.ka2-pro .ka2-pad button:last-child { font-size:14px; padding-inline:3px; color:#24399f; background:#e7ecff; }
+@media (prefers-reduced-motion:no-preference) {
+  .ka2-pro .ka2-pad button { transition:transform .1s ease-out; }
+  .ka2-pro .ka2-pad button:active { transform:scale(.96); }
+}

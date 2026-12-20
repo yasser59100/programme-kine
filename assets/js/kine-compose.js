@@ -181,7 +181,7 @@ var KineCompose = (function () {
             "<button type='button' class='kc-pick' onclick='KineCompose.toggle(" + q(e.name) + ")'" + (lock && !on ? " aria-disabled='true'" : "") + ">" +
               "<i class='kb-dot c" + c + "'></i><span><b>" + esc(e.name) + "</b><small>" + (lock ? "🔒 " + esc(lock) : esc(KineBiblio.colors[c][1]) + ", " + esc(e.repsLabel)) + "</small></span>" +
               "<em aria-hidden='true'>" + (on ? "✓" : lock ? "" : "+") + "</em></button>" +
-            "<button type='button' class='kc-eye' aria-label='Voir la démonstration' onclick='KineBiblio.demo(" + q(e.name) + ")'>▶</button></div>";
+            "<button type='button' class='kc-eye' aria-label='Voir la démonstration de " + esc(e.name).replace(/'/g, "&#39;") + "' onclick='KineBiblio.demo(" + q(e.name) + ")'><svg aria-hidden='true' width='20' height='20' viewBox='0 0 20 20'><path fill='currentColor' d='M5 3L17 10L5 17Z'/></svg></button></div>";
         }).join("");
     }).join("");
     var el = sheet();
@@ -197,7 +197,7 @@ var KineCompose = (function () {
       (needEarly() ? "<button type='button' class='kc-early-card' onclick='KineCompose.early()'><b>🔓 Rééducation terminée ?</b><small>Accès anticipé aux exercices difficiles : 6 questions</small></button>" : "") +
       (chosen ? "<div class='kc-tray'>" + chosen + "<div class='kf-sub'>L'ordre alterne les groupes musculaires pour que chacun récupère.</div></div>" : "") +
       KineBiblio.searchUI("KineCompose", cq, cf) + groups + "</div>" +
-      "<div class='kf-sheet-foot kc-foot'><input id='kc-name' class='kc-name' maxlength='30' placeholder='Nom de la séance' value='" + esc(title) + "' oninput='KineCompose.name(this.value)'>" +
+      "<div class='kf-sheet-foot kc-foot'><input id='kc-name' aria-label='Nom de la séance' class='kc-name' maxlength='30' placeholder='Nom de la séance' value='" + esc(title) + "' oninput='KineCompose.name(this.value)'>" +
         "<button class='seq-btn-main' " + (ok ? "" : "disabled ") + "onclick='KineCompose.save(true)'>Enregistrer et lancer</button>" +
         "<button class='seq-btn-secondary' " + (ok ? "" : "disabled ") + "onclick='KineCompose.save(false)'>Enregistrer</button></div>";
     KineBiblio.applyFind(el, ".kc-row", cq, cf);

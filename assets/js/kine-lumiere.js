@@ -427,6 +427,10 @@ window.KineLumiere = KineLumiere;
   document.addEventListener("focusin", function (e) { if (field(e.target)) { clearTimeout(tm); document.documentElement.classList.add("kf-typing"); } }, true);
   document.addEventListener("focusout", function (e) {
     if (!field(e.target)) return;
+    // WebKit peut différer les temporisations après la fermeture du clavier.
+    Promise.resolve().then(function () {
+      if (!field(document.activeElement)) document.documentElement.classList.remove("kf-typing");
+    });
     clearTimeout(tm);
     tm = setTimeout(function () {
       if (field(document.activeElement)) return;

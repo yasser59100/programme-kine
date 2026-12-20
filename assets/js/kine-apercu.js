@@ -42,6 +42,9 @@
     add(hero,"h2",null,"≈ "+Math.ceil(total/60)+" min");
     add(hero,"div",null,list.length+" exercice"+(list.length>1?"s":"")+" · "+data.rounds+" tour"+(data.rounds>1?"s":""));
     var stage=add(hero,"div","mini"), name=add(hero,"div","mini-title");
+    var notice=add(hero,"div","no-preview","Aperçu 3D indisponible");
+    notice.hidden=true;
+    var wait=setTimeout(function(){notice.hidden=false;},1500);
     var toggle=button(hero,"motion","",function(){paused=!paused;play();});
     function play() {
       clearTimeout(timer);
@@ -67,7 +70,7 @@
     }
     function freeze() {if (motion.matches || document.hidden) {paused=true;play();}}
     function destroy() {
-      destroyed=true; clearTimeout(timer);
+      destroyed=true; clearTimeout(timer); clearTimeout(wait);
       motion.removeEventListener("change",freeze);
       document.removeEventListener("visibilitychange",freeze);
       if (av && stage.querySelector("canvas")) {av.pause(false);av.hide();}

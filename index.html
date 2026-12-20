@@ -1928,7 +1928,7 @@ function seqSeriesDone() {
   if (seqSerieIdx >= seqTotalSeries) {
     // All series done — rest then next exercise
     if (ex.restAfter > 0) {
-      seqRestNext = { exIdx: seqExIdx + 1, serie: 1 };
+      seqRestNext = { exIdx: seqExIdx + 1, serie: 1, completed: true };
       renderSeqRest(ex.restAfter, function() {
         seqSerieIdx = 0;
         seqExIdx++;
@@ -1963,7 +1963,7 @@ function seqExDone() {
   var total = day.exercises.length;
 
   if (ex.restAfter > 0) {
-    seqRestNext = { exIdx: seqExIdx + 1, serie: 1 };
+    seqRestNext = { exIdx: seqExIdx + 1, serie: 1, completed: true };
     renderSeqRest(ex.restAfter, function() {
       seqSerieIdx = 0;
       seqExIdx++;
@@ -2007,12 +2007,25 @@ function renderSeqRest(secs, onDone) {
   var block = document.createElement("div");
   block.className = "v2-rest";
   block.innerHTML =
-    "<div class='v2-rest-k'>" + (window.seqRestTitle || "Récupération") + "</div>" +
+    "<div class='v2-rest-k'>" + (window.seqRestTitle || (seqRestNext && seqRestNext.completed ?
+      "<span class='ka2-complete' role='status'><svg aria-hidden='true' width='22' height='22' viewBox='0 0 24 24'><circle cx='12' cy='12' r='12' fill='#107564'/><path d='M6 12l4 4 8-8' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/></svg>Exercice terminé</span>" : "Récupération")) + "</div>" +
     "<div class='v2-ring'><svg width='220' height='220' viewBox='0 0 220 220'>" +
       "<circle cx='110' cy='110' r='96' fill='none' stroke='var(--surface3)' stroke-width='12'></circle>" +
       "<circle id='seq-t-fg' cx='110' cy='110' r='96' fill='none' stroke='var(--green)' stroke-width='12' stroke-linecap='round' stroke-dasharray='" + C + "' stroke-dashoffset='0' transform='rotate(-90 110 110)'></circle></svg>" +
       "<div class='v2-ring-in'><div class='v2-ring-num' id='seq-t-num'>" + fmt(secs) + "</div><div class='v2-ring-sub' id='seq-t-sub'>sur " + fmt(secs) + "</div></div></div>" +
     "<div class='v2-rest-msg'>Respire calmement. Bois un peu d'eau si besoin.</div>";
+  if (block.querySelector(".ka2-complete")) {
+    var ring = block.querySelector(".v2-ring");
+    var row = document.createElement("div");
+    row.className = "ka2-recovery";
+    ring.before(row);
+    row.appendChild(ring);
+    var gesture = document.createElement("span");
+    gesture.className = "ka2-cheer";
+    gesture.setAttribute("aria-hidden","true");
+    gesture.innerHTML = '<img alt="" src="assets/lumiere/yass-anim/pouce.webp">';
+    row.appendChild(gesture);
+  }
   body.appendChild(block);
   window.seqRestTitle = null;
   seqRenderRestNext(body);

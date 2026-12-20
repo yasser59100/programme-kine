@@ -4456,6 +4456,28 @@ body:has(#page-home.active.ka2-on) #km-peek, body:has(#page-home.active.ka2-on) 
 body:has(#page-home.active .ka2-welcome) #kf-me { right:16px; width:44px; height:44px; }
 body:has(#page-home.active .ka2-welcome) .kf-snd { display:none!important; }
 
+/* Le geste reste dans la colonne réservée à Yass, même avec le texte agrandi. */
+.ka2-home .ka2-card{box-shadow:0 12px 30px #21308414,0 2px 6px #16296008}
+.ka2-hero .ka2-gesture{position:absolute;inset:5% 3% 5% auto;width:30%;pointer-events:none;display:grid;place-items:center;container-type:size}
+.ka2-hero .ka2-gesture>img{inset:0;width:100%;height:100%}
+.ka2-window{display:none;width:min(100%,calc(100cqh * var(--frame-width) / 300));aspect-ratio:var(--frame-width) / 300;overflow:hidden}
+.ka2-hero .ka2-window img.ka2-strip{position:static;display:block;width:calc(var(--frames) * 100%);height:100%;max-width:none;object-fit:fill}
+.ka2-achieved{display:inline-block;margin:4px 0 0 8px;padding:4px 9px;border-radius:20px;background:#d1f6e8;color:#085843;font-size:.81rem;font-weight:700}
+@keyframes ka2Frames{to{transform:translateX(calc(-100% + 100% / var(--frames)))}}
+@keyframes ka2Enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes ka2Done{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.08)}100%{transform:none;opacity:1}}
+@keyframes ka2Line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:no-preference){
+  @supports (width:1cqh){
+    .ka2-playing .ka2-window{display:block}
+    .ka2-playing>img{visibility:hidden}
+    .ka2-playing .ka2-strip{animation:ka2Frames 1.65s steps(calc(var(--frames) - 1),end) both}
+  }
+  .ka2-preview,.ka2-reader,#kpro-host .ka2-body{animation:ka2Enter .21s ease-out both}
+  .ka2-home:has(.ka2-playing) .ka2-achieved{animation:ka2Done .36s .2s ease-out both}
+
+}
+
 /* Petits écrans : les titres de page ne passent plus sous les boutons ronds profil et son (fixés en haut à droite) */
 .page:not(#page-home) :is(.lu-h1, .lx-title) { padding-right: 104px; overflow-wrap: anywhere; }
 @media (max-width: 360px) { .page:not(#page-home) :is(.lu-h1, .lx-title) { font-size: clamp(1.6rem, 8.6vw, 2rem); } }
@@ -4474,9 +4496,9 @@ body:has(#page-home.active .ka2-welcome) .kf-snd { display:none!important; }
   #page-home.active .ka2-week li.ka2-fait .ka2-day { animation: ka2Glow 1.2s .7s ease-out 1; }
   /* tout ce qu'on touche répond au doigt */
   :is(.ka2-action, .ka2-reader button, #ka2-apercu-host button, .ka2-pro button, .lu-tabs button):active { transform: scale(.97); }
-  :is(.ka2-action, .ka2-reader button, #ka2-apercu-host button, .ka2-pro button, .lu-tabs button) { transition: transform .12s ease, background-color .2s, box-shadow .2s; }
+  :is(.ka2-action, .ka2-reader button, #ka2-apercu-host button, .ka2-pro button, .lu-tabs button) { transition: transform .12s ease; }
   /* Progrès : la courbe de douleur se dessine, les points apparaissent */
-  .ka2-painplot line[stroke-width="3"] { stroke-dasharray: 200; stroke-dashoffset: 200; animation: ka2Draw .5s .15s ease-out forwards; }
+  .ka2-painplot line[stroke-width="3"] { transform-box: fill-box; transform-origin: left center; animation: ka2Line .5s .15s ease-out both; }
   .ka2-painplot circle { transform-box: fill-box; transform-origin: center; animation: ka2Pop .3s .45s cubic-bezier(.3,1.4,.5,1) both; }
   /* espace kiné : les cartes glissent à peine, pour rester rapide */
   #kpro-host .ka2-card { animation: ka2In .28s cubic-bezier(.2,.8,.2,1) both; }
@@ -4484,5 +4506,93 @@ body:has(#page-home.active .ka2-welcome) .kf-snd { display:none!important; }
 }
 @keyframes ka2In { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes ka2Pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
-@keyframes ka2Draw { to { stroke-dashoffset: 0; } }
-@keyframes ka2Glow { 0% { box-shadow: 0 0 0 0 rgba(25,195,160,.55); } 100% { box-shadow: 0 0 0 12px rgba(25,195,160,0); } }
+@keyframes ka2Glow { 0%,100% { transform:scale(1); } 35% { transform:scale(1.12); } }
+.ka2-complete { display:inline-flex; align-items:center; gap:8px; color:#107564; }
+@media (prefers-reduced-motion:no-preference) {
+  .ka2-complete svg { animation:ka2Pop .34s cubic-bezier(.3,1.4,.5,1) both; }
+}
+
+/* Composer : garder la hauteur des commandes dans le panneau défilant. */
+#kc-sheet .kf-sheet-body > * { flex-shrink:0; }
+#kc-sheet :is(.kf-back,.kb-chip,.kf-clear,.kf-fchips button,.kf-search input,.kx-ok,.kc-name) { min-height:44px; }
+#kc-sheet .kf-clear { min-width:44px; }
+#kc-sheet .kf-search { scroll-margin-block-start:6px; }
+@media (max-width:360px) {
+  #kc-sheet .kf-sheet-foot { padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px)); gap:5px; }
+}
+@media (max-width:420px) {
+  html.kf-guide-scrolled body:has(#page-guide.active,#page-suivi.active) :is(.kf-me,.kf-snd:not(.warn)):not(:focus-visible) { opacity:0; pointer-events:none; transform:translateY(-84px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .kf-me,.kf-snd { transition:none; }
+}
+#kc-sheet .kc-eye { flex:none; display:grid; place-items:center; color:#3344ba; }
+#kc-sheet .kc-pick, #kc-sheet .kc-pick span { min-width:0; overflow-wrap:anywhere; }
+
+@media (max-height:640px) {
+  .ka2-home[data-kind="cycle"] .ka2-hero { min-height:122px; padding-block:12px; }
+  .ka2-home[data-kind="cycle"] .ka2-hero h2 { margin-block:6px; }
+  .ka2-home[data-kind="cycle"] .ka2-body { padding-block:12px; }
+  .ka2-home[data-kind="cycle"] .ka2-action { margin-top:8px; }
+}
+
+.kms-et.done > i { background:#107564; }
+.kms-et.kms-recent { background:#e7f8f2; color:#09483e; border-color:#a4ddcc; }
+.kms-et.kms-recent span { color:#155e51; }
+@media (prefers-reduced-motion:no-preference) {
+  .kms-et.kms-recent > i { animation:ka2Pop .34s cubic-bezier(.3,1.4,.5,1); }
+}
+
+/* La place du geste est distincte de celle du minuteur. */
+.ka2-recovery { width:100%; display:flex; align-items:center; justify-content:center; gap:8px; }
+.ka2-recovery .v2-ring { flex:none; }
+.ka2-cheer { display:block; width:min(26vw,110px); min-width:0; overflow:hidden; aspect-ratio:247/300; }
+.ka2-cheer img { display:block; width:1000%; max-width:none; height:auto; transform:translateX(-60%); }
+@media (prefers-reduced-motion:no-preference) {
+  .ka2-cheer img { animation:ka2Cheer 1.5s steps(9,end) both; }
+}
+@keyframes ka2Cheer { from { transform:translateX(0); } to { transform:translateX(-90%); } }
+
+/* Bilan de fin de séance */
+#seq-bilan .kf-chips button { min-height: 44px; }
+#seq-bilan button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px currentColor; }
+@media (prefers-reduced-motion: no-preference) {
+  #seq-bilan button[aria-pressed="true"] { animation: kfBilanChoice 180ms ease-out; }
+  @keyframes kfBilanChoice { from { transform: scale(.96); } to { transform: scale(1); } }
+}
+
+/* Pendant la séance, la carte de douleur mesure au plus 480 px. */
+#rg-pain .rg-chip { min-height: 44px; }
+#rg-pain .rg-scale { grid-template-columns: repeat(5, minmax(44px, 1fr)); gap: 8px; }
+#rg-pain .rg-scale button {
+  height: auto;
+  min-height: 48px;
+  padding: 4px;
+  border-radius: 13px;
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #rg-pain .rg-scale button, #rg-pain .rg-chip { transition: transform 120ms ease-out; }
+  #rg-pain .rg-scale button:active, #rg-pain .rg-chip:active { transform: scale(.95); }
+}
+
+/* Planche joie, 13 poses de 244 × 300. La septième reste fixe au repos. */
+.cele-pose {
+  height: 98%;
+  max-height: 120cqw;
+  aspect-ratio: 244 / 300;
+  overflow: hidden;
+  background: radial-gradient(circle, #697aff29 0 58%, transparent 59%);
+}
+.cele-pose img { display: block; width: 1300%; max-width: none; height: 100%; transform: translateX(calc(-600% / 13)); }
+@media (prefers-reduced-motion: no-preference) {
+  .cele-pose img { animation: celeJoy .65s steps(6,end) both; }
+  @keyframes celeJoy { from { transform: translateX(0); } to { transform: translateX(calc(-600% / 13)); } }
+}
+
+#kf-cele button:focus-visible,
+#seq-bilan button:focus-visible {
+  outline: 3px solid #4756ed;
+  outline-offset: 2px;
+}

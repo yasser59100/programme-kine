@@ -1,0 +1,44 @@
+const {test,expect}=require("@playwright/test");
+test("Douleur et arrêt dans le lecteur",async({page},info)=>{
+  await page.route("**/*",r=>r.request().url().startsWith("http://127.0.0.1:")?r.continue():r.abort());
+  await page.addInitScript(()=>{
+    for(const k of ["kf-masc-off","kf-install-never","kf-onboarded","kf-tour-v2"])localStorage.setItem(k,"1");
+    sessionStorage.setItem("kf-ressenti-later","1");
+  });
+  await page.goto("index.html");
+  await page.addScriptTag({path:require("path").join(__dirname,"cabinet-mock.js")});
+  await expect(page.locator("#kf-splash")).toBeHidden({timeout:12000});
+  await page.evaluate(()=>{
+    launchRepGuide("Squat bilatéral","10 reps",1,3,()=>{});
+    repGuideStart();
+  });
+  const root=page.locator(".ka2-reader"), pain=root.locator("[data-act=pain]");
+  await expect(pain).toBeVisible();
+  await pain.press("Enter");
+  const box=page.locator("#rg-pain.open");
+  await expect(box).toBeVisible();
+  await page.keyboard.press("Tab");
+  await box.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
+  await page.screenshot({path:info.outputPath("pain.png"),scale:"css"});
+  await expect(box.locator(":focus")).toHaveCount(1,{timeout:1500});
+  const close=box.getByRole("button",{name:"Fermer",exact:true});
+  await close.press("Shift+Tab");
+  await expect(box.locator("button:visible").last()).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(close).toBeFocused();
+  await box.locator("#rg-pain-zones button").first().press("Enter");
+  await expect(box.locator(":focus")).toHaveCount(1);
+  await box.locator("#rg-pain-scale button").last().press("Enter");
+  await expect(box.locator(":focus")).toHaveCount(1);
+  await box.locator(".rgp-edit").press("Enter");
+  await box.locator("#rg-pain-zones button").first().press("Enter");
+  await box.locator("#rg-pain-scale button").first().press("Enter");
+  await expect(box.locator("#rg-pain-coach")).toBeFocused();
+  await box.locator(".rgp-yn button").last().press("Enter");
+  await expect(box.locator("#rg-pain-coach")).toBeFocused();
+  await close.press("Enter");
+  await expect(pain).toBeFocused();
+  await root.locator("[data-act=stop]").press("Enter");
+  await expect(root).toHaveCount(0);
+  await expect(page.locator("#rep-guide")).not.toHaveClass(/open/);
+});

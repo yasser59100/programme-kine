@@ -866,7 +866,12 @@ test("fiches : une fiche par parcours, conseils du kiné, visibles dans Mon kin�
   await expect(page.locator("#monkine-body .kmk-fiche")).toContainText("conseils de ton kiné");
   await expect(page.locator("#monkine-body .kmk-ph-pair figure")).toHaveCount(2);
   await expect(page.locator("#monkine-body .kmk-ph-t em")).toHaveText("+40°");
-  await page.locator("#monkine-body .kmk-ph").scrollIntoViewIfNeeded();
+  const photos = page.locator("#monkine-body .kmk-ph");
+  // La synchronisation peut remplacer la carte pendant le défilement.
+  await expect(async () => {
+    await photos.scrollIntoViewIfNeeded({timeout:1500});
+    await expect(photos).toBeInViewport({timeout:1000});
+  }).toPass({timeout:6000});
   await shot(page, info, "98-photos-patient");
   await page.locator("#monkine-body .kmk-ph-pair figure").last().click();
   await expect(page.locator("#kmk-phz img")).toBeVisible();

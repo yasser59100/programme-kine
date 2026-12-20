@@ -672,7 +672,7 @@ var KineBiblio = (function () {
   // Barre de recherche + puces de filtre. ns : nom de l'objet global qui reçoit q(texte) et f(filtre)
   function searchUI(ns, q, f, ph, noChips) {
     var qa = esc(q || "").replace(/'/g, "&#39;");
-    return "<div class='kf-find'><label class='kf-search'>" + SVG_S + "<input type='search' enterkeyhint='search' autocomplete='off' placeholder='" + esc(ph || "Rechercher un exercice") + "' value='" + qa + "' oninput='" + ns + ".q(this.value)'>" +
+    return "<div class='kf-find'><label class='kf-search'>" + SVG_S + "<input type='search' enterkeyhint='search' autocomplete='off' aria-label='" + esc(ph || "Rechercher un exercice").replace(/'/g,"&#39;") + "' placeholder='" + esc(ph || "Rechercher un exercice") + "' value='" + qa + "' oninput='" + ns + ".q(this.value)'>" +
       "<button type='button' class='kf-clear' aria-label='Effacer' onclick='" + ns + ".q(\"\");this.parentNode.querySelector(\"input\").value=\"\"'" + (q ? "" : " hidden") + ">✕</button></label>" +
       (noChips ? "" : "<div class='kf-fchips' role='group' aria-label='Filtrer'>" + FILTERS.map(function (x) {
         return "<button type='button' class='" + ((f || "") === x[0] ? "on" : "") + "' onclick='" + ns + ".f(\"" + x[0] + "\")'>" + (x[0].length === 2 ? "<i class='kb-dot " + x[0] + "'></i>" : "") + x[1] + "</button>";
