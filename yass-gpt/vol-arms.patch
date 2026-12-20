@@ -1,0 +1,234 @@
+--- a/assets/js/kine-avatar.js
++++ b/assets/js/kine-avatar.js
+@@ -368,7 +368,7 @@
+      steps: [step("up", 1.5, "On tire", "Poitrine vers la table", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 2.5, "Descente lente", "On redescend", "down")]
+    },
+    "Curl biceps": {
+-     load: "both", camera: { yaw: 1.0, dist: 3.8 }, start: "down", thumb: "up",
++     supinated: true, load: "both", camera: { yaw: 1.0, dist: 3.8 }, start: "down", thumb: "up",
+      poses: { down: STAND(0.11, 6), up: merge(STAND(0.11, 6), { LA: { ang: [12, 7, 0, 135] }, RA: { ang: [12, 7, 0, 135] } }) },
+      steps: [step("up", 1.5, "On plie", "On plie", "up"), step("down", 2.5, "Descente lente", "On redescend", "down")]
+    },
+@@ -555,8 +555,8 @@
+    "Développé épaules assis": {
+      load: "both", camera: { yaw: 0.5, dist: 3.8, ty: 1.05 }, props: ["chair"], start: "down", thumb: "up",
+      poses: {
+-       down: merge(L5_SEAT, { LA: { hand: { at: [0.27, 1.12, -0.28], pole: [1, -1, 0] } }, RA: { hand: { at: [-0.27, 1.12, -0.28], pole: [-1, -1, 0] } } }),
+-       up: merge(L5_SEAT, { LA: { hand: { at: [0.17, 1.58, -0.34], pole: [1, 0, 0] } }, RA: { hand: { at: [-0.17, 1.58, -0.34], pole: [-1, 0, 0] } } })
++       down: merge(L5_SEAT, { LA: { hand: { at: [0.39, 1.12, -0.2], pole: [0, -1, 0] }, roll: 180 }, RA: { hand: { at: [-0.39, 1.12, -0.2], pole: [0, -1, 0] }, roll: 180 } }),
++       up: merge(L5_SEAT, { LA: { hand: { at: [0.31, 1.58, -0.27], pole: [1, -1, 0] }, roll: 180 }, RA: { hand: { at: [-0.31, 1.58, -0.27], pole: [-1, -1, 0] }, roll: 180 } })
+      },
+      steps: [step("up", 1.5, "On pousse", "On pousse vers le plafond", "up"), step("down", 2.5, "Descente lente", "On redescend", "down")]
+    },
+@@ -621,7 +621,7 @@
+      steps: [step("down", 1.5, "On tire vers le bas", "On tire, coudes vers les côtes", "down"), step("down", 1, "On serre", "On serre les omoplates", "hold"), step("up", 2, "On remonte", "On remonte", "up")]
+    },
+    "Écartement de serviette bras tendus": {
+-     tool: "towel", camera: { yaw: 0.55, dist: 3.9, ty: 1.15 }, start: "rest", thumb: "pull",
++     gripTowel: true, tool: "towel", camera: { yaw: 0.55, dist: 3.9, ty: 1.15 }, start: "rest", thumb: "pull",
+      poses: { rest: merge(STAND(0.12, 6), { LA: { hand: { at: [0.22, 1.38, 0.55], pole: [1, -0.5, 0] } }, RA: { hand: { at: [-0.22, 1.38, 0.55], pole: [-1, -0.5, 0] } } }),
+               pull: merge(STAND(0.12, 6), { LA: { hand: { at: [0.27, 1.38, 0.55], pole: [1, -0.5, 0] } }, RA: { hand: { at: [-0.27, 1.38, 0.55], pole: [-1, -0.5, 0] } } }) },
+      steps: [step("pull", 1, "On tire", "On tire sur la serviette", "up"), step("pull", 5, "On tient", "On tient, les omoplates se serrent", "hold"), step("rest", 2, "On relâche", "On relâche", "down")]
+@@ -2622,7 +2622,7 @@
+       localStorage.setItem(SNAP_LS, JSON.stringify(st));
+     } catch (e) { try { localStorage.removeItem(SNAP_LS); } catch (e2) {} }
+   }
+-  function supinated() { return !!curName && /curl/i.test(curName) && !/curl-up/i.test(curName); }
++  function supinated() { return !!(bandDef && bandDef.supinated) || !!curName && /curl/i.test(curName) && !/curl-up/i.test(curName); }
+   function applyPose(p) {
+     var T = R.T, py = p.pelvis.p[1];
+     if (py === "auto") py = autoY(p);
+@@ -3065,7 +3065,7 @@
+     var s = spec.charAt(0), part = spec.charAt(1); if (side === "R") s = s === "L" ? "R" : "L";
+     var w = function (g) { var v = new T.Vector3(); g.getWorldPosition(v); return v; }, a, b, r, back;
+     if (part === "H") {
+-      if (bandDef && bandDef.cable && cableEnd) return { p: w(R.arms[s].handle) };
++      if (bandDef && (bandDef.cable || bandDef.gripBand) && cableEnd) return { p: w(R.arms[s].handle) };
+       var arm = R.arms[s], hq = new T.Quaternion(); arm.el.getWorldQuaternion(hq);
+       a = w(arm.el); b = new T.Vector3(0, -LEN.fore, 0).applyQuaternion(hq).add(a); r = 0.042; back = 0.05;
+     } else if (part === "K") { a = w(R.legs[s].hip); b = w(R.legs[s].knee); r = 0.074; back = 0.1; }
+@@ -3085,7 +3085,7 @@
+     return e.c.clone().add(v.normalize().multiplyScalar(e.r));
+   }
+   function rigidBar(d) {
+-    return d && ["barBack", "barHips", "barbell", "latbar", "stick", "stickBack"].indexOf(d.tool) >= 0;
++    return d && (d.gripTowel || ["barBack", "barHips", "barbell", "latbar", "stick", "stickBack"].indexOf(d.tool) >= 0);
+   }
+   // Axe local X dans la prise. Le poignet reste dans le prolongement de l'avant-bras.
+   function holdBar(bar, fixed) {
+@@ -3097,12 +3097,31 @@
+       var y = elbow.clone().sub(wrist).projectOnPlane(axis).normalize();
+       var z = axis.clone().cross(y);
+       var q = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(axis, y, z));
+-      if (fixed) {
++      if (bandDef.tool === "barBack") {
++        // Flexion du coude vers le bas et en arrière dans le repère du buste.
++        var sign = s === "L" ? 1 : -1, torso = R.spine.getWorldQuaternion(new T.Quaternion());
++        var pole = new T.Vector3(sign * 0.62, -1, -0.75).applyQuaternion(torso);
++        var grip = bar.position.clone().addScaledVector(axis, sign * 0.36);
++        q.copy(torso).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), Math.PI));
++        for (var iter = 0; iter < 5; iter++) {
++          var aim = grip.clone().sub(a.doigts.prise.clone().multiplyScalar(a.hand.scale.x).applyQuaternion(q));
++          ik2(a.sh, a.el, aim, LEN.upper, LEN.fore, pole, true);
++          y = world(a.el).sub(world(a.hand)).normalize();
++          z = y.clone().cross(axis).normalize();
++          q.setFromRotationMatrix(new T.Matrix4().makeBasis(y.clone().cross(z), y, z));
++        }
++      } else if (fixed) {
+         var span = bandDef.tool === "barHips" ? 0.30 : 0.42;
+         var target = bar.position.clone().addScaledVector(axis, s === "L" ? span : -span);
+         target.sub(a.doigts.prise.clone().multiplyScalar(a.hand.scale.x).applyQuaternion(q));
+         ik2(a.sh, a.el, target, LEN.upper, LEN.fore, elbow.sub(world(a.sh)), true);
+       }
++      if (!fixed) {
++        // Garder le poignet dans l’axe même avec une prise large.
++        y = elbow.clone().sub(wrist).normalize();
++        z = axis.clone().cross(y).normalize();
++        q.setFromRotationMatrix(new T.Matrix4().makeBasis(y.clone().cross(z), y, z));
++      }
+       localize(a.hand, q);
+       a.load.position.copy(a.doigts.prise);
+       a.grip = "haltere"; a.doigts.pose(a.grip);
+@@ -3122,7 +3141,7 @@
+     var tool = bandDef && bandDef.tool, T = R.T, Y = new T.Vector3(0, 1, 0);
+     ["L", "R"].forEach(function (s) {
+       var a = R.arms[s], ref = bandSide === "R" ? (s === "L" ? "R" : "L") : s;
+-      var cable = bandDef && bandDef.cable && tool !== "latbar";
++      var cable = bandDef && (bandDef.cable || bandDef.gripBand) && tool !== "latbar";
+       a.handle.visible = !!(cable && (bandDef.bands || []).some(function (b) {
+         return b.indexOf(ref + "H") >= 0;
+       }));
+@@ -3221,7 +3240,7 @@
+     if (tool === "ball") { m.scale.set(1, 1, 1); return; }
+     m.scale.set(1, tool === "stick" ? Math.max(1.15, len + 0.45) : len + 0.1, 1);
+     m.quaternion.setFromUnitVectors(Y, dir.normalize());
+-    if (tool === "stick") holdBar(m, false);
++    if (tool === "stick" || bandDef.gripTowel) holdBar(m, false);
+   }
+   // Les cibles de prise sont fixes dans le repère du support pendant la répétition.
+   function supportHands(kind) {
+@@ -3954,6 +3973,7 @@
+       if (side === "R") p = mirror(p);
+       for (var k0 in R.props) R.props[k0].visible = (d.props || []).indexOf(k0) >= 0;
+       var d0 = def; def = d; showLoad(d, side === "R" ? "R" : "L"); applyPose(p); R.pelvis.updateMatrixWorld(true); R.scene.updateMatrixWorld(true);
++      if (d.load) handGrips();
+       var W = function (g, lx, ly, lz) { var v = new T.Vector3(lx || 0, ly || 0, lz || 0); g.localToWorld(v); return [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)]; };
+       var out = { pelvis: W(R.pelvis), chest: W(R.spine, 0, 0.3, 0), neck: W(R.spine, 0, LEN.shY, 0), head: W(R.head, 0, 0.12, 0) };
+       ["L", "R"].forEach(function (s2) {
+@@ -3964,6 +3984,19 @@
+         out[s2].tip = W(g.toe, 0, -0.012, 0.075);
+         out[s2 + "A"] = { sh: W(a.sh), el: W(a.el), hand: W(a.el, 0, -LEN.fore, 0) };
+       });
++      ["L", "R"].forEach(function (side) {
++        var arm = R.arms[side], hand = arm.hand.getWorldPosition(new T.Vector3());
++        var fore = hand.clone().sub(arm.el.getWorldPosition(new T.Vector3()));
++        var palm = arm.hand.localToWorld(new T.Vector3(0, -1, 0)).sub(hand);
++        out[side + "A"].angle = fore.angleTo(palm) / D2R;
++      });
++      if (d.cable) out.cables = R.bands.filter(function (m) { return m.visible; }).map(function (m) {
++        var a = R.spine.worldToLocal(m.localToWorld(new T.Vector3(0, -0.5, 0)));
++        var b = R.spine.worldToLocal(m.localToWorld(new T.Vector3(0, 0.5, 0)));
++        var box = new T.Box3(new T.Vector3(-0.16, 0.04, -0.12), new T.Vector3(0.16, 0.46, 0.12));
++        var hit = new T.Ray(a, b.clone().sub(a).normalize()).intersectBox(box, new T.Vector3());
++        return { crosses: box.containsPoint(a) || box.containsPoint(b) || !!(hit && hit.distanceTo(a) <= a.distanceTo(b)) };
++      });
+       var ro = R.props.roller; if (ro && ro.visible) { var spin = ro.userData.spin; out.roller = { a: W(spin, 0, -0.45, 0), b: W(spin, 0, 0.45, 0), r: 0.075 }; }
+       var img = null;
+       if (cam) {
+@@ -3991,7 +4024,7 @@
+           return Math.hypot(v.x - sign * 0.26, v.z - R.props.sled.position.z + 0.2 + (v.y - 0.56) * Math.tan(0.18));
+         });
+       }
+-      if (d.cable && !rigidBar(d)) {
++      if ((d.cable || d.gripBand) && !rigidBar(d)) {
+         out.gap = [];
+         (d.bands || []).forEach(function (b, i) {
+           b.forEach(function (end, k) {
+@@ -4009,7 +4042,7 @@
+         out.gap = [lmArm.grip === "haltere" ? Math.hypot(palm.x, palm.z) : Infinity];
+       }
+       if (rigidBar(d)) {
+-        var bar = R.tools[d.tool.indexOf("stick") === 0 ? "stick" : d.tool === "latbar" ? "latbar" : "barbell"];
++        var bar = R.tools[d.gripTowel ? "towel" : d.tool.indexOf("stick") === 0 ? "stick" : d.tool === "latbar" ? "latbar" : "barbell"];
+         out.bar = W(bar);
+         if (d.tool === "barbell") out.discs = bar.children.filter(function (m) {
+           return m.geometry.parameters.radiusTop > 0.1;
+--- a/assets/js/kine-salle-ex.js
++++ b/assets/js/kine-salle-ex.js
+@@ -101,8 +101,8 @@
+   // Tirage vertical : assis, barre large tenue au-dessus de la tête, câbles vers la poulie haute
+   var LAT = function (dn) {
+     return merge(SEAT, { spine: [-6, 0, 0], head: dn ? -4 : 6,
+-      LA: { hand: { at: [dn ? 0.36 : 0.42, dn ? 1.11 : 1.78, dn ? -0.16 : -0.28], pole: [1, -0.6, -1] } },
+-      RA: { hand: { at: [dn ? -0.36 : -0.42, dn ? 1.11 : 1.78, dn ? -0.16 : -0.28], pole: [-1, -0.6, -1] } } });
++      LA: { hand: { at: [0.35, dn ? 1.0 : 1.56, dn ? -0.18 : -0.21], pole: [0.5, -1, -0.35] } },
++      RA: { hand: { at: [-0.35, dn ? 1.0 : 1.56, dn ? -0.18 : -0.21], pole: [-0.5, -1, -0.35] } } });
+   };
+   reg("Tirage vertical", {
+     camera: { yaw: 0.85, dist: 4.2, ty: 1.15 }, props: ["latTower"], tool: "latbar", cable: true, bands: [["LH", [0.05, 2.4, -0.3]], ["RH", [-0.05, 2.4, -0.3]]], start: "up", thumb: "down",
+@@ -112,7 +112,7 @@
+   // Tirage horizontal à la poulie : assis face à la poulie, buste droit
+   var ROW = function (pull) {
+     return merge(SEAT, { spine: [pull ? -4 : 6, 0, 0], head: 0, L: { foot: { at: [0.14, 0.18, 0.5], yaw: 6, lift: -20 } }, R: { foot: { at: [-0.14, 0.18, 0.5], yaw: -6, lift: -20 } },
+-      LA: { hand: { at: [0.1, 0.78, pull ? -0.1 : 0.36], pole: [1, -0.6, -1] } }, RA: { hand: { at: [-0.1, 0.78, pull ? -0.1 : 0.36], pole: [-1, -0.6, -1] } } });
++      LA: { hand: { at: [0.18, 0.78, pull ? -0.15 : 0.19], pole: [0.2, -1, -0.7] } }, RA: { hand: { at: [-0.18, 0.78, pull ? -0.15 : 0.19], pole: [-0.2, -1, -0.7] } } });
+   };
+   reg("Tirage horizontal à la poulie", {
+     camera: { yaw: 1.35, dist: 4.2, ty: 0.85, tz: 0.3, keep: true }, props: ["bench", "pulley", "step"], bench: { x: 0, z: -0.55 }, stepAt: { x: 0, z: 0.6 }, pulley: { x: 0, z: 1.05, h: 0.78 }, cable: true, bands: [["LH", [0.0, 0.78, 0.97]], ["RH", [0.0, 0.78, 0.97]]],
+@@ -141,6 +141,7 @@
+   var pulleyOf = function (n, nn, h) {
+     var d = from(n); if (!d) return;
+     var b = d.bands || []; d.cable = true;
++    if (nn === "Rotation externe à la poulie") b[0][1] = [0.62, 1.1, 0.46];
+     var pts = b.map(function (x) { return Array.isArray(x[1]) ? x[1] : null; }).filter(Boolean);
+     if (pts.length) { var p = pts[0]; d.props = (d.props || []).concat(["pulley"]); d.pulley = { x: p[0] + (p[0] > 0 ? 0.1 : p[0] < 0 ? -0.1 : 0), z: p[2] + (p[2] > 0 ? 0.1 : 0), h: h || p[1] }; }
+     reg(nn, d);
+--- a/assets/js/kine-nouveaux3.js
++++ b/assets/js/kine-nouveaux3.js
+@@ -8,7 +8,7 @@
+   var reg = function (n, d) { if (d && !KineAvatar.supports(n)) KineAvatar.register(n, d); };
+ 
+   var c1 = clone("Curl biceps");
+-  if (c1) { delete c1.load; c1.bands = [["LH", [0.14, 0.02, 0.05]], ["RH", [-0.14, 0.02, 0.05]]]; reg("Curl biceps à l'élastique", c1); }
++  if (c1) { delete c1.load; c1.gripBand = true; c1.bands = [["LH", [0.14, 0.02, 0.05]], ["RH", [-0.14, 0.02, 0.05]]]; reg("Curl biceps à l'élastique", c1); }
+ 
+   reg("Extension triceps à l'élastique", {
+     camera: { yaw: 1.0, dist: 3.8, ty: 1.0 }, start: "bent", thumb: "ext", bands: [["LH", [0.1, 2.2, 0.1]], ["RH", [-0.1, 2.2, 0.1]]],
+--- /dev/null
++++ b/tests/bras.spec.js
+@@ -0,0 +1,35 @@
++const { test, expect } = require("@playwright/test");
++test("Bras : symétrie, poignets, prises et câbles", async ({ page }, info) => {
++  test.skip(info.project.name !== "android", "mesure géométrique : un seul navigateur suffit");
++  test.setTimeout(300000);
++  if (process.env.THREE_LOCAL) await page.route("**/cdnjs.cloudflare.com/ajax/libs/three.js/**", (r) => r.fulfill({ path: process.env.THREE_LOCAL, contentType: "application/javascript" }));
++  await page.addInitScript(() => { try { localStorage.setItem("kf-onboarded", "1"); localStorage.setItem("kf-install-never", "1"); localStorage.setItem("kf-tour-v2", "1"); sessionStorage.setItem("kf-ressenti-later", "1"); } catch (e) {} });
++  await page.goto("index.html");
++  await page.addScriptTag({path:require("path").join(__dirname,"cabinet-mock.js")});
++  await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 20000 });
++  await page.evaluate(() => KineAvatar.snapshot("Squat bilatéral", 32));
++  await page.waitForFunction(() => window.THREE, null, { timeout: 30000 });
++const names=["Squat à la barre","Tirage vertical","Soulevé de terre roumain à la barre","Tirage horizontal à la poulie","Rotation externe à la poulie","Développé épaules aux haltères","Curl biceps","Écartement de serviette bras tendus","Curl biceps à l'élastique","Squat bilatéral","Squat élastique aux genoux","Serrage des omoplates","Squat sauté","Mini-squat sur une jambe, tenu","Marche du fermier lourde"];
++  for (const name of names) {
++    const rows = await page.evaluate(n => {
++      const d = KineAvatar._def(n);
++      return Object.keys(d.poses).flatMap(p => ["L","R"].flatMap(s =>
++        [0, .25, .5, .75, 1].map(t => [p,s,t,KineAvatar._pose3d(n,p,s,null,0,t)])));
++    }, name);
++    for (const [pose, side, t, r] of rows) {
++      const label = [name, pose, side, t].join(" ");
++      for (const a of [r.LA,r.RA]) expect(a.angle, label).toBeLessThan(20);
++      for (const gap of r.gap || []) expect(gap, label).toBeLessThan(.02);
++      if (name.includes("poulie")) expect(r.cables.length,label).toBeGreaterThan(0);
++      if (name.startsWith("Développé") && t === 1) for (const {el,hand} of [r.LA,r.RA]) {
++        expect(Math.atan2(Math.hypot(hand[0]-el[0],hand[2]-el[2]),hand[1]-el[1])*180/Math.PI,label).toBeLessThan(20);
++      }
++      if (r.cables) expect(r.cables.some(x => x.crosses),label).toBe(false);
++      if (name.startsWith("Rotation externe")) continue;
++      for (const key of ["sh","el","hand"]) {
++        const [x,y,z] = r.LA[key], [u,v,w] = r.RA[key];
++        expect(Math.hypot(x+u-2*r.pelvis[0], y-v, z-w), label+" "+key).toBeLessThan(.005);
++      }
++    }
++  }
++});
