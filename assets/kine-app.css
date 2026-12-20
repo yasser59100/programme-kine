@@ -4640,3 +4640,16 @@ body:has(#page-home.active .ka2-welcome) .kf-snd { display:none!important; }
   .lu-hero2 .lu-ring { width: 36%; right: 3%; }
   .lu-hero2 img { height: 126px; right: -26px; bottom: auto; top: 40px; }
 }
+
+/* Progrès simplifié : historique replié */
+.lx-more { margin-top: 18px; border-radius: 20px; background: #fff; border: 1px solid var(--border); }
+.lx-more > summary { list-style: none; cursor: pointer; padding: 16px 18px; font: 700 1rem/1.2 var(--lu-head, inherit); display: flex; justify-content: space-between; align-items: center; min-height: 48px; }
+.lx-more > summary::-webkit-details-marker { display: none; }
+.lx-more > summary::after { content: "›"; font-size: 1.3rem; color: var(--text2); transition: transform .2s; }
+.lx-more[open] > summary::after { transform: rotate(90deg); }
+.lx-more[open] { padding-bottom: 8px; }
+.lx-more .kr-links { margin: 0 12px; }
+.lx-more .lx-section { margin: 18px 16px 8px; font-size: 1.05rem; }
+.lx-more > :not(summary) { margin-left: 12px; margin-right: 12px; }
+/* Accueil plus léger : une carte « apprendre » par jour */
+#page-home.ka2-edu-ks #ki-vf, #page-home.ka2-edu-vf #ks-card { display: none; }

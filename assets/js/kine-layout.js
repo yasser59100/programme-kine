@@ -122,6 +122,8 @@
         KineAccueil.render(card) + repriseHome() +
         (window.KineTheme && KineTheme.homeHtml ? KineTheme.homeHtml() : "");
       var pg2 = $("page-home"); if (pg2) pg2.classList.add("lx", "ka2-on");
+      // Écran plus léger : une seule carte « apprendre » par jour, en alternance (le savais-tu un jour, le vrai ou faux le lendemain)
+      if (pg2) { var dn = Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / 86400000); pg2.classList.toggle("ka2-edu-vf", dn % 2 === 1); pg2.classList.toggle("ka2-edu-ks", dn % 2 === 0); }
       return;
     }
     box.innerHTML =
@@ -210,18 +212,18 @@
       (fresh ? welcome + (C ? C.cta() + C.week() : "")
              : kpis(cyc, wk) + (C ? C.cta() : "") + alert + weekBars(ss) +
                (window.KineIdees ? KineIdees.goalCard() : "") +
-               sendBtn() +
-               (C ? C.week() : "")) +
+               sendBtn()) + // la semaine est déjà sur l'accueil : pas de doublon ici
       (fresh && window.KineIdees ? KineIdees.goalCard() : "") +
       (C ? C.insights() : "<div class='lx-chart'>" + chart(ss) + "</div>") +
-      "<h2 class='lx-section'>Mon historique</h2><div class='kr-links'>" +
+      // Simplicité : l'historique et la comparaison avant/maintenant sont repliés, ouverts d'un geste
+      "<details class='lx-more'><summary>Tout mon historique</summary><div class='kr-links'>" +
         "<button onclick='KineCheckin.calendar()'><span>Calendrier</span><span aria-hidden='true'>›</span></button>" +
         "<button onclick='KineCheckin.chart()'><span>Douleur et effort, la courbe</span><span aria-hidden='true'>›</span></button>" +
         "<button onclick='KineSuivi.open(\"historique\")'><span>Historique des séances</span><span aria-hidden='true'>›</span></button>" +
         "<button onclick='KineSuivi.open(\"douleurs\")'><span>Douleurs signalées</span><span aria-hidden='true'>›</span></button>" +
       "</div>" +
-      (fresh ? sendBtn() : "") +
-      beforeAfter();
+      beforeAfter() + "</details>" +
+      (fresh ? sendBtn() : "");
     // Progrès (maquette M4) : douleur du matin sur 7 jours ; un jour non noté coupe la ligne, jamais de valeur inventée
     if (window.KineNavigation && KineNavigation.pain) {
       try {
@@ -258,7 +260,7 @@
       var d = Math.round(av(pts.slice(-2)) - av(pts.slice(0, 2)));
       third = "<div class='" + (d < 0 ? "good" : d > 0 ? "bad" : "") + "'><b>" + (d > 0 ? "+" + d : d < 0 ? "−" + (-d) : "0") + "</b><small>point" + (Math.abs(d) > 1 ? "s" : "") + " de douleur depuis le début</small></div>";
     } else if (pts.length) third = "<div><b>" + pts[pts.length - 1][1] + "<small style='display:inline;font-size:.9rem'>/10</small></b><small>douleur à la dernière séance</small></div>";
-    else third = "<div><b>—</b><small>douleur, après ton bilan de séance</small></div>";
+    else third = ""; // pas encore de douleur notée : deux tuiles suffisent, pas de case vide
     return "<div class='lu-kpi'><div class='d'><b>" + cyc.length + "</b><small>séance" + (cyc.length > 1 ? "s" : "") + " faite" + (cyc.length > 1 ? "s" : "") + "</small></div>" +
       "<div><b>" + wk + "</b><small>cette semaine</small></div>" + third + "</div>";
   }
