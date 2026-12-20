@@ -351,11 +351,10 @@
         "<div class='lu-ptrack'>" + [1, 2, 3, 4].map(function (n) {
           var f = n < p.week ? 100 : n > p.week ? 0 : st.start ? Math.max(8, Math.round(((day - 1) % 7 + 1) / 7 * 100)) : 0;
           return "<span><i style='width:" + f + "%'></i></span>"; }).join("") + "</div>" +
-        (p.reason ? "<p class='lu-why'>" + esc(p.reason) + "</p>" : "") + "</div>" +
-      "<h2 class='lx-section'>Mes 4 semaines</h2><div class='lu-wks'>" + weeks + "</div>") +
+        (p.reason && p.reason.indexOf(cur[1].replace(/\.$/, "")) < 0 ? "<p class='lu-why'>" + esc(p.reason) + "</p>" : "") + "</div>" +
+      "<details class='lx-more lu-wks-more'><summary>Voir les 4 semaines</summary><div class='lu-wks'>" + weeks + "</div></details>") +
       "<h2 class='lx-section'>Les " + Object.keys(SEQ_DAYS).length + " séances</h2><div class='lu-sess'>" + rows + "</div>" +
-      "<div class='lu-pduo'>" +
-        (window.KineCompose ? "<button onclick=\"showPage('mes');KineCompose.tab()\"><span class='lu-ic'>＋</span><b>Composer ma séance</b><small>Mes propres exercices</small></button>" : "") +
+      "<div class='lu-pduo lu-pone'>" +
         "<button onclick='KineProgram.understand()'><span class='lu-ic'>?</span><b>Comprendre mon programme</b><small>Les règles, en clair</small></button></div>" +
       (window.KineCompose ? "<button class='kc-kine' onclick='KineCompose.kine()'>Espace kiné</button>" : "");
     var page = $("page-guide"); if (page) page.classList.add("lx");

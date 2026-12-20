@@ -4683,3 +4683,8 @@ body:has(#page-home.active .ka2-welcome) .kf-snd { display:none!important; }
 .lu-searching .lu-d small { color: #52647C; }
 .lu-searching .lu-card:has(.lu-camb) .lu-card-b { padding-right: 52px; }
 .lu-searching .lu-camb { width: 44px; height: 44px; }
+
+/* Programme : la grille des 4 semaines repliée sous la carte, un seul bouton d'aide */
+.lu-wks-more { margin-top: 16px; }
+.lu-wks-more .lu-wks { padding: 4px 0 6px; }
+.lu-pduo.lu-pone { grid-template-columns: 1fr; }
