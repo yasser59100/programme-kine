@@ -49,3 +49,16 @@ Yasser en trouve beaucoup de mal faites. Prévu :
 2. Claude liste les défauts : mauvais geste, membre qui traverse le corps, pieds dans le sol, côté inversé, amplitude fausse.
 3. GPT corrige les poses par lots ; Claude relit, teste et intègre.
 Règle : une variante garde le même mouvement et les mêmes muscles.
+
+## Veille d'exercices (idée de Yasser, essai prévu dans la semaine du 21/12)
+Claude cherche lui-même des exercices sur YouTube, TikTok et Instagram via le Chrome de Yasser (extension Claude, comptes connectés). Constat du 20/12 : depuis le navigateur cloud, la recherche YouTube marche mais la lecture est bloquée, et TikTok ne charge pas.
+Méthode :
+1. Claude regarde les vidéos (captures pendant la lecture).
+2. Il classe chaque exercice : présent, variante ou nouveau.
+3. Tous les exercices sont reproduits avec Yass, sans rien reprendre de la vidéo.
+4. Yasser juge l'indication par pathologie.
+
+Contraintes : petit volume, au rythme d'une personne ; Mac allumé et Chrome ouvert.
+
+## Objectif permanent (Yasser 20/12 21 h 39)
+L'appli doit être simple à utiliser, dans tous les domaines : écrans pas surchargés, usage instinctif, pour le patient comme pour le kiné.
