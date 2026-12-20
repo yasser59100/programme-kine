@@ -9,7 +9,12 @@ test("Comparaison des extensions", async ({ page }, info) => {
   await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 20000 });
   await page.evaluate(() => KineAvatar.snapshot("Squat bilatéral", 32));
   await page.waitForFunction(() => window.THREE, null, { timeout: 30000 });
-  for (const name of ["Extension lombaire couché sur le ventre","Extension lombaire lestée au sol","Extension en appui sur les mains"]) {
+  for (const name of ["Extension lombaire couché sur le ventre","Extension lombaire lestée au sol","Extension lombaire lestée au sol, bras le long du corps","Extension en appui sur les mains"]) {
+    if (name.includes("lestée")) {
+      const entries = await page.evaluate(n => KineBiblio.all().filter(e => e.name === n).map(e => e.desc), name);
+      expect(entries).toHaveLength(1);
+      expect(entries[0]).toContain(name.endsWith("corps") ? "bras le long du corps" : "pliés en W");
+    }
     const frames = await page.evaluate(n => Array.from({length:11}, (_,i) =>
       KineAvatar._pose3d(n,"up","L",null,0,i/10)), name);
     const a = frames[0], b = frames[10], support = name.includes("appui");
@@ -25,7 +30,11 @@ test("Comparaison des extensions", async ({ page }, info) => {
           expect(Math.abs(hand[2]-.735),label).toBeLessThan(.012);
           if (i===10) expect(Math.hypot(...hand.map((v,j)=>v-sh[j])),label).toBeGreaterThan(.52);
         }
-        if (name.includes("lestée")) {
+        if (name === "Extension lombaire lestée au sol") {
+          expect(hand[2],label).toBeGreaterThan(.65);
+          expect(Math.abs(hand[0]),label).toBeGreaterThan(.35);
+        }
+        if (name.endsWith("bras le long du corps")) {
           expect(Math.abs(hand[2]),label).toBeLessThan(.07);
           expect(hand[1],label).toBeGreaterThan(.095);
         }

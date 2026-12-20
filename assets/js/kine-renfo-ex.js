@@ -131,7 +131,8 @@
     steps: [step("roll", 2.5, "Les mains glissent loin devant", "Les mains glissent loin devant, le dos reste plat", "down"), step("hold", 2, "On ramène, ventre serré", "On ramène en serrant le ventre", "up")] });
   V("Planche latérale avec descentes du bassin", "Planche latérale complète", { def: { timed: null },
     steps: [step("hold", 1.2, "Le bassin monte", "On monte le bassin", "up"), step("rest", 1.5, "Il redescend sans toucher", "On redescend presque au sol", "down")] });
-  V("Extension lombaire lestée au sol", "Extension lombaire couché sur le ventre", {
+  V("Extension lombaire lestée au sol", "Extension lombaire couché sur le ventre", { def: { load: "both" } });
+  V("Extension lombaire lestée au sol, bras le long du corps", "Extension lombaire couché sur le ventre", {
     def: { load: "both" },
     poses: function (p) {
       ["down", "up"].forEach(function (key) {
@@ -345,6 +346,10 @@
       "Mouvement contrôlé, corps aligné.", "On ne bascule pas en avant.",
       "Muscles latéraux du tronc et de la hanche, en mouvement.", "Arrêt si douleur dans l'épaule ou le dos."),
     E("Extension lombaire lestée au sol", "dos", 3, ["deux bouteilles"], "3 × 10",
+      "À plat ventre, une bouteille dans chaque main, coudes écartés et pliés en W, mains de chaque côté de la tête. Décolle le buste, tiens 2 secondes, puis redescends.",
+      "Regard vers le sol, on monte peu mais on tient.", "On ne lance pas le buste.",
+      "Muscles du dos en charge, pour porter et soulever.", "Arrêt si douleur qui descend dans la jambe."),
+    E("Extension lombaire lestée au sol, bras le long du corps", "dos", 3, ["deux bouteilles"], "3 × 10",
       "À plat ventre, une bouteille dans chaque main, bras le long du corps. Décolle le buste, tiens 2 secondes, puis redescends.",
       "Regard vers le sol, on monte peu mais on tient.", "On ne lance pas le buste.",
       "Muscles du dos en charge, pour porter et soulever.", "Arrêt si douleur qui descend dans la jambe."),

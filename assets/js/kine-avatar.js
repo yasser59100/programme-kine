@@ -509,8 +509,8 @@
    "Face pull à l'élastique": {
      gripBand: true, camera: { yaw: 1.2, dist: 4.0, ty: 1.15, tz: 0.2 }, start: "out", thumb: "in", bands: [["LH", [0, 1.62, 0.95]], ["RH", [0, 1.62, 0.95]]],
      poses: {
-       out: merge(STAND(0.12, 6), { LA: { hand: { at: [0.12, 1.48, 0.56], pole: [1, 0, 0] } }, RA: { hand: { at: [-0.12, 1.48, 0.56], pole: [-1, 0, 0] } } }),
-       in: merge(STAND(0.12, 6), { LA: { hand: { at: [0.24, 1.68, 0.15], pole: [1, -0.45, -0.4] } }, RA: { hand: { at: [-0.24, 1.68, 0.15], pole: [-1, -0.45, -0.4] } } })
+       out: merge(STAND(0.12, 6), { LA: { hand: { at: [0.12, 1.5, 0.58], pole: [1, 0, 0] } }, RA: { hand: { at: [-0.12, 1.5, 0.58], pole: [-1, 0, 0] } } }),
+       in: merge(STAND(0.12, 6), { LA: { hand: { at: [0.26, 1.64, 0.14], pole: [1, 0.4, -0.4] } }, RA: { hand: { at: [-0.26, 1.64, 0.14], pole: [-1, 0.4, -0.4] } } })
      },
      steps: [step("in", 1.5, "On tire vers le visage", "Mains vers les oreilles", "up"), step("in", 1, "On tient", "On tient", "hold"), step("out", 2, "Retour lent", "On revient", "down")]
    },

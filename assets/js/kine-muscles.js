@@ -408,6 +408,7 @@
     "Roulette abdominale avec une serviette": ["abdominaux", "grand_dorsal"],
     "Planche latérale avec descentes du bassin": ["obliques", "moyen_fessier"],
     "Extension lombaire lestée au sol": ["lombaires", "fessiers"],
+    "Extension lombaire lestée au sol, bras le long du corps": ["lombaires", "fessiers"],
     "Dead bug lesté": ["abdominaux", "transverse"],
     "Soulevé de terre avec deux sacs, descente en 4 secondes": ["ischios", "fessiers", "lombaires"],
     "Planche sur les mains, levée de jambe": ["abdominaux", "fessiers", "transverse"],

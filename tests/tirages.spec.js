@@ -38,7 +38,9 @@ test("Tirages, jambe tendue et pistol : gestes et appuis", async ({ page }, info
         for (const key of ["LA","RA"]) {
           expect(a[key].hand[2]-b[key].hand[2]).toBeGreaterThan(.25);
           if (name.startsWith("Face")) {
-            expect(Math.abs(b[key].el[1]-b[key].sh[1])).toBeLessThan(.13);
+            // Angle initial du face pull : coudes hauts et légèrement en arrière.
+            expect(b[key].el[1]-b[key].sh[1]).toBeCloseTo(.139, 2);
+            expect(b[key].el[2]-b[key].sh[2]).toBeCloseTo(-.05, 2);
             expect(b[key].hand[1]).toBeGreaterThan(1.6);
           } else expect(b[key].el[2]).toBeLessThan(b[key].sh[2]);
         }
