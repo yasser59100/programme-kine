@@ -2029,7 +2029,9 @@
       var sign = new T.Group(); sign.position.y = -0.03; hand.add(sign); sign.visible = false;
       var stick = mesh(new T.CylinderGeometry(0.0085, 0.0085, 0.14, 10), new T.MeshStandardMaterial({ color: 0xB78650, roughness: 0.8 }), sign); stick.position.y = 0.03;
       var board = new T.Mesh(new T.PlaneGeometry(0.30, 0.2), new T.MeshBasicMaterial({ transparent: true, side: T.DoubleSide, toneMapped: false })); board.position.y = 0.4; sign.add(board);
-      return { side: side, gird: gird, sh: sh, el: el, hand: hand, doigts: doigts, grip: "ouverte", load: load, sign: sign, board: board };
+      var handle = mesh(new T.CylinderGeometry(0.013, 0.013, 0.115, 12), M.pad, hand);
+      handle.rotation.z = Math.PI / 2; handle.position.copy(doigts.prise); handle.visible = false;
+      return { side: side, handle: handle, gird: gird, sh: sh, el: el, hand: hand, doigts: doigts, grip: "ouverte", load: load, sign: sign, board: board };
     }
     // Jogging : bande claire sur le côté extérieur de chaque jambe
     function pantsTex(u, logo) {
@@ -3041,12 +3043,13 @@
   var bandDef = null, bandSide = "L";
   // Un point d'accroche : soit fixe [x, y, z], soit autour d'un membre (main, genou, cheville).
   // Autour d'un membre, l'élastique fait une boucle qui entoure le membre, orientée selon son axe.
-  function bandEnd(spec, side) {
+  function bandEnd(spec, side, cableEnd) {
     var T = R.T;
     if (Array.isArray(spec)) return { p: new T.Vector3(side === "R" ? -spec[0] : spec[0], spec[1], spec[2]) };
     var s = spec.charAt(0), part = spec.charAt(1); if (side === "R") s = s === "L" ? "R" : "L";
     var w = function (g) { var v = new T.Vector3(); g.getWorldPosition(v); return v; }, a, b, r, back;
     if (part === "H") {
+      if (bandDef && bandDef.cable && cableEnd) return { p: w(R.arms[s].handle) };
       var arm = R.arms[s], hq = new T.Quaternion(); arm.el.getWorldQuaternion(hq);
       a = w(arm.el); b = new T.Vector3(0, -LEN.fore, 0).applyQuaternion(hq).add(a); r = 0.042; back = 0.05;
     } else if (part === "K") { a = w(R.legs[s].hip); b = w(R.legs[s].knee); r = 0.074; back = 0.1; }
@@ -3065,9 +3068,52 @@
     if (v.lengthSq() < 1e-6) v.set(1, 0, 0);
     return e.c.clone().add(v.normalize().multiplyScalar(e.r));
   }
+  function rigidBar(d) {
+    return d && ["barBack", "barHips", "barbell", "latbar", "stick", "stickBack"].indexOf(d.tool) >= 0;
+  }
+  // Axe local X dans la prise. Le poignet reste dans le prolongement de l'avant-bras.
+  function holdBar(bar, fixed) {
+    var T = R.T, axis = new T.Vector3(0, 1, 0).applyQuaternion(bar.quaternion);
+    if (axis.x < 0) axis.negate();
+    var world = function (o) { return o.getWorldPosition(new T.Vector3()); };
+    ["L", "R"].forEach(function (s) {
+      var a = R.arms[s], wrist = world(a.hand), elbow = world(a.el);
+      var y = elbow.clone().sub(wrist).projectOnPlane(axis).normalize();
+      var z = axis.clone().cross(y);
+      var q = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(axis, y, z));
+      if (fixed) {
+        var span = bandDef.tool === "barHips" ? 0.30 : 0.42;
+        var target = bar.position.clone().addScaledVector(axis, s === "L" ? span : -span);
+        target.sub(a.doigts.prise.clone().multiplyScalar(a.hand.scale.x).applyQuaternion(q));
+        ik2(a.sh, a.el, target, LEN.upper, LEN.fore, elbow.sub(world(a.sh)), true);
+      }
+      localize(a.hand, q);
+      a.load.position.copy(a.doigts.prise);
+      a.grip = "haltere"; a.doigts.pose(a.grip);
+    });
+    if (!fixed) {
+      var left = world(R.arms.L.load), right = world(R.arms.R.load);
+      bar.position.copy(left).lerp(right, 0.5);
+      bar.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), right.sub(left).normalize());
+    }
+  }
+  function landmineSide() {
+    var side = (bandDef.landmineHand || "RH").charAt(0);
+    return bandSide === "R" ? (side === "L" ? "R" : "L") : side;
+  }
   function updateTools() {
     if (!R || !R.tools) return;
     var tool = bandDef && bandDef.tool, T = R.T, Y = new T.Vector3(0, 1, 0);
+    ["L", "R"].forEach(function (s) {
+      var a = R.arms[s], ref = bandSide === "R" ? (s === "L" ? "R" : "L") : s;
+      var cable = bandDef && bandDef.cable && tool !== "latbar";
+      a.handle.visible = !!(cable && (bandDef.bands || []).some(function (b) {
+        return b.indexOf(ref + "H") >= 0;
+      }));
+      if (a.handle.visible || (tool === "landmine" && (bandDef.landmineHand || "RH") === ref + "H")) {
+        a.grip = "haltere"; a.doigts.pose(a.grip);
+      }
+    });
     for (var k in R.tools) R.tools[k].visible = false;
     if (!tool) return;
     var w = function (g) { var v = new T.Vector3(); g.getWorldPosition(v); return v; };
@@ -3081,10 +3127,10 @@
       var qb = new T.Quaternion(), st = R.tools.stick; R.spine.getWorldQuaternion(qb);
       st.position.copy(R.spine.localToWorld(new T.Vector3(0, 0.5, -0.12)));
       st.quaternion.copy(qb).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), Math.PI / 2));
-      st.scale.set(1, 1.25, 1); st.visible = true; return;
+      holdBar(st, true); st.scale.set(1, 1.25, 1); st.visible = true; return;
     }
     if (tool === "landmine") {   // barre ancrée au sol devant, l'autre bout dans la main (un disque près de la main)
-      var lm = R.tools.landmine, hE = bandEnd(bandDef.landmineHand || "RH", "L"); hE = hE.c || hE.p;
+      var lm = R.tools.landmine, hE = w(R.arms[landmineSide()].handle);
       var A0 = new T.Vector3().fromArray(bandDef.landmine || [0, 0.03, 1.8]), dir0 = hE.clone().sub(A0), L0 = dir0.length() + 0.12; dir0.normalize();
       var qm = new T.Quaternion().setFromUnitVectors(Y, dir0), bar0 = lm.getObjectByName("bar"), pl0 = lm.getObjectByName("plate"), sv0 = lm.getObjectByName("sleeve"), an0 = lm.getObjectByName("anchor");
       lm.position.set(0, 0, 0); lm.quaternion.identity();
@@ -3107,7 +3153,7 @@
       var qq = new T.Quaternion(), bb = R.tools.barbell, src = tool === "barBack" ? R.spine : R.pelvis; src.getWorldQuaternion(qq);
       bb.position.copy(src.localToWorld(tool === "barBack" ? new T.Vector3(0, 0.44, -0.15) : new T.Vector3(0, -0.02, 0.17)));
       bb.quaternion.copy(qq).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), Math.PI / 2));
-      bb.visible = true; return;
+      holdBar(bb, true); bb.visible = true; return;
     }
     if (tool === "legPlate" || tool === "padFront" || tool === "padBack") {
       var aL = w(R.legs.L.ankle), aR = w(R.legs.R.ankle), kL2 = w(R.legs.L.knee), kR2 = w(R.legs.R.knee);
@@ -3142,12 +3188,13 @@
     }
     var A = bandEnd("LH", "L"), B = bandEnd("RH", "L"); A = A.c || A.p; B = B.c || B.p;
     var mid = A.clone().add(B).multiplyScalar(0.5), dir = B.clone().sub(A), len = Math.max(0.01, dir.length());
-    if (tool === "barbell" || tool === "latbar") { var bm = R.tools[tool]; bm.visible = true; bm.position.copy(mid); bm.quaternion.setFromUnitVectors(Y, dir.normalize()); return; }
+    if (tool === "barbell" || tool === "latbar") { var bm = R.tools[tool]; bm.visible = true; bm.position.copy(mid); bm.quaternion.setFromUnitVectors(Y, dir.normalize()); holdBar(bm, false); return; }
     var m = R.tools[tool === "ball" ? "ball" : tool]; if (!m) return;
     m.visible = true; m.position.copy(mid);
     if (tool === "ball") { m.scale.set(1, 1, 1); return; }
     m.scale.set(1, tool === "stick" ? Math.max(1.15, len + 0.45) : len + 0.1, 1);
     m.quaternion.setFromUnitVectors(Y, dir.normalize());
+    if (tool === "stick") holdBar(m, false);
   }
   function updateBands() {
     if (!R || !R.bands) return;
@@ -3158,7 +3205,7 @@
       var b = list[i], loops = [R.bandLoops[2 * i], R.bandLoops[2 * i + 1]];
       m.visible = !!b; R.bandKnots[i].visible = false; loops[0].visible = loops[1].visible = false;
       if (!b) return;
-      var E = [bandEnd(b[0], bandSide), bandEnd(b[1], bandSide)];
+      var E = [bandEnd(b[0], bandSide, true), bandEnd(b[1], bandSide, true)];
       var ref = [E[0].c || E[0].p, E[1].c || E[1].p];
       var A = edge(E[0], ref[1]), B = edge(E[1], ref[0]);
       var dir = B.clone().sub(A), len = Math.max(0.01, dir.length());
@@ -3344,9 +3391,11 @@
   // Position des doigts : charge tenue → prise d'haltère ; pancarte → poing ; main posée → appui à plat ; sinon main ouverte
   var GRIP_KIND = { bottle: "haltere", dumbbell: "haltere", kettlebell: "poing", ball: "haltere" };
   function handGrips() {
+    if (rigidBar(bandDef)) return;
     var T = R.T, w = new T.Vector3();
     ["L", "R"].forEach(function (s) {
       var a = R.arms[s]; if (!a.doigts) return;
+      if (a.handle.visible || (bandDef && bandDef.tool === "landmine" && s === landmineSide())) return;
       var g = "ouverte", tgt = null;
       if (a.load.visible) { var ks = a.load.userData.kinds; for (var k in ks) if (ks[k].visible) g = GRIP_KIND[k] || "haltere"; }
       else if (a.sign.visible) g = "poing";
@@ -3871,6 +3920,30 @@
       }
       def = d0; if (def) { for (var k2 in R.props) R.props[k2].visible = (def.props || []).indexOf(k2) >= 0; showLoad(def, curSide); applyPose(current); }
       lastW = 0; if (host) resize();
+      if (d.cable && !rigidBar(d)) {
+        out.gap = [];
+        (d.bands || []).forEach(function (b, i) {
+          b.forEach(function (end, k) {
+            if (end !== "LH" && end !== "RH") return;
+            var left = (end === "LH") !== (side === "R"), arm = R.arms[left ? "L" : "R"];
+            var pt = R.bands[i].localToWorld(new T.Vector3(0, k ? 0.5 : -0.5, 0));
+            out.gap.push(arm.handle.visible && arm.grip === "haltere" ?
+              pt.distanceTo(arm.hand.localToWorld(arm.doigts.prise.clone())) : Infinity);
+          });
+        });
+      }
+      if (d.tool === "landmine") {
+        var lmArm = R.arms[landmineSide()], rod = R.tools.landmine.getObjectByName("bar");
+        var palm = rod.worldToLocal(lmArm.hand.localToWorld(lmArm.doigts.prise.clone()));
+        out.gap = [lmArm.grip === "haltere" ? Math.hypot(palm.x, palm.z) : Infinity];
+      }
+      if (rigidBar(d)) {
+        var bar = R.tools[d.tool.indexOf("stick") === 0 ? "stick" : d.tool === "latbar" ? "latbar" : "barbell"];
+        out.gap = ["L", "R"].map(function (side) {
+          var a = R.arms[side], v = bar.worldToLocal(a.hand.localToWorld(a.doigts.prise.clone()));
+          return a.grip === "haltere" ? Math.hypot(v.x, v.z) : Infinity;
+        });
+      }
       out.img = img; return out;
     },
     // Ajustement d'une pose sur des points filmés (créateur par caméra) : position des articulations d'une pose brute,
