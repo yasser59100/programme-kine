@@ -2022,7 +2022,8 @@
       armSkins.push({ side: side, sh: sh, el: el });
       // main : paume aplatie et pouce, à la place d'une boule
       var hand = group(el, 0, -LEN.fore, 0); hand.scale.setScalar(1.12);
-      var doigts = construireMainYass(T, hand, side, M.skin);   // main de GPT : paume, 4 doigts et pouce articulés
+      // Paume locale vers +Z : le pouce est côté +X à gauche et -X à droite.
+      var doigts = construireMainYass(T, hand, -side, M.skin);   // main de GPT : paume, 4 doigts et pouce articulés
       // la charge est tenue dans la main (point de prise), et suit donc le poignet
       var load = new T.Group(); load.position.copy(doigts.prise); load.scale.setScalar(1 / 1.12); hand.add(load); load.visible = false;
       // charge tenue : bouteille d'eau (par défaut), haltère ou kettlebell, selon l'exercice (loadKind)
@@ -4064,6 +4065,8 @@
         var palm = arm.hand.localToWorld(new T.Vector3(0, -1, 0)).sub(hand);
         var normal = arm.hand.localToWorld(new T.Vector3(0, 0, 1)).sub(hand).normalize();
         out[side + "A"].normal = normal.toArray();
+        out[side + "A"].thumbJoint = W(arm.doigts.pouce[1]);
+        out[side + "A"].littleJoint = W(arm.doigts.doigts[3][0]);
         out[side + "A"].angle = fore.angleTo(palm) / D2R;
       });
       if (d.slide) out.sheet = W(R.props.slidingTowel);
