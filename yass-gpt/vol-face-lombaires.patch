@@ -1,0 +1,88 @@
+--- a/assets/js/kine-avatar.js
++++ b/assets/js/kine-avatar.js
+@@ -509,8 +509,8 @@
+    "Face pull à l'élastique": {
+      gripBand: true, camera: { yaw: 1.2, dist: 4.0, ty: 1.15, tz: 0.2 }, start: "out", thumb: "in", bands: [["LH", [0, 1.62, 0.95]], ["RH", [0, 1.62, 0.95]]],
+      poses: {
+-       out: merge(STAND(0.12, 6), { LA: { hand: { at: [0.12, 1.48, 0.56], pole: [1, 0, 0] } }, RA: { hand: { at: [-0.12, 1.48, 0.56], pole: [-1, 0, 0] } } }),
+-       in: merge(STAND(0.12, 6), { LA: { hand: { at: [0.24, 1.68, 0.15], pole: [1, -0.45, -0.4] } }, RA: { hand: { at: [-0.24, 1.68, 0.15], pole: [-1, -0.45, -0.4] } } })
++       out: merge(STAND(0.12, 6), { LA: { hand: { at: [0.12, 1.5, 0.58], pole: [1, 0, 0] } }, RA: { hand: { at: [-0.12, 1.5, 0.58], pole: [-1, 0, 0] } } }),
++       in: merge(STAND(0.12, 6), { LA: { hand: { at: [0.26, 1.64, 0.14], pole: [1, 0.4, -0.4] } }, RA: { hand: { at: [-0.26, 1.64, 0.14], pole: [-1, 0.4, -0.4] } } })
+      },
+      steps: [step("in", 1.5, "On tire vers le visage", "Mains vers les oreilles", "up"), step("in", 1, "On tient", "On tient", "hold"), step("out", 2, "Retour lent", "On revient", "down")]
+    },
+--- a/assets/js/kine-renfo-ex.js
++++ b/assets/js/kine-renfo-ex.js
+@@ -131,7 +131,8 @@
+     steps: [step("roll", 2.5, "Les mains glissent loin devant", "Les mains glissent loin devant, le dos reste plat", "down"), step("hold", 2, "On ramène, ventre serré", "On ramène en serrant le ventre", "up")] });
+   V("Planche latérale avec descentes du bassin", "Planche latérale complète", { def: { timed: null },
+     steps: [step("hold", 1.2, "Le bassin monte", "On monte le bassin", "up"), step("rest", 1.5, "Il redescend sans toucher", "On redescend presque au sol", "down")] });
+-  V("Extension lombaire lestée au sol", "Extension lombaire couché sur le ventre", {
++  V("Extension lombaire lestée au sol", "Extension lombaire couché sur le ventre", { def: { load: "both" } });
++  V("Extension lombaire lestée au sol, bras le long du corps", "Extension lombaire couché sur le ventre", {
+     def: { load: "both" },
+     poses: function (p) {
+       ["down", "up"].forEach(function (key) {
+@@ -345,6 +346,10 @@
+       "Mouvement contrôlé, corps aligné.", "On ne bascule pas en avant.",
+       "Muscles latéraux du tronc et de la hanche, en mouvement.", "Arrêt si douleur dans l'épaule ou le dos."),
+     E("Extension lombaire lestée au sol", "dos", 3, ["deux bouteilles"], "3 × 10",
++      "À plat ventre, une bouteille dans chaque main, coudes écartés et pliés en W, mains de chaque côté de la tête. Décolle le buste, tiens 2 secondes, puis redescends.",
++      "Regard vers le sol, on monte peu mais on tient.", "On ne lance pas le buste.",
++      "Muscles du dos en charge, pour porter et soulever.", "Arrêt si douleur qui descend dans la jambe."),
++    E("Extension lombaire lestée au sol, bras le long du corps", "dos", 3, ["deux bouteilles"], "3 × 10",
+       "À plat ventre, une bouteille dans chaque main, bras le long du corps. Décolle le buste, tiens 2 secondes, puis redescends.",
+       "Regard vers le sol, on monte peu mais on tient.", "On ne lance pas le buste.",
+       "Muscles du dos en charge, pour porter et soulever.", "Arrêt si douleur qui descend dans la jambe."),
+--- a/assets/js/kine-muscles.js
++++ b/assets/js/kine-muscles.js
+@@ -408,6 +408,7 @@
+     "Roulette abdominale avec une serviette": ["abdominaux", "grand_dorsal"],
+     "Planche latérale avec descentes du bassin": ["obliques", "moyen_fessier"],
+     "Extension lombaire lestée au sol": ["lombaires", "fessiers"],
++    "Extension lombaire lestée au sol, bras le long du corps": ["lombaires", "fessiers"],
+     "Dead bug lesté": ["abdominaux", "transverse"],
+     "Soulevé de terre avec deux sacs, descente en 4 secondes": ["ischios", "fessiers", "lombaires"],
+     "Planche sur les mains, levée de jambe": ["abdominaux", "fessiers", "transverse"],
+--- a/tests/tirages.spec.js
++++ b/tests/tirages.spec.js
+@@ -38,7 +38,9 @@
+         for (const key of ["LA","RA"]) {
+           expect(a[key].hand[2]-b[key].hand[2]).toBeGreaterThan(.25);
+           if (name.startsWith("Face")) {
+-            expect(Math.abs(b[key].el[1]-b[key].sh[1])).toBeLessThan(.13);
++            // Angle initial du face pull : coudes hauts et légèrement en arrière.
++            expect(b[key].el[1]-b[key].sh[1]).toBeCloseTo(.139, 2);
++            expect(b[key].el[2]-b[key].sh[2]).toBeCloseTo(-.05, 2);
+             expect(b[key].hand[1]).toBeGreaterThan(1.6);
+           } else expect(b[key].el[2]).toBeLessThan(b[key].sh[2]);
+         }
+--- a/tests/extensions.spec.js
++++ b/tests/extensions.spec.js
+@@ -9,7 +9,12 @@
+   await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 20000 });
+   await page.evaluate(() => KineAvatar.snapshot("Squat bilatéral", 32));
+   await page.waitForFunction(() => window.THREE, null, { timeout: 30000 });
+-  for (const name of ["Extension lombaire couché sur le ventre","Extension lombaire lestée au sol","Extension en appui sur les mains"]) {
++  for (const name of ["Extension lombaire couché sur le ventre","Extension lombaire lestée au sol","Extension lombaire lestée au sol, bras le long du corps","Extension en appui sur les mains"]) {
++    if (name.includes("lestée")) {
++      const entries = await page.evaluate(n => KineBiblio.all().filter(e => e.name === n).map(e => e.desc), name);
++      expect(entries).toHaveLength(1);
++      expect(entries[0]).toContain(name.endsWith("corps") ? "bras le long du corps" : "pliés en W");
++    }
+     const frames = await page.evaluate(n => Array.from({length:11}, (_,i) =>
+       KineAvatar._pose3d(n,"up","L",null,0,i/10)), name);
+     const a = frames[0], b = frames[10], support = name.includes("appui");
+@@ -25,7 +30,11 @@
+           expect(Math.abs(hand[2]-.735),label).toBeLessThan(.012);
+           if (i===10) expect(Math.hypot(...hand.map((v,j)=>v-sh[j])),label).toBeGreaterThan(.52);
+         }
+-        if (name.includes("lestée")) {
++        if (name === "Extension lombaire lestée au sol") {
++          expect(hand[2],label).toBeGreaterThan(.65);
++          expect(Math.abs(hand[0]),label).toBeGreaterThan(.35);
++        }
++        if (name.endsWith("bras le long du corps")) {
+           expect(Math.abs(hand[2]),label).toBeLessThan(.07);
+           expect(hand[1],label).toBeGreaterThan(.095);
+         }
