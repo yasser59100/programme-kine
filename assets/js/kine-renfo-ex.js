@@ -38,7 +38,10 @@
   V("Squat bulgare, descente en 4 secondes", "Squat bulgare", { tempo: { down: 4 } });
   V("Descente de marche lestée, en 4 secondes", "Descente de marche", { def: { load: "both", loadKind: "dumbbell" }, tempo: { down: 4 } });
   V("Squat sur une jambe complet (pistol)", "Squat sur une jambe vers la chaise", { def: { props: [] },
-    poses: function (p) { var d = copy(p.down); d.pelvis = { p: [0.03, 0.46, -0.2], r: [32, 0, 0] }; d.spine = [24, 0, 0]; d.R = { ang: [82, 4, 0, 0, 0] }; return { down: d }; },
+    poses: function (p) { var d = copy(p.down); d.pelvis = { p: [0.03, 0.46, -0.2], r: [32, 0, 0] }; d.spine = [24, 0, 0]; d.R = { ang: [112, 4, 0, 0, 0] };
+      d.LA = { ang: [146, 6, 0, 0] };
+      d.RA = { ang: [146, 6, 0, 0] };
+      return { down: d }; },
     steps: [step("down", 3, "On descend sur une jambe, jusqu'en bas", "On descend tout en bas, sur une jambe, l'autre tendue devant", "down"), step("up", 2, "On remonte sur la même jambe", "On pousse, on remonte", "up")] });
   V("Spanish squat tenu lourd", "Spanish squat à l'élastique", { def: { timed: { byWeek: [30, 45, 45, 45] }, noIso: true, start: "down", thumb: "down", holdSay: { L: "On tient, genoux à 70 degrés, le plus fort possible", R: "On tient" } },
     steps: [] });
@@ -128,7 +131,17 @@
     steps: [step("roll", 2.5, "Les mains glissent loin devant", "Les mains glissent loin devant, le dos reste plat", "down"), step("hold", 2, "On ramène, ventre serré", "On ramène en serrant le ventre", "up")] });
   V("Planche latérale avec descentes du bassin", "Planche latérale complète", { def: { timed: null },
     steps: [step("hold", 1.2, "Le bassin monte", "On monte le bassin", "up"), step("rest", 1.5, "Il redescend sans toucher", "On redescend presque au sol", "down")] });
-  V("Extension lombaire lestée au sol", "Extension lombaire couché sur le ventre", { def: { load: "both" } });
+  V("Extension lombaire lestée au sol", "Extension lombaire couché sur le ventre", {
+    def: { load: "both" },
+    poses: function (p) {
+      ["down", "up"].forEach(function (key) {
+        var h = key === "up" ? 0.19 : 0.115;
+        p[key].LA = { hand: { at: [0.30, h, -0.025], pole: [1, 0.5, 0] } };
+        p[key].RA = { hand: { at: [-0.30, h, -0.025], pole: [-1, 0.5, 0] } };
+      });
+      return p;
+    }
+  });
   V("Dead bug lesté", "Dead bug", { def: { load: "both" } });
   V("Soulevé de terre avec deux sacs, descente en 4 secondes", "Soulevé de terre avec deux sacs", { tempo: { down: 4 } });
   V("Planche sur les mains, levée de jambe", "Pompes complètes", { def: { sides: "alternate", noIso: true },

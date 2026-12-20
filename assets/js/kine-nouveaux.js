@@ -199,10 +199,12 @@
   /* ════════ 7. DOS ════════ */
   var PRONE = { pelvis: { p: [0, 0.12, 0], r: [90, 0, 0] }, spine: [0, 0, 0], head: -12, L: { ang: [0, 4, 0, 0, -60] }, R: { ang: [0, 4, 0, 0, -60] } };
   reg("Extension en appui sur les mains", {
-    camera: { yaw: 0.95, pitch: 0.4, dist: 3.5, ty: 0.25, tz: 0.25 }, start: "down", thumb: "up",
+    floorPalms: true, camera: { yaw: 0.95, pitch: 0.4, dist: 3.5, ty: 0.25, tz: 0.25 }, start: "down", thumb: "up",
     poses: {
-      down: merge(PRONE, { LA: { hand: { at: [0.27, 0.05, 0.4], pole: [1, 0.2, -0.5] } }, RA: { hand: { at: [-0.27, 0.05, 0.4], pole: [-1, 0.2, -0.5] } } }),
-      up: merge(PRONE, { spine: [-55, 0, 0], head: 8, LA: { hand: { at: [0.27, 0.05, 0.4], pole: [1, 0.2, -0.5] } }, RA: { hand: { at: [-0.27, 0.05, 0.4], pole: [-1, 0.2, -0.5] } } })
+      down: merge(PRONE, { LA: { hand: { at: [0.27, 0.048, 0.735], pole: [0.45, 0.45, -1] } }, RA: { hand: { at: [-0.27, 0.048, 0.735], pole: [-0.45, 0.45, -1] } } }),
+      up: merge(PRONE, { pelvis: { p: [0, 0.12, 0], r: [70, 0, 0] },
+        L: { ang: [-20, 4, 0, 0, -60] }, R: { ang: [-20, 4, 0, 0, -60] },
+        spine: [-33, 0, 0], head: -5, LA: { hand: { at: [0.27, 0.048, 0.735], pole: [0.45, 0.45, -1] } }, RA: { hand: { at: [-0.27, 0.048, 0.735], pole: [-0.45, 0.45, -1] } } })
     },
     steps: [step("up", 2, "Les bras poussent, le bassin reste au sol", "Les bras poussent, le bassin reste au sol", "up"), step("up", 1.5, "On tient, on souffle", "On souffle", "hold"), step("down", 2, "On redescend", "On redescend", "down")]
   });

@@ -238,7 +238,9 @@
     /* ═══ Bibliothèque, lot 3 : dos, gainage, haut du corps ═══ */
    "Extension lombaire couché sur le ventre": {
      camera: { yaw: 0.95, pitch: 0.45, dist: 3.4, ty: 0.15, tz: 0.25 }, start: "down", thumb: "up",
-     poses: { down: merge(L3_PRONE, L3_PRONE_W), up: merge(L3_PRONE, { spine: [-30, 0, 0], head: 0,
+     poses: { down: merge(L3_PRONE, L3_PRONE_W), up: merge(L3_PRONE, {
+       pelvis: { p: [0, 0.12, 0], r: [83, 0, 0] }, spine: [-30, 0, 0], head: 21,
+       L: { ang: [-7, 4, 0, 0, -60] }, R: { ang: [-7, 4, 0, 0, -60] },
        LA: { hand: { at: [0.42, 0.22, 0.72], pole: [1, -0.3, -0.3] } }, RA: { hand: { at: [-0.42, 0.22, 0.72], pole: [-1, -0.3, -0.3] } } }) },
      steps: [step("up", 1.5, "On décolle le buste", "On décolle le buste", "up"), step("up", 2, "On tient", "On tient", "hold"), step("down", 2, "On repose", "On repose", "down")]
    },
@@ -497,20 +499,20 @@
      steps: [step("out", 1.5, "On écarte", "On écarte, omoplates serrées", "up"), step("out", 1, "On tient", "On tient", "hold"), step("in", 2, "Retour lent", "On revient", "down")]
    },
    "Tirage horizontal à l'élastique": {
-     camera: { yaw: 1.2, dist: 4.0, ty: 1.0, tz: 0.2 }, start: "in", thumb: "out", bands: [["LH", [0, 1.05, 0.95]], ["RH", [0, 1.05, 0.95]]],
+     gripBand: true, camera: { yaw: 1.2, dist: 4.0, ty: 1.0, tz: 0.2 }, start: "out", thumb: "in", bands: [["LH", [0, 1.05, 0.95]], ["RH", [0, 1.05, 0.95]]],
      poses: {
-       in: merge(STAND(0.12, 6), { pelvis: { p: [0, "auto", 0], r: [4, 0, 0] }, LA: { hand: { at: [0.16, 1.1, 0.62], pole: [1, -0.4, 0] } }, RA: { hand: { at: [-0.16, 1.1, 0.62], pole: [-1, -0.4, 0] } } }),
-       out: merge(STAND(0.12, 6), { pelvis: { p: [0, "auto", 0], r: [4, 0, 0] }, LA: { hand: { at: [0.22, 1.06, 0.18], pole: [0.4, 0, -1] } }, RA: { hand: { at: [-0.22, 1.06, 0.18], pole: [-0.4, 0, -1] } } })
+       out: merge(STAND(0.12, 6), { pelvis: { p: [0, "auto", 0], r: [4, 0, 0] }, LA: { hand: { at: [0.16, 1.18, 0.54], pole: [1, -0.4, 0] } }, RA: { hand: { at: [-0.16, 1.18, 0.54], pole: [-1, -0.4, 0] } } }),
+       in: merge(STAND(0.12, 6), { pelvis: { p: [0, "auto", 0], r: [0, 0, 0] }, LA: { hand: { at: [0.22, 1.09, 0.16], pole: [0.25, -0.3, -1] } }, RA: { hand: { at: [-0.22, 1.09, 0.16], pole: [-0.25, -0.3, -1] } } })
      },
-     steps: [step("out", 1.5, "On tire", "Coudes vers l'arrière", "up"), step("out", 1, "On serre", "On serre les omoplates", "hold"), step("in", 2, "Retour lent", "On revient", "down")]
+     steps: [step("in", 1.5, "On tire", "Coudes vers l'arrière", "up"), step("in", 1, "On serre", "On serre les omoplates", "hold"), step("out", 2, "Retour lent", "On revient", "down")]
    },
    "Face pull à l'élastique": {
-     camera: { yaw: 1.2, dist: 4.0, ty: 1.15, tz: 0.2 }, start: "in", thumb: "out", bands: [["LH", [0, 1.62, 0.95]], ["RH", [0, 1.62, 0.95]]],
+     gripBand: true, camera: { yaw: 1.2, dist: 4.0, ty: 1.15, tz: 0.2 }, start: "out", thumb: "in", bands: [["LH", [0, 1.62, 0.95]], ["RH", [0, 1.62, 0.95]]],
      poses: {
-       in: merge(STAND(0.12, 6), { LA: { hand: { at: [0.12, 1.5, 0.58], pole: [1, 0, 0] } }, RA: { hand: { at: [-0.12, 1.5, 0.58], pole: [-1, 0, 0] } } }),
-       out: merge(STAND(0.12, 6), { LA: { hand: { at: [0.26, 1.64, 0.14], pole: [1, 0.4, -0.4] } }, RA: { hand: { at: [-0.26, 1.64, 0.14], pole: [-1, 0.4, -0.4] } } })
+       out: merge(STAND(0.12, 6), { LA: { hand: { at: [0.12, 1.48, 0.56], pole: [1, 0, 0] } }, RA: { hand: { at: [-0.12, 1.48, 0.56], pole: [-1, 0, 0] } } }),
+       in: merge(STAND(0.12, 6), { LA: { hand: { at: [0.24, 1.68, 0.15], pole: [1, -0.45, -0.4] } }, RA: { hand: { at: [-0.24, 1.68, 0.15], pole: [-1, -0.45, -0.4] } } })
      },
-     steps: [step("out", 1.5, "On tire vers le visage", "Mains vers les oreilles", "up"), step("out", 1, "On tient", "On tient", "hold"), step("in", 2, "Retour lent", "On revient", "down")]
+     steps: [step("in", 1.5, "On tire vers le visage", "Mains vers les oreilles", "up"), step("in", 1, "On tient", "On tient", "hold"), step("out", 2, "Retour lent", "On revient", "down")]
    },
    "Rotation interne à l'élastique": {
      sides: "blocks", sideWord: "épaule", labelSwap: true, camera: { yaw: 0.25, dist: 3.6, ty: 1.0 }, start: "out", thumb: "in",
@@ -653,7 +655,7 @@
    },
    "Relevé de jambe tendue couché": {
      sides: "blocks", sideWord: "jambe", camera: { yaw: 1.25, pitch: 0.35, dist: 3.5, ty: 0.25, tz: 0.1 }, start: "down", thumb: "up",
-     poses: { down: merge(BRIDGE_DOWN, { L: { ang: [0, 4, 0, 0, -10] } }),
+     poses: { down: merge(BRIDGE_DOWN, { L: { ang: [-2, 4, 0, 0, 0] } }),
               up: merge(BRIDGE_DOWN, { L: { ang: [42, 4, 0, 0, -10] } }) },
      steps: [step("up", 1.5, "On monte la jambe tendue", "On monte, genou tendu", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 2.5, "Descente lente", "On redescend", "down")]
    },
@@ -4047,7 +4049,7 @@
       if (side === "R") p = mirror(p);
       for (var k0 in R.props) R.props[k0].visible = (d.props || []).indexOf(k0) >= 0;
       var d0 = def; def = d; showLoad(d, side === "R" ? "R" : "L"); applyPose(p); R.pelvis.updateMatrixWorld(true); R.scene.updateMatrixWorld(true);
-      if (d.load || d.slide === "hands") handGrips();
+      if (d.load || d.floorPalms || d.slide === "hands") handGrips();
       var W = function (g, lx, ly, lz) { var v = new T.Vector3(lx || 0, ly || 0, lz || 0); g.localToWorld(v); return [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)]; };
       var out = { pelvis: W(R.pelvis), chest: W(R.spine, 0, 0.3, 0), neck: W(R.spine, 0, LEN.shY, 0), head: W(R.head, 0, 0.12, 0) };
       ["L", "R"].forEach(function (s2) {
