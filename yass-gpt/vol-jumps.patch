@@ -1,0 +1,99 @@
+--- a/assets/js/kine-avatar.js
++++ b/assets/js/kine-avatar.js
+@@ -2726,6 +2726,9 @@
+       // paume en avant (supination) seulement pour les curls, ou si la pose le précise (roll)
+       if (g.hand) g.hand.rotation.set(-(A.wrist || 0) * D2R, (A.roll != null ? A.roll : supinated() ? 0 : -90) * D2R * sg, 0);
+     });
++    // Hauteur de vol supplémentaire en mètres, interpolée avec la pose.
++    // Après résolution des appuis pour déplacer tout le squelette sans étirer les jambes.
++    if (p.air) { R.pelvis.position.y += p.air; R.pelvis.updateMatrixWorld(true); }
+     hangKB();
+     updateBands();
+   }
+--- a/assets/js/kine-cheville-ex.js
++++ b/assets/js/kine-cheville-ex.js
+@@ -112,7 +112,7 @@
+   }
+ 
+   /* ════════ NIVEAU 3 : sauter et réagir ════════ */
+-  var HOPZ = function (z, y) { return merge(STAND(0.08, 0), { pelvis: { p: [0, "auto", z - 0.12], r: [6, 0, 0] }, spine: [4, 0, 0], L: { foot: { at: [0.08, y, z], yaw: 0, lift: y ? 30 : 12 } }, R: { foot: { at: [-0.08, y, z], yaw: 0, lift: y ? 30 : 12 } }, LA: { ang: [25, 12, 0, 70] }, RA: { ang: [25, 12, 0, 70] } }); };
++  var HOPZ = function (z, y) { return merge(STAND(0.08, 0), { air: y ? 0.065 : 0, pelvis: { p: [0, "auto", z - 0.12], r: [6, 0, 0] }, spine: [4, 0, 0], L: { foot: { at: [0.08, y, z], yaw: 0, lift: y ? 30 : 12 } }, R: { foot: { at: [-0.08, y, z], yaw: 0, lift: y ? 30 : 12 } }, LA: { ang: [25, 12, 0, 70] }, RA: { ang: [25, 12, 0, 70] } }); };
+   reg("Sauts avant-arrière par-dessus une ligne", {
+     noIso: true, timed: { seconds: 20 }, camera: { yaw: 1.25, dist: 4.2 }, props: ["floorTowel"], floorTowel: { x: 0, z: 0.16, w: 0.8, l: 0.03 }, start: "b", thumb: "air",
+     poses: { b: HOPZ(0.02, 0), air: HOPZ(0.16, 0.07), f: HOPZ(0.32, 0) },
+@@ -134,7 +134,7 @@
+              land: merge(A_RUN, { pelvis: { p: [0.04, 0.8, 0.34], r: [16, 0, 0] }, spine: [14, 0, 0], head: -8, L: { foot: { at: [0.1, 0, 0.53], yaw: 4 } }, R: { ang: [30, 3, 0, 85, 0] }, LA: { ang: [50, 25, 0, 20] }, RA: { ang: [50, 25, 0, 20] } }) },
+     steps: [step("air", 0.35, "On saute de la marche", "On saute", "up"), step("land", 0.35, "Réception sur une jambe", "Réception sur une jambe, genou souple", "down"), step("land", 3, "On tient 3 secondes", "On tient, sans bouger", "hold"), step("top", 1.5, "On remonte sur la marche", null, "up")]
+   });
+-  var ROPE = function (y, a) { return merge(STAND(0.08, 0), { pelvis: { p: [0, "auto", 0], r: [2, 0, 0] }, spine: [2, 0, 0], L: { foot: { at: [0.08, y, 0.12], yaw: 0, lift: 34 } }, R: { foot: { at: [-0.08, y, 0.12], yaw: 0, lift: 34 } }, LA: { ang: [a, 30, 0, 50] }, RA: { ang: [a, 30, 0, 50] } }); };
++  var ROPE = function (y, a) { return merge(STAND(0.08, 0), { air: y ? 0.05 : 0, pelvis: { p: [0, "auto", 0], r: [2, 0, 0] }, spine: [2, 0, 0], L: { foot: { at: [0.08, y, 0.12], yaw: 0, lift: 34 } }, R: { foot: { at: [-0.08, y, 0.12], yaw: 0, lift: 34 } }, LA: { ang: [a, 30, 0, 50] }, RA: { ang: [a, 30, 0, 50] } }); };
+   reg("Corde à sauter imaginaire", {
+     noIso: true, timed: { byWeek: [30, 45, 60, 60] }, camera: { yaw: 0.9, dist: 4.0 }, start: "g", thumb: "air",
+     poses: { g: ROPE(0, 20), air: ROPE(0.06, 38) },
+--- a/assets/js/kine-genou-ex.js
++++ b/assets/js/kine-genou-ex.js
+@@ -146,7 +146,7 @@
+     steps: [step("crouch", 0.8, "On prend de l'élan", "Bras en arrière", "down"), step("air", 0.35, "On saute sur la marche", "On saute", "up"), step("land", 1, "Réception douce", "Réception douce, genoux dans l'axe", "hold"), step("floor", 1.5, "On redescend en marchant", null, "down")]
+   });
+   var HOP = function (z, y, air) {
+-    return merge(A_RUN, { pelvis: { p: [0, air ? 1.0 : 0.82, z - (air ? 0 : 0.1)], r: [air ? 6 : 16, 0, 0] }, spine: [air ? 6 : 14, 0, 0], head: 0,
++    return merge(A_RUN, { air: air ? 0.08 : 0, pelvis: { p: [0, air ? 1.0 : 0.82, z - (air ? 0 : 0.1)], r: [air ? 6 : 16, 0, 0] }, spine: [air ? 6 : 14, 0, 0], head: 0,
+       L: air ? { ang: [20, 3, 0, 30, -20] } : { foot: { at: [0.08, 0, z + 0.12], yaw: 0 } }, R: { ang: [30, 3, 0, 90, 0] } });
+   };
+   reg("Saut sur une jambe, réception tenue", {
+@@ -174,7 +174,7 @@
+   };
+   reg("Fentes sautées", {
+     noIso: true, timed: { seconds: 30 }, camera: { yaw: 1.2, dist: 4.4, ty: 0.65 }, start: "lL", thumb: "air",
+-    poses: { lL: LUNGE("L"), air: merge(A_RUN, { pelvis: { p: [0, 1.02, 0.04], r: [0, 0, 0] }, spine: [2, 0, 0], head: 0, L: { ang: [10, 3, 0, 30, -20] }, R: { ang: [10, 3, 0, 30, -20] } }), lR: LUNGE("R") },
++    poses: { lL: LUNGE("L"), air: merge(A_RUN, { air: 0.12, pelvis: { p: [0, 1.02, 0.04], r: [0, 0, 0] }, spine: [2, 0, 0], head: 0, L: { ang: [10, 3, 0, 30, -20] }, R: { ang: [10, 3, 0, 30, -20] } }), lR: LUNGE("R") },
+     steps: [step("air", 0.3, "On saute et on change de jambe", null, "up"), step("lR", 0.6, "Réception en fente", null, "down"), step("air", 0.3, "On saute et on change de jambe", null, "up"), step("lL", 0.6, "Réception en fente", null, "down")]
+   });
+ 
+--- a/assets/js/kine-nouveaux2.js
++++ b/assets/js/kine-nouveaux2.js
+@@ -166,7 +166,7 @@
+     poses: { c0: ALPHA(-22, 0), c1: ALPHA(0, 14), c2: ALPHA(22, 0), c3: ALPHA(0, -14) },
+     steps: [step("c1", 0.7, "Le pied écrit les lettres", null, "up"), step("c2", 0.7, "Le pied écrit les lettres", null, "up"), step("c3", 0.7, "Le pied écrit les lettres", null, "down"), step("c0", 0.7, "Le pied écrit les lettres", null, "down")]
+   });
+-  var HOP = function (x, y) { return merge(STAND(0.08, 0), { pelvis: { p: [x, "auto", 0], r: [6, 0, 0] }, spine: [4, 0, 0], L: { foot: { at: [x + 0.08, y, 0.12], yaw: 0, lift: y ? 30 : 10 } }, R: { foot: { at: [x - 0.08, y, 0.12], yaw: 0, lift: y ? 30 : 10 } }, LA: { ang: [25, 12, 0, 70] }, RA: { ang: [25, 12, 0, 70] } }); };
++  var HOP = function (x, y) { return merge(STAND(0.08, 0), { air: y ? 0.065 : 0, pelvis: { p: [x, "auto", 0], r: [6, 0, 0] }, spine: [4, 0, 0], L: { foot: { at: [x + 0.08, y, 0.12], yaw: 0, lift: y ? 30 : 10 } }, R: { foot: { at: [x - 0.08, y, 0.12], yaw: 0, lift: y ? 30 : 10 } }, LA: { ang: [25, 12, 0, 70] }, RA: { ang: [25, 12, 0, 70] } }); };
+   reg("Sauts latéraux par-dessus une ligne", {
+     noIso: true, camera: { yaw: 0.25, dist: 4.2 }, props: ["floorTowel"], floorTowel: { x: 0, z: 0.12, w: 0.03, l: 0.8 }, start: "gL", thumb: "air",
+     poses: { gL: HOP(0.16, 0), air: HOP(0, 0.07), gR: HOP(-0.16, 0) },
+--- /dev/null
++++ b/tests/sauts.spec.js
+@@ -0,0 +1,33 @@
++const { test, expect } = require("@playwright/test");
++test("Sauts : décollage, réception et appui des pompes", async ({ page }, info) => {
++  test.skip(info.project.name !== "android", "mesure géométrique : un seul navigateur suffit");
++  test.setTimeout(180000);
++  if (process.env.THREE_LOCAL) await page.route("**/cdnjs.cloudflare.com/ajax/libs/three.js/**", (r) => r.fulfill({ path: process.env.THREE_LOCAL, contentType: "application/javascript" }));
++  await page.addInitScript(() => { try { localStorage.setItem("kf-onboarded", "1"); localStorage.setItem("kf-install-never", "1"); localStorage.setItem("kf-tour-v2", "1"); sessionStorage.setItem("kf-ressenti-later", "1"); } catch (e) {} });
++  await page.goto("index.html");
++  await page.addScriptTag({path:require("path").join(__dirname,"cabinet-mock.js")});
++  await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 20000 });
++  await page.evaluate(() => KineAvatar.snapshot("Squat bilatéral", 32));
++  await page.waitForFunction(() => window.THREE, null, { timeout: 30000 });
++  const names=["Fentes sautées","Squat sauté","Le kangourou","Saut en contrebas puis rebond (drop jump)","Réception de saut stabilisée","Saut sur une jambe, réception tenue","Sauts avant-arrière par-dessus une ligne","Sauts latéraux par-dessus une ligne","Corde à sauter imaginaire","Corde à sauter sur une jambe","Pompes plyométriques"];
++  for (const name of names) {
++    const data = await page.evaluate(n => {
++      const d = KineAvatar._def(n);
++      return Object.keys(d.poses).map(p => [p, KineAvatar._pose3d(n, p, "L")]);
++    }, name);
++    const push = name === "Pompes plyométriques";
++    expect(data.some(([p]) => p === "air"), name).toBeTruthy();
++    for (const [pose, frame] of data) {
++      const min = Math.min(...[frame.L, frame.R].flatMap(f => [f.heel[1], f.ball[1], f.tip[1]]));
++      const label = name + " " + pose;
++      if (push) {
++        expect(Math.abs(min), label).toBeLessThan(0.01);
++        if (pose === "air") expect(Math.min(frame.LA.hand[1], frame.RA.hand[1]), label).toBeGreaterThan(0.12);
++      } else if (pose === "air" || pose === "jump") {
++        expect(min, label).toBeGreaterThan(name.startsWith("Corde") ? 0.06 : 0.09);
++      } else {
++        expect(Math.abs(min - (pose === "top" ? 0.18 : 0)), label).toBeLessThan(0.01);
++      }
++    }
++  }
++});
