@@ -166,7 +166,7 @@
     poses: { c0: ALPHA(-22, 0), c1: ALPHA(0, 14), c2: ALPHA(22, 0), c3: ALPHA(0, -14) },
     steps: [step("c1", 0.7, "Le pied écrit les lettres", null, "up"), step("c2", 0.7, "Le pied écrit les lettres", null, "up"), step("c3", 0.7, "Le pied écrit les lettres", null, "down"), step("c0", 0.7, "Le pied écrit les lettres", null, "down")]
   });
-  var HOP = function (x, y) { return merge(STAND(0.08, 0), { pelvis: { p: [x, "auto", 0], r: [6, 0, 0] }, spine: [4, 0, 0], L: { foot: { at: [x + 0.08, y, 0.12], yaw: 0, lift: y ? 30 : 10 } }, R: { foot: { at: [x - 0.08, y, 0.12], yaw: 0, lift: y ? 30 : 10 } }, LA: { ang: [25, 12, 0, 70] }, RA: { ang: [25, 12, 0, 70] } }); };
+  var HOP = function (x, y) { return merge(STAND(0.08, 0), { air: y ? 0.065 : 0, pelvis: { p: [x, "auto", 0], r: [6, 0, 0] }, spine: [4, 0, 0], L: { foot: { at: [x + 0.08, y, 0.12], yaw: 0, lift: y ? 30 : 10 } }, R: { foot: { at: [x - 0.08, y, 0.12], yaw: 0, lift: y ? 30 : 10 } }, LA: { ang: [25, 12, 0, 70] }, RA: { ang: [25, 12, 0, 70] } }); };
   reg("Sauts latéraux par-dessus une ligne", {
     noIso: true, camera: { yaw: 0.25, dist: 4.2 }, props: ["floorTowel"], floorTowel: { x: 0, z: 0.12, w: 0.03, l: 0.8 }, start: "gL", thumb: "air",
     poses: { gL: HOP(0.16, 0), air: HOP(0, 0.07), gR: HOP(-0.16, 0) },

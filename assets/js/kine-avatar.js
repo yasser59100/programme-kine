@@ -2726,6 +2726,9 @@
       // paume en avant (supination) seulement pour les curls, ou si la pose le précise (roll)
       if (g.hand) g.hand.rotation.set(-(A.wrist || 0) * D2R, (A.roll != null ? A.roll : supinated() ? 0 : -90) * D2R * sg, 0);
     });
+    // Hauteur de vol supplémentaire en mètres, interpolée avec la pose.
+    // Après résolution des appuis pour déplacer tout le squelette sans étirer les jambes.
+    if (p.air) { R.pelvis.position.y += p.air; R.pelvis.updateMatrixWorld(true); }
     hangKB();
     updateBands();
   }

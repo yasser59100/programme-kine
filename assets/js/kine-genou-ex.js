@@ -146,7 +146,7 @@
     steps: [step("crouch", 0.8, "On prend de l'élan", "Bras en arrière", "down"), step("air", 0.35, "On saute sur la marche", "On saute", "up"), step("land", 1, "Réception douce", "Réception douce, genoux dans l'axe", "hold"), step("floor", 1.5, "On redescend en marchant", null, "down")]
   });
   var HOP = function (z, y, air) {
-    return merge(A_RUN, { pelvis: { p: [0, air ? 1.0 : 0.82, z - (air ? 0 : 0.1)], r: [air ? 6 : 16, 0, 0] }, spine: [air ? 6 : 14, 0, 0], head: 0,
+    return merge(A_RUN, { air: air ? 0.08 : 0, pelvis: { p: [0, air ? 1.0 : 0.82, z - (air ? 0 : 0.1)], r: [air ? 6 : 16, 0, 0] }, spine: [air ? 6 : 14, 0, 0], head: 0,
       L: air ? { ang: [20, 3, 0, 30, -20] } : { foot: { at: [0.08, 0, z + 0.12], yaw: 0 } }, R: { ang: [30, 3, 0, 90, 0] } });
   };
   reg("Saut sur une jambe, réception tenue", {
@@ -174,7 +174,7 @@
   };
   reg("Fentes sautées", {
     noIso: true, timed: { seconds: 30 }, camera: { yaw: 1.2, dist: 4.4, ty: 0.65 }, start: "lL", thumb: "air",
-    poses: { lL: LUNGE("L"), air: merge(A_RUN, { pelvis: { p: [0, 1.02, 0.04], r: [0, 0, 0] }, spine: [2, 0, 0], head: 0, L: { ang: [10, 3, 0, 30, -20] }, R: { ang: [10, 3, 0, 30, -20] } }), lR: LUNGE("R") },
+    poses: { lL: LUNGE("L"), air: merge(A_RUN, { air: 0.12, pelvis: { p: [0, 1.02, 0.04], r: [0, 0, 0] }, spine: [2, 0, 0], head: 0, L: { ang: [10, 3, 0, 30, -20] }, R: { ang: [10, 3, 0, 30, -20] } }), lR: LUNGE("R") },
     steps: [step("air", 0.3, "On saute et on change de jambe", null, "up"), step("lR", 0.6, "Réception en fente", null, "down"), step("air", 0.3, "On saute et on change de jambe", null, "up"), step("lL", 0.6, "Réception en fente", null, "down")]
   });
 

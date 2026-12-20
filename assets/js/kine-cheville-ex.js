@@ -112,7 +112,7 @@
   }
 
   /* ════════ NIVEAU 3 : sauter et réagir ════════ */
-  var HOPZ = function (z, y) { return merge(STAND(0.08, 0), { pelvis: { p: [0, "auto", z - 0.12], r: [6, 0, 0] }, spine: [4, 0, 0], L: { foot: { at: [0.08, y, z], yaw: 0, lift: y ? 30 : 12 } }, R: { foot: { at: [-0.08, y, z], yaw: 0, lift: y ? 30 : 12 } }, LA: { ang: [25, 12, 0, 70] }, RA: { ang: [25, 12, 0, 70] } }); };
+  var HOPZ = function (z, y) { return merge(STAND(0.08, 0), { air: y ? 0.065 : 0, pelvis: { p: [0, "auto", z - 0.12], r: [6, 0, 0] }, spine: [4, 0, 0], L: { foot: { at: [0.08, y, z], yaw: 0, lift: y ? 30 : 12 } }, R: { foot: { at: [-0.08, y, z], yaw: 0, lift: y ? 30 : 12 } }, LA: { ang: [25, 12, 0, 70] }, RA: { ang: [25, 12, 0, 70] } }); };
   reg("Sauts avant-arrière par-dessus une ligne", {
     noIso: true, timed: { seconds: 20 }, camera: { yaw: 1.25, dist: 4.2 }, props: ["floorTowel"], floorTowel: { x: 0, z: 0.16, w: 0.8, l: 0.03 }, start: "b", thumb: "air",
     poses: { b: HOPZ(0.02, 0), air: HOPZ(0.16, 0.07), f: HOPZ(0.32, 0) },
@@ -134,7 +134,7 @@
              land: merge(A_RUN, { pelvis: { p: [0.04, 0.8, 0.34], r: [16, 0, 0] }, spine: [14, 0, 0], head: -8, L: { foot: { at: [0.1, 0, 0.53], yaw: 4 } }, R: { ang: [30, 3, 0, 85, 0] }, LA: { ang: [50, 25, 0, 20] }, RA: { ang: [50, 25, 0, 20] } }) },
     steps: [step("air", 0.35, "On saute de la marche", "On saute", "up"), step("land", 0.35, "Réception sur une jambe", "Réception sur une jambe, genou souple", "down"), step("land", 3, "On tient 3 secondes", "On tient, sans bouger", "hold"), step("top", 1.5, "On remonte sur la marche", null, "up")]
   });
-  var ROPE = function (y, a) { return merge(STAND(0.08, 0), { pelvis: { p: [0, "auto", 0], r: [2, 0, 0] }, spine: [2, 0, 0], L: { foot: { at: [0.08, y, 0.12], yaw: 0, lift: 34 } }, R: { foot: { at: [-0.08, y, 0.12], yaw: 0, lift: 34 } }, LA: { ang: [a, 30, 0, 50] }, RA: { ang: [a, 30, 0, 50] } }); };
+  var ROPE = function (y, a) { return merge(STAND(0.08, 0), { air: y ? 0.05 : 0, pelvis: { p: [0, "auto", 0], r: [2, 0, 0] }, spine: [2, 0, 0], L: { foot: { at: [0.08, y, 0.12], yaw: 0, lift: 34 } }, R: { foot: { at: [-0.08, y, 0.12], yaw: 0, lift: 34 } }, LA: { ang: [a, 30, 0, 50] }, RA: { ang: [a, 30, 0, 50] } }); };
   reg("Corde à sauter imaginaire", {
     noIso: true, timed: { byWeek: [30, 45, 60, 60] }, camera: { yaw: 0.9, dist: 4.0 }, start: "g", thumb: "air",
     poses: { g: ROPE(0, 20), air: ROPE(0.06, 38) },
