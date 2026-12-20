@@ -42,3 +42,10 @@
 | G3 | Scènes « Le saviez-vous ? » : refonte, 6 premières | GPT | à faire |
 | C1 | Avant-bras en position neutre au repos (paumes vers les cuisses) | Claude | en cours |
 | C2 | Zoom pendant la démonstration ; élastique autour de l'avant-pied (éversion, inversion) | Claude | fait (14b5332) |
+
+## Après les animations : contrôle des animations de TOUS les exercices (demande Yasser 20/12 08 h 33)
+Yasser en trouve beaucoup de mal faites. Prévu :
+1. Claude produit une planche par exercice (début, milieu, fin du mouvement, face et profil).
+2. Claude liste les défauts : mauvais geste, membre qui traverse le corps, pieds dans le sol, côté inversé, amplitude fausse.
+3. GPT corrige les poses par lots ; Claude relit, teste et intègre.
+Règle : une variante garde le même mouvement et les mêmes muscles.
