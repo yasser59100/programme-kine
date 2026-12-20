@@ -1,0 +1,34 @@
+--- a/tests/cycle.spec.js
++++ b/tests/cycle.spec.js
+@@ -21,7 +21,14 @@
+      KineLayout.render();
+    },state);
+    await page.waitForTimeout(700);
+-   expect(await home.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
++   expect(await home.evaluate(el=>{
++     // WebKit 2215 à zoom 1,12 peut arrondir 249,16 px à 250 et 249.
++     const box=el.getBoundingClientRect();
++     return el.scrollWidth<=el.clientWidth+1 && Array.from(el.children).every(child=>{
++       const r=child.getBoundingClientRect();
++       return r.left>=box.left && r.right<=box.right;
++     });
++   })).toBe(true);
+    if(state==="rest")await expect(home).toContainText("Repos prévu");
+    if(state==="done")await expect(home).toContainText("Bravo");
+    if(state==="end")await expect.poll(()=>page.evaluate(()=>KineProgress.state().cycleDone)).toBe(true);
+--- a/tests/vol-motion.spec.js
++++ b/tests/vol-motion.spec.js
+@@ -30,7 +30,12 @@
+   await expect(home.locator(".ka2-window")).toBeVisible();
+   expect(await home.evaluate(el=>{
+     const avatar=el.querySelector(".ka2-window").getBoundingClientRect();
+-    return el.scrollWidth<=el.clientWidth && Array.from(el.querySelectorAll(".ka2-hero p,.ka2-hero h2,.ka2-action")).every(n=>{
++    const box=el.getBoundingClientRect();
++    // Contrôle géométrique en plus de la tolérance d’arrondi de WebKit sous zoom.
++    return el.scrollWidth<=el.clientWidth+1 && Array.from(el.children).every(child=>{
++      const r=child.getBoundingClientRect();
++      return r.left>=box.left && r.right<=box.right;
++    }) && Array.from(el.querySelectorAll(".ka2-hero p,.ka2-hero h2,.ka2-action")).every(n=>{
+       const r=n.getBoundingClientRect();return r.right<=avatar.left+1 || r.top>=avatar.bottom;
+     });
+   })).toBe(true);
