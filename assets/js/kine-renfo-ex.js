@@ -119,8 +119,12 @@
   V("Y-T-W lestés à plat ventre", "Superman en Y et en W", { def: { load: "both" } });
 
   /* ════════ TRONC ════════ */
-  V("Roulette abdominale avec une serviette", "Gainage frontal sur genoux", { def: { timed: null, noIso: true },
-    poses: function (p) { var r = copy(p.hold); r.pelvis = { p: [0, 0.2, 0.16], r: [76, 0, 0] }; r.LA = { hand: { at: [0.13, 0.047, 1.02], pole: [0.2, -1, -0.2] } }; r.RA = { hand: { at: [-0.13, 0.047, 1.02], pole: [-0.2, -1, -0.2] } }; return { roll: r }; },
+  V("Roulette abdominale avec une serviette", "Gainage frontal sur genoux", { def: { timed: null, noIso: true, slide: "hands", props: ["slidingTowel"], start: "hold", thumb: "roll" },
+    poses: function (p) {
+      var h = copy(p.hold);
+      h.LA = { hand: { at: [0.16, 0.05, 0.58], pole: [1, 0, -1] } };
+      h.RA = { hand: { at: [-0.16, 0.05, 0.58], pole: [-1, 0, -1] } };
+      var r = copy(h); r.pelvis = { p: [0, 0.2, 0.16], r: [76, 0, 0] }; r.LA = { hand: { at: [0.13, 0.047, 1.02], pole: [0.2, -1, -0.2] } }; r.RA = { hand: { at: [-0.13, 0.047, 1.02], pole: [-0.2, -1, -0.2] } }; return { hold: h, roll: r }; },
     steps: [step("roll", 2.5, "Les mains glissent loin devant", "Les mains glissent loin devant, le dos reste plat", "down"), step("hold", 2, "On ramène, ventre serré", "On ramène en serrant le ventre", "up")] });
   V("Planche latérale avec descentes du bassin", "Planche latérale complète", { def: { timed: null },
     steps: [step("hold", 1.2, "Le bassin monte", "On monte le bassin", "up"), step("rest", 1.5, "Il redescend sans toucher", "On redescend presque au sol", "down")] });

@@ -40,6 +40,12 @@
   }
   // Main posée sur un bâton derrière la nuque, repérée sur le buste (elle suit les rotations et la bascule)
   function BACK_HAND(sg) { return { hand: { at: [sg * 0.4, 0.53, -0.11], pole: [sg * 0.7, -1, 0.15], sp: true } }; }
+  function curlPose(flex, roll) {
+    return merge(STAND(0.11, 6), {
+      LA: { ang: [2, 7, 0, flex], roll: roll },
+      RA: { ang: [2, 7, 0, flex], roll: roll }
+    });
+  }
   function STAND(fx, yaw) { return merge({ pelvis: { p: [0, "auto", 0], r: [0, 0, 0] }, spine: [2, 0, 0], head: 0 }, feet(fx, 0, yaw), ARMS_RELAXED); }
 
   // Décubitus dorsal : tête vers -z, pieds vers +z
@@ -102,7 +108,7 @@
      camera: { yaw: 1.2, dist: 4.0, ty: 0.75 }, props: ["chair"], start: "sit", thumb: "lean",
      poses: {
        sit: merge(SEAT, ARMS_FWD),
-       lean: merge(SEAT, ARMS_FWD, { pelvis: { p: [0, 0.55, -0.3], r: [35, 0, 0] }, spine: [8, 0, 0], head: -20 }),
+       lean: merge(SEAT, { LA: { ang: [133, 6, 0, 0] }, RA: { ang: [133, 6, 0, 0] } }, { pelvis: { p: [0, 0.55, -0.3], r: [35, 0, 0] }, spine: [8, 0, 0], head: -20 }),
        up: merge(STAND(0.14, 6), { pelvis: { p: [0, "auto", 0.02], r: [0, 0, 0] } }, ARMS_FWD)
      },
      steps: [step("lean", 0.8, "Buste en avant", "Buste en avant", "up"), step("up", 1.2, "On se lève", "On pousse dans les talons", "up"),
@@ -180,12 +186,12 @@
      steps: [step("down", 2.5, "On bascule", "On bascule, la jambe recule", "down"), step("up", 1.5, "On remonte", "On pousse dans le talon", "up")]
    },
    "Leg curl serviette au sol": {
-     camera: { yaw: 1.3, pitch: 0.35, dist: 3.8, ty: 0.25, tz: 0.25 }, start: "out", thumb: "in", props: ["floorTowel"], floorTowel: { x: 0, z: 0.86, w: 0.5, l: 0.62 },
+     camera: { yaw: 1.3, pitch: 0.35, dist: 3.8, ty: 0.25, tz: 0.25 }, start: "out", thumb: "in", slide: "heels", props: ["slidingTowel"],
      poses: {
-       out: merge({ pelvis: { p: [0, 0.3, 0.02], r: [-100, 0, 0] }, spine: [0, 0, 0], head: 15,
-         L: { foot: { at: [0.12, 0.02, 1.02], yaw: 0, lift: -70, pole: [0.1, 1, 0] } }, R: { foot: { at: [-0.12, 0.02, 1.02], yaw: 0, lift: -70, pole: [-0.1, 1, 0] } } }, SUPINE_HANDS),
-       in: merge({ pelvis: { p: [0, 0.3, -0.03], r: [-112, 0, 0] }, spine: [0, 0, 0], head: 25,
-         L: { foot: { at: [0.12, 0.02, 0.62], yaw: 0, lift: -40, pole: [0.1, 1, 0] } }, R: { foot: { at: [-0.12, 0.02, 0.62], yaw: 0, lift: -40, pole: [-0.1, 1, 0] } } }, SUPINE_HANDS)
+       out: merge({ glide: true, pelvis: { p: [0, 0.3, 0.02], r: [-107, 0, 0] }, spine: [0, 0, 0], head: 30,
+         L: { foot: { heelSlide: true, at: [0.12, 0.005, 0.86], yaw: 0, lift: -70, pole: [0.1, 1, 0] } }, R: { foot: { heelSlide: true, at: [-0.12, 0.005, 0.86], yaw: 0, lift: -70, pole: [-0.1, 1, 0] } } }, SUPINE_HANDS),
+       in: merge({ glide: true, pelvis: { p: [0, 0.3, -0.03], r: [-107, 0, 0] }, spine: [0, 0, 0], head: 32,
+         L: { foot: { heelSlide: true, at: [0.12, 0.005, 0.49], yaw: 0, lift: -25, pole: [0.1, 1, 0] } }, R: { foot: { heelSlide: true, at: [-0.12, 0.005, 0.49], yaw: 0, lift: -25, pole: [-0.1, 1, 0] } } }, SUPINE_HANDS)
      },
      steps: [step("in", 1.5, "On ramène les talons", "On ramène les talons", "up"), step("out", 3, "On repousse lentement", "On repousse lentement, bassin haut", "down")]
    },
@@ -367,9 +373,10 @@
      },
      steps: [step("up", 1.5, "On tire", "Poitrine vers la table", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 2.5, "Descente lente", "On redescend", "down")]
    },
+   // Le bras reste fixe pendant la flexion du coude et la rotation de l’avant-bras.
    "Curl biceps": {
-     load: "both", camera: { yaw: 1.0, dist: 3.8 }, start: "down", thumb: "up",
-     poses: { down: STAND(0.11, 6), up: merge(STAND(0.11, 6), { LA: { ang: [12, 7, 0, 135] }, RA: { ang: [12, 7, 0, 135] } }) },
+     uprightBottle: true, load: "both", camera: { yaw: 1.0, dist: 3.8 }, start: "down", thumb: "up",
+     poses: { down: curlPose(0, -90), up: curlPose(135, 0) },
      steps: [step("up", 1.5, "On plie", "On plie", "up"), step("down", 2.5, "Descente lente", "On redescend", "down")]
    },
    "Extension triceps au-dessus de la tête": {
@@ -379,8 +386,8 @@
      steps: [step("up", 1.5, "On tend", "On tend les bras", "up"), step("down", 2.5, "On replie", "On replie lentement", "down")]
    },
    "Curl marteau tempo lent": {
-     load: "both", camera: { yaw: 1.0, dist: 3.8 }, start: "down", thumb: "up",
-     poses: { down: STAND(0.11, 6), up: merge(STAND(0.11, 6), { LA: { ang: [12, 7, -60, 130] }, RA: { ang: [12, 7, -60, 130] } }) },
+     uprightBottle: true, load: "both", camera: { yaw: 1.0, dist: 3.8 }, start: "down", thumb: "up",
+     poses: { down: curlPose(0, -90), up: curlPose(130, -90) },
      steps: [step("up", 3, "On monte en 3 s", "On monte, trois secondes", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 3, "On descend en 3 s", "On descend, trois secondes", "down")]
    },
 
@@ -555,8 +562,8 @@
    "Développé épaules assis": {
      load: "both", camera: { yaw: 0.5, dist: 3.8, ty: 1.05 }, props: ["chair"], start: "down", thumb: "up",
      poses: {
-       down: merge(L5_SEAT, { LA: { hand: { at: [0.27, 1.12, -0.28], pole: [1, -1, 0] } }, RA: { hand: { at: [-0.27, 1.12, -0.28], pole: [-1, -1, 0] } } }),
-       up: merge(L5_SEAT, { LA: { hand: { at: [0.17, 1.58, -0.34], pole: [1, 0, 0] } }, RA: { hand: { at: [-0.17, 1.58, -0.34], pole: [-1, 0, 0] } } })
+       down: merge(L5_SEAT, { LA: { hand: { at: [0.39, 1.12, -0.2], pole: [0, -1, 0] }, roll: 180 }, RA: { hand: { at: [-0.39, 1.12, -0.2], pole: [0, -1, 0] }, roll: 180 } }),
+       up: merge(L5_SEAT, { LA: { hand: { at: [0.31, 1.58, -0.27], pole: [1, -1, 0] }, roll: 180 }, RA: { hand: { at: [-0.31, 1.58, -0.27], pole: [-1, -1, 0] }, roll: 180 } })
      },
      steps: [step("up", 1.5, "On pousse", "On pousse vers le plafond", "up"), step("down", 2.5, "Descente lente", "On redescend", "down")]
    },
@@ -615,15 +622,15 @@
      steps: [step("down", 2, "On descend, bras devant", "On descend, on tend les bras", "down"), step("up", 1, "On remonte", "On pousse dans les talons", "up")]
    },
    "Tirage serviette au-dessus de la tête": {
-     tool: "towel", camera: { yaw: 0.35, dist: 4.0, ty: 1.2 }, start: "up", thumb: "down",
-     poses: { up: merge(STAND(0.12, 6), { LA: { hand: { at: [0.42, 1.98, 0.05], pole: [1, 0, 0] } }, RA: { hand: { at: [-0.42, 1.98, 0.05], pole: [-1, 0, 0] } } }),
-              down: merge(STAND(0.12, 6), { LA: { hand: { at: [0.46, 1.52, -0.02], pole: [1, -1, -0.3] } }, RA: { hand: { at: [-0.46, 1.52, -0.02], pole: [-1, -1, -0.3] } } }) },
+     gripTowel: true, tool: "towel", camera: { yaw: 0.35, dist: 4.0, ty: 1.2 }, start: "up", thumb: "down",
+     poses: { up: merge(STAND(0.12, 6), { LA: { hand: { at: [0.42, 1.96, -0.17], pole: [1, 0, 0] } }, RA: { hand: { at: [-0.42, 1.96, -0.17], pole: [-1, 0, 0] } } }),
+              down: merge(STAND(0.12, 6), { LA: { hand: { at: [0.46, 1.49, -0.26], pole: [1, -1, -0.3] } }, RA: { hand: { at: [-0.46, 1.49, -0.26], pole: [-1, -1, -0.3] } } }) },
      steps: [step("down", 1.5, "On tire vers le bas", "On tire, coudes vers les côtes", "down"), step("down", 1, "On serre", "On serre les omoplates", "hold"), step("up", 2, "On remonte", "On remonte", "up")]
    },
    "Écartement de serviette bras tendus": {
-     tool: "towel", camera: { yaw: 0.55, dist: 3.9, ty: 1.15 }, start: "rest", thumb: "pull",
-     poses: { rest: merge(STAND(0.12, 6), { LA: { hand: { at: [0.22, 1.38, 0.55], pole: [1, -0.5, 0] } }, RA: { hand: { at: [-0.22, 1.38, 0.55], pole: [-1, -0.5, 0] } } }),
-              pull: merge(STAND(0.12, 6), { LA: { hand: { at: [0.27, 1.38, 0.55], pole: [1, -0.5, 0] } }, RA: { hand: { at: [-0.27, 1.38, 0.55], pole: [-1, -0.5, 0] } } }) },
+     gripTowel: true, tool: "towel", camera: { yaw: 0.55, dist: 3.9, ty: 1.15 }, start: "rest", thumb: "pull",
+     poses: { rest: merge(STAND(0.12, 6), { sag: .085, LA: { hand: { at: [0.22, 1.45, 0.56], pole: [1, -0.5, 0] } }, RA: { hand: { at: [-0.22, 1.45, 0.56], pole: [-1, -0.5, 0] } } }),
+              pull: merge(STAND(0.12, 6), { sag: .006, LA: { hand: { at: [0.27, 1.45, 0.56], pole: [1, -0.5, 0] } }, RA: { hand: { at: [-0.27, 1.45, 0.56], pole: [-1, -0.5, 0] } } }) },
      steps: [step("pull", 1, "On tire", "On tire sur la serviette", "up"), step("pull", 5, "On tient", "On tient, les omoplates se serrent", "hold"), step("rest", 2, "On relâche", "On relâche", "down")]
    },
    "Élévation frontale avec bouteilles": {
@@ -736,9 +743,9 @@
      steps: [step("b", 1.2, "Les bras dirigent, la jambe tient", null, "up"), step("a", 1.2, "Les bras dirigent, la jambe tient", null, "up")]
    },
    "Superman serviette": {
-     tool: "towel", camera: { yaw: 0.95, pitch: 0.5, dist: 3.4, ty: 0.15, tz: 0.25 }, start: "up", thumb: "pull",
-     poses: { up: merge(L3_PRONE, { spine: [-8, 0, 0], head: -18, LA: { hand: { at: [0.42, 0.34, 1.0], pole: [1, 0.2, 0] } }, RA: { hand: { at: [-0.42, 0.34, 1.0], pole: [-1, 0.2, 0] } } }),
-              pull: merge(L3_PRONE, { spine: [-10, 0, 0], head: -18, LA: { hand: { at: [0.44, 0.32, 0.52], pole: [1, 0.3, -1] } }, RA: { hand: { at: [-0.44, 0.32, 0.52], pole: [-1, 0.3, -1] } } }) },
+     gripTowel: true, tool: "towel", camera: { yaw: 0.95, pitch: 0.5, dist: 3.4, ty: 0.15, tz: 0.25 }, start: "up", thumb: "pull",
+     poses: { up: merge(L3_PRONE, { spine: [-8, 0, 0], head: -18, LA: { hand: { at: [0.42, 0.49, 1.0], pole: [1, 0.2, 0] } }, RA: { hand: { at: [-0.42, 0.49, 1.0], pole: [-1, 0.2, 0] } } }),
+              pull: merge(L3_PRONE, { spine: [-10, 0, 0], head: -18, LA: { hand: { at: [0.44, 0.54, 0.46], pole: [1, 0.3, -1] } }, RA: { hand: { at: [-0.44, 0.54, 0.46], pole: [-1, 0.3, -1] } } }) },
      steps: [step("pull", 1.5, "On tire vers les épaules", "On tire la serviette, coudes vers les côtes", "down"), step("up", 1.5, "On retend les bras", "On retend les bras", "up")]
    },
    "Squat sumo ballon au sol": {
@@ -774,7 +781,7 @@
         // Flexion de genou ≈ 90°, talons au sol, rachis neutre, genoux dans l'axe des pieds
         // 90° de flexion de hanche (cuisse / tronc) et 90° de flexion de genou, talons au sol, genoux dans l'axe des pieds
         down: merge(STAND(0.13, 12), { pelvis: { p: [0, 0.657, -0.222], r: [13, 0, 0] }, spine: [12, 0, 0], head: -14,
-                                        LA: { ang: [80, 6, 0, 0] }, RA: { ang: [80, 6, 0, 0] } })
+                                        LA: { ang: [115, 6, 0, 0] }, RA: { ang: [115, 6, 0, 0] } })
       },
       steps: [step("down", 2, "On descend", "On descend", "down"),
               step("up", 1, "On monte", "On monte, on expire", "up")],
@@ -1109,11 +1116,11 @@
     },
 
     "Pont fessier unilatéral": {
-      // Pont de hanche sur une jambe, l'autre tendue à l'horizontale, bassin horizontal
+      // Pont de hanche sur une jambe, l'autre tendue légèrement relevée, bassin horizontal
       sides: "blocks", camera: { yaw: 1.2, pitch: 0.38, dist: 3.4, ty: 0.25, tz: 0 }, start: "down", thumb: "up",
       poses: {
-        down: merge(BRIDGE_DOWN, { L: { ang: [45, 0, 0, 0, 0] } }),
-        up:   merge(BRIDGE_UP, { L: { ang: [-20, 0, 0, 0, 0] } })
+        down: merge(BRIDGE_DOWN, { L: { ang: [18, 0, 0, 0, 0] } }),
+        up:   merge(BRIDGE_UP, { spine: [4, 0, 0], head: 28, L: { ang: [-8, 0, 0, 0, 0] } })
       },
       steps: [step("up", 1.5, "On monte", "On monte", "up"), step("up", 2, "On tient", "On tient", "hold"), step("down", 3, "Descente lente", "On descend", "down")]
     },
@@ -2322,9 +2329,9 @@
     };
     // Serviette tenue : bande souple, légèrement creusée en son milieu et aux bords roulés
     var towelGeo = function () {
-      var gq = new T.BoxGeometry(0.22, 1, 0.014, 8, 30, 1), p = gq.attributes.position;
-      for (var i = 0; i < p.count; i++) { var x = p.getX(i), y = p.getY(i); p.setZ(i, p.getZ(i) + 0.035 * Math.sin(Math.PI * (y + 0.5)) + 0.18 * x * x + 0.004 * Math.sin(y * 40)); }
-      gq.computeVertexNormals(); return gq;
+      return new T.CylinderGeometry(1, 1, 1, 20, 72, true);
+
+
     };
     function construireTapis() {
       var gq = new T.BoxGeometry(1, 0.012, 1, 12, 1, 18), p = gq.attributes.position;
@@ -2333,19 +2340,29 @@
       var tx = towelTex("#375990", "#56CFB7"); tx.rotation = Math.PI / 2; tx.center.set(0.5, 0.5);
       return mesh(gq, new T.MeshStandardMaterial({ map: tx, roughness: 1 }), scene);
     }
+    var cloth = mesh(new T.BoxGeometry(1, 0.004, 1, 12, 1, 48), towelMat0(), scene);
+    cloth.userData.base = cloth.geometry.attributes.position.array.slice();
+    props.slidingTowel = cloth; cloth.visible = false;
     props.floorTowel=construireTapis(); props.floorTowel.visible = false;
     // Balle de tennis (sous le pied), serviette roulée (sous les orteils), croix de scotch au sol (sauts en croix)
     props.tball = mesh(new T.SphereGeometry(0.033, 20, 14), mat("#D8E64A", 0.7), scene); props.tball.visible = false;
     props.towelRoll = mesh(new T.CylinderGeometry(0.024, 0.024, 0.2, 18), towelMat0(), scene); props.towelRoll.rotation.z = Math.PI / 2; props.towelRoll.visible = false;
+    var seam = [], seamMat = new T.MeshStandardMaterial({ color: lin("#CAE4E4"), roughness: 1 });
+    for (var j = 0; j <= 60; j++) {
+      var a = j * Math.PI / 12, radius = 0.004 + j * 0.0003;
+      seam.push(new T.Vector3(radius * Math.cos(a), 0, radius * Math.sin(a)));
+    }
+    var rollSeam = new T.TubeGeometry(new T.CatmullRomCurve3(seam), 60, 0.0013, 5, false);
+    [-1, 1].forEach(function (sign) { mesh(rollSeam, seamMat, props.towelRoll).position.y = sign * 0.1; });
     props.floorCross = new T.Group(); scene.add(props.floorCross); props.floorCross.visible = false;
     (function () { var tape = mat("#3341E0", 0.8); mesh(new T.BoxGeometry(0.9, 0.006, 0.035), tape, props.floorCross).position.y = 0.003; mesh(new T.BoxGeometry(0.035, 0.006, 0.9), tape, props.floorCross).position.y = 0.003; })();
-    function towelMat0() { return new T.MeshStandardMaterial({ map: towelTex("#7FB2E0", "#FFFFFF"), roughness: 1 }); }
-    var towelMat = new T.MeshStandardMaterial({ map: towelTex("#7FB2E0", "#FFFFFF"), roughness: 1, side: T.DoubleSide });
+    function towelMat0() { return new T.MeshStandardMaterial({ map: towelTex("#65ADBC", "#CEE8E8"), roughness: 1 }); }
+    var towelMat = new T.MeshStandardMaterial({ map: towelTex("#65ADBC", "#CEE8E8"), roughness: 1, side: T.DoubleSide });
     // Accessoires tenus : bâton (manche à balai), serviette, ballon
     var tools = {
       stick: mesh(new T.CylinderGeometry(0.014, 0.014, 1, 12), M.wood, scene),
       towel: mesh(towelGeo(), towelMat, scene),
-      towelRoll: mesh(new T.CylinderGeometry(0.034, 0.034, 1, 16, 1), new T.MeshStandardMaterial({ map: towelTex("#7FB2E0", "#FFFFFF", true), roughness: 1 }), scene),
+      towelRoll: mesh(towelGeo(), new T.MeshStandardMaterial({ map: towelTex("#65ADBC", "#CEE8E8", true), roughness: 1, side: T.DoubleSide }), scene),
       ball: mesh(new T.SphereGeometry(0.11, 24, 18), new T.MeshStandardMaterial({ color: lin("#FF6B4A"), roughness: 0.5 }), scene),
       book: mesh(new T.BoxGeometry(0.17, 0.035, 0.23), new T.MeshStandardMaterial({ color: lin("#3D8EF0"), roughness: 0.7 }), scene),
       // Salle de sport : barre (avec disques), barre de tirage, plateau de presse, boudins des machines à cuisses
@@ -2499,6 +2516,7 @@
   }
   // Cible de la cheville pour un pied guidé : orteils à plat quand on est sur la pointe, et jamais sous le sol
   function footTarget(f) {
+    if (f.heelSlide) return { at: V(f.at).sub(V([0, -0.09, -0.087]).applyQuaternion(footQuat(f.yaw, f.lift))), toe: 0 };
     if (f.stepToe != null) {
       // Pivot métatarsien fixe au bord de la marche.
       var pivot = V(f.at); pivot.y += 0.012;
@@ -2509,6 +2527,7 @@
     var fw = new T.Vector3(0, 0, 1).applyQuaternion(Q), down = Math.asin(Math.max(-1, Math.min(1, -fw.y))) / D2R;
     var ballY = A.y + new T.Vector3(0, -0.09, 0.12).applyQuaternion(Q).y;
     var toe = (down > 0 && ballY < 0.06) ? -Math.min(down, MTP_MAX) : 0;   // appui sur les orteils : ils restent au sol
+    if (f.gather) toe = f.gather * 18;
     var lo = soleLow(A, Q, toe);
     if (lo < 0) A.y -= lo;   // le sol est à y = 0 : le pied se pose dessus au lieu de passer à travers
     return { at: A, toe: toe };
@@ -2724,12 +2743,15 @@
       // poignet (facultatif) : flexion / extension et rotation de l'avant-bras ; 0 par défaut
       // Avant-bras : position neutre par défaut (paume vers la cuisse, pouce en avant), comme au naturel ;
       // paume en avant (supination) seulement pour les curls, ou si la pose le précise (roll)
+      if (g.load.visible) g.load.userData.kinds.bottle.rotation.z = bandDef && bandDef.uprightBottle ? Math.PI / 2 : 0;
       if (g.hand) g.hand.rotation.set(-(A.wrist || 0) * D2R, (A.roll != null ? A.roll : supinated() ? 0 : -90) * D2R * sg, 0);
     });
     // Hauteur de vol supplémentaire en mètres, interpolée avec la pose.
     // Après résolution des appuis pour déplacer tout le squelette sans étirer les jambes.
     if (p.air) { R.pelvis.position.y += p.air; R.pelvis.updateMatrixWorld(true); }
     hangKB();
+    R.clothPose = p;
+    slideCloth(p);
     updateBands();
   }
 
@@ -3065,7 +3087,7 @@
     var s = spec.charAt(0), part = spec.charAt(1); if (side === "R") s = s === "L" ? "R" : "L";
     var w = function (g) { var v = new T.Vector3(); g.getWorldPosition(v); return v; }, a, b, r, back;
     if (part === "H") {
-      if (bandDef && bandDef.cable && cableEnd) return { p: w(R.arms[s].handle) };
+      if (bandDef && (bandDef.cable || bandDef.gripBand) && cableEnd) return { p: w(R.arms[s].handle) };
       var arm = R.arms[s], hq = new T.Quaternion(); arm.el.getWorldQuaternion(hq);
       a = w(arm.el); b = new T.Vector3(0, -LEN.fore, 0).applyQuaternion(hq).add(a); r = 0.042; back = 0.05;
     } else if (part === "K") { a = w(R.legs[s].hip); b = w(R.legs[s].knee); r = 0.074; back = 0.1; }
@@ -3085,7 +3107,7 @@
     return e.c.clone().add(v.normalize().multiplyScalar(e.r));
   }
   function rigidBar(d) {
-    return d && ["barBack", "barHips", "barbell", "latbar", "stick", "stickBack"].indexOf(d.tool) >= 0;
+    return d && (d.gripTowel || ["barBack", "barHips", "barbell", "latbar", "stick", "stickBack"].indexOf(d.tool) >= 0);
   }
   // Axe local X dans la prise. Le poignet reste dans le prolongement de l'avant-bras.
   function holdBar(bar, fixed) {
@@ -3097,12 +3119,32 @@
       var y = elbow.clone().sub(wrist).projectOnPlane(axis).normalize();
       var z = axis.clone().cross(y);
       var q = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(axis, y, z));
-      if (fixed) {
+      if (bandDef.tool === "barBack") {
+        // Flexion du coude vers le bas et en arrière dans le repère du buste.
+        var sign = s === "L" ? 1 : -1, torso = R.spine.getWorldQuaternion(new T.Quaternion());
+        var pole = new T.Vector3(sign * 0.62, -1, -0.75).applyQuaternion(torso);
+        var grip = bar.position.clone().addScaledVector(axis, sign * 0.36);
+        q.copy(torso).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), Math.PI));
+        for (var iter = 0; iter < 5; iter++) {
+          var aim = grip.clone().sub(a.doigts.prise.clone().multiplyScalar(a.hand.scale.x).applyQuaternion(q));
+          ik2(a.sh, a.el, aim, LEN.upper, LEN.fore, pole, true);
+          y = world(a.el).sub(world(a.hand)).normalize();
+          z = y.clone().cross(axis).normalize();
+          q.setFromRotationMatrix(new T.Matrix4().makeBasis(y.clone().cross(z), y, z));
+        }
+      } else if (fixed) {
         var span = bandDef.tool === "barHips" ? 0.30 : 0.42;
         var target = bar.position.clone().addScaledVector(axis, s === "L" ? span : -span);
         target.sub(a.doigts.prise.clone().multiplyScalar(a.hand.scale.x).applyQuaternion(q));
         ik2(a.sh, a.el, target, LEN.upper, LEN.fore, elbow.sub(world(a.sh)), true);
       }
+      if (!fixed) {
+        // Garder le poignet dans l’axe même avec une prise large.
+        y = elbow.clone().sub(wrist).normalize();
+        z = axis.clone().cross(y).normalize();
+        q.setFromRotationMatrix(new T.Matrix4().makeBasis(y.clone().cross(z), y, z));
+      }
+      if (bandDef.tool === "towelRoll") q.premultiply(new T.Quaternion().setFromAxisAngle(axis, (s === "L" ? 1 : -1) * (R.clothPose.wring || 0) * 0.25));
       localize(a.hand, q);
       a.load.position.copy(a.doigts.prise);
       a.grip = "haltere"; a.doigts.pose(a.grip);
@@ -3117,12 +3159,61 @@
     var side = (bandDef.landmineHand || "RH").charAt(0);
     return bandSide === "R" ? (side === "L" ? "R" : "L") : side;
   }
+  // Axe Y local entre les prises. Le poids reste vertical quelle que soit la pose.
+  function slideCloth(p) {
+    var mode = bandDef && bandDef.slide, m = R.props.slidingTowel;
+    m.visible = !!mode;
+    if (!mode) return;
+    var T = R.T, side = bandSide === "R" ? "R" : "L";
+    var point = function (s) {
+      if (mode === "hands") return R.arms[s].hand.getWorldPosition(new T.Vector3());
+      if (mode === "toes") return R.legs[s].toe.localToWorld(new T.Vector3(0, -0.012, 0.07));
+      return R.legs[s].ankle.localToWorld(new T.Vector3(0, -0.09, -0.087));
+    };
+    var one = mode === "toes" || bandDef.sides, center = one ? point(side) : point("L").lerp(point("R"), 0.5);
+    var curl = p.gather || 0, toe = mode === "toes";
+    m.scale.set(one ? 0.25 : 0.53, 1, toe ? 0.48 - curl * 0.12 : 0.32);
+    m.position.set(center.x, 0.002, center.z + (toe ? m.scale.z * 0.5 - 0.083 : mode === "hands" ? 0.045 : 0));
+    if (m.userData.gather === curl) return;
+    m.userData.gather = curl;
+    var pos = m.geometry.attributes.position, base = m.userData.base;
+    for (var i = 0; i < pos.count; i++) {
+      var x = base[3*i], z = base[3*i+2], wave = Math.sin(27*z + 2*x);
+      var edge = Math.max(0, (Math.abs(x) - 0.34) * 6);
+      var rise = curl * Math.max(0, Math.min(1, (z + 0.16) * 6)) * 0.037 * wave * wave;
+      pos.setXYZ(i, x * (1 - 0.035 * Math.pow(2*z, 10)), base[3*i+1] + rise + 0.003 * edge * (1 + wave), z);
+    }
+    pos.needsUpdate = true;
+    m.geometry.computeVertexNormals();
+  }
+  function drape(m, pose) {
+    var T = R.T, geo = m.geometry, pos = geo.attributes.position, uv = geo.attributes.uv;
+    var roll = bandDef.tool === "towelRoll", twist = pose.wring || 0;
+    var span = R.arms.L.load.getWorldPosition(new T.Vector3()).distanceTo(R.arms.R.load.getWorldPosition(new T.Vector3()));
+    var half = span / 2, sag = pose.sag == null ? 0.012 : pose.sag;
+    var down = new T.Vector3(0, -1, 0).applyQuaternion(m.quaternion.clone().invert());
+    m.scale.set(1, 1, 1);
+    for (var i = 0; i < pos.count; i++) {
+      var u = uv.getX(i) * 2 * Math.PI, y = (uv.getY(i) * 2 - 1) * (half + 0.105);
+      var t = Math.min(1, Math.max(-1, y / half)), dist = half - Math.abs(y);
+      var free = Math.min(1, Math.max(0, (Math.abs(dist) - 0.045) / 0.055));
+      var fold = free * free * (3 - 2 * free);
+      var bend = sag * (1 - t * t) * fold + Math.max(0, -dist - 0.045) * fold * 0.72;
+      var angle = u + t * twist * 0.25, ridge = 0.002 * Math.sin(u * 4 + y * 9);
+      var x = Math.sin(angle) * (0.017 + fold * ((roll ? 0.006 : 0.023) + ridge));
+      var z = Math.cos(angle) * (0.017 + fold * (roll ? 0.004 : -0.015)) + fold * ridge;
+      pos.setXYZ(i, x + down.x * bend, y + down.y * bend, z + down.z * bend);
+    }
+    pos.needsUpdate = true;
+    geo.computeVertexNormals();
+    geo.computeBoundingSphere();
+  }
   function updateTools() {
     if (!R || !R.tools) return;
     var tool = bandDef && bandDef.tool, T = R.T, Y = new T.Vector3(0, 1, 0);
     ["L", "R"].forEach(function (s) {
       var a = R.arms[s], ref = bandSide === "R" ? (s === "L" ? "R" : "L") : s;
-      var cable = bandDef && bandDef.cable && tool !== "latbar";
+      var cable = bandDef && (bandDef.cable || bandDef.gripBand) && tool !== "latbar";
       a.handle.visible = !!(cable && (bandDef.bands || []).some(function (b) {
         return b.indexOf(ref + "H") >= 0;
       }));
@@ -3221,7 +3312,8 @@
     if (tool === "ball") { m.scale.set(1, 1, 1); return; }
     m.scale.set(1, tool === "stick" ? Math.max(1.15, len + 0.45) : len + 0.1, 1);
     m.quaternion.setFromUnitVectors(Y, dir.normalize());
-    if (tool === "stick") holdBar(m, false);
+    if (tool === "stick" || bandDef.gripTowel) holdBar(m, false);
+    if (bandDef.gripTowel) drape(m, R.clothPose);
   }
   // Les cibles de prise sont fixes dans le repère du support pendant la répétition.
   function supportHands(kind) {
@@ -3318,7 +3410,7 @@
         };
         p[s].foot.pole = lerp(poleOf(fa), poleOf(fb), k);
       }
-      if (fa && fb && Math.hypot(fa.at[0] - fb.at[0], fa.at[1] - fb.at[1], fa.at[2] - fb.at[2]) > 0.05)
+      if (!a.glide && fa && fb && Math.hypot(fa.at[0] - fb.at[0], fa.at[1] - fb.at[1], fa.at[2] - fb.at[2]) > 0.05)
         p[s].foot.at[1] += 4 * k * (1 - k) * 0.13;
     });
     if (bothAuto) p.pelvis.p[1] = "auto";
@@ -3954,15 +4046,34 @@
       if (side === "R") p = mirror(p);
       for (var k0 in R.props) R.props[k0].visible = (d.props || []).indexOf(k0) >= 0;
       var d0 = def; def = d; showLoad(d, side === "R" ? "R" : "L"); applyPose(p); R.pelvis.updateMatrixWorld(true); R.scene.updateMatrixWorld(true);
+      if (d.load || d.slide === "hands") handGrips();
       var W = function (g, lx, ly, lz) { var v = new T.Vector3(lx || 0, ly || 0, lz || 0); g.localToWorld(v); return [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)]; };
       var out = { pelvis: W(R.pelvis), chest: W(R.spine, 0, 0.3, 0), neck: W(R.spine, 0, LEN.shY, 0), head: W(R.head, 0, 0.12, 0) };
       ["L", "R"].forEach(function (s2) {
         var g = R.legs[s2], a = R.arms[s2];
         out[s2] = { hip: W(g.hip), knee: W(g.knee), ankle: W(g.ankle), toe: W(g.ankle, 0, -0.06, 0.17) };
         out[s2].heel = W(g.ankle, 0, -0.09, -0.06);
+        if (d.slide === "heels") out[s2].rear = W(g.ankle, 0, -0.09, -0.087);
         out[s2].ball = W(g.toe, 0, -0.012, 0);
         out[s2].tip = W(g.toe, 0, -0.012, 0.075);
         out[s2 + "A"] = { sh: W(a.sh), el: W(a.el), hand: W(a.el, 0, -LEN.fore, 0) };
+      });
+      ["L", "R"].forEach(function (side) {
+        var arm = R.arms[side], hand = arm.hand.getWorldPosition(new T.Vector3());
+        var fore = hand.clone().sub(arm.el.getWorldPosition(new T.Vector3()));
+        var palm = arm.hand.localToWorld(new T.Vector3(0, -1, 0)).sub(hand);
+        var normal = arm.hand.localToWorld(new T.Vector3(0, 0, 1)).sub(hand).normalize();
+        out[side + "A"].normal = normal.toArray();
+        out[side + "A"].angle = fore.angleTo(palm) / D2R;
+      });
+      if (d.slide) out.sheet = W(R.props.slidingTowel);
+      if (d.towelRoll) out.rollCenter = W(R.props.towelRoll);
+      if (d.cable) out.cables = R.bands.filter(function (m) { return m.visible; }).map(function (m) {
+        var a = R.spine.worldToLocal(m.localToWorld(new T.Vector3(0, -0.5, 0)));
+        var b = R.spine.worldToLocal(m.localToWorld(new T.Vector3(0, 0.5, 0)));
+        var box = new T.Box3(new T.Vector3(-0.16, 0.04, -0.12), new T.Vector3(0.16, 0.46, 0.12));
+        var hit = new T.Ray(a, b.clone().sub(a).normalize()).intersectBox(box, new T.Vector3());
+        return { crosses: box.containsPoint(a) || box.containsPoint(b) || !!(hit && hit.distanceTo(a) <= a.distanceTo(b)) };
       });
       var ro = R.props.roller; if (ro && ro.visible) { var spin = ro.userData.spin; out.roller = { a: W(spin, 0, -0.45, 0), b: W(spin, 0, 0.45, 0), r: 0.075 }; }
       var img = null;
@@ -3991,7 +4102,7 @@
           return Math.hypot(v.x - sign * 0.26, v.z - R.props.sled.position.z + 0.2 + (v.y - 0.56) * Math.tan(0.18));
         });
       }
-      if (d.cable && !rigidBar(d)) {
+      if ((d.cable || d.gripBand) && !rigidBar(d)) {
         out.gap = [];
         (d.bands || []).forEach(function (b, i) {
           b.forEach(function (end, k) {
@@ -4009,8 +4120,22 @@
         out.gap = [lmArm.grip === "haltere" ? Math.hypot(palm.x, palm.z) : Infinity];
       }
       if (rigidBar(d)) {
-        var bar = R.tools[d.tool.indexOf("stick") === 0 ? "stick" : d.tool === "latbar" ? "latbar" : "barbell"];
+        var bar = R.tools[d.gripTowel ? d.tool : d.tool.indexOf("stick") === 0 ? "stick" : d.tool === "latbar" ? "latbar" : "barbell"];
         out.bar = W(bar);
+        if (d.gripTowel) {
+          var pos = bar.geometry.attributes.position, vtx = new T.Vector3();
+          var skull = R.head.localToWorld(new T.Vector3(0, 0.12, 0));
+          var wrists = [R.arms.L, R.arms.R].map(function (a) { return a.hand.getWorldPosition(new T.Vector3()); });
+          var inv = R.spine.matrixWorld.clone().invert(), local = new T.Vector3();
+          var torso = new T.Box3(new T.Vector3(-0.15, 0.03, -0.11), new T.Vector3(0.15, 0.47, 0.13));
+          out.cloth = { head: 10, wrist: 10, body: 10 };
+          for (var j = 0; j < pos.count; j++) {
+            vtx.fromBufferAttribute(pos, j).applyMatrix4(bar.matrixWorld);
+            out.cloth.head = Math.min(out.cloth.head, vtx.distanceTo(skull));
+            out.cloth.wrist = Math.min(out.cloth.wrist, vtx.distanceTo(wrists[0]), vtx.distanceTo(wrists[1]));
+            out.cloth.body = Math.min(out.cloth.body, torso.distanceToPoint(local.copy(vtx).applyMatrix4(inv)));
+          }
+        }
         if (d.tool === "barbell") out.discs = bar.children.filter(function (m) {
           return m.geometry.parameters.radiusTop > 0.1;
         }).map(function (m) { return W(m); });

@@ -145,8 +145,8 @@
     steps: [step("arch", 2, "La voûte monte", "On raccourcit le pied, la voûte monte", "up"), step("arch", 5, "On tient", "On tient, orteils à plat", "hold"), step("flat", 2, "On relâche", "On relâche", "down")]
   });
   reg("Serviette ramassée avec les orteils", {
-    props: ["chair", "floorTowel"], floorTowel: { x: 0.14, z: 0.32, w: 0.34, l: 0.6 }, sides: "blocks", sideWord: "pied", labelSwap: true, camFlip: true, timed: { seconds: 30 }, noIso: true, camera: FOOT_CAM, start: "open", thumb: "curl",
-    poses: { open: SEAT_FEET, curl: merge(SEAT_FEET, { L: { foot: { at: [0.14, 0, 0.12], yaw: 6 } } }) },
+    props: ["chair", "slidingTowel"], slide: "toes", sides: "blocks", sideWord: "pied", labelSwap: true, camFlip: true, timed: { seconds: 30 }, noIso: true, camera: FOOT_CAM, start: "open", thumb: "curl",
+    poses: { open: SEAT_FEET, curl: merge(SEAT_FEET, { gather: 1, L: { foot: { gather: 1, at: [0.14, 0.004, 0.12], yaw: 6 } } }) },
     steps: [step("curl", 0.7, "Les orteils attrapent", null, "up"), step("curl", 0.4, "Les orteils attrapent", null, "hold"), step("open", 0.7, "On relâche", null, "down")]
   });
   var TOE_BASE = merge(STAND(0.1, 4), { LA: { ang: [10, 12, 0, 30] }, RA: { ang: [10, 12, 0, 30] } });

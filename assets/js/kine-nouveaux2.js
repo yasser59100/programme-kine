@@ -250,10 +250,10 @@
   });
 
   /* ════════ COUDE, POIGNET, MAIN ════════ */
-  var TWIST = merge(STAND(0.12, 4), { LA: { ang: [72, 4, 0, 8] }, RA: { ang: [72, 4, 0, 8] } });
+  var TWIST = merge(STAND(0.12, 4), { wring: 0, sag: 0.018, LA: { hand: { at: [0.1, 1.21, 0.44], pole: [1,-1,0] } }, RA: { hand: { at: [-0.1, 1.21, 0.44], pole: [-1,-1,0] } } });
   reg("Torsion de serviette", {
-    tool: "towelRoll", noIso: true, camera: { yaw: 0.6, dist: 3.4, ty: 1.15 }, start: "flat", thumb: "twist",
-    poses: { flat: TWIST, twist: merge(TWIST, { LA: { ang: [74, 4, 0, 10] }, RA: { ang: [70, 4, 0, 6] } }) },
+    gripTowel: true, tool: "towelRoll", noIso: true, camera: { yaw: 0.6, dist: 3.4, ty: 1.15 }, start: "flat", thumb: "twist",
+    poses: { flat: TWIST, twist: merge(TWIST, { wring: 1, sag: 0.004 }) },
     steps: [step("twist", 1.5, "On tord la serviette", "On tord la serviette, poignet en flexion", "up"), step("twist", 0.5, "Bras tendus", null, "hold"), step("flat", 4, "On détord lentement", "On détord lentement, quatre secondes", "down")]
   });
   var foreUp = function (dy) { return merge(FORE, { LA: { hand: { at: [0.15, 0.6 + dy, 0.15], pole: [0.6, -1, -0.3] } } }); };

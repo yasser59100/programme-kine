@@ -104,11 +104,11 @@
     },
     steps: [step("down", 2.5, "Le talon descend sur le côté", "On descend lentement, genou au-dessus du pied", "down"), step("down", 0.5, "Le talon effleure le sol", null, "hold"), step("up", 1.5, "On remonte", "On remonte", "up")]
   });
-  var FAR = { L: { foot: { at: [0.13, 0, 0.98], yaw: 0, lift: -20, pole: [0.15, 1, 0] } }, R: { foot: { at: [-0.13, 0, 0.98], yaw: 0, lift: -20, pole: [-0.15, 1, 0] } } };
+  var FAR = { L: { foot: { at: [0.13, 0, 0.975], yaw: 0, lift: -20, pole: [0.15, 1, 0] } }, R: { foot: { at: [-0.13, 0, 0.975], yaw: 0, lift: -20, pole: [-0.15, 1, 0] } } };
   reg("Pont des ischios, talons loin", {
     camera: SUP_CAM, start: "down", thumb: "up",
     poses: { down: merge(LIE, SUPINE_HANDS, FAR),
-             up: merge(SUPINE_HANDS, FAR, { pelvis: { p: [0, 0.33, -0.02], r: [-108, 0, 0] }, spine: [0, 0, 0], head: 18 }) },
+             up: merge(SUPINE_HANDS, FAR, { pelvis: { p: [0, 0.32, -0.02], r: [-110, 0, 0] }, spine: [0, 0, 0], head: 27 }) },
     steps: [step("up", 1.5, "On pousse dans les talons", "On pousse dans les talons, les fesses montent", "up"), step("up", 2, "On tient", "On tient", "hold"), step("down", 3, "Descente lente", "On redescend lentement", "down")]
   });
   reg("Fente statique", {

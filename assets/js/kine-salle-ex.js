@@ -101,8 +101,8 @@
   // Tirage vertical : assis, barre large tenue au-dessus de la tête, câbles vers la poulie haute
   var LAT = function (dn) {
     return merge(SEAT, { spine: [-6, 0, 0], head: dn ? -4 : 6,
-      LA: { hand: { at: [dn ? 0.36 : 0.42, dn ? 1.11 : 1.78, dn ? -0.16 : -0.28], pole: [1, -0.6, -1] } },
-      RA: { hand: { at: [dn ? -0.36 : -0.42, dn ? 1.11 : 1.78, dn ? -0.16 : -0.28], pole: [-1, -0.6, -1] } } });
+      LA: { hand: { at: [0.35, dn ? 1.0 : 1.56, dn ? -0.18 : -0.21], pole: [0.5, -1, -0.35] } },
+      RA: { hand: { at: [-0.35, dn ? 1.0 : 1.56, dn ? -0.18 : -0.21], pole: [-0.5, -1, -0.35] } } });
   };
   reg("Tirage vertical", {
     camera: { yaw: 0.85, dist: 4.2, ty: 1.15 }, props: ["latTower"], tool: "latbar", cable: true, bands: [["LH", [0.05, 2.4, -0.3]], ["RH", [-0.05, 2.4, -0.3]]], start: "up", thumb: "down",
@@ -112,7 +112,7 @@
   // Tirage horizontal à la poulie : assis face à la poulie, buste droit
   var ROW = function (pull) {
     return merge(SEAT, { spine: [pull ? -4 : 6, 0, 0], head: 0, L: { foot: { at: [0.14, 0.18, 0.5], yaw: 6, lift: -20 } }, R: { foot: { at: [-0.14, 0.18, 0.5], yaw: -6, lift: -20 } },
-      LA: { hand: { at: [0.1, 0.78, pull ? -0.1 : 0.36], pole: [1, -0.6, -1] } }, RA: { hand: { at: [-0.1, 0.78, pull ? -0.1 : 0.36], pole: [-1, -0.6, -1] } } });
+      LA: { hand: { at: [0.18, 0.78, pull ? -0.15 : 0.19], pole: [0.2, -1, -0.7] } }, RA: { hand: { at: [-0.18, 0.78, pull ? -0.15 : 0.19], pole: [-0.2, -1, -0.7] } } });
   };
   reg("Tirage horizontal à la poulie", {
     camera: { yaw: 1.35, dist: 4.2, ty: 0.85, tz: 0.3, keep: true }, props: ["bench", "pulley", "step"], bench: { x: 0, z: -0.55 }, stepAt: { x: 0, z: 0.6 }, pulley: { x: 0, z: 1.05, h: 0.78 }, cable: true, bands: [["LH", [0.0, 0.78, 0.97]], ["RH", [0.0, 0.78, 0.97]]],
@@ -141,6 +141,7 @@
   var pulleyOf = function (n, nn, h) {
     var d = from(n); if (!d) return;
     var b = d.bands || []; d.cable = true;
+    if (nn === "Rotation externe à la poulie") b[0][1] = [0.62, 1.1, 0.46];
     var pts = b.map(function (x) { return Array.isArray(x[1]) ? x[1] : null; }).filter(Boolean);
     if (pts.length) { var p = pts[0]; d.props = (d.props || []).concat(["pulley"]); d.pulley = { x: p[0] + (p[0] > 0 ? 0.1 : p[0] < 0 ? -0.1 : 0), z: p[2] + (p[2] > 0 ? 0.1 : 0), h: h || p[1] }; }
     reg(nn, d);

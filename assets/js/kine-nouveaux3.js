@@ -8,7 +8,7 @@
   var reg = function (n, d) { if (d && !KineAvatar.supports(n)) KineAvatar.register(n, d); };
 
   var c1 = clone("Curl biceps");
-  if (c1) { delete c1.load; c1.bands = [["LH", [0.14, 0.02, 0.05]], ["RH", [-0.14, 0.02, 0.05]]]; reg("Curl biceps à l'élastique", c1); }
+  if (c1) { delete c1.load; c1.gripBand = true; c1.bands = [["LH", [0.14, 0.02, 0.05]], ["RH", [-0.14, 0.02, 0.05]]]; reg("Curl biceps à l'élastique", c1); }
 
   reg("Extension triceps à l'élastique", {
     camera: { yaw: 1.0, dist: 3.8, ty: 1.0 }, start: "bent", thumb: "ext", bands: [["LH", [0.1, 2.2, 0.1]], ["RH", [-0.1, 2.2, 0.1]]],
