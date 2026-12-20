@@ -152,14 +152,19 @@
 
   /* ════════ LOT 2 : mouvements propres à la salle ════════ */
   // Mollets à la presse : jambes tendues, seul l'avant du pied pousse le plateau
-  var CALF = function (lift, push) {
-    var b = PRESS(0.05);
-    ["L", "R"].forEach(function (k) { var f = b[k].foot; f.lift = lift; f.at = [f.at[0], f.at[1] + 0.53 * push, f.at[2] + 0.85 * push]; f.pole = [k === "L" ? 0.1 : -0.1, 1, 0.3]; });
+  var CALF = function (lift) {
+    var b = PRESS(0);
+    ["L", "R"].forEach(function (k) {
+      var side = k === "L" ? 1 : -1;
+      // Cible fixe de cheville, genou déverrouillé. La semelle pivote sous les métatarses.
+      b[k].foot = { at: [side * 0.13, 0.924, 0.406], pole: [side * 0.1, 1, 0.3],
+        yaw: 0, lift: lift, plateAngle: -122 };
+    });
     return b;
   };
   reg("Mollets à la presse", {
     camera: { yaw: 1.35, dist: 4.2, ty: 0.65, pitch: 0.2 }, props: ["legPress"], tool: "legPlate", plateBall: true, start: "dn", thumb: "up",
-    poses: { dn: CALF(-35, -0.02), up: CALF(-110, 0.06) },
+    poses: { dn: CALF(-130), up: CALF(-101) },
     steps: [step("up", 1.2, "On pousse sur l'avant des pieds", "On pousse avec l'avant des pieds", "up"), step("up", 1, "On tient en haut", "On tient", "hold"), step("dn", 2.5, "Descente lente, talons vers soi", "On redescend lentement", "down")]
   });
   // Presse à une jambe : pied droit au centre du plateau, l'autre posé sur le cadre

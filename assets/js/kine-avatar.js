@@ -2372,6 +2372,13 @@
         var an = mesh(new T.BoxGeometry(0.16, 0.06, 0.16), M.iron, g); an.name = "anchor"; return g; })(),
       pad: (function () { var g = new T.Group(); scene.add(g); var c = mesh(new T.CylinderGeometry(0.055, 0.055, 0.44, 18), M.pad, g); c.rotation.z = Math.PI / 2; mesh(new T.CylinderGeometry(0.012, 0.012, 0.5, 8), M.steel, g).rotation.z = Math.PI / 2; return g; })()
     };
+    var carriage = new T.Group(); tools.legPlate.add(carriage);
+    tools.legPlate.userData.carriage = carriage;
+    [-1, 1].forEach(function (side) {
+      mesh(new T.BoxGeometry(0.08, 0.035, 0.04), M.iron, carriage).position.set(side * 0.33, 0, 0.16);
+      mesh(new T.BoxGeometry(0.038, 0.035, 0.27), M.iron, carriage).position.set(side * 0.36, 0, 0.295);
+      mesh(new T.BoxGeometry(0.073, 0.115, 0.073), M.pad, carriage).position.set(side * 0.36, 0, 0.43);
+    });
     for (var tk in tools) tools[tk].visible = false;
     // Plots de couleur posés au sol (exercices réactifs) : couleur et place données par l'exercice
     var cones = [];
@@ -2492,6 +2499,7 @@
   }
   // Cible de la cheville pour un pied guidé : orteils à plat quand on est sur la pointe, et jamais sous le sol
   function footTarget(f) {
+    if (f.plateAngle != null) return { at: V(f.at), toe: f.plateAngle - f.lift };
     var T = R.T, A = ankleFromBall(f), Q = footQuat(f.yaw, f.lift);
     var fw = new T.Vector3(0, 0, 1).applyQuaternion(Q), down = Math.asin(Math.max(-1, Math.min(1, -fw.y))) / D2R;
     var ballY = A.y + new T.Vector3(0, -0.09, 0.12).applyQuaternion(Q).y;
@@ -3165,9 +3173,20 @@
           sp0.add(an.localToWorld(new T.Vector3(0, -0.105, 0.06))); nr.add(new T.Vector3(0, -1, 0).applyQuaternion(qa));
         });
         sp0.multiplyScalar(1 / feetK.length); nr.normalize();
+        lp.userData.carriage.visible = !!bandDef.plateBall;
         if (bandDef.plateBall) {   // mollets à la presse : le plateau reste perpendiculaire aux jambes, sous l'avant des pieds
-          sp0.set(0, 0, 0); feetK.forEach(function (fk) { sp0.add(R.legs[fk].ankle.localToWorld(new T.Vector3(0, -0.1, 0.13))); }); sp0.multiplyScalar(1 / feetK.length);
-          nr = sp0.clone().sub(w(R.legs.L.hip).add(w(R.legs.R.hip)).multiplyScalar(0.5)).normalize();
+          var qPlate = R.legs.L.toe.getWorldQuaternion(new T.Quaternion());
+          nr.set(0, -1, 0).applyQuaternion(qPlate);
+          sp0.set(0, 0, 0);
+          feetK.forEach(function (fk) {
+            sp0.add(R.legs[fk].toe.localToWorld(new T.Vector3(0, -0.012, 0)));
+          });
+          // Le chariot suit les rails, même quand le point de contact avance sous la semelle.
+          sp0.multiplyScalar(1 / feetK.length);
+          var rail = new T.Vector3(0, Math.sin(0.62), Math.cos(0.62));
+          var center = new T.Vector3(0, 0.7, 0.38).add(new T.Vector3(0, 0, 0.43).applyQuaternion(qPlate));
+          center.addScaledVector(rail, sp0.clone().sub(center).dot(nr) / rail.dot(nr));
+          sp0.copy(center);
         }
         if (bandDef.plateFoot) {   // une seule jambe : le plateau reste centré sur la machine
           var hm = w(R.legs.L.hip).add(w(R.legs.R.hip)).multiplyScalar(0.5), pq0 = new T.Quaternion(); R.pelvis.getWorldQuaternion(pq0);
@@ -3947,6 +3966,7 @@
       }
       def = d0; if (def) { for (var k2 in R.props) R.props[k2].visible = (def.props || []).indexOf(k2) >= 0; showLoad(def, curSide); applyPose(current); }
       lastW = 0; if (host) resize();
+      if (d.plateBall) out.plate = W(R.tools.legPlate);
       if (d.support) {
         out.gap = ["L", "R"].map(function (s) {
           var a = R.arms[s], sign = s === "L" ? 1 : -1;
