@@ -223,7 +223,7 @@
       LA: { hand: { at: [0.26, 0.9, 0.55], pole: [1, -1, -0.3] } }, RA: { hand: { at: [-0.26, 0.9, 0.55], pole: [-1, -1, -0.3] } } };
   };
   reg("Poussée de traîneau", {
-    noIso: true, timed: { seconds: 20 }, camera: { yaw: 1.2, dist: 4.4, ty: 0.7 }, props: ["sled"], sled: { z: 0.72 }, start: "a", thumb: "a",
+    support: "sled", noIso: true, timed: { seconds: 20 }, camera: { yaw: 1.2, dist: 4.4, ty: 0.7 }, props: ["sled"], sled: { z: 1.2 }, start: "a", thumb: "a",
     poses: { a: SLED(true), b: SLED(false) },
     steps: [step("b", 0.55, "On pousse, petits pas puissants", null, "up"), step("a", 0.55, "Buste gainé, dos droit", null, "up")]
   });
