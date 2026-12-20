@@ -30,7 +30,12 @@ test("Accueil animé : Yass, texte agrandi, fin de semaine et mouvement réduit"
   await expect(home.locator(".ka2-window")).toBeVisible();
   expect(await home.evaluate(el=>{
     const avatar=el.querySelector(".ka2-window").getBoundingClientRect();
-    return el.scrollWidth<=el.clientWidth && Array.from(el.querySelectorAll(".ka2-hero p,.ka2-hero h2,.ka2-action")).every(n=>{
+    const box=el.getBoundingClientRect();
+    // Contrôle géométrique en plus de la tolérance d’arrondi de WebKit sous zoom.
+    return el.scrollWidth<=el.clientWidth+1 && Array.from(el.children).every(child=>{
+      const r=child.getBoundingClientRect();
+      return r.left>=box.left && r.right<=box.right;
+    }) && Array.from(el.querySelectorAll(".ka2-hero p,.ka2-hero h2,.ka2-action")).every(n=>{
       const r=n.getBoundingClientRect();return r.right<=avatar.left+1 || r.top>=avatar.bottom;
     });
   })).toBe(true);

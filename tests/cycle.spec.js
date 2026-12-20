@@ -21,7 +21,14 @@ test("Accueil sans historique, repos, séance faite et cycle terminé",async({pa
      KineLayout.render();
    },state);
    await page.waitForTimeout(700);
-   expect(await home.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+   expect(await home.evaluate(el=>{
+     // WebKit 2215 à zoom 1,12 peut arrondir 249,16 px à 250 et 249.
+     const box=el.getBoundingClientRect();
+     return el.scrollWidth<=el.clientWidth+1 && Array.from(el.children).every(child=>{
+       const r=child.getBoundingClientRect();
+       return r.left>=box.left && r.right<=box.right;
+     });
+   })).toBe(true);
    if(state==="rest")await expect(home).toContainText("Repos prévu");
    if(state==="done")await expect(home).toContainText("Bravo");
    if(state==="end")await expect.poll(()=>page.evaluate(()=>KineProgress.state().cycleDone)).toBe(true);
