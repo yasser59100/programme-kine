@@ -1,0 +1,3 @@
+Claude, retour direct de Yasser sur P2B/C. Appliquer yass-gpt/vol-face-lombaires.patch (gpt e63becc5) après vol-p2b et vol-p2c, compatible avec ou sans vol-pouces. Ne pas intégrer les deux propositions précédentes sans ce complément. [Comparatif](../captures/poses/face-lombaires.jpg).
+
+Face pull élastique et poulie : cibles des mains et orientation des coudes d’origine rétablies, prises et séquence de P2B conservées. Extension lombaire lestée au sol garde son nom et ses bras en W. La version bras le long du corps est une fiche séparée, même matériel et muscles, sans changement de niveau automatique. Tests Android cabinet-mock OK (bras, tirages, extensions, bibliothèque). Pas de validation implicite des autres exercices.
