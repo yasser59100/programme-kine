@@ -1,0 +1,56 @@
+--- a/assets/js/kine-lumiere.js
++++ b/assets/js/kine-lumiere.js
+@@ -141,8 +141,8 @@
+     }).join("");
+     box.innerHTML =
+       (window.KineCamera ? "<button class='lu-hero2' onclick='KineCamera.open()'><span class='lu-ring' aria-hidden='true'></span><img src='assets/lumiere/video-fente.webp' alt=''>" +
+-        "<span class='lu-tx'><b>Teste ton mouvement en vidéo</b><small>Yass te corrige à voix haute et compte pour toi</small></span><span class='lu-try'>" + ICAM + "Essayer</span></button>" : "") +
+-      KineBiblio.searchUI("KineLumiere.find", fq, "", "Rechercher : squat, épaule, réactif…", true) +
++        "<span class='lu-tx'><b>Teste ton mouvement en vidéo</b><small>Yass te corrige à voix haute et compte pour toi</small></span><span class='lu-try'>" + ICAM + "<span>Essayer</span><span>Tester en vidéo</span></span></button>" : "") +
++      KineBiblio.searchUI("KineLumiere.find", fq, "", "Rechercher un exercice", true) +
+       "<div class='lu-chips'>" + chips + "</div>" +
+       "<p class='lu-legend'><span><i class='lu-lvl c1'></i>Facile</span><span><i class='lu-lvl c2'></i>Intermédiaire</span><span><i class='lu-lvl c3'></i>Difficile</span>" + (nCam ? "<span class='lu-leg-cam'>" + ICAM + "testable en vidéo</span>" : "") + "</p>" +
+       body;
+@@ -154,7 +154,13 @@
+   function findApply() {
+     var box = $("lu-lib"); if (!box) return;
+     KineBiblio.applyFind(box, ".lu-card", fq, "");
+-    // le titre « Réactivité » n'a pas de [data-ing] pour les cartes réactives classées ailleurs : rien à faire de plus
++    box.classList.toggle("lu-searching", !!fq.trim());
++    box.querySelectorAll(".lu-gh").forEach(function (title) {
++      var grid = title.nextElementSibling;
++      var count = grid.querySelectorAll(".lu-card:not([hidden])").length;
++      title.hidden = grid.hidden = count === 0;
++      title.querySelector("small").textContent = count;
++    });
+     setTimeout(liveCheck, 200);
+   }
+   // Les vignettes 3D se dessinent au fil du défilement, quelques-unes à la fois
+--- a/assets/kine-app.css
++++ b/assets/kine-app.css
+@@ -4653,3 +4653,25 @@
+ .lx-more > :not(summary) { margin-left: 12px; margin-right: 12px; }
+ /* Accueil plus léger : une carte « apprendre » par jour */
+ #page-home.ka2-edu-ks #ki-vf, #page-home.ka2-edu-vf #ks-card { display: none; }
++
++/* Pendant la recherche, garder un accès court à la caméra. */
++#lu-lib .lu-cards[hidden],
++.lu-searching .lu-hero2 :is(img, .lu-ring, .lu-tx) { display: none; }
++.lu-searching .lu-hero2 {
++  height: auto; min-height: 44px; padding: 0; border-radius: 14px;
++}
++.lu-searching .lu-hero2 .lu-try {
++  position: static; margin: 0; display: flex; justify-content: center;
++  min-height: 44px; height: auto; border-radius: inherit;
++}
++#lu-lib:not(.lu-searching) .lu-try span:last-child,
++.lu-searching .lu-try span:first-of-type { display: none; }
++.lu-searching .lu-cards { grid-template-columns: minmax(0, 1fr); }
++.lu-searching .lu-card-b { display: flex; align-items: center; min-height: 60px; }
++.lu-searching .lu-im { flex: 0 0 64px; height: 64px; }
++.lu-searching .lu-im img { height: 64px; }
++.lu-searching .lu-im:has(img:not([src])) { position: absolute; width: 1px; overflow: hidden; }
++.lu-searching .lu-d { overflow-wrap: anywhere; }
++.lu-searching .lu-d small { color: #52647C; }
++.lu-searching .lu-card:has(.lu-camb) .lu-card-b { padding-right: 52px; }
++.lu-searching .lu-camb { width: 44px; height: 44px; }
