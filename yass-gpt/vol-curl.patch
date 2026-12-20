@@ -1,0 +1,102 @@
+--- a/assets/js/kine-avatar.js
++++ b/assets/js/kine-avatar.js
+@@ -40,6 +40,12 @@
+   }
+   // Main posée sur un bâton derrière la nuque, repérée sur le buste (elle suit les rotations et la bascule)
+   function BACK_HAND(sg) { return { hand: { at: [sg * 0.4, 0.53, -0.11], pole: [sg * 0.7, -1, 0.15], sp: true } }; }
++  function curlPose(flex, roll) {
++    return merge(STAND(0.11, 6), {
++      LA: { ang: [2, 7, 0, flex], roll: roll },
++      RA: { ang: [2, 7, 0, flex], roll: roll }
++    });
++  }
+   function STAND(fx, yaw) { return merge({ pelvis: { p: [0, "auto", 0], r: [0, 0, 0] }, spine: [2, 0, 0], head: 0 }, feet(fx, 0, yaw), ARMS_RELAXED); }
+ 
+   // Décubitus dorsal : tête vers -z, pieds vers +z
+@@ -369,9 +375,10 @@
+      },
+      steps: [step("up", 1.5, "On tire", "Poitrine vers la table", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 2.5, "Descente lente", "On redescend", "down")]
+    },
++   // Le bras reste fixe pendant la flexion du coude et la rotation de l’avant-bras.
+    "Curl biceps": {
+-     supinated: true, load: "both", camera: { yaw: 1.0, dist: 3.8 }, start: "down", thumb: "up",
+-     poses: { down: STAND(0.11, 6), up: merge(STAND(0.11, 6), { LA: { ang: [12, 7, 0, 135] }, RA: { ang: [12, 7, 0, 135] } }) },
++     uprightBottle: true, load: "both", camera: { yaw: 1.0, dist: 3.8 }, start: "down", thumb: "up",
++     poses: { down: curlPose(0, -90), up: curlPose(135, 0) },
+      steps: [step("up", 1.5, "On plie", "On plie", "up"), step("down", 2.5, "Descente lente", "On redescend", "down")]
+    },
+    "Extension triceps au-dessus de la tête": {
+@@ -381,8 +388,8 @@
+      steps: [step("up", 1.5, "On tend", "On tend les bras", "up"), step("down", 2.5, "On replie", "On replie lentement", "down")]
+    },
+    "Curl marteau tempo lent": {
+-     load: "both", camera: { yaw: 1.0, dist: 3.8 }, start: "down", thumb: "up",
+-     poses: { down: STAND(0.11, 6), up: merge(STAND(0.11, 6), { LA: { ang: [12, 7, -60, 130] }, RA: { ang: [12, 7, -60, 130] } }) },
++     uprightBottle: true, load: "both", camera: { yaw: 1.0, dist: 3.8 }, start: "down", thumb: "up",
++     poses: { down: curlPose(0, -90), up: curlPose(130, -90) },
+      steps: [step("up", 3, "On monte en 3 s", "On monte, trois secondes", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 3, "On descend en 3 s", "On descend, trois secondes", "down")]
+    },
+ 
+@@ -2636,7 +2643,7 @@
+       localStorage.setItem(SNAP_LS, JSON.stringify(st));
+     } catch (e) { try { localStorage.removeItem(SNAP_LS); } catch (e2) {} }
+   }
+-  function supinated() { return !!(bandDef && bandDef.supinated) || !!curName && /curl/i.test(curName) && !/curl-up/i.test(curName); }
++  function supinated() { return !!curName && /curl/i.test(curName) && !/curl-up/i.test(curName); }
+   function applyPose(p) {
+     var T = R.T, py = p.pelvis.p[1];
+     if (py === "auto") py = autoY(p);
+@@ -2738,7 +2745,7 @@
+       // poignet (facultatif) : flexion / extension et rotation de l'avant-bras ; 0 par défaut
+       // Avant-bras : position neutre par défaut (paume vers la cuisse, pouce en avant), comme au naturel ;
+       // paume en avant (supination) seulement pour les curls, ou si la pose le précise (roll)
+-      if (g.load.visible) g.load.userData.kinds.bottle.rotation.z = bandDef && bandDef.supinated ? Math.PI / 2 : 0;
++      if (g.load.visible) g.load.userData.kinds.bottle.rotation.z = bandDef && bandDef.uprightBottle ? Math.PI / 2 : 0;
+       if (g.hand) g.hand.rotation.set(-(A.wrist || 0) * D2R, (A.roll != null ? A.roll : supinated() ? 0 : -90) * D2R * sg, 0);
+     });
+     // Hauteur de vol supplémentaire en mètres, interpolée avec la pose.
+@@ -4057,6 +4064,8 @@
+         var arm = R.arms[side], hand = arm.hand.getWorldPosition(new T.Vector3());
+         var fore = hand.clone().sub(arm.el.getWorldPosition(new T.Vector3()));
+         var palm = arm.hand.localToWorld(new T.Vector3(0, -1, 0)).sub(hand);
++        var normal = arm.hand.localToWorld(new T.Vector3(0, 0, 1)).sub(hand).normalize();
++        out[side + "A"].normal = normal.toArray();
+         out[side + "A"].angle = fore.angleTo(palm) / D2R;
+       });
+       if (d.slide) out.sheet = W(R.props.slidingTowel);
+--- /dev/null
++++ b/tests/curls.spec.js
+@@ -0,0 +1,33 @@
++const { test, expect } = require("@playwright/test");
++test("Curls : orientation de la paume et stabilité des coudes", async ({ page }, info) => {
++  test.skip(info.project.name !== "android", "mesure géométrique : un seul navigateur suffit");
++  test.setTimeout(300000);
++  if (process.env.THREE_LOCAL) await page.route("**/cdnjs.cloudflare.com/ajax/libs/three.js/**", (r) => r.fulfill({ path: process.env.THREE_LOCAL, contentType: "application/javascript" }));
++  await page.addInitScript(() => { try { localStorage.setItem("kf-onboarded", "1"); localStorage.setItem("kf-install-never", "1"); localStorage.setItem("kf-tour-v2", "1"); sessionStorage.setItem("kf-ressenti-later", "1"); } catch (e) {} });
++  await page.goto("index.html");
++  await page.addScriptTag({path:require("path").join(__dirname,"cabinet-mock.js")});
++  await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 20000 });
++  await page.evaluate(() => KineAvatar.snapshot("Squat bilatéral", 32));
++  await page.waitForFunction(() => window.THREE, null, { timeout: 30000 });
++  for (const name of ["Curl biceps", "Curl biceps à l'élastique", "Curl marteau tempo lent"]) {
++    const frames = await page.evaluate(n => Array.from({length: 21}, (_, i) =>
++      KineAvatar._pose3d(n, "up", "L", null, 0, i/20)), name);
++    for (const key of ["LA", "RA"]) {
++      const start = frames[0][key], end = frames[20][key];
++      const inward = a => a.normal[0] * (key === "LA" ? -1 : 1);
++      expect(inward(start), name).toBeGreaterThan(.95);
++      for (const [i,r] of frames.entries()) {
++        const a = r[key], label = name+" "+key+" "+i;
++        expect(Math.hypot(...a.el.map((v,j) => v-start.el[j])),label).toBeLessThan(.01);
++        expect(a.angle,label).toBeLessThan(5);
++        if (name.includes("marteau")) expect(inward(a),label).toBeGreaterThan(.95);
++        else if (i) expect(inward(a),label).toBeLessThan(inward(frames[i-1][key])+.005);
++      }
++      if (!name.includes("marteau")) {
++        expect(inward(frames[10][key]),name).toBeCloseTo(.71,0);
++        expect(end.normal[2],name).toBeLessThan(-.55);
++        expect(end.normal[1],name).toBeGreaterThan(.45);
++      }
++    }
++  }
++});
