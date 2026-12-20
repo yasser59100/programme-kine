@@ -1,0 +1,99 @@
+--- a/assets/js/kine-avatar.js
++++ b/assets/js/kine-avatar.js
+@@ -232,7 +232,9 @@
+     /* ═══ Bibliothèque, lot 3 : dos, gainage, haut du corps ═══ */
+    "Extension lombaire couché sur le ventre": {
+      camera: { yaw: 0.95, pitch: 0.45, dist: 3.4, ty: 0.15, tz: 0.25 }, start: "down", thumb: "up",
+-     poses: { down: merge(L3_PRONE, L3_PRONE_W), up: merge(L3_PRONE, { spine: [-30, 0, 0], head: 0,
++     poses: { down: merge(L3_PRONE, L3_PRONE_W), up: merge(L3_PRONE, {
++       pelvis: { p: [0, 0.12, 0], r: [83, 0, 0] }, spine: [-30, 0, 0], head: 21,
++       L: { ang: [-7, 4, 0, 0, -60] }, R: { ang: [-7, 4, 0, 0, -60] },
+        LA: { hand: { at: [0.42, 0.22, 0.72], pole: [1, -0.3, -0.3] } }, RA: { hand: { at: [-0.42, 0.22, 0.72], pole: [-1, -0.3, -0.3] } } }) },
+      steps: [step("up", 1.5, "On décolle le buste", "On décolle le buste", "up"), step("up", 2, "On tient", "On tient", "hold"), step("down", 2, "On repose", "On repose", "down")]
+    },
+@@ -4039,7 +4041,7 @@
+       if (side === "R") p = mirror(p);
+       for (var k0 in R.props) R.props[k0].visible = (d.props || []).indexOf(k0) >= 0;
+       var d0 = def; def = d; showLoad(d, side === "R" ? "R" : "L"); applyPose(p); R.pelvis.updateMatrixWorld(true); R.scene.updateMatrixWorld(true);
+-      if (d.load || d.slide === "hands") handGrips();
++      if (d.load || d.floorPalms || d.slide === "hands") handGrips();
+       var W = function (g, lx, ly, lz) { var v = new T.Vector3(lx || 0, ly || 0, lz || 0); g.localToWorld(v); return [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)]; };
+       var out = { pelvis: W(R.pelvis), chest: W(R.spine, 0, 0.3, 0), neck: W(R.spine, 0, LEN.shY, 0), head: W(R.head, 0, 0.12, 0) };
+       ["L", "R"].forEach(function (s2) {
+--- a/assets/js/kine-nouveaux.js
++++ b/assets/js/kine-nouveaux.js
+@@ -199,10 +199,12 @@
+   /* ════════ 7. DOS ════════ */
+   var PRONE = { pelvis: { p: [0, 0.12, 0], r: [90, 0, 0] }, spine: [0, 0, 0], head: -12, L: { ang: [0, 4, 0, 0, -60] }, R: { ang: [0, 4, 0, 0, -60] } };
+   reg("Extension en appui sur les mains", {
+-    camera: { yaw: 0.95, pitch: 0.4, dist: 3.5, ty: 0.25, tz: 0.25 }, start: "down", thumb: "up",
++    floorPalms: true, camera: { yaw: 0.95, pitch: 0.4, dist: 3.5, ty: 0.25, tz: 0.25 }, start: "down", thumb: "up",
+     poses: {
+-      down: merge(PRONE, { LA: { hand: { at: [0.27, 0.05, 0.4], pole: [1, 0.2, -0.5] } }, RA: { hand: { at: [-0.27, 0.05, 0.4], pole: [-1, 0.2, -0.5] } } }),
+-      up: merge(PRONE, { spine: [-55, 0, 0], head: 8, LA: { hand: { at: [0.27, 0.05, 0.4], pole: [1, 0.2, -0.5] } }, RA: { hand: { at: [-0.27, 0.05, 0.4], pole: [-1, 0.2, -0.5] } } })
++      down: merge(PRONE, { LA: { hand: { at: [0.27, 0.048, 0.735], pole: [0.45, 0.45, -1] } }, RA: { hand: { at: [-0.27, 0.048, 0.735], pole: [-0.45, 0.45, -1] } } }),
++      up: merge(PRONE, { pelvis: { p: [0, 0.12, 0], r: [70, 0, 0] },
++        L: { ang: [-20, 4, 0, 0, -60] }, R: { ang: [-20, 4, 0, 0, -60] },
++        spine: [-33, 0, 0], head: -5, LA: { hand: { at: [0.27, 0.048, 0.735], pole: [0.45, 0.45, -1] } }, RA: { hand: { at: [-0.27, 0.048, 0.735], pole: [-0.45, 0.45, -1] } } })
+     },
+     steps: [step("up", 2, "Les bras poussent, le bassin reste au sol", "Les bras poussent, le bassin reste au sol", "up"), step("up", 1.5, "On tient, on souffle", "On souffle", "hold"), step("down", 2, "On redescend", "On redescend", "down")]
+   });
+--- a/assets/js/kine-renfo-ex.js
++++ b/assets/js/kine-renfo-ex.js
+@@ -131,7 +131,17 @@
+     steps: [step("roll", 2.5, "Les mains glissent loin devant", "Les mains glissent loin devant, le dos reste plat", "down"), step("hold", 2, "On ramène, ventre serré", "On ramène en serrant le ventre", "up")] });
+   V("Planche latérale avec descentes du bassin", "Planche latérale complète", { def: { timed: null },
+     steps: [step("hold", 1.2, "Le bassin monte", "On monte le bassin", "up"), step("rest", 1.5, "Il redescend sans toucher", "On redescend presque au sol", "down")] });
+-  V("Extension lombaire lestée au sol", "Extension lombaire couché sur le ventre", { def: { load: "both" } });
++  V("Extension lombaire lestée au sol", "Extension lombaire couché sur le ventre", {
++    def: { load: "both" },
++    poses: function (p) {
++      ["down", "up"].forEach(function (key) {
++        var h = key === "up" ? 0.19 : 0.115;
++        p[key].LA = { hand: { at: [0.30, h, -0.025], pole: [1, 0.5, 0] } };
++        p[key].RA = { hand: { at: [-0.30, h, -0.025], pole: [-1, 0.5, 0] } };
++      });
++      return p;
++    }
++  });
+   V("Dead bug lesté", "Dead bug", { def: { load: "both" } });
+   V("Soulevé de terre avec deux sacs, descente en 4 secondes", "Soulevé de terre avec deux sacs", { tempo: { down: 4 } });
+   V("Planche sur les mains, levée de jambe", "Pompes complètes", { def: { sides: "alternate", noIso: true },
+--- /dev/null
++++ b/tests/extensions.spec.js
+@@ -0,0 +1,35 @@
++const { test, expect } = require("@playwright/test");
++test("Comparaison des extensions", async ({ page }, info) => {
++  test.skip(info.project.name !== "android", "mesure géométrique : un seul navigateur suffit");
++  test.setTimeout(300000);
++  if (process.env.THREE_LOCAL) await page.route("**/cdnjs.cloudflare.com/ajax/libs/three.js/**", (r) => r.fulfill({ path: process.env.THREE_LOCAL, contentType: "application/javascript" }));
++  await page.addInitScript(() => { try { localStorage.setItem("kf-onboarded", "1"); localStorage.setItem("kf-install-never", "1"); localStorage.setItem("kf-tour-v2", "1"); sessionStorage.setItem("kf-ressenti-later", "1"); } catch (e) {} });
++  await page.goto("index.html");
++  await page.addScriptTag({path:require("path").join(__dirname,"cabinet-mock.js")});
++  await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 20000 });
++  await page.evaluate(() => KineAvatar.snapshot("Squat bilatéral", 32));
++  await page.waitForFunction(() => window.THREE, null, { timeout: 30000 });
++  for (const name of ["Extension lombaire couché sur le ventre","Extension lombaire lestée au sol","Extension en appui sur les mains"]) {
++    const frames = await page.evaluate(n => Array.from({length:11}, (_,i) =>
++      KineAvatar._pose3d(n,"up","L",null,0,i/10)), name);
++    const a = frames[0], b = frames[10], support = name.includes("appui");
++    expect(b.LA.sh[1] - a.LA.sh[1],name).toBeGreaterThan(support ? .29 : .18);
++    for (const [i,r] of frames.entries()) {
++      const label = name+" "+i;
++      expect(r.pelvis,label).toEqual(a.pelvis);
++      expect(r.head[1],label).toBeGreaterThan(.09);
++      if (i) expect(r.LA.sh[1],label).toBeGreaterThanOrEqual(frames[i-1].LA.sh[1]);
++      for (const {sh, hand} of [r.LA,r.RA]) {
++        if (support) {
++          expect(Math.abs(hand[1]-.048),label).toBeLessThan(.012);
++          expect(Math.abs(hand[2]-.735),label).toBeLessThan(.012);
++          if (i===10) expect(Math.hypot(...hand.map((v,j)=>v-sh[j])),label).toBeGreaterThan(.52);
++        }
++        if (name.includes("lestée")) {
++          expect(Math.abs(hand[2]),label).toBeLessThan(.07);
++          expect(hand[1],label).toBeGreaterThan(.095);
++        }
++      }
++    }
++  }
++});
