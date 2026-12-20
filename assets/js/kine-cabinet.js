@@ -192,20 +192,20 @@ var KineCabinet = (function () {
       var P = KP.get(p.parcours), st = proStatus(p), f = flags(p), u = unread(p);
       var o = { id: p.id, name: p.alias || "Patient", group: p.parcours === "hopital" ? "Hôpital" : "Cabinet", condition: P ? P.nom : "Parcours à choisir",
         status: st[0], reason: st[1], date: st[2] ? dfr(st[2]) : "", stage: P ? "Étape " + ((p.etape || 0) + 1) + " sur " + P.etapes.length : "", total: P ? P.etapes.length : 0, step: (p.etape || 0) + 1,
-        action: f.due ? "Faire le bilan" : u.length ? "Lire le message" : "Ouvrir la fiche complète", follow: [], program: [], reports: [] };
+        action: f.due ? "Faire le bilan" : u.length ? "Lire le message" : "Voir tout le dossier", follow: [], program: [], reports: [] };
       // Fiche (M7) : ce qui est déjà connu dans la liste ; chaque ligne ouvre la partie correspondante de la fiche complète
       var w = (p.maison || [])[0], c = p.ce || {};
       o.follow.push({ id: "maison", title: "Séances à la maison", detail: w ? w.n + " cette semaine" + (w.dou != null ? ", douleur moyenne " + KP.fmt(w.dou) + "/10" : "") : "Rien reçu cette semaine" });
-      if (c.pain != null && c.pain !== "") o.follow.push({ id: "fiche", title: "Douleur ce matin", detail: c.pain + "/10" });
+      if (c.pain != null && c.pain !== "" && !/ce matin/i.test(st[1])) o.follow.push({ id: "fiche", title: "Douleur ce matin", detail: c.pain + "/10" });
       if (u.length) o.follow.push({ id: "fiche", title: "Message non lu", detail: String(u[0].txt).slice(0, 80) });
       o.program.push({ id: "maison", title: "Exercices à la maison", detail: p.exos && p.exos.length ? p.exos.length + " exercice" + (p.exos.length > 1 ? "s" : "") + (p.exosD ? ", envoyés le " + dfr(p.exosD) : "") : "Aucune séance envoyée" });
       if (P) o.program.push({ id: "etapes", title: "Étape " + ((p.etape || 0) + 1) + " sur " + P.etapes.length, detail: (P.etapes[p.etape || 0] || {}).nom || "" });
       o.reports.push({ id: "bilans", title: "Bilans", detail: p.next ? "Prochain le " + dfr(p.next) : "Aucun bilan prévu" });
       if ((p.qdone || []).length) o.reports.push({ id: "quest", title: "Questionnaires", detail: p.qdone.length + " réponse" + (p.qdone.length > 1 ? "s" : "") });
       o._do = f.due ? "bilan" : "fiche";
-      if (st[0] === "À revoir") tasks.push({ id: "rev-" + p.id, patientId: p.id, name: o.name, status: st[0], date: o.date, reason: st[1], action: "Voir" });
+      if (st[0] === "À revoir") tasks.push({ id: "rev-" + p.id, patientId: p.id, name: o.name, status: st[0], date: o.date, reason: st[1], action: "Ouvrir la fiche" });
       else if (f.due) tasks.push({ id: "bil-" + p.id, patientId: p.id, name: o.name, status: "Bilan prévu", date: dfr(p.next), reason: f.today ? "Bilan aujourd'hui" : "Bilan en retard", action: "Faire le bilan" });
-      if (u.length) tasks.push({ id: "msg-" + p.id, patientId: p.id, name: o.name, status: "Message", date: dfr(iso(new Date(u[0].t))), reason: "« " + String(u[0].txt).slice(0, 60) + (String(u[0].txt).length > 60 ? "…" : "") + " »", action: "Lire" });
+      if (u.length) tasks.push({ id: "msg-" + p.id, patientId: p.id, name: o.name, status: "Message", date: dfr(iso(new Date(u[0].t))), reason: "« " + String(u[0].txt).slice(0, 60) + (String(u[0].txt).length > 60 ? "…" : "") + " »", action: "Lire le message" });
       return o;
     });
     return { date: dfr(today), tasks: tasks, patients: patients };

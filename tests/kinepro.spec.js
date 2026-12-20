@@ -28,6 +28,8 @@ test("espace kiné v2 : tâches du jour et quatre états, sans diagnostic", asyn
   const st = Object.fromEntries(data.patients.map(p => [p.name, p.status]));
   expect(st).toEqual({ "Alex M.": "À revoir", "Sarah P.": "Suivi à vérifier", "Noé M.": "Pas de nouvelles", "Maya S.": "Suit son programme" });
   expect(data.tasks.map(t => t.status)).toEqual(expect.arrayContaining(["Nouvelle demande", "À revoir"]));
+  // la douleur du matin déjà dans le motif n'est pas répétée dans le suivi de la fiche
+  expect(data.patients.find(p => p.name === "Alex M.").follow.map(f => f.title)).not.toContain("Douleur ce matin");
   expect(data.patients.map(p => p.reason).concat(data.tasks.map(t => t.reason)).join(" ")).not.toMatch(/aggrav|diagnostic/i);
   await page.screenshot({ path: "/tmp/kpro-aujourdhui.png" });
   // liste des patients triée par priorité
