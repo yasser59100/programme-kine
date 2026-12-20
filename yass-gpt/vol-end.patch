@@ -1,0 +1,121 @@
+--- a/assets/js/kine-flow.js
++++ b/assets/js/kine-flow.js
+@@ -510,6 +510,13 @@
+ 
+   /* ════════ BILAN DE FIN DE SÉANCE ════════ */
+   var bilan = null;
++  function focusBilanTitle() {
++    var title = $("seq-bilan").querySelector(".kf-h1");
++    title.tabIndex = -1;
++    title.setAttribute("role", "heading");
++    title.setAttribute("aria-level", "1");
++    title.focus({preventScroll:true});
++  }
+   window.renderSeqBilan = function (duration) {
+     var day = SEQ_DAYS[seqCurrentDay], total = day.exercises.length, done = Math.max(0, total - (seqSkipped || 0));
+     var pains = []; try { pains = JSON.parse(localStorage.getItem("kf-pain") || "[]").filter(function (p) { return p.ts >= seqStartTime; }).reverse(); } catch (e) {}
+@@ -556,6 +563,7 @@
+       if (i < 0) bilan.chips.push(c); else bilan.chips.splice(i, 1);
+     }; });
+     sheet.classList.add("open");
++    focusBilanTitle();
+   };
+ 
+   window.saveSeqBilan = function () {
+@@ -579,6 +587,7 @@
+       "<div style='color:var(--green);display:flex;justify-content:center'>" + (window.KFI ? KFI.check : "") + "</div><div class='kf-h1'>Séance enregistrée</div>" +
+       "<div class='kf-sub'>Retrouve-la dans ton suivi. Pense à bien t'hydrater.</div></div>";
+     $("kf-bilan-foot").innerHTML = "<button class='seq-btn-main' onclick=\"closeSeqBilan();showPage('home')\">Retour à l'accueil</button>";
++    focusBilanTitle();
+   };
+   window.discardSeqBilan = function () {
+     if (!confirm("Cette séance ne sera pas enregistrée dans ton suivi, et ton kiné ne la verra pas. Continuer ?")) return;
+--- a/assets/js/kine-celebration.js
++++ b/assets/js/kine-celebration.js
+@@ -56,6 +56,19 @@
+     return true;
+   }
+ 
++  function cycleTab(e) {
++    if (e.key !== "Tab" || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
++    var controls = Array.from(e.currentTarget.querySelectorAll("button:enabled, textarea:enabled")).filter(function (item) {
++      return item.tabIndex >= 0 && item.getClientRects().length;
++    });
++    var first = controls[0], last = controls[controls.length - 1];
++    if (!first) return;
++    if (e.target.tabIndex < 0 || e.target === (e.shiftKey ? first : last)) {
++      e.preventDefault();
++      (e.shiftKey ? last : first).focus();
++    }
++  }
++
+   function show(duration, done) {
+     var PER_WEEK = perWeek(), st = stats(), day = (window.SEQ_DAYS && SEQ_DAYS[seqCurrentDay]) ? SEQ_DAYS[seqCurrentDay].label.replace(" — ", " · ") : "";
+     var el = $("kf-cele");
+@@ -79,6 +92,11 @@
+       "</div>";
+     el.classList.add("open");
+     el.scrollTop = 0;
++    el.setAttribute("aria-modal", "true");
++    el.addEventListener("keydown", cycleTab);
++    var title = el.querySelector(".cele-h");
++    title.tabIndex = -1;
++    title.focus({preventScroll:true});
+     var stage = $("cele-stage");
+     if (!cheer(stage)) {
+       stage.innerHTML = "<svg width='104' height='104' viewBox='0 0 100 100' aria-hidden='true'><circle cx='50' cy='50' r='46' fill='#4756ed'/><path d='M27 51l16 16 31-35' fill='none' stroke='white' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/></svg>";
+@@ -101,6 +119,8 @@
+       if (window.KineAvatar) { try { KineAvatar.hide(); } catch (e) {} }
+       setTimeout(function () { if (!el.classList.contains("open")) el.innerHTML = ""; }, 300);
+       done();
++      var sheet = $("seq-bilan");
++      if (sheet) sheet.addEventListener("keydown", cycleTab);
+     };
+   }
+ 
+--- /dev/null
++++ b/tests/end-focus.spec.js
+@@ -0,0 +1,31 @@
++const {test,expect}=require("@playwright/test");
++test("Clavier de la célébration au bilan",async({page},info)=>{
++  await page.route("**/*",r=>r.request().url().startsWith("http://127.0.0.1:")?r.continue():r.abort());
++  await page.addInitScript(()=>{
++    for(const k of ["kf-masc-off","kf-install-never","kf-onboarded","kf-tour-v2"])localStorage.setItem(k,"1");
++    sessionStorage.setItem("kf-ressenti-later","1");
++  });
++  await page.setViewportSize({width:320,height:568});
++  await page.goto("index.html");
++  await page.addScriptTag({path:require("path").join(__dirname,"cabinet-mock.js")});
++  await expect(page.locator("#kf-splash")).toBeHidden({timeout:12000});
++  await page.evaluate(()=>{
++    seqCurrentDay=Object.keys(SEQ_DAYS)[0];
++    seqStartTime=Date.now();
++    renderSeqBilan(22);
++  });
++  await page.keyboard.press("Tab");
++  const go=page.locator("#cele-go");
++  await page.screenshot({path:info.outputPath("tab.png"),scale:"css",animations:"disabled"});
++  await expect(go).toBeFocused({timeout:1500});
++  await page.keyboard.press("Enter");
++  const sheet=page.locator("#seq-bilan");
++  await expect(sheet.locator(".kf-h1")).toBeFocused();
++  await page.keyboard.press("Tab");
++  const first=sheet.locator("[data-borg]").first();
++  await expect(first).toBeFocused();
++  await page.keyboard.press("Shift+Tab");
++  await expect(sheet.locator("#kf-bilan-foot button").last()).toBeFocused();
++  await page.keyboard.press("Tab");
++  await expect(first).toBeFocused();
++});
+--- a/assets/kine-app.css
++++ b/assets/kine-app.css
+@@ -4590,3 +4590,9 @@
+   .cele-pose img { animation: celeJoy .65s steps(6,end) both; }
+   @keyframes celeJoy { from { transform: translateX(0); } to { transform: translateX(calc(-600% / 13)); } }
+ }
++
++#kf-cele button:focus-visible,
++#seq-bilan button:focus-visible {
++  outline: 3px solid #4756ed;
++  outline-offset: 2px;
++}
