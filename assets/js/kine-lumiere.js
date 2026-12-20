@@ -141,8 +141,8 @@ var KineLumiere = (function () {
     }).join("");
     box.innerHTML =
       (window.KineCamera ? "<button class='lu-hero2' onclick='KineCamera.open()'><span class='lu-ring' aria-hidden='true'></span><img src='assets/lumiere/video-fente.webp' alt=''>" +
-        "<span class='lu-tx'><b>Teste ton mouvement en vidéo</b><small>Yass te corrige à voix haute et compte pour toi</small></span><span class='lu-try'>" + ICAM + "Essayer</span></button>" : "") +
-      KineBiblio.searchUI("KineLumiere.find", fq, "", "Rechercher : squat, épaule, réactif…", true) +
+        "<span class='lu-tx'><b>Teste ton mouvement en vidéo</b><small>Yass te corrige à voix haute et compte pour toi</small></span><span class='lu-try'>" + ICAM + "<span>Essayer</span><span>Tester en vidéo</span></span></button>" : "") +
+      KineBiblio.searchUI("KineLumiere.find", fq, "", "Rechercher un exercice", true) +
       "<div class='lu-chips'>" + chips + "</div>" +
       "<p class='lu-legend'><span><i class='lu-lvl c1'></i>Facile</span><span><i class='lu-lvl c2'></i>Intermédiaire</span><span><i class='lu-lvl c3'></i>Difficile</span>" + (nCam ? "<span class='lu-leg-cam'>" + ICAM + "testable en vidéo</span>" : "") + "</p>" +
       body;
@@ -154,7 +154,13 @@ var KineLumiere = (function () {
   function findApply() {
     var box = $("lu-lib"); if (!box) return;
     KineBiblio.applyFind(box, ".lu-card", fq, "");
-    // le titre « Réactivité » n'a pas de [data-ing] pour les cartes réactives classées ailleurs : rien à faire de plus
+    box.classList.toggle("lu-searching", !!fq.trim());
+    box.querySelectorAll(".lu-gh").forEach(function (title) {
+      var grid = title.nextElementSibling; if (!grid) return;
+      var count = grid.querySelectorAll(".lu-card:not([hidden])").length;
+      title.hidden = grid.hidden = count === 0;
+      var sm = title.querySelector("small"); if (sm) sm.textContent = count;
+    });
     setTimeout(liveCheck, 200);
   }
   // Les vignettes 3D se dessinent au fil du défilement, quelques-unes à la fois

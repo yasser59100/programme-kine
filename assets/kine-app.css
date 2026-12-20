@@ -4661,3 +4661,25 @@ body:has(#page-home.active .ka2-welcome) .kf-snd { display:none!important; }
 .ki-bonus-q { grid-column: 1; font: 700 .98rem/1.3 var(--font); }
 .ki-bonus-a { grid-column: 2; grid-row: 1 / span 2; font-size: 1.3rem; color: var(--text2); }
 @media (prefers-reduced-motion: reduce) { .ki-bonus { animation: none; } }
+
+/* Pendant la recherche, garder un accès court à la caméra. */
+#lu-lib .lu-cards[hidden],
+.lu-searching .lu-hero2 :is(img, .lu-ring, .lu-tx) { display: none; }
+.lu-searching .lu-hero2 {
+  height: auto; min-height: 44px; padding: 0; border-radius: 14px;
+}
+.lu-searching .lu-hero2 .lu-try {
+  position: static; margin: 0; display: flex; justify-content: center;
+  min-height: 44px; height: auto; border-radius: inherit;
+}
+#lu-lib:not(.lu-searching) .lu-try span:last-child,
+.lu-searching .lu-try span:first-of-type { display: none; }
+.lu-searching .lu-cards { grid-template-columns: minmax(0, 1fr); }
+.lu-searching .lu-card-b { display: flex; align-items: center; min-height: 60px; }
+.lu-searching .lu-im { flex: 0 0 64px; height: 64px; }
+.lu-searching .lu-im img { height: 64px; }
+.lu-searching .lu-im:has(img:not([src])) { position: absolute; width: 1px; overflow: hidden; }
+.lu-searching .lu-d { overflow-wrap: anywhere; }
+.lu-searching .lu-d small { color: #52647C; }
+.lu-searching .lu-card:has(.lu-camb) .lu-card-b { padding-right: 52px; }
+.lu-searching .lu-camb { width: 44px; height: 44px; }
