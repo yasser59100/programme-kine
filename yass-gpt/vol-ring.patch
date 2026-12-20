@@ -1,0 +1,15 @@
+--- a/assets/kine-app.css
++++ b/assets/kine-app.css
+@@ -1163,7 +1163,11 @@
+   #kf-routine .v2-cue { font-size: 0.95rem !important; }
+   #kf-routine .kf-sheet-foot, #seq-overlay #seq-actions { padding-top: 8px !important; gap: 6px !important; }
+   :root:root #kf-routine .v2-btn, :root:root #seq-actions .v2-btn { min-height: 46px; }
+-  #seq-overlay .v2-ring { zoom: 0.68; }
++  /* Dimensions directes pour partager le même repère que Yass sous WebKit. */
++  #seq-overlay .v2-ring { width:150px; height:150px; }
++  #seq-overlay .v2-ring svg { width:100%; height:100%; }
++  #seq-overlay .v2-ring-num { font-size:2.38rem; }
++  #seq-overlay .v2-ring-sub { font-size:.68rem; margin-top:4px; }
+   #seq-overlay .v2-rest-msg { display: none; }
+   #seq-overlay .v2-rest { gap: 6px !important; }
+   #seq-overlay .seq-next { margin-top: 8px; padding: 8px; }
