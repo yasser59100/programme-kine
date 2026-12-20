@@ -1,0 +1,100 @@
+--- a/assets/kine-app.css
++++ b/assets/kine-app.css
+@@ -4576,3 +4576,17 @@
+   #rg-pain .rg-scale button, #rg-pain .rg-chip { transition: transform 120ms ease-out; }
+   #rg-pain .rg-scale button:active, #rg-pain .rg-chip:active { transform: scale(.95); }
+ }
++
++/* Planche joie, 13 poses de 244 × 300. La septième reste fixe au repos. */
++.cele-pose {
++  height: 98%;
++  max-height: 120cqw;
++  aspect-ratio: 244 / 300;
++  overflow: hidden;
++  background: radial-gradient(circle, #697aff29 0 58%, transparent 59%);
++}
++.cele-pose img { display: block; width: 1300%; max-width: none; height: 100%; transform: translateX(calc(-600% / 13)); }
++@media (prefers-reduced-motion: no-preference) {
++  .cele-pose img { animation: celeJoy .65s steps(6,end) both; }
++  @keyframes celeJoy { from { transform: translateX(0); } to { transform: translateX(calc(-600% / 13)); } }
++}
+--- a/assets/js/kine-celebration.js
++++ b/assets/js/kine-celebration.js
+@@ -79,7 +79,20 @@
+       "</div>";
+     el.classList.add("open");
+     el.scrollTop = 0;
+-    if (!cheer($("cele-stage"))) $("cele-stage").innerHTML = "<svg width='104' height='104' viewBox='0 0 100 100' aria-hidden='true'><circle cx='50' cy='50' r='46' fill='#4756ed'/><path d='M27 51l16 16 31-35' fill='none' stroke='white' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/></svg>";
++    var stage = $("cele-stage");
++    if (!cheer(stage)) {
++      stage.innerHTML = "<svg width='104' height='104' viewBox='0 0 100 100' aria-hidden='true'><circle cx='50' cy='50' r='46' fill='#4756ed'/><path d='M27 51l16 16 31-35' fill='none' stroke='white' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/></svg>";
++      // Garder la coche si la planche de Yass est indisponible.
++      var pose = document.createElement("div"), strip = new Image();
++      pose.className = "cele-pose";
++      pose.setAttribute("aria-hidden", "true");
++      strip.alt = "";
++      strip.onload = function () {
++        if (stage.isConnected && el.classList.contains("open")) stage.replaceChildren(pose);
++      };
++      pose.appendChild(strip);
++      strip.src = "assets/lumiere/yass-anim/joie.webp";
++    }
+ 
+     $("cele-go").onclick = function () {
+       this.onclick = null;
+--- /dev/null
++++ b/tests/cele-mobile.spec.js
+@@ -0,0 +1,53 @@
++const {test,expect}=require("@playwright/test");
++test("Yass sans 3D en fin de séance",async({page},info)=>{
++  await page.route("**/*",r=>r.request().url().startsWith("http://127.0.0.1:")?r.continue():r.abort());
++  await page.addInitScript(()=>{
++    for(const k of ["kf-masc-off","kf-install-never","kf-onboarded","kf-tour-v2"])localStorage.setItem(k,"1");
++    sessionStorage.setItem("kf-ressenti-later","1");
++  });
++  await page.setViewportSize({width:320,height:568});
++  await page.goto("index.html");
++  await page.addScriptTag({path:require("path").join(__dirname,"cabinet-mock.js")});
++  await expect(page.locator("#kf-splash")).toBeHidden({timeout:12000});
++  await page.evaluate(()=>{
++    window.KineAvatar=null;
++    seqCurrentDay=Object.keys(SEQ_DAYS)[0];
++    seqStartTime=Date.now();
++    renderSeqBilan(22);
++  });
++  const stage=page.locator("#cele-stage"), go=page.locator("#cele-go");
++  await expect(go).toBeVisible();
++  await page.emulateMedia({reducedMotion:"no-preference"});
++  const pose=stage.locator(".cele-pose");
++  await expect(pose).toBeVisible({timeout:2500});
++  const img=pose.locator("img");
++  await expect(img).toHaveCSS("animation-name","celeJoy");
++  for(const time of [0,340]){
++    await img.evaluate((el,t)=>{
++      const anim=el.getAnimations()[0];
++      anim.pause();
++      anim.currentTime=t;
++    },time);
++    await page.screenshot({path:info.outputPath("frame"+time+".png"),scale:"css"});
++  }
++  await page.emulateMedia({reducedMotion:"reduce"});
++  await expect(img).toHaveCSS("animation-name","none");
++  await page.screenshot({path:info.outputPath("pose.png"),scale:"css",animations:"disabled"});
++  for(const [width,height] of [[320,568],[667,375],[390,844]]){
++    await page.setViewportSize({width,height});
++    const a=await pose.boundingBox(), b=await go.boundingBox();
++    expect(a.y+a.height<=b.y || a.x+a.width<=b.x).toBeTruthy();
++  }
++  await go.tap();
++  await expect(page.locator("#seq-bilan")).toBeVisible();
++  await page.route("**/joie.webp",r=>r.abort());
++  await page.reload();
++  await page.addScriptTag({path:require("path").join(__dirname,"cabinet-mock.js")});
++  await expect(page.locator("#kf-splash")).toBeHidden({timeout:12000});
++  const failed=page.waitForEvent("requestfailed",r=>r.url().endsWith("/joie.webp"));
++  await page.evaluate(()=>{seqCurrentDay=Object.keys(SEQ_DAYS)[0];renderSeqBilan(22);});
++  await failed;
++  await expect(stage.locator("svg")).toBeVisible();
++  await go.tap();
++  await expect(page.locator("#seq-bilan")).toBeVisible();
++});
