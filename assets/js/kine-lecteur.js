@@ -26,7 +26,17 @@
       });
     });
     function update(values) {
+      var previous = parseInt(state.nombre, 10);
       Object.assign(state,values);
+      var current = parseInt(state.nombre, 10);
+      if (state.unite === "Répétition" && previous > 0 && current === previous + 1 &&
+          !state.pause && !state.decompte && !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+          fields.nombre.animate) {
+        fields.nombre.animate([
+          {transform:"scale(.95)",opacity:.78},
+          {transform:"scale(1)",opacity:1}
+        ], {duration:220,easing:"ease-out"});
+      }
       var paused = !!state.pause, countdown = Number(state.decompte) > 0;
       root.classList.toggle("ka2-frozen",paused || countdown);
       var display = Object.assign({}, state, {

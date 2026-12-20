@@ -46,3 +46,20 @@
 }
 .ka2-no-model b {color:#85f2df}
 .ka2-no-model span {max-width:26ch}
+
+/* Le guide reprend la main pendant la validation de série. */
+#rep-guide[data-state="done"] #rg-image-container {
+  width:100%;
+  background: url("lumiere/yass-bravo.webp") center / contain no-repeat;
+}
+#rep-guide[data-state="done"] :is(#rg-image-container > *, #rg-rep-total, .v2-stage .ka-toggle) {
+  display:none !important;
+}
+:root:root:root #rep-guide[data-state="done"] #rg-rep-num {
+  -webkit-text-fill-color:#107564 !important;
+  color:#107564 !important;
+}
+@media (prefers-reduced-motion:no-preference) {
+  #rep-guide[data-state="done"] #rg-image-container { animation:ka2Enter .32s ease-out both; }
+  #rep-guide[data-state="done"] #rg-rep-num { animation:ka2Done .38s ease-out both; }
+}
