@@ -1,0 +1,81 @@
+--- a/assets/js/kine-avatar.js
++++ b/assets/js/kine-avatar.js
+@@ -3938,10 +3938,12 @@
+     },
+ 
+     // Contrôle 3D d'une pose (outil de mise au point) : positions des articulations, du rouleau, et rendu sous un angle libre
+-    _pose3d: function (name, poseName, side, cam, px) {
++    _pose3d: function (name, poseName, side, cam, px, progress) {
+       var d = EX[name]; if (!d || !d.poses || !window.THREE) return null;
+       if (!R) { R = build(); if (!R) return null; }
+-      var T = R.T, p = d.poses[poseName]; if (side === "R") p = mirror(p);
++      var T = R.T, p = d.poses[poseName];
++      if (progress != null) p = blend(d.poses[d.start], p, progress);
++      if (side === "R") p = mirror(p);
+       for (var k0 in R.props) R.props[k0].visible = (d.props || []).indexOf(k0) >= 0;
+       var d0 = def; def = d; showLoad(d, side === "R" ? "R" : "L"); applyPose(p); R.pelvis.updateMatrixWorld(true); R.scene.updateMatrixWorld(true);
+       var W = function (g, lx, ly, lz) { var v = new T.Vector3(lx || 0, ly || 0, lz || 0); g.localToWorld(v); return [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)]; };
+@@ -4000,6 +4002,10 @@
+       }
+       if (rigidBar(d)) {
+         var bar = R.tools[d.tool.indexOf("stick") === 0 ? "stick" : d.tool === "latbar" ? "latbar" : "barbell"];
++        out.bar = W(bar);
++        if (d.tool === "barbell") out.discs = bar.children.filter(function (m) {
++          return m.geometry.parameters.radiusTop > 0.1;
++        }).map(function (m) { return W(m); });
+         out.gap = ["L", "R"].map(function (side) {
+           var a = R.arms[side], v = bar.worldToLocal(a.hand.localToWorld(a.doigts.prise.clone()));
+           return a.grip === "haltere" ? Math.hypot(v.x, v.z) : Infinity;
+--- a/assets/js/kine-salle-ex.js
++++ b/assets/js/kine-salle-ex.js
+@@ -53,6 +53,13 @@
+   (function () {
+     var d = from("Soulevé de terre roumain avec charge"); if (!d) return;
+     d.load = null; d.tool = "barbell";
++    // Recul du bassin et genoux souples pour garder la barre près des jambes.
++    d.poses.down.pelvis.p[2] = -0.31;
++    d.poses.down.pelvis.dy = -0.035;
++    ["LA", "RA"].forEach(function (side) {
++      d.poses.up[side] = { ang: [10, 7, 0, 2] };
++      d.poses.down[side] = { ang: [60, 7, 0, 2] };
++    });
+     reg("Soulevé de terre roumain à la barre", d);
+   })();
+   (function () {
+--- /dev/null
++++ b/tests/roumain.spec.js
+@@ -0,0 +1,34 @@
++const { test, expect } = require("@playwright/test");
++test("Soulevé roumain : barre devant les jambes sur toute la descente", async ({ page }, info) => {
++  test.skip(info.project.name !== "android", "mesure géométrique : un seul navigateur suffit");
++  test.setTimeout(180000);
++  if (process.env.THREE_LOCAL) await page.route("**/cdnjs.cloudflare.com/ajax/libs/three.js/**", (r) => r.fulfill({ path: process.env.THREE_LOCAL, contentType: "application/javascript" }));
++  await page.addInitScript(() => { try { localStorage.setItem("kf-onboarded", "1"); localStorage.setItem("kf-install-never", "1"); localStorage.setItem("kf-tour-v2", "1"); sessionStorage.setItem("kf-ressenti-later", "1"); } catch (e) {} });
++  await page.goto("index.html");
++  await page.addScriptTag({path:require("path").join(__dirname,"cabinet-mock.js")});
++  await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 20000 });
++  await page.evaluate(() => KineAvatar.snapshot("Squat bilatéral", 32));
++  await page.waitForFunction(() => window.THREE, null, { timeout: 30000 });
++  const frames = await page.evaluate(() => Array.from({length: 41}, (_, i) =>
++    KineAvatar._pose3d("Soulevé de terre roumain à la barre", "down", "L", null, 0, i / 40)));
++  const depths = frames.map(f => f.bar[2]);
++  expect(Math.max(...depths) - Math.min(...depths)).toBeLessThan(0.05);
++  expect(frames[40].bar[1]).toBeLessThan(frames[40].L.knee[1]);
++  for (const f of frames) {
++    expect(f.discs).toHaveLength(4);
++    for (const side of ["L", "R"]) {
++      const {hip, knee, ankle} = f[side];
++      // Marge conservatrice autour de l’axe des segments, rayon de barre inclus.
++      for (const [a, b] of [[hip, knee], [knee, ankle]]) {
++        const dy = b[1] - a[1], dz = b[2] - a[2];
++        const u = ((f.bar[1] - a[1]) * dy + (f.bar[2] - a[2]) * dz) / (dy*dy + dz*dz);
++        const t = Math.max(0, Math.min(1, u));
++        expect(f.bar[2] - (a[2] + t * dz)).toBeGreaterThan(0.11);
++      }
++      for (const disc of f.discs) {
++        expect(Math.abs(disc[0]) - Math.max(Math.abs(hip[0]), Math.abs(knee[0]))).toBeGreaterThan(0.15);
++      }
++    }
++    expect(Math.max(...f.gap)).toBeLessThan(0.02);
++  }
++});
