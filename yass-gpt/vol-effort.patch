@@ -1,0 +1,84 @@
+--- a/assets/kine-lecteur.css
++++ b/assets/kine-lecteur.css
+@@ -46,3 +46,20 @@
+ }
+ .ka2-no-model b {color:#85f2df}
+ .ka2-no-model span {max-width:26ch}
++
++/* Le guide reprend la main pendant la validation de série. */
++#rep-guide[data-state="done"] #rg-image-container {
++  width:100%;
++  background: url("lumiere/yass-bravo.webp") center / contain no-repeat;
++}
++#rep-guide[data-state="done"] :is(#rg-image-container > *, #rg-rep-total, .v2-stage .ka-toggle) {
++  display:none !important;
++}
++:root:root:root #rep-guide[data-state="done"] #rg-rep-num {
++  -webkit-text-fill-color:#107564 !important;
++  color:#107564 !important;
++}
++@media (prefers-reduced-motion:no-preference) {
++  #rep-guide[data-state="done"] #rg-image-container { animation:ka2Enter .32s ease-out both; }
++  #rep-guide[data-state="done"] #rg-rep-num { animation:ka2Done .38s ease-out both; }
++}
+--- a/assets/js/kine-lecteur.js
++++ b/assets/js/kine-lecteur.js
+@@ -26,7 +26,17 @@
+       });
+     });
+     function update(values) {
++      var previous = parseInt(state.nombre, 10);
+       Object.assign(state,values);
++      var current = parseInt(state.nombre, 10);
++      if (state.unite === "Répétition" && previous > 0 && current === previous + 1 &&
++          !state.pause && !state.decompte && !matchMedia("(prefers-reduced-motion: reduce)").matches &&
++          fields.nombre.animate) {
++        fields.nombre.animate([
++          {transform:"scale(.95)",opacity:.78},
++          {transform:"scale(1)",opacity:1}
++        ], {duration:220,easing:"ease-out"});
++      }
+       var paused = !!state.pause, countdown = Number(state.decompte) > 0;
+       root.classList.toggle("ka2-frozen",paused || countdown);
+       var display = Object.assign({}, state, {
+--- /dev/null
++++ b/tests/effort.spec.js
+@@ -0,0 +1,38 @@
++const {test,expect}=require("@playwright/test");
++test("Fin de répétition et de série",async({page},info)=>{
++  await page.route("**/*",r=>r.request().url().startsWith("http://127.0.0.1:")?r.continue():r.abort());
++  await page.addInitScript(()=>{
++    for(const k of ["kf-masc-off","kf-install-never","kf-onboarded","kf-tour-v2"])localStorage.setItem(k,"1");
++    sessionStorage.setItem("kf-ressenti-later","1");
++  });
++  await page.setViewportSize({width:320,height:568});
++  await page.goto("index.html");
++  await page.addScriptTag({path:require("path").join(__dirname,"cabinet-mock.js")});
++  await expect(page.locator("#kf-splash")).toBeHidden({timeout:12000});
++  await page.evaluate(()=>{
++    launchRepGuide("Squat bilatéral","10 reps",1,3,()=>{});
++    repGuideStart();
++  });
++  const root=page.locator(".ka2-reader");
++  await expect(root).toBeVisible();
++  await page.emulateMedia({reducedMotion:"no-preference"});
++  expect(await page.evaluate(()=>{
++    rgState.currentRep=9;
++    rgState.totalReps=10;
++    KineLecteurPont.sync();
++    rgState.currentRep=10;
++    KineLecteurPont.sync();
++    return document.querySelector(".ka2-reader [data-val=nombre]").getAnimations().some(a=>a.effect.getTiming().duration===220);
++  })).toBe(true);
++  await expect(root.locator('[data-val=nombre]')).toHaveText("10 / 10");
++  await page.evaluate(()=>{
++    doNextRep(rgState.runId);
++    KineLecteurPont.sync();
++  });
++  const done=page.locator('#rep-guide[data-state="done"]');
++  await expect(done).toBeVisible();
++  await expect(done.locator("#rg-rep-total")).toBeHidden();
++  await expect(done.locator("#rg-rep-num")).toHaveText("✓");
++  expect(await done.locator("#rg-image-container").evaluate(el=>el.clientWidth>100)).toBeTruthy();
++  await page.screenshot({path:info.outputPath("done.png"),scale:"css",animations:"disabled"});
++});
