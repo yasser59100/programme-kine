@@ -1,0 +1,163 @@
+--- a/assets/js/kine-avatar.js
++++ b/assets/js/kine-avatar.js
+@@ -69,7 +69,7 @@
+   function lifted(p, lift) { var q = JSON.parse(JSON.stringify(p)); ["L","R"].forEach(function(s){ if (q[s] && q[s].foot) q[s].foot.lift = lift; }); return q; }
+   var SOL_DOWN = merge(STAND(0.09, 0), { pelvis: { p: [0, 0.8, -0.06], r: [6, 0, 0] }, spine: [4, 0, 0] }, WALL_HANDS);
+   var ONE = merge(STAND(0.09, 0), WALL_HANDS, { L: { ang: [10, 3, 0, 75, 0] } });
+-  var STEP_FEET = function (lift) { return { L: { foot: { at: [0.1, 0.18, 0.34], yaw: 0, lift: lift } }, R: { foot: { at: [-0.1, 0.18, 0.34], yaw: 0, lift: lift } } }; };
++  var STEP_FEET = function (lift) { return { L: { foot: { at: [0.1, 0.18, 0.34], yaw: 0, lift: lift, stepToe: 0 } }, R: { foot: { at: [-0.1, 0.18, 0.34], yaw: 0, lift: lift, stepToe: 0 } } }; };
+   var STEP_HANDS = { LA: { hand: { at: [0.2, 1.42, 0.55], pole: [0.5, -1, -0.3] } }, RA: { hand: { at: [-0.2, 1.42, 0.55], pole: [-0.5, -1, -0.3] } } };
+ 
+   // ── Bibliothèque, lot 3 : dos, gainage, haut du corps ──
+@@ -219,10 +219,10 @@
+      steps: [step("up", 2, "On monte", "On monte", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 3, "Descente lente", "On descend lentement", "down")]
+    },
+    "Excentrique mollet sur marche": {
+-     sides: "blocks", sideWord: "jambe", labelSwap: true, noIso: true, camera: { yaw: 1.5, dist: 4.5, ty: 0.98 }, props: ["step", "wall"], start: "top2", thumb: "low",
++     sides: "blocks", sideWord: "jambe", labelSwap: true, noIso: true, stepAt: { z: 0.51 }, camera: { yaw: 1.5, dist: 4.5, ty: 0.98 }, props: ["step", "wall"], start: "top2", thumb: "low",
+      poses: {
+-       top2: merge(STAND(0.1, 0), { pelvis: { p: [0, "auto", 0.24], r: [0, 0, 0] } }, STEP_FEET(35), STEP_HANDS),
+-       top1: merge(STAND(0.1, 0), { pelvis: { p: [0, "auto", 0.24], r: [0, 0, 0] } }, STEP_FEET(35), STEP_HANDS, { L: { ang: [10, 3, 0, 70, 0] } }),
++       top2: merge(STAND(0.1, 0), { pelvis: { p: [0, "auto", 0.24], r: [0, 0, 0] } }, STEP_FEET(20), STEP_HANDS),
++       top1: merge(STAND(0.1, 0), { pelvis: { p: [0, "auto", 0.24], r: [0, 0, 0] } }, STEP_FEET(20), STEP_HANDS, { L: { ang: [10, 3, 0, 70, 0] } }),
+        low: merge(STAND(0.1, 0), { pelvis: { p: [0, "auto", 0.22], r: [0, 0, 0] } }, STEP_FEET(-22), STEP_HANDS, { L: { ang: [10, 3, 0, 70, 0] } })
+      },
+      steps: [step("top2", 1.5, "On monte sur deux pieds", "On monte sur deux pieds", "up"), step("top1", 0.8, "On lève un pied", "On lève un pied", "hold"),
+@@ -2499,6 +2499,11 @@
+   }
+   // Cible de la cheville pour un pied guidé : orteils à plat quand on est sur la pointe, et jamais sous le sol
+   function footTarget(f) {
++    if (f.stepToe != null) {
++      // Pivot métatarsien fixe au bord de la marche.
++      var pivot = V(f.at); pivot.y += 0.012;
++      return { at: pivot.sub(V(TOE_P).applyQuaternion(footQuat(f.yaw, f.lift))), toe: f.stepToe - f.lift };
++    }
+     if (f.plateAngle != null) return { at: V(f.at), toe: f.plateAngle - f.lift };
+     var T = R.T, A = ankleFromBall(f), Q = footQuat(f.yaw, f.lift);
+     var fw = new T.Vector3(0, 0, 1).applyQuaternion(Q), down = Math.asin(Math.max(-1, Math.min(1, -fw.y))) / D2R;
+--- a/assets/js/kine-cheville-ex.js
++++ b/assets/js/kine-cheville-ex.js
+@@ -31,7 +31,7 @@
+   });
+   reg("Talons levés assis", {
+     props: ["chair"], camera: SEAT_CAM, start: "down", thumb: "up",
+-    poses: { down: merge(SEAT, THIGHS), up: merge(lifted(SEAT, 42), THIGHS) },
++    poses: { down: merge(SEAT, THIGHS), up: merge(lifted(SEAT, 20), THIGHS) },
+     steps: [step("up", 1.5, "Les talons montent", "On monte les talons, pointes au sol", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 2, "Descente lente", "On redescend lentement", "down")]
+   });
+   var SHIFT = function (sg) { return merge(STAND(0.15, 6), { pelvis: { p: [0.12 * sg, "auto", 0], r: [0, 0, -5 * sg] }, spine: [2, 0, 5 * sg], LA: { ang: [6, 12, 0, 12] }, RA: { ang: [6, 12, 0, 12] } }); };
+@@ -72,30 +72,30 @@
+   });
+   var talons = KineAvatar._def("Élévation des talons");
+   if (talons) {
+-    reg("Pointes de pieds tenues", { noIso: true, timed: { byWeek: [30, 45, 45, 45] }, props: ["wall"], camera: { yaw: 1.3 }, start: "up", thumb: "up",
++    reg("Pointes de pieds tenues", { support: "wall", noIso: true, timed: { byWeek: [30, 45, 45, 45] }, props: ["wall"], camera: { yaw: 1.3 }, start: "up", thumb: "up",
+       holdSay: { L: "On reste sur la pointe des pieds, sans bouger", R: "On reste sur la pointe des pieds" }, poses: { up: copy(talons.poses.up) } });
+   }
+ 
+   /* ════════ NIVEAU 2 : renforcer ════════ */
+-  var STEP_FEET = function (lift) { return { L: { foot: { at: [0.1, 0.18, 0.34], yaw: 0, lift: lift } }, R: { foot: { at: [-0.1, 0.18, 0.34], yaw: 0, lift: lift } } }; };
++  var STEP_FEET = function (lift) { return { L: { foot: { at: [0.1, 0.18, 0.34], yaw: 0, lift: lift, stepToe: 0 } }, R: { foot: { at: [-0.1, 0.18, 0.34], yaw: 0, lift: lift, stepToe: 0 } } }; };
+   var STEP_HANDS = { LA: { hand: { at: [0.2, 1.42, 0.55], pole: [0.5, -1, -0.3] } }, RA: { hand: { at: [-0.2, 1.42, 0.55], pole: [-0.5, -1, -0.3] } } };
+   var ON_STEP = merge(STAND(0.1, 0), { pelvis: { p: [0, "auto", 0.24], r: [0, 0, 0] } }, STEP_HANDS);
+   reg("Élévation des talons sur une marche", {
+-    camera: { yaw: 1.5, dist: 4.5, ty: 0.98 }, props: ["step", "wall"], start: "low", thumb: "top",
+-    poses: { low: merge(ON_STEP, STEP_FEET(-22)), top: merge(ON_STEP, STEP_FEET(35)) },
++    stepAt: { z: 0.51 }, camera: { yaw: 1.5, dist: 4.5, ty: 0.98 }, props: ["step", "wall"], start: "low", thumb: "top",
++    poses: { low: merge(ON_STEP, STEP_FEET(-22)), top: merge(ON_STEP, STEP_FEET(20)) },
+     steps: [step("top", 2, "On monte le plus haut possible", "On monte le plus haut possible", "up"), step("top", 1, "On tient", "On tient", "hold"), step("low", 3, "Les talons descendent sous la marche", "On descend lentement, talons sous la marche", "down")]
+   });
+   var SOLB = merge(STAND(0.09, 0), { pelvis: { p: [0, 0.8, -0.06], r: [6, 0, 0] }, spine: [4, 0, 0] }, WALL_HANDS, { L: { ang: [10, 3, 0, 75, 0] } });
+   reg("Élévation du talon sur une jambe, genou plié", {
+-    sides: "blocks", sideWord: "jambe", labelSwap: true, camera: { yaw: 1.3 }, props: ["wall"], start: "down", thumb: "up",
+-    poses: { down: SOLB, up: merge(lifted(SOLB, 38), { pelvis: { p: [0, 0.87, -0.04], r: [6, 0, 0] } }) },
++    support: "wall", sides: "blocks", sideWord: "jambe", labelSwap: true, camera: { yaw: 1.3 }, props: ["wall"], start: "down", thumb: "up",
++    poses: { down: SOLB, up: merge(lifted(SOLB, 20), { pelvis: { p: [0, 0.837, -0.04], r: [6, 0, 0] } }) },
+     steps: [step("up", 2, "On monte, genou plié", "On monte sur la pointe, le genou reste plié", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 3, "Descente lente", "On descend lentement", "down")]
+   });
+-  var ONE_STEP = function (lift) { return merge(ON_STEP, { R: { foot: { at: [-0.1, 0.18, 0.34], yaw: 0, lift: lift } }, L: { ang: [10, 3, 0, 70, 0] } }); };
++  var ONE_STEP = function (lift) { return merge(ON_STEP, { R: { foot: { at: [-0.1, 0.18, 0.34], yaw: 0, lift: lift, stepToe: -36 } }, L: { ang: [10, 3, 0, 70, 0] } }); };
+   reg("Montée sur pointe, serviette sous les orteils", {
+-    sides: "blocks", sideWord: "jambe", labelSwap: true, camera: { yaw: 1.45, dist: 4.4, ty: 0.95 }, props: ["step", "wall", "towelRoll"], towelRoll: { x: -0.1, y: 0.204, z: 0.47 },
++    stepAt: { z: 0.51 }, sides: "blocks", sideWord: "jambe", labelSwap: true, camera: { yaw: 1.45, dist: 4.4, ty: 0.95 }, props: ["step", "wall", "towelRoll"], towelRoll: { x: -0.1, y: 0.204, z: 0.4 },
+     start: "low", thumb: "top",
+-    poses: { low: ONE_STEP(-18), top: ONE_STEP(36) },
++    poses: { low: ONE_STEP(-18), top: ONE_STEP(20) },
+     steps: [step("top", 3, "On monte en 3 secondes", "On monte en trois secondes, orteils relevés sur la serviette", "up"), step("top", 2, "On tient 2 secondes", "On tient", "hold"), step("low", 3, "On descend en 3 secondes", "On descend en trois secondes", "down")]
+   });
+   reg("Équilibre sur un pied, bras qui bougent", {
+--- a/assets/js/kine-nouveaux.js
++++ b/assets/js/kine-nouveaux.js
+@@ -153,9 +153,9 @@
+   reg("Marche sur la pointe des pieds", {
+     timed: { seconds: 30 }, noIso: true, camera: { yaw: 1.2 }, start: "a", thumb: "b",
+     poses: {
+-      a: lifted(TOE_BASE, 42),
+-      b: merge(lifted(TOE_BASE, 42), { L: { foot: { at: [0.11, 0.05, 0.3], yaw: 4, lift: 42 } } }),
+-      c: merge(lifted(TOE_BASE, 42), { R: { foot: { at: [-0.11, 0.05, 0.3], yaw: -4, lift: 42 } } })
++      a: lifted(TOE_BASE, 20),
++      b: merge(lifted(TOE_BASE, 20), { L: { foot: { at: [0.11, 0.05, 0.3], yaw: 4, lift: 20 } } }),
++      c: merge(lifted(TOE_BASE, 20), { R: { foot: { at: [-0.11, 0.05, 0.3], yaw: -4, lift: 20 } } })
+     },
+     steps: [step("b", 0.6, "Sur la pointe des pieds", null, "up"), step("a", 0.5, "Sur la pointe des pieds", null, "down"), step("c", 0.6, "Sur la pointe des pieds", null, "up"), step("a", 0.5, "Sur la pointe des pieds", null, "down")]
+   });
+--- a/assets/js/kine-nouveaux2.js
++++ b/assets/js/kine-nouveaux2.js
+@@ -151,7 +151,7 @@
+     LA: { hand: { at: [0.14, 0.58, 0.04], pole: [1, -0.2, -0.4] } }, RA: { hand: { at: [-0.14, 0.58, 0.04], pole: [-1, -0.2, -0.4] } } }); };
+   reg("Mollet assis avec charge", {
+     camera: FOOT_CAM, props: ["chair"], start: "down", thumb: "up",
+-    poses: { down: SEATC(0), up: SEATC(40) },
++    poses: { down: SEATC(0), up: SEATC(20) },
+     steps: [step("up", 1.5, "Les talons montent", "Les talons montent", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 2.5, "Descente lente", "On redescend lentement", "down")]
+   });
+   reg("Yoga des orteils", {
+--- a/assets/js/kine-renfo-ex.js
++++ b/assets/js/kine-renfo-ex.js
+@@ -65,7 +65,7 @@
+ 
+   /* ════════ CHEVILLE : mollet, éverseurs et inverseurs ════════ */
+   V("Élévation du talon lestée sur une marche", "Montée sur pointe, serviette sous les orteils", { def: { props: ["step", "wall"], load: "R", loadKind: "dumbbell" },
+-    poses: function (p) { var o = {}; Object.keys(p).forEach(function (k) { var x = copy(p[k]); x.RA = { ang: [4, 8, 0, 6] }; o[k] = x; }); return o; } });
++    poses: function (p) { var o = {}; Object.keys(p).forEach(function (k) { var x = copy(p[k]); x.R.foot.stepToe = 0; x.RA = { ang: [4, 8, 0, 6] }; o[k] = x; }); return o; } });
+   V("Mollet assis lourd, descente en 3 secondes", "Mollet assis avec charge", { tempo: { down: 3 } });
+   V("Sauts répétés sur une jambe (pogo)", "Sauts sur une jambe", { def: { timed: { seconds: 20 } },
+     steps: [step("air", 0.2, "Petits rebonds, cheville raide", "Rebonds rapides, la cheville comme un ressort", "up"), step("ground", 0.2, "Contact bref", null, "down")] });
+--- a/tests/talons.spec.js
++++ b/tests/talons.spec.js
+@@ -24,4 +24,35 @@
+       }
+     }
+   }
++  const variants = [
++    "Talons levés assis", "Mollet assis avec charge", "Mollet assis lourd, descente en 3 secondes",
++    "Élévation du talon sur une jambe, genou plié", "Pointes de pieds tenues",
++    "Élévation des talons sur une marche", "Élévation du talon lestée sur une marche",
++    "Montée sur pointe, serviette sous les orteils", "Excentrique mollet sur marche",
++    "Marche sur la pointe des pieds", "Marche sur la pointe des pieds lestée"
++  ];
++  for (const name of variants) {
++    const poses = await page.evaluate(n => {
++      const d = KineAvatar._def(n);
++      return Object.keys(d.poses).flatMap(p => ["L", "R"].map(s =>
++        [p, s, KineAvatar._pose3d(n, p, s)]));
++    }, name);
++    for (const [pose, side, body] of poses) {
++      const step = name.includes("marche") || name.includes("serviette");
++      const level = step ? 0.18 : 0;
++      const leg = pose === "c" ? "L" : "R";
++      const foot = body[side === "L" ? leg : leg === "L" ? "R" : "L"];
++      const label = [name, pose, side].join(" ");
++      expect(Math.abs(foot.ball[1] - level), label).toBeLessThan(0.005);
++      if (name.includes("serviette")) expect(foot.tip[1], label).toBeGreaterThan(0.22);
++      else expect(Math.abs(foot.tip[1] - level), label).toBeLessThan(0.005);
++      const height = foot.heel[1] - level;
++      if (pose === "low") expect(height, label).toBeLessThan(-0.03);
++      else if (pose === "down") expect(Math.abs(height), label).toBeLessThan(0.005);
++      else {
++        expect(height, label).toBeGreaterThanOrEqual(0.05);
++        expect(height, label).toBeLessThanOrEqual(0.07);
++      }
++    }
++  }
+ });
