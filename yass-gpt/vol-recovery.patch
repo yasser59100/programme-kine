@@ -1,0 +1,91 @@
+--- a/index.html
++++ b/index.html
+@@ -1946,7 +1946,7 @@
+     }
+   } else {
+     // More series — show rest
+-    seqRestNext = { exIdx: seqExIdx, serie: seqSerieIdx + 1 };
++    seqRestNext = { exIdx: seqExIdx, serie: seqSerieIdx + 1, seriesDone: seqSerieIdx };
+     renderSeqRest(ex.gym ? ex.restAfter : seqCurrentDay === "day4" ? 20 : 30, function() {
+       renderSeqExercise();
+       playStartBeep();
+@@ -2014,6 +2014,13 @@
+       "<circle id='seq-t-fg' cx='110' cy='110' r='96' fill='none' stroke='var(--green)' stroke-width='12' stroke-linecap='round' stroke-dasharray='" + C + "' stroke-dashoffset='0' transform='rotate(-90 110 110)'></circle></svg>" +
+       "<div class='v2-ring-in'><div class='v2-ring-num' id='seq-t-num'>" + fmt(secs) + "</div><div class='v2-ring-sub' id='seq-t-sub'>sur " + fmt(secs) + "</div></div></div>" +
+     "<div class='v2-rest-msg'>Respire calmement. Bois un peu d'eau si besoin.</div>";
++  if (!window.seqRestTitle && seqRestNext && seqRestNext.seriesDone) {
++    var badge = document.createElement("span");
++    badge.className = "ka2-series-done";
++    badge.setAttribute("role","status");
++    badge.textContent = "Série " + seqRestNext.seriesDone + " sur " + seqTotalSeries + " terminée";
++    block.querySelector(".v2-rest-k").replaceChildren(badge);
++  }
+   if (block.querySelector(".ka2-complete")) {
+     var ring = block.querySelector(".v2-ring");
+     var row = document.createElement("div");
+--- a/assets/kine-app.css
++++ b/assets/kine-app.css
+@@ -3703,6 +3703,7 @@
+ .kcb-grp em{font-style:normal}
+ /* fin de séance : trois visages */
+ .kh-feel{margin:6px 0 18px;text-align:center}
++#kf-cele .kh-feel { width:100%; }
+ .kh-feel-q{font-weight:800;font-size:1.05rem;margin-bottom:10px}
+ .kh-feel-r{position:relative;display:flex;gap:10px;justify-content:center}
+ .kh-face{flex:1;max-width:110px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:20px;border:2px solid var(--border2);background:var(--surface);color:var(--text);font:700 .85rem var(--font);cursor:pointer;transition:transform .15s,border-color .2s,background .2s}
+@@ -4549,9 +4550,21 @@
+ .ka2-cheer { display:block; width:min(26vw,110px); min-width:0; overflow:hidden; aspect-ratio:247/300; }
+ .ka2-cheer img { display:block; width:1000%; max-width:none; height:auto; transform:translateX(-60%); }
+ @media (prefers-reduced-motion:no-preference) {
+-  .ka2-cheer img { animation:ka2Cheer 1.5s steps(9,end) both; }
++  .ka2-cheer img { animation:ka2Cheer .54s steps(6,end) both; }
++}
++@keyframes ka2Cheer { from { transform:translateX(0); } to { transform:translateX(-60%); } }
++.ka2-series-done {
++  display:inline-flex; align-items:center; gap:8px;
++  color:#107564; letter-spacing:.035em;
++}
++.ka2-series-done::before {
++  content:""; width:6px; height:12px; border:solid currentColor;
++  border-width:0 3px 3px 0; transform:rotate(45deg); margin:-4px 3px 0;
++}
++@media (prefers-reduced-motion:no-preference) {
++  .ka2-series-done { animation:ka2Series .32s ease-out both; }
++  @keyframes ka2Series { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+ }
+-@keyframes ka2Cheer { from { transform:translateX(0); } to { transform:translateX(-90%); } }
+ 
+ /* Bilan de fin de séance */
+ #seq-bilan .kf-chips button { min-height: 44px; }
+--- /dev/null
++++ b/tests/recovery.spec.js
+@@ -0,0 +1,29 @@
++const {test,expect}=require("@playwright/test");
++test("Repos après un exercice et entre deux séries",async({page},info)=>{
++  await page.route("**/*",r=>r.request().url().startsWith("http://127.0.0.1:")?r.continue():r.abort());
++  await page.addInitScript(()=>{
++    for(const k of ["kf-masc-off","kf-install-never","kf-onboarded","kf-tour-v2"])localStorage.setItem(k,"1");
++    sessionStorage.setItem("kf-ressenti-later","1");
++  });
++  await page.goto("index.html");
++  await page.addScriptTag({path:require("path").join(__dirname,"cabinet-mock.js")});
++  await expect(page.locator("#kf-splash")).toBeHidden({timeout:12000});
++ await page.setViewportSize({width:320,height:568});
++ await page.evaluate(()=>{window.speak=()=>{};launchSeq("day0");seqExIdx=3;seqSerieIdx=0;seqTotalSeries=2;SEQ_DAYS.day0.exercises[3].restAfter=30;_seqSeriesDoneStd()});
++ const title=page.locator(".v2-rest-k");
++ await expect(title).toBeVisible();
++ await expect(title).not.toContainText("Exercice terminé");
++ await page.screenshot({path:info.outputPath("series.png"),scale:"css",animations:"disabled"});
++ await expect.soft(title).toContainText("Série 1 sur 2",{timeout:1000});
++ await expect(page.locator(".ka2-cheer")).toHaveCount(0);
++ await page.evaluate(()=>_seqSeriesDoneStd());
++ await expect(title).toContainText("Exercice terminé");
++ const img=page.locator(".ka2-cheer img");
++ await expect(img).toBeVisible();
++ await img.evaluate(el=>el.decode());
++ await page.screenshot({path:info.outputPath("exercise.png"),scale:"css",animations:"disabled"});
++ expect(await img.evaluate(el=>{const a=el.parentElement.getBoundingClientRect(),b=document.querySelector(".v2-ring").getBoundingClientRect();return a.left>=b.right && a.right<=innerWidth})).toBeTruthy();
++ expect(await img.evaluate(el=>parseFloat(getComputedStyle(el).animationDuration))).toBeLessThanOrEqual(.6);
++ await page.emulateMedia({reducedMotion:"reduce"});
++ await expect(img).toHaveCSS("animation-name","none");
++});
