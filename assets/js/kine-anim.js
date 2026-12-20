@@ -5,9 +5,9 @@
    Rien ne bouge si le téléphone demande moins d'animations (réglage d'accessibilité). */
 (function () {
   "use strict";
-  var reduced = false;
-  try { reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
-  if (reduced) return;
+  var motion;
+  try { motion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)"); } catch (e) {}
+  var slideTimers = new WeakMap();
 
   function navIndex(id) {
     var bn = window.pageMap && pageMap[id], el = bn && document.getElementById(bn);
@@ -18,10 +18,11 @@
   function slide(id) {
     var page = document.getElementById("page-" + id); if (!page) return;
     var a = navIndex(cur), b = navIndex(id); cur = id;
-    if (a < 0 || b < 0 || a === b) return;
+    if ((motion && motion.matches) || a < 0 || b < 0 || a === b) return;
+    clearTimeout(slideTimers.get(page));
     page.classList.remove("kf-in-r", "kf-in-l"); void page.offsetWidth;
     page.classList.add(b > a ? "kf-in-r" : "kf-in-l");
-    setTimeout(function () { page.classList.remove("kf-in-r", "kf-in-l"); }, 420);
+    slideTimers.set(page, setTimeout(function () { page.classList.remove("kf-in-r", "kf-in-l"); }, 300));
   }
 
   // Chiffres : seulement les grands nombres seuls (« 21 », « 81 % », « −3 »), visibles à l'écran
@@ -61,7 +62,7 @@
   }
   function enliven(id) {
     var page = document.getElementById("page-" + id); if (!page) return;
-    setTimeout(function () { countUp(page); drawLines(page); }, 60);
+    setTimeout(function () { if (page.classList.contains("active") && !(motion && motion.matches)) { countUp(page); drawLines(page); } }, 60);
   }
 
   function hook() {

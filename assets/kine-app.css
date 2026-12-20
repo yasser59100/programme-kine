@@ -3703,6 +3703,7 @@ html.kf-scroll-down .kcb-fab { transform: translateY(90px); opacity: 0; pointer-
 .kcb-grp em{font-style:normal}
 /* fin de séance : trois visages */
 .kh-feel{margin:6px 0 18px;text-align:center}
+#kf-cele .kh-feel { width:100%; }
 .kh-feel-q{font-weight:800;font-size:1.05rem;margin-bottom:10px}
 .kh-feel-r{position:relative;display:flex;gap:10px;justify-content:center}
 .kh-face{flex:1;max-width:110px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:20px;border:2px solid var(--border2);background:var(--surface);color:var(--text);font:700 .85rem var(--font);cursor:pointer;transition:transform .15s,border-color .2s,background .2s}
@@ -4231,11 +4232,11 @@ html.kf-printing .kfd-tag { display: none; }
 
 /* Changement d'onglet : glissement dans le sens de la navigation */
 @media (prefers-reduced-motion: no-preference) {
-  :root:root .page.active.kf-in-r { animation: kfInR .34s var(--kf-ease) both !important; }
-  :root:root .page.active.kf-in-l { animation: kfInL .34s var(--kf-ease) both !important; }
+  :root:root .page.active.kf-in-r { animation: kfInR .24s var(--kf-ease) both !important; }
+  :root:root .page.active.kf-in-l { animation: kfInL .24s var(--kf-ease) both !important; }
 }
-@keyframes kfInR { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
-@keyframes kfInL { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+@keyframes kfInR { from { opacity: .45; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+@keyframes kfInL { from { opacity: .45; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
 /* Démo : l'étiquette s'efface pendant une séance ou à la caméra (elle ne doit rien cacher) */
 body:has(#seq-overlay.open, #kcam-run.open, #kr-run.open, #kf-cele.open) #kfd-tag { display: none; }
 
@@ -4459,6 +4460,13 @@ body:has(#page-home.active .ka2-welcome) .kf-snd { display:none!important; }
 /* Le geste reste dans la colonne réservée à Yass, même avec le texte agrandi. */
 .ka2-home .ka2-card{box-shadow:0 12px 30px #21308414,0 2px 6px #16296008}
 .ka2-hero .ka2-gesture{position:absolute;inset:5% 3% 5% auto;width:30%;pointer-events:none;display:grid;place-items:center;container-type:size}
+.ka2-gesture::before {
+  content:""; position:absolute; width:100%; aspect-ratio:1; border-radius:50%;
+  background:radial-gradient(circle at 50% 42%,#ffffff45, #ffffff14 68%);
+  border:1px solid #ffffff40;
+  box-shadow:0 0 0 6px #ffffff0d,0 0 0 12px #ffffff09;
+}
+.ka2-gesture .ka2-window { position:relative; }
 .ka2-hero .ka2-gesture>img{inset:0;width:100%;height:100%}
 .ka2-window{display:none;width:min(100%,calc(100cqh * var(--frame-width) / 300));aspect-ratio:var(--frame-width) / 300;overflow:hidden}
 .ka2-hero .ka2-window img.ka2-strip{position:static;display:block;width:calc(var(--frames) * 100%);height:100%;max-width:none;object-fit:fill}
@@ -4471,7 +4479,7 @@ body:has(#page-home.active .ka2-welcome) .kf-snd { display:none!important; }
   @supports (width:1cqh){
     .ka2-playing .ka2-window{display:block}
     .ka2-playing>img{visibility:hidden}
-    .ka2-playing .ka2-strip{animation:ka2Frames 1.65s steps(calc(var(--frames) - 1),end) both}
+    .ka2-playing .ka2-strip{animation:ka2Frames .59s steps(calc(var(--frames) - 1),end) both}
   }
   .ka2-preview,.ka2-reader,#kpro-host .ka2-body{animation:ka2Enter .21s ease-out both}
   .ka2-home:has(.ka2-playing) .ka2-achieved{animation:ka2Done .36s .2s ease-out both}
@@ -4485,15 +4493,16 @@ body:has(#page-home.active .ka2-welcome) .kf-snd { display:none!important; }
 /* ── Envie d'utiliser l'appli : micro-animations sobres (transform et opacité seulement, coupées si le téléphone demande moins d'animations) ── */
 @media (prefers-reduced-motion: no-preference) {
   /* accueil : la carte arrive en douceur, puis la semaine se remplit jour après jour */
-  #page-home.active .ka2-home { animation: ka2In .45s cubic-bezier(.2,.8,.2,1) both; }
+  #page-home.active .ka2-gesture::before { animation: ka2Halo .48s ease-out both; }
+  @keyframes ka2Halo { from { opacity:0; transform:scale(.75); } to { opacity:1; transform:scale(1); } }
   #page-home.active .ka2-week { animation: ka2In .45s .12s cubic-bezier(.2,.8,.2,1) both; }
   #page-home.active .ka2-week li { animation: ka2Pop .32s cubic-bezier(.3,1.4,.5,1) both; }
-  #page-home.active .ka2-week li:nth-child(1) { animation-delay: .22s } #page-home.active .ka2-week li:nth-child(2) { animation-delay: .26s }
-  #page-home.active .ka2-week li:nth-child(3) { animation-delay: .30s } #page-home.active .ka2-week li:nth-child(4) { animation-delay: .34s }
-  #page-home.active .ka2-week li:nth-child(5) { animation-delay: .38s } #page-home.active .ka2-week li:nth-child(6) { animation-delay: .42s }
-  #page-home.active .ka2-week li:nth-child(7) { animation-delay: .46s }
+  #page-home.active .ka2-week li:nth-child(1) { animation-delay: .04s } #page-home.active .ka2-week li:nth-child(2) { animation-delay: .07s }
+  #page-home.active .ka2-week li:nth-child(3) { animation-delay: .10s } #page-home.active .ka2-week li:nth-child(4) { animation-delay: .13s }
+  #page-home.active .ka2-week li:nth-child(5) { animation-delay: .16s } #page-home.active .ka2-week li:nth-child(6) { animation-delay: .19s }
+  #page-home.active .ka2-week li:nth-child(7) { animation-delay: .22s }
   /* une séance faite : la pastille respire une fois */
-  #page-home.active .ka2-week li.ka2-fait .ka2-day { animation: ka2Glow 1.2s .7s ease-out 1; }
+  #page-home.active .ka2-week li.ka2-fait .ka2-day { animation: ka2Glow .42s .15s ease-out 1; }
   /* tout ce qu'on touche répond au doigt */
   :is(.ka2-action, .ka2-reader button, #ka2-apercu-host button, .ka2-pro button, .lu-tabs button):active { transform: scale(.97); }
   :is(.ka2-action, .ka2-reader button, #ka2-apercu-host button, .ka2-pro button, .lu-tabs button) { transition: transform .12s ease; }
@@ -4549,9 +4558,21 @@ body:has(#page-home.active .ka2-welcome) .kf-snd { display:none!important; }
 .ka2-cheer { display:block; width:min(26vw,110px); min-width:0; overflow:hidden; aspect-ratio:247/300; }
 .ka2-cheer img { display:block; width:1000%; max-width:none; height:auto; transform:translateX(-60%); }
 @media (prefers-reduced-motion:no-preference) {
-  .ka2-cheer img { animation:ka2Cheer 1.5s steps(9,end) both; }
+  .ka2-cheer img { animation:ka2Cheer .54s steps(6,end) both; }
 }
-@keyframes ka2Cheer { from { transform:translateX(0); } to { transform:translateX(-90%); } }
+@keyframes ka2Cheer { from { transform:translateX(0); } to { transform:translateX(-60%); } }
+.ka2-series-done {
+  display:inline-flex; align-items:center; gap:8px;
+  color:#107564; letter-spacing:.035em;
+}
+.ka2-series-done::before {
+  content:""; width:6px; height:12px; border:solid currentColor;
+  border-width:0 3px 3px 0; transform:rotate(45deg); margin:-4px 3px 0;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .ka2-series-done { animation:ka2Series .32s ease-out both; }
+  @keyframes ka2Series { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+}
 
 /* Bilan de fin de séance */
 #seq-bilan .kf-chips button { min-height: 44px; }
@@ -4595,4 +4616,8 @@ body:has(#page-home.active .ka2-welcome) .kf-snd { display:none!important; }
 #seq-bilan button:focus-visible {
   outline: 3px solid #4756ed;
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:root .page.active { animation:none !important; }
 }

@@ -1,0 +1,47 @@
+const {test,expect}=require("@playwright/test");
+test("Hôpital : ressenti et confirmation du bilan",async({page},info)=>{
+  await page.route("**/*",r=>r.request().url().startsWith("http://127.0.0.1:")?r.continue():r.abort());
+  await page.addInitScript(()=>{
+    for(const k of ["kf-masc-off","kf-install-never","kf-onboarded","kf-tour-v2"])localStorage.setItem(k,"1");
+    sessionStorage.setItem("kf-ressenti-later","1");
+  });
+  await page.setViewportSize({width:320,height:568});
+  await page.goto("index.html");
+  await page.addScriptTag({path:require("path").join(__dirname,"cabinet-mock.js")});
+  await expect(page.locator("#kf-splash")).toBeHidden({timeout:12000});
+  await page.evaluate(()=>{
+    localStorage.setItem("kf-cab",JSON.stringify({d:{parcours:"hopital"}}));
+    const morning=document.createElement("div");
+    morning.hidden=true;
+    morning.id="morning-test";
+    morning.innerHTML=KineHopital.html(false,"today");
+    document.body.appendChild(morning);
+    morning.querySelector(".kh-mood .kh-face").click();
+    seqCurrentDay=Object.keys(SEQ_DAYS)[0];
+    seqStartTime=Date.now();
+    renderSeqBilan(22);
+  });
+  const faces=page.locator("#kf-cele .kh-face");
+  await expect(faces).toHaveCount(3);
+  await page.keyboard.press("Tab");
+  await expect(faces.first()).toBeFocused();
+  await page.keyboard.press("Enter");
+  await faces.last().press("Enter");
+  const morning=page.locator("#morning-test .kh-mood .kh-face").first();
+  await expect(morning).toHaveClass(/\bon\b/);
+  await expect(morning).toHaveAttribute("aria-pressed","true");
+  await page.screenshot({path:info.outputPath("feel.png"),scale:"css",animations:"disabled"});
+  await expect.soft(faces.last()).toHaveAttribute("aria-pressed","true",{timeout:1000});
+  await expect.soft(faces.first()).toHaveAttribute("aria-pressed","false",{timeout:1000});
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#cele-go")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.locator('[data-borg="2"]').click();
+  await page.locator('#kf-pain [data-pain="0"]').click();
+  await page.locator("#kf-bilan-foot .green").press("Enter");
+  await expect(page.locator("#seq-bilan .kf-h1")).toHaveText("Séance enregistrée");
+  await expect(page.locator("#seq-bilan .kf-h1")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#kf-bilan-foot button")).toBeFocused();
+  expect(await page.evaluate(()=>[sessions[0].borg,sessions[0].douleur])).toEqual([2,0]);
+});

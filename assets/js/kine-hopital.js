@@ -309,13 +309,19 @@
   function feelHtml() {
     var h = "<div class='kh-feel' role='group' aria-label='Comment tu te sens ?'><div class='kh-feel-q'>Comment tu te sens ?</div><div class='kh-feel-r'>";
     FACES.forEach(function (F) {
-      h += "<button type='button' class='kh-face' data-n='" + F.n + "' onclick='KineHopital.feel(" + F.n + ",this)'><svg viewBox='0 0 40 40' width='52' height='52' aria-hidden='true'><circle cx='20' cy='20' r='18' fill='" + F.f + "' stroke='" + F.s + "' stroke-width='1.5'/><circle cx='14' cy='16' r='2' fill='#111c2d'/><circle cx='26' cy='16' r='2' fill='#111c2d'/><path d='" + F.m + "' fill='none' stroke='#111c2d' stroke-width='2' stroke-linecap='round'/></svg><span>" + F.t + "</span></button>";
+      h += "<button type='button' class='kh-face' aria-pressed='false' data-n='" + F.n + "' onclick='KineHopital.feel(" + F.n + ",this)'><svg viewBox='0 0 40 40' width='52' height='52' aria-hidden='true'><circle cx='20' cy='20' r='18' fill='" + F.f + "' stroke='" + F.s + "' stroke-width='1.5'/><circle cx='14' cy='16' r='2' fill='#111c2d'/><circle cx='26' cy='16' r='2' fill='#111c2d'/><path d='" + F.m + "' fill='none' stroke='#111c2d' stroke-width='2' stroke-linecap='round'/></svg><span>" + F.t + "</span></button>";
     });
     return h + "</div></div>";
   }
+  function selectFace(btn) {
+    [].forEach.call(btn.parentNode.querySelectorAll(".kh-face"), function (b) {
+      b.classList.toggle("on", b === btn);
+      b.setAttribute("aria-pressed", String(b === btn));
+    });
+  }
   function feel(n, btn) {
     var m = jget("kf-checkin", {}), k = iso(new Date()); m[k] = m[k] || {}; m[k].feel = n; jset("kf-checkin", m);
-    [].forEach.call(document.querySelectorAll(".kh-face"), function (b) { b.classList.toggle("on", b === btn); });
+    selectFace(btn);
     haptic(12);
     if (n === 3) burst(btn.parentNode);
     try { var st = jget("kf-cab", null); if (st && st.pid && window.KineMonSuivi && KineMonSuivi.sync) KineMonSuivi.sync(); } catch (e) {}
@@ -458,12 +464,12 @@
   function faceSvg(F, sz) { return "<svg viewBox='0 0 40 40' width='" + sz + "' height='" + sz + "' aria-hidden='true'><circle cx='20' cy='20' r='18' fill='" + F.f + "' stroke='" + F.s + "' stroke-width='1.5'/><circle cx='14' cy='16' r='2' fill='#111c2d'/><circle cx='26' cy='16' r='2' fill='#111c2d'/><path d='" + F.m + "' fill='none' stroke='#111c2d' stroke-width='2' stroke-linecap='round'/></svg>"; }
   function moodHtml() {
     var c = (jget("kf-checkin", {})[iso(new Date())] || {}).pre, h = "<section class='kh-mood kh-in' style='--i:1'><div class='kh-mood-q'>Ton humeur ce matin ?</div><div class='kh-feel-r'>";
-    MOOD.forEach(function (F) { h += "<button type='button' class='kh-face" + (c === F.n ? " on" : "") + "' data-n='" + F.n + "' onclick='KineHopital.mood(" + F.n + ",this)'>" + faceSvg(F, 52) + "<span>" + F.t + "</span></button>"; });
+    MOOD.forEach(function (F) { h += "<button type='button' class='kh-face" + (c === F.n ? " on" : "") + "' aria-pressed='" + (c === F.n) + "' data-n='" + F.n + "' onclick='KineHopital.mood(" + F.n + ",this)'>" + faceSvg(F, 52) + "<span>" + F.t + "</span></button>"; });
     return h + "</div><div class='kh-mood-s' id='kh-mood-s'>" + (c ? "Noté. Après ta séance, on regarde si ça a changé." : "Un visage suffit, il n'y a pas de bonne réponse.") + "</div></section>";
   }
   function mood(n, btn) {
     var m = jget("kf-checkin", {}), k = iso(new Date()); m[k] = m[k] || {}; m[k].pre = n; jset("kf-checkin", m);
-    [].forEach.call(document.querySelectorAll(".kh-mood .kh-face"), function (b) { b.classList.toggle("on", b === btn); });
+    selectFace(btn);
     var s2 = $("kh-mood-s"); if (s2) s2.textContent = "Noté. Après ta séance, on regarde si ça a changé.";
     haptic(12); if (n === 3) burst(btn.parentNode);
     try { var st = jget("kf-cab", null); if (st && st.pid && window.KineMonSuivi && KineMonSuivi.sync) KineMonSuivi.sync(); } catch (e) {}

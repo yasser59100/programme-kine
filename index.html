@@ -1946,7 +1946,7 @@ function seqSeriesDone() {
     }
   } else {
     // More series — show rest
-    seqRestNext = { exIdx: seqExIdx, serie: seqSerieIdx + 1 };
+    seqRestNext = { exIdx: seqExIdx, serie: seqSerieIdx + 1, seriesDone: seqSerieIdx };
     renderSeqRest(ex.gym ? ex.restAfter : seqCurrentDay === "day4" ? 20 : 30, function() {
       renderSeqExercise();
       playStartBeep();
@@ -2014,6 +2014,13 @@ function renderSeqRest(secs, onDone) {
       "<circle id='seq-t-fg' cx='110' cy='110' r='96' fill='none' stroke='var(--green)' stroke-width='12' stroke-linecap='round' stroke-dasharray='" + C + "' stroke-dashoffset='0' transform='rotate(-90 110 110)'></circle></svg>" +
       "<div class='v2-ring-in'><div class='v2-ring-num' id='seq-t-num'>" + fmt(secs) + "</div><div class='v2-ring-sub' id='seq-t-sub'>sur " + fmt(secs) + "</div></div></div>" +
     "<div class='v2-rest-msg'>Respire calmement. Bois un peu d'eau si besoin.</div>";
+  if (!window.seqRestTitle && seqRestNext && seqRestNext.seriesDone) {
+    var badge = document.createElement("span");
+    badge.className = "ka2-series-done";
+    badge.setAttribute("role","status");
+    badge.textContent = "Série " + seqRestNext.seriesDone + " sur " + seqTotalSeries + " terminée";
+    block.querySelector(".v2-rest-k").replaceChildren(badge);
+  }
   if (block.querySelector(".ka2-complete")) {
     var ring = block.querySelector(".v2-ring");
     var row = document.createElement("div");

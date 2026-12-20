@@ -13,7 +13,7 @@ test("Accueil animé : Yass, texte agrandi, fin de semaine et mouvement réduit"
   await expect(sprite).toBeVisible();
   const anim=await sprite.evaluate(el=>getComputedStyle(el).animationName);
   expect(anim).toBe("ka2Frames");
-  for(const t of [0,650,1350]){
+  for(const t of [0,240,460]){
     await sprite.evaluate((el,t)=>{
       const a=el.getAnimations()[0]; a.pause();a.currentTime=t;
     },t);
