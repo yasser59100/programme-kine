@@ -1,0 +1,21 @@
+--- a/assets/kine-app.css
++++ b/assets/kine-app.css
+@@ -4625,3 +4625,18 @@
+ @media (prefers-reduced-motion: reduce) {
+   :root:root .page.active { animation:none !important; }
+ }
++
++/* Bibliothèque sur petit écran : quatre onglets lisibles et texte hors de la vignette. */
++.lu-tabs { flex-wrap: wrap; }
++.lu-tabs button { min-height: 44px; }
++@media (max-width: 409px) {
++  .lu-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
++  .lu-tabs button { white-space: normal; overflow-wrap: anywhere; }
++  .lu-tabs button:last-child:nth-child(odd) { grid-column: 1 / -1; }
++  .lu-hero2 { height: auto; min-height: 188px; padding: 16px 42% 16px 16px; }
++  .lu-hero2 .lu-tx { position: static; display: block; width: auto; overflow-wrap: anywhere; }
++  .lu-hero2 b { font-size: 1.22rem; line-height: 1.12; }
++  .lu-hero2 .lu-try { position: static; margin-top: 12px; min-height: 44px; padding: 0 12px; }
++  .lu-hero2 .lu-ring { width: 36%; right: 3%; }
++  .lu-hero2 img { height: 126px; right: -26px; bottom: auto; top: 40px; }
++}
