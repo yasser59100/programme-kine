@@ -62,24 +62,47 @@ var KineScenes = (function () {
   var CAM_WALK = { yaw: -1.57, dist: 4.3, ty: 0.9, pitch: 0.05 };
   var CAM_FRONT = { yaw: 0.35, dist: 4.2, ty: 0.92, pitch: 0.06 };
 
-  var S = {
-    /* 1. 7 000 pas : il marche, le compteur monte de 2 000 à 7 000, la jauge des bénéfices plafonne */
-    0: { bg: "walk", cam: CAM_WALK, poses: function () { return all(walk(), yassPoses()); },
-      deco: "<div class='lq-road'></div><div class='tp-count'><b data-c>2 000</b><small>pas aujourd'hui</small></div><div class='tp-gauge'><small>Bénéfices</small><span><i></i></span></div>",
-      run: function (c) { loop(c, function () {
-        return [function () { c.q("[data-c]").textContent = "2 000"; bar(c, ".tp-gauge i", 10, 0); cls(c, "moving", true); count(c, "[data-c]", 2000, 7000, 5200); setTimeout(function () { bar(c, ".tp-gauge i", 88, 3000); }, 60); }]
-          .concat(rep([["wA", 0.45], ["wB", 0.45]], 6))
-          .concat([function () { cls(c, "moving", false); }, ["y_thumb", 0.6], ["~", 1800], ["stand", 0.5]]);
-      }); } },
+  // Un repère fixe reste lisible même sans le moteur 3D.
+  function trail() {
+    return "<div class='tp-trail'><b data-c>7 000</b> pas" +
+      "<svg viewBox='0 0 156 40' width='100%' style='display:block' fill='none'>" +
+      "<path d='M0 36L34 12 54 23 83 3 133 36Z' fill='#ffffff12'/>" +
+      "<path d='M6 33H49Q61 33 68 25L73 20Q80 12 92 12H145' stroke='#ffffff40' stroke-width='5' stroke-linecap='round'/>" +
+      "<path data-route pathLength='100' d='M6 33H49Q61 33 68 25L73 20Q80 12 92 12H145' stroke='#78ffcf' stroke-width='5' stroke-linecap='round' stroke-dasharray='100'/>" +
+      "<g fill='white'><circle cx='6' cy='33' r='4'/><circle cx='72' cy='21' r='4'/><circle cx='145' cy='12' r='5'/></g></svg></div>";
+  }
+  function durationRow(label, days, color) {
+    return "<div style='display:flex;justify-content:space-between;font-size:11px;font-weight:700'>" + label + "<b>" + days + " j</b></div>" +
+      "<div style='margin:3px 0 6px;height:6px;border-radius:6px;background:#ffffff24'><div data-days='" + days + "' style='height:100%;transform-origin:left;border-radius:inherit;background:" + color + ";width:" + (100 * days / 208) + "%'></div></div>";
+  }
+  function stroll(compare) {
+    return { bg: "walk", cam: { yaw: -1.05, dist: 3.9, ty: 0.91, pitch: 0.05 },
+      poses: function () { return all(walk(46, 36), yassPoses()); },
+      deco: compare ? "<div class='tp-delay'>" + durationRow("Sans marche", 112, "#fff") + durationRow("Avec marche", 208, "#78ffcf") + "</div>" : trail(),
+      run: function (c) {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        loop(c, function () {
+          return [function () {
+            if (compare) {
+              [].forEach.call(c.band.querySelectorAll("[data-days]"), function (el) {
+                el.animate([{transform:"scaleX(0)"},{transform:"scaleX(1)"}],
+                  {duration: 4800 * Number(el.dataset.days) / 208});
+              });
+            } else {
+              c.q("[data-route]").animate([{strokeDashoffset:"100"},{strokeDashoffset:"0"}], 4800);
+              count(c, "[data-c]", 0, 7000, 4800, function (n) {
+                return nf(7000 * (1 - Math.sqrt(Math.max(0, 1 - n / 7000))));
+              });
+            }
+          }].concat(rep([["wA", 0.46], ["wB", 0.46]], 5))
+            .concat([["stand", 0.35], ["y_thumb", 0.6], ["~", 2200], ["stand", 0.5]]);
+        });
+      } };
+  }
 
-    /* 2. Marcher espace les rechutes : 112 jours sans marche, 208 avec */
-    1: { bg: "walk", cam: CAM_WALK, poses: function () { return all(walk(), yassPoses()); },
-      deco: "<div class='lq-road'></div><div class='tp-bars'><div><small>Sans marche</small><span class='g'><i style='--p:54%'></i></span><b>112 j</b></div><div><small>Avec la marche</small><span><i data-b></i></span><b data-c>0 j</b></div></div>",
-      run: function (c) { loop(c, function () {
-        return [function () { bar(c, "[data-b]", 0, 0); cls(c, "moving", true); count(c, "[data-c]", 0, 208, 5000, function (n) { return Math.round(n) + " j"; }); setTimeout(function () { bar(c, "[data-b]", 100, 5000); }, 60); }]
-          .concat(rep([["wA", 0.45], ["wB", 0.45]], 6))
-          .concat([function () { cls(c, "moving", false); }, ["y_cheer1", 0.45], ["y_cheer2", 0.3], ["y_cheer1", 0.3], ["~", 1500], ["stand", 0.6]]);
-      }); } },
+  var S = {
+    0: stroll(false),
+    1: stroll(true),
 
     /* 3. Rester actif plutôt qu'au lit : il dort, le lit s'efface, il se lève et bouge */
     2: { bg: "bed", cam: { yaw: 1.35, pitch: 0.22, dist: 5, ty: 0.85 }, poses: function () { return all({ lie: lie() }, yassPoses(), from("Jumping jack sans saut", "j_")); },
