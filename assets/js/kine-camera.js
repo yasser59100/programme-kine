@@ -1065,6 +1065,30 @@
           "<span class='kc2-v'>" + EYE + "<path d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/><circle cx='12' cy='12' r='3'/></svg>" + viewTxt(p) + "</span></button>";
       }).join("") + "</div>" + modeHtml() +
       "<p class='kc2-priv'>L'analyse se fait uniquement sur ton téléphone : aucune image ne quitte l'appareil.</p></div>";
+    // Ce panneau est remplacé dès le choix d'un exercice. Ne pas intercepter
+    // Échap pendant une prise de vue ou une séance.
+    var panel = el.querySelector(".kcam-intro");
+    if (panel) panel.addEventListener("keydown", function (event) {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        close();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      var buttons = Array.prototype.filter.call(panel.querySelectorAll("button:enabled"), function (button) {
+        return button.tabIndex >= 0 && button.getClientRects().length;
+      });
+      var firstButton = buttons[0], lastButton = buttons[buttons.length - 1];
+      if (event.target === (event.shiftKey ? firstButton : lastButton)) {
+        event.preventDefault();
+        (event.shiftKey ? lastButton : firstButton).focus();
+      }
+    });
+    if (libraryTrigger && document.activeElement === libraryTrigger) {
+      var bk = el.querySelector(".kf-back"); if (bk) bk.focus({ preventScroll: true });
+    }
     heroStart();
   }
   // Le héros : Yass fait les exercices l'un après l'autre, dans un « écran de caméra », avec le compteur qui tourne
