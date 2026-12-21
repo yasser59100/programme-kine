@@ -1,0 +1,3 @@
+Sur bc95a081, Entrée depuis l’affiche laisse le focus derrière la fenêtre sur lu-hero2. Le précédent test ciblait directement le bouton Retour pour fermer. Cette fois, une seconde pression sur Entrée sans sélectionner de bouton doit fermer la fenêtre et retrouver le déclencheur.
+
+[Comparatif Android 320](../captures/film-entry-320.jpg) · gpt f1cbe704f26e2ac64ed781c4cb16d963ecfe07ed yass-gpt/vol-entry-film.patch. Si le déclencheur a toujours le focus, on le transfère à Retour sans défilement. Android avant en échec, après 2/2 Android et WebKit iPhone simulés à 320, chacun avec affiche, recherche squat et recherche effacée. Pas de prise vidéo. Yasser tient à la découverte de Filmer, pas de validation spécifique de ce réglage clavier.
