@@ -1,0 +1,249 @@
+diff --git a/assets/js/kine-stories.js b/assets/js/kine-stories.js
+index d3596de..4e881fb 100644
+--- a/assets/js/kine-stories.js
++++ b/assets/js/kine-stories.js
+@@ -32,6 +32,143 @@
+   function dur(txt) { var w = String(txt).split(/\s+/).length; return Math.max(3200, Math.min(9000, w * 340)); }
+ 
+   /* ── Contenu des stories ── */
++  // Pilote de la fiche 0. Un seul dessin par image du lecteur, sans minuterie indépendante.
++  function walkFrame(state) {
++    const canvas = state.walk, c = canvas.getContext("2d");
++    const n = state.n, still = reduce();
++    const progress = state.clock ? (state.clock.currentTime - state.start) / state.seconds :
++      isFinite(state.left) ? 1 - state.left / state.total : 0;
++    const clamp = x => Math.max(0, Math.min(1, x));
++    const ease = x => clamp(x) ** 2 * (3 - 2 * clamp(x));
++    const p = still ? 0.86 : clamp(progress);
++    // Coupures aux limites des propositions, sans modifier la phrase audio.
++    const cues = [[],["à 7 000"],["des chercheurs","à 7 000"],[],["elles montrent","sans prouver"],["apporte déjà","Ajoute"],[]];
++    const txt = state.story.segs[n].txt;
++    const offsets = [0,...cues[n].map(word => txt.indexOf(word)).filter(i=>i>0),txt.length];
++    const pos = Math.min(txt.length-1,Math.floor(clamp(progress)*txt.length));
++    const j = offsets.findIndex(i=>i>pos);
++    const part = txt.slice(offsets[j-1],offsets[j]).trim();
++    if (state.part !== part) {
++      state.part = part;
++      state.el.querySelector(".kst-cap").innerHTML = (n===5?"<em>Pour toi</em>":"") + cap(part);
++    }
++    if (still && state.staticScene === n) return;
++    state.staticScene = still ? n : null;
++    const w = canvas.clientWidth, h = canvas.clientHeight;
++    if (!w || !h) return;
++    if (canvas.width !== w*2 || canvas.height !== h*2) {
++      canvas.width = w*2; canvas.height = h*2;
++    }
++    const scale = Math.min(w/360,h/640), W = w/scale, H = h/scale;
++    c.setTransform(scale*2,0,0,scale*2,w,0);
++    const ink = "#101b39", mint = "#83ffcf", sun = "#ffda85", white = "#fff9e9";
++    const rect = (x,y,a,b,color) => { c.fillStyle=color; c.fillRect(x,y,a,b); };
++    function oval(x,y,a,b,color) {
++      c.beginPath(); c.ellipse(x,y,a,b,0,0,Math.PI*2); c.fillStyle=color; c.fill();
++    }
++    function line(color,width,...points) {
++      c.beginPath(); c.lineCap=c.lineJoin="round";
++      for(let j=0;j<points.length;j+=2) c.lineTo(points[j],points[j+1]);
++      c.strokeStyle=color; c.lineWidth=width; c.stroke();
++    }
++    function label(txt,y,size,color=white,x=0) {
++      c.font="900 "+size+"px Arial,sans-serif"; c.textAlign="center"; c.fillStyle=color; c.fillText(txt,x,y);
++    }
++    const sky=c.createLinearGradient(0,0,0,H);
++    ["#101833","#273069","#b15c85","#ffac72","#ffe59d","#275568","#142646","#0a132c","#080f23"].forEach((v,i)=>sky.addColorStop(i/8,v));
++    rect(-W/2,0,W,H,sky);
++    const ground=H*.674, time=still ? 0.1 : state.elapsed/1000;
++    c.save(); c.translate(0,ground);
++    const zoom=n===0 ? 1+3.3*(1-ease(p*1.65)) : 1;
++    c.scale(zoom,zoom);
++    oval(87,-117,50,50,"#fff1b1");
++    for(let i=0;i<5;i++) rect(32,-103+i*8,110,1+i*.7,"#ffbf81");
++    c.save(); c.beginPath(); c.rect(-W/2,-H,W,H); c.clip();
++    for(let j=0;j<3;j++){
++      const drift=(time*[4,13,48][j])%80;
++      for(let i=-Math.ceil(W/140);i<=Math.ceil(W/140)+1;i++){
++        const x=i*80-drift, y=-85+j*30;
++        if(j===0) oval(x,y+60,106,76,"#95557b");
++        if(j===1){
++          rect(x,y,81,75,"#444574"); rect(x+10,y-22,37,26,"#444574");
++          for(let k=0;k<4;k++) rect(x+15+k*7,y-14,3,7,sun);
++        }
++        if(j===2){
++          oval(x,y+23,56,22,"#145367");
++          rect(x-2,-63,4,63,ink); oval(x,-61,14,30,"#19405a"); oval(x-5,-70,8,18,"#286575");
++        }
++      }
++    }
++    c.restore();
++    rect(-W/2,-5,W,22,"#427885"); rect(-W/2,-5,W,2,mint);
++    for(let i=-Math.ceil(W/100);i<=Math.ceil(W/100)+1;i++) rect(i*52-(time*104)%52,10,26,2,"#8ac3b0");
++    oval(0,2,54,4,"#152645");
++    // Pied en appui fixe par rapport à la piste, genou par cinématique inverse.
++    const phase=time%1, hip=-76+3*Math.cos(4*Math.PI*phase);
++    function side(back) {
++      const t=(phase+(back ? .5 : 0))%1, swing=clamp(2*t-1);
++      const x=t<.5?26-104*t:-26+52*ease(swing), y=-7-18*Math.sin(Math.PI*swing);
++      const dy=y-hip, d=Math.hypot(x,dy), bend=Math.sqrt(Math.max(0,40*40-d*d/4));
++      const pants=back?"#101731":"#233262";
++      line(pants,15,0,hip,x/2+dy*bend/d,hip+dy/2-x*bend/d,x,y);
++      c.save(); c.translate(x,y); c.rotate(.52*Math.sin(2*Math.PI*swing));
++      line(back?"#ed7144":"#ff9348",10,-3,0,3,-1,12,2,16,2);
++      line(white,3,-6,5,16,5,20,3); line(ink,2,2,-2,7,0,11,-1); c.restore();
++      const a=26*Math.cos(t*2*Math.PI), b=hip-43;
++      line(back?"#b54441":"#f47446",12,4,b,3-a,b+22,21-a,b+36-a*.45);
++      oval(22-a,b+36-a*.45,6,6,"#ffbb86");
++    }
++    side(true);
++    line("#ff9152",30,0,hip-7,5,hip-44);
++    line(ink,11,-13,hip-17,-10,hip-42);
++    oval(9,hip-68,14,17,"#ffb57d"); oval(22,hip-67,4,3,"#ffb57d");
++    oval(4,hip-75,16,12,ink); oval(-2,hip-68,7,10,ink);
++    line(mint,5,-6,hip-76,26,hip-78); oval(18,hip-69,1.6,2,ink);
++    side(false); c.restore();
++    c.save(); c.translate(0,H*.275);
++    const count=x=>Math.round(x).toLocaleString("fr-FR");
++    if(n===0) c.globalAlpha=ease((p-.25)*3);
++    if(n===0 || n>=5){
++      const late=n===5 && p>.58;
++      const steps=n===5?2000+2000*ease(p*2):7000;
++      label(late?"10 min":count(steps),0,68,mint);
++      label(late?"APRÈS LE REPAS":"PAS PAR JOUR",27,14);
++      if(late){
++        c.beginPath(); c.arc(0,-22,87,-Math.PI/2,-Math.PI/2+6.28*ease((p-.58)/.42));
++        c.strokeStyle=sun; c.lineWidth=4; c.stroke();
++      }
++    } else if(n===1 || n===3){
++      label(n===1?"MORTALITÉ":"RISQUE DE DÉMENCE",-62,14);
++      label(n===1?"−47 %":"−38 %",0,61,mint);
++      label("2 000",30,17,white,-88); label("7 000 pas",30,17,white,88);
++      line(white,2,-53,24,39,24,32,18); line(white,2,39,24,32,30);
++      oval(-53+92*ease(p*1.5),24,5,5,sun);
++    } else if(n===2){
++      if(p<.36){
++        for(let i=0;i<57;i++) {
++          const a=i*Math.PI*2/57;
++          oval(77*Math.sin(a),-14-77*Math.cos(a),2.6,2.6,i<160*p?mint:"#ffffff40");
++        }
++        label("57",0,55); label("ÉTUDES",24,14,mint);
++      } else {
++        label("BÉNÉFICES PROCHES",-57,14);
++        [7000,10000].forEach((v,i)=>{
++          const x=i?76:-76;
++          c.beginPath(); c.arc(x,3,49,-1.57,-1.57+6.28*ease((p-.36-i*.15)*4));
++          c.strokeStyle=i?sun:mint; c.lineWidth=4; c.stroke();
++          label(count(v),6,23,white,x); label("pas",25,13,white,x);
++        });
++      }
++    } else {
++      const x=87-40*ease(2*p);
++      for(const sign of [-1,1]){
++        c.beginPath(); c.arc(sign*x,-15,59,0,Math.PI*2); c.strokeStyle=sign<0?mint:sun; c.lineWidth=4; c.stroke();
++      }
++      label(p<.5?"LIEN OBSERVÉ":"CAUSE NON PROUVÉE",69,16,ink);
++    }
++    c.restore();
++  }
++
+   function savoir() {
+     var S = window.KineSavoir; if (!S || !S.tips) return null;
+     var i = S.today(), t = S.tips[i], segs = [];
+@@ -40,7 +177,7 @@
+     sentences(t.body).slice(0, 3).forEach(function (s) { segs.push({ txt: s.trim() }); });
+     if (t.action) segs.push({ txt: t.action, tip: "Pour toi" });
+     segs.push({ txt: "Source : " + t.source, end: true, mute: true, more: { label: "Lire la fiche", fn: function () { close(); S.open(i); } } });
+-    return { key: "ks", label: "Le savais-tu ?", theme: t.theme, media: function () { return window.KineLudique && KineLudique.hero ? KineLudique.hero(t, true, null, i) : ""; }, segs: segs };
++    return { key: "ks", walk: i === 0, label: "Le savais-tu ?", theme: t.theme, media: function () { if (i === 0) return "<canvas aria-hidden='true'></canvas>"; return window.KineLudique && KineLudique.hero ? KineLudique.hero(t, true, null, i) : ""; }, segs: segs };
+   }
+   function vraiFaux() {
+     var I = window.KineIdees; if (!I || !I.vf) return null;
+@@ -96,12 +233,17 @@
+   }
+   function voice(seg, n) {
+     var ents = clipFor(seg); if (!ents) return false;
+-    var tries = 0;
++    var tries = 0, run = st.run;
+     (function wait() {
+-      if (!st || st.n !== n || st.paused) return;
++      if (!st || st.run !== run || st.n !== n || st.paused) return;
+       if (window.kfvReady && kfvReady(ents)) {
+         if (window.kfvStop) kfvStop();
+         var ok = kfvPlay(ents, function () { if (st && st.n === n && !st.paused) { st.left = 650; st.total = st.total0; } });
++        if (ok && st.walk) {
++          st.clock = getAudioCtx();
++          st.start = st.clock.currentTime + 0.03;
++          st.seconds = KFV.buf[ents[0].f].duration;
++        }
+         if (!ok && st) st.left = st.total0;
+       } else if (++tries < 30) setTimeout(wait, 100);
+       else if (st && st.n === n) st.left = st.total0;   // pas de son : on garde le rythme des sous-titres
+@@ -123,12 +265,13 @@
+       "<button type='button' class='kst-zone kst-prev' aria-label='Précédent'></button><button type='button' class='kst-zone kst-next' aria-label='Suivant'></button>" +
+       "<div class='kst-foot'><p class='kst-cap' aria-live='polite'></p><div class='kst-act'></div></div>";
+     document.body.appendChild(el); document.body.classList.add("kf-lock");
+-    st = { story: story, n: 0, paused: false, trigger: trigger || document.activeElement, el: el };
++    if (story.walk) el.classList.add("kst-walk");
++    st = { walk: story.walk && el.querySelector("canvas"), story: story, n: 0, paused: false, trigger: trigger || document.activeElement, el: el };
+     el.querySelector(".kst-x").onclick = function () { close(); };
+     el.querySelector(".kst-pp").onclick = function () { pause(!st.paused); };
+     el.querySelector(".kst-snd").onclick = function () {
+       var m = !muted(); jset("kf-st-mute", m); this.classList.toggle("off", m); this.setAttribute("aria-label", m ? "Activer la voix" : "Couper la voix");
+-      if (m) { if (window.kfvStop) kfvStop(); if (isFinite(st.left) === false && !st.story.segs[st.n].ask) st.left = st.total0; } else go(st.n);
++      if (m) { st.run = {}; st.clock = null; if (window.kfvStop) kfvStop(); if (isFinite(st.left) === false && !st.story.segs[st.n].ask) st.left = st.total0; } else go(st.n);
+     };
+     el.querySelector(".kst-prev").onclick = function () { go(st.n - 1); };
+     el.querySelector(".kst-next").onclick = function () { go(st.n + 1); };
+@@ -156,6 +299,7 @@
+     var segs = st.story.segs;
+     if (n < 0) n = 0;
+     if (n >= segs.length) { close(); return; }
++    st.elapsed = st.elapsed || 0; st.part = null; st.clock = null; st.seconds = 0; st.run = {};
+     st.n = n; var s = segs[n];
+     var c = st.el.querySelector(".kst-cap");
+     c.className = "kst-cap" + (s.hook ? " hook" : "") + (s.good === true ? " ok" : s.good === false ? " ko" : "") + (reduce() ? "" : " in");
+@@ -173,6 +317,7 @@
+     st.total0 = dur(s.txt); st.left = s.ask ? Infinity : st.total0; st.total = st.total0; st.t0 = performance.now();
+     if (!s.ask && voice(s, n)) st.left = Infinity;   // avec la voix, on passe à la suite quand Yass a fini de parler
+     st.spent = 0; st.el.querySelector(".kst-prev").disabled = n === 0;
++    if (st.walk) walkFrame(st);
+     tick();
+   }
+   function tick() {
+@@ -180,6 +325,7 @@
+     if (!st) return;
+     var loop = function (now) {
+       if (!st) return;
++      if (st.walk && !st.paused) st.elapsed += Math.max(0, now - st.t0);
+       if (!st.paused && !isFinite(st.left) && !st.story.segs[st.n].ask) {
+         st.el2 = (st.el2 || 0); var bar0 = st.el.querySelectorAll(".kst-bars i")[st.n]; st.spent = (st.spent || 0) + (now - st.t0); st.t0 = now;
+         if (bar0) bar0.style.width = Math.min(95, st.spent / st.total0 * 100) + "%";
+@@ -188,6 +334,7 @@
+         var bar = st.el.querySelectorAll(".kst-bars i")[st.n]; if (bar) bar.style.width = Math.min(100, (1 - st.left / st.total) * 100) + "%";
+         if (st.left <= 0) { go(st.n + 1); return; }
+       } else st.t0 = now;
++      if (st.walk && !st.paused) walkFrame(st);
+       st.raf = requestAnimationFrame(loop);
+     };
+     st.raf = requestAnimationFrame(loop);
+@@ -197,7 +344,7 @@
+     var b = st.el.querySelector(".kst-pp"); b.setAttribute("aria-label", p ? "Lecture" : "Pause"); b.classList.toggle("on", p);
+     st.el.classList.toggle("paused", p);
+     if (p && window.kfvStop && !isFinite(st.left)) { kfvStop(); st.revoice = true; }
+-    else if (!p && st.revoice) { st.revoice = false; if (!voice(st.story.segs[st.n], st.n)) st.left = st.total0; }
++    else if (!p && st.revoice) { st.run = {}; st.clock = null; st.spent = 0; st.revoice = false; if (!voice(st.story.segs[st.n], st.n)) st.left = st.total0; }
+   }
+   function answer(a) {
+     var s = st.story, I = window.KineIdees;
+diff --git a/assets/kine-app.css b/assets/kine-app.css
+index c8e561f..5e0a9f5 100644
+--- a/assets/kine-app.css
++++ b/assets/kine-app.css
+@@ -4743,3 +4743,10 @@ body:has(#page-home.active .ka2-welcome) .kf-snd { display:none!important; }
+ .kst-snd::before { content: ""; display: inline-block; width: 18px; height: 18px; background: #fff; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H2v6h4l5 4z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H2v6h4l5 4z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14'/%3E%3C/svg%3E") center/contain no-repeat; }
+ .kst-snd.off { opacity: .55; } .kst-snd.off::after { content: ""; position: absolute; width: 22px; height: 2px; background: #fff; transform: rotate(-45deg); }
+ .kst-top .kst-snd { position: relative; }
++
++.kst-walk canvas { position:absolute; inset:0; width:100%; height:100%; }
++.kst-walk .kst-bars { position:relative; z-index:2; }
++.kst-walk .kst-foot { height:26%; text-align:center; display:flex; flex-direction:column; justify-content:center; }
++.kst-walk .kst-cap { font:800 min(6.2vw,3.55vh)/1.18 Arial,sans-serif; text-wrap:balance; }
++.kst-walk .kst-cap mark { white-space:nowrap; }
++.kst-walk .kst-t small { display:none; }
