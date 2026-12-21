@@ -1,0 +1,11 @@
+--- a/assets/js/kine-monsuivi.js
++++ b/assets/js/kine-monsuivi.js
+@@ -268,7 +268,7 @@
+     else {
+       if (s && s.pending) { el.innerHTML = h + "<div class='kms-wait'><div class='kms-wh'><div><b>Demande envoyée</b><span>Ton kiné doit l'accepter</span></div></div><p>Dès qu'il l'accepte, ton suivi apparaît ici : ton étape, tes bilans et la séance qu'il t'a préparée.</p><button class='kcb-link' onclick='KineMonSuivi.cancelRequest()'>Annuler la demande</button></div>"; if (force) checkRequest(true); return; }
+       h += (s && s.refused ? "<div class='kms-wait'><div class='kms-wh'><div><b>Demande non acceptée</b><span>Parles-en à ton kiné au prochain rendez-vous</span></div></div></div>" : "") +
+-        "<p class='lx-lede'>Relie ton appli à ton kiné : tu verras ton étape, tes bilans, la séance qu'il te prépare et ses questionnaires.</p>" +
++        "<p class='lx-lede'>Retrouve ici tes séances, tes bilans et tes questionnaires.</p>" +
+         "<div class='kmk-join'><button class='krl-row dark' onclick='KineMonSuivi.join()'><span class='krl-ic'>ABC</span><span class='krl-t'><b>J'ai un code de mon kiné</b><span>6 caractères, donnés au cabinet</span></span></button>" +
+         (window.KineRole ? "<button class='krl-row' onclick='KineRole.demande()'><span class='krl-ic soft'>?</span><span class='krl-t'><b>Demander un accès</b><span>Ton kiné reçoit ta demande et l'accepte</span></span></button>" +
+           "<button class='krl-row dash' onclick='KineRole.loginForm(\"restore\")'><span class='krl-ic grey'>↺</span><span class='krl-t'><b>J'avais déjà un suivi</b><span>Avec mon identifiant ou Google</span></span></button>" : "") + "</div>";
