@@ -1,0 +1,3 @@
+Complément après f1cbe704 uniquement, gpt 60cb65e40efbca79ebec1b1361e53903bac0c2af yass-gpt/vol-loop-film.patch. [Maj+Tab depuis Retour à 320](../captures/film-tab-320.jpg) atteint maintenant le dernier bouton sans modifier le mode. Tab revient sur Retour, puis Essayer. Échap ferme le sélecteur et retrouve la commande de la bibliothèque. Gestionnaire attaché au seul panneau remplacé au choix d'un exercice.
+
+Android avant en échec, après 2/2 Android et WebKit simulés avec recherche vide, squat et effacement. Pas de caméra activée ni de modification visuelle. Yasser n'a pas validé spécifiquement ces raccourcis.
