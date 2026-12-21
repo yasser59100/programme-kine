@@ -134,7 +134,9 @@
       "<h2 class='lu-gh'>Étirements<small>" + STRETCH.length + "</small></h2>" +
       "<div class='rc-note'><b>Bien s'étirer</b>Une tension douce, jamais une douleur. Respire calmement, sans à-coups.</div>" +
       ["Nuque et épaules", "Dos", "Hanches", "Jambes"].map(function (g) {
-        return "<h3 class='rc-sub'>" + g + "</h3><div class='lu-cards'>" + STRETCH.filter(function (e) { return e.g === g; }).map(card).join("") + "</div>";
+        // Zones repliables : on va droit à la partie du corps voulue sans faire défiler 32 cartes
+        var it = STRETCH.filter(function (e) { return e.g === g; });
+        return "<details class='lx-more rc-zone'><summary>" + g + " <span class='rc-n'>(" + it.length + ")</span></summary><div class='lu-cards'>" + it.map(card).join("") + "</div></details>";
       }).join("");
   }
 

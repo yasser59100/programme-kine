@@ -4688,3 +4688,8 @@ body:has(#page-home.active .ka2-welcome) .kf-snd { display:none!important; }
 .lu-wks-more { margin-top: 16px; }
 .lu-wks-more .lu-wks { padding: 4px 0 6px; }
 .lu-pduo.lu-pone { grid-template-columns: 1fr; }
+
+/* Récupération : étirements rangés par zone, repliables */
+.rc-zone { margin-top: 10px; }
+.rc-zone .rc-n { font-weight: 600; color: var(--text2); margin-left: 4px; margin-right: auto; }
+.rc-zone > .lu-cards { padding: 4px 0 10px; }

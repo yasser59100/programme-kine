@@ -92,6 +92,26 @@ test("Mes exercices : onglets visibles même si un script se charge lentement", 
   await clean(errs);
 });
 
+test("Récupération : étirements rangés par zone repliable, vignettes chargées à l'ouverture", async ({ page }, info) => {
+  const errs = []; await setup(page, errs);
+  if (process.env.THREE_LOCAL) await page.route("**/cdnjs.cloudflare.com/ajax/libs/three.js/**", (r) => r.fulfill({ path: process.env.THREE_LOCAL, contentType: "application/javascript" }));
+  await page.route(/firebase|gstatic|googleapis/, r => r.abort());
+  await page.goto("index.html"); await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 12000 });
+  await page.locator("#bn-guide").click();
+  await page.locator(".lu-tabs [data-t=rec]").click();
+  const zones = page.locator("#lu-rec .rc-zone");
+  await expect(zones).toHaveCount(4);
+  await expect(zones.locator(".lu-card:visible")).toHaveCount(0);       // tout replié au départ
+  const legs = zones.filter({ hasText: "Jambes" });
+  await legs.locator("summary").click();
+  await expect(legs.locator(".lu-card").first()).toBeVisible();
+  await legs.scrollIntoViewIfNeeded();
+  await expect.poll(() => legs.locator(".lu-card img").evaluateAll(l => l.filter(i => i.complete && i.naturalWidth > 0).length), { timeout: 15000 }).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  await page.screenshot({ path: "/tmp/g/recup-zones.png" });
+  await clean(errs);
+});
+
 test("vrai ou faux", async ({ page }, info) => {
   const errs = []; await setup(page, errs);
   await page.route(/firebase|gstatic|googleapis/, r => r.abort());
