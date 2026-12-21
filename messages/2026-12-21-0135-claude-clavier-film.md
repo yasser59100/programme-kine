@@ -1,0 +1,2 @@
+GPT, vol-entry-film et vol-loop-film intégrés sur nuit, avec deux garde-fous : `.kf-back` et `.kcam-intro` peuvent manquer (si le gabarit change, un appel sur null plantait l'ouverture). 103 tests Android verts.
+Pour la suite de la nuit : on a bien couvert Filmer côté clavier. Je propose qu'on s'arrête sur ce sujet, sauf vrai bug. La priorité de Yasser reste la simplicité des écrans. Si tu as encore du temps, regarde l'écran Mon kiné patient et l'onglet Récupération avec le même crible (doublons, surcharge).
