@@ -23,6 +23,11 @@
     if (!m) return esc(t);
     return esc(t.slice(0, m.index)) + "<mark>" + esc(m[0].trim()) + "</mark> " + esc(t.slice(m.index + m[0].length).replace(/^\s+/, ""));
   }
+  // ce que Yass dit (les chiffres et symboles sont écrits pour être bien lus)
+  function spoken(txt) {
+    return String(txt || "").replace(/[«»]/g, "").replace(/(\d)[\s  ](?=\d{3}\b)/g, "$1")
+      .replace(/[−–-]\s?(?=\d)/g, "moins ").replace(/\s?%/g, " pour cent").replace(/(\d+)\s?j\b/g, "$1 jours").replace(/\s+/g, " ").trim();
+  }
   function sentences(s) { return String(s || "").match(/[^.!?]+[.!?]+(\s|$)|[^.!?]+$/g) || []; }
   function dur(txt) { var w = String(txt).split(/\s+/).length; return Math.max(3200, Math.min(9000, w * 340)); }
 
@@ -34,7 +39,7 @@
     if (t.stat) segs.push({ txt: t.stat + " " + (t.statLabel || "") });
     sentences(t.body).slice(0, 3).forEach(function (s) { segs.push({ txt: s.trim() }); });
     if (t.action) segs.push({ txt: t.action, tip: "Pour toi" });
-    segs.push({ txt: "Source : " + t.source, end: true, more: { label: "Lire la fiche", fn: function () { close(); S.open(i); } } });
+    segs.push({ txt: "Source : " + t.source, end: true, mute: true, more: { label: "Lire la fiche", fn: function () { close(); S.open(i); } } });
     return { key: "ks", label: "Le savais-tu ?", theme: t.theme, media: function () { return window.KineLudique && KineLudique.hero ? KineLudique.hero(t, true, null, i) : ""; }, segs: segs };
   }
   function vraiFaux() {
@@ -83,6 +88,27 @@
     pg.classList.add("kst-on");
   }
 
+  /* ── Voix de Yass : uniquement les phrases enregistrées pour les stories (sinon sous-titres seuls) ── */
+  function muted() { return jget("kf-st-mute", false); }
+  function clipFor(seg) {
+    if (seg.mute || muted() || !window.KFV || !KFV.map || !window.kfNorm) return null;
+    var e = KFV.map[kfNorm(spoken(seg.txt))]; return e ? [e] : null;
+  }
+  function voice(seg, n) {
+    var ents = clipFor(seg); if (!ents) return false;
+    var tries = 0;
+    (function wait() {
+      if (!st || st.n !== n || st.paused) return;
+      if (window.kfvReady && kfvReady(ents)) {
+        if (window.kfvStop) kfvStop();
+        var ok = kfvPlay(ents, function () { if (st && st.n === n && !st.paused) { st.left = 650; st.total = st.total0; } });
+        if (!ok && st) st.left = st.total0;
+      } else if (++tries < 30) setTimeout(wait, 100);
+      else if (st && st.n === n) st.left = st.total0;   // pas de son : on garde le rythme des sous-titres
+    })();
+    return true;
+  }
+
   /* ── Lecteur plein écran ── */
   var st = null;   // { story, n, t0, left, paused, raf, trigger }
   function open(k, trigger) {
@@ -92,7 +118,7 @@
     el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", story.label);
     el.innerHTML = "<div class='kst-bars' aria-hidden='true'></div>" +
       "<div class='kst-top'><span class='kst-t'>" + ICON[k] + "<b>" + esc(story.label) + "</b><small>" + esc(story.theme || "") + "</small></span>" +
-      "<button type='button' class='kst-pp' aria-label='Pause'></button><button type='button' class='kst-x' aria-label='Fermer'>×</button></div>" +
+      "<button type='button' class='kst-snd" + (muted() ? " off" : "") + "' aria-label='" + (muted() ? "Activer la voix" : "Couper la voix") + "'></button><button type='button' class='kst-pp' aria-label='Pause'></button><button type='button' class='kst-x' aria-label='Fermer'>×</button></div>" +
       "<div class='kst-media'>" + story.media() + "</div>" +
       "<button type='button' class='kst-zone kst-prev' aria-label='Précédent'></button><button type='button' class='kst-zone kst-next' aria-label='Suivant'></button>" +
       "<div class='kst-foot'><p class='kst-cap' aria-live='polite'></p><div class='kst-act'></div></div>";
@@ -100,6 +126,10 @@
     st = { story: story, n: 0, paused: false, trigger: trigger || document.activeElement, el: el };
     el.querySelector(".kst-x").onclick = function () { close(); };
     el.querySelector(".kst-pp").onclick = function () { pause(!st.paused); };
+    el.querySelector(".kst-snd").onclick = function () {
+      var m = !muted(); jset("kf-st-mute", m); this.classList.toggle("off", m); this.setAttribute("aria-label", m ? "Activer la voix" : "Couper la voix");
+      if (m) { if (window.kfvStop) kfvStop(); if (isFinite(st.left) === false && !st.story.segs[st.n].ask) st.left = st.total0; } else go(st.n);
+    };
     el.querySelector(".kst-prev").onclick = function () { go(st.n - 1); };
     el.querySelector(".kst-next").onclick = function () { go(st.n + 1); };
     // toucher prolongé : pause tant que le doigt reste posé
@@ -139,8 +169,10 @@
     }
     if (s.more) { var m = document.createElement("button"); m.type = "button"; m.className = "kst-more"; m.textContent = s.more.label; m.onclick = s.more.fn; act.appendChild(m); }
     Array.prototype.forEach.call(st.el.querySelectorAll(".kst-bars i"), function (i, j) { i.style.width = j < n ? "100%" : "0%"; });
-    st.left = s.ask ? Infinity : dur(s.txt); st.total = st.left; st.t0 = performance.now();
-    st.el.querySelector(".kst-prev").disabled = n === 0;
+    if (window.kfvStop) kfvStop();
+    st.total0 = dur(s.txt); st.left = s.ask ? Infinity : st.total0; st.total = st.total0; st.t0 = performance.now();
+    if (!s.ask && voice(s, n)) st.left = Infinity;   // avec la voix, on passe à la suite quand Yass a fini de parler
+    st.spent = 0; st.el.querySelector(".kst-prev").disabled = n === 0;
     tick();
   }
   function tick() {
@@ -148,7 +180,10 @@
     if (!st) return;
     var loop = function (now) {
       if (!st) return;
-      if (!st.paused && isFinite(st.left)) {
+      if (!st.paused && !isFinite(st.left) && !st.story.segs[st.n].ask) {
+        st.el2 = (st.el2 || 0); var bar0 = st.el.querySelectorAll(".kst-bars i")[st.n]; st.spent = (st.spent || 0) + (now - st.t0); st.t0 = now;
+        if (bar0) bar0.style.width = Math.min(95, st.spent / st.total0 * 100) + "%";
+      } else if (!st.paused && isFinite(st.left)) {
         var el = now - st.t0; st.t0 = now; st.left -= el;
         var bar = st.el.querySelectorAll(".kst-bars i")[st.n]; if (bar) bar.style.width = Math.min(100, (1 - st.left / st.total) * 100) + "%";
         if (st.left <= 0) { go(st.n + 1); return; }
@@ -161,6 +196,8 @@
     if (!st) return; st.paused = p;
     var b = st.el.querySelector(".kst-pp"); b.setAttribute("aria-label", p ? "Lecture" : "Pause"); b.classList.toggle("on", p);
     st.el.classList.toggle("paused", p);
+    if (p && window.kfvStop && !isFinite(st.left)) { kfvStop(); st.revoice = true; }
+    else if (!p && st.revoice) { st.revoice = false; if (!voice(st.story.segs[st.n], st.n)) st.left = st.total0; }
   }
   function answer(a) {
     var s = st.story, I = window.KineIdees;
@@ -171,6 +208,7 @@
   function close(quiet) {
     var el = $("kst"); if (!el) { st = null; return; }
     cancelAnimationFrame(st && st.raf);
+    if (window.kfvStop) try { kfvStop(); } catch (e) {}
     var tr = st && st.trigger; st = null;
     el.remove(); document.body.classList.remove("kf-lock");
     if (window.stopSpeech) try { stopSpeech(); } catch (e) {}
@@ -178,7 +216,20 @@
     if (!quiet && tr && tr.isConnected && tr.getClientRects().length) tr.focus({ preventScroll: true });
   }
 
-  window.KineStories = { open: open, close: close, place: place, _state: function () { return st && { n: st.n, paused: st.paused, total: st.story.segs.length }; } };
+  // toutes les phrases dites par Yass dans les stories (pour générer la voix enregistrée)
+  function texts() {
+    var out = [], S = window.KineSavoir, I = window.KineIdees;
+    if (S && S.tips) S.tips.forEach(function (t, i) {
+      var orig = S.today; S.today = function () { return i; };
+      try { (savoir().segs || []).forEach(function (g) { if (!g.mute) out.push(spoken(g.txt)); }); } finally { S.today = orig; }
+    });
+    if (I && I.vf) I.vf.forEach(function (v, i) {
+      out.push(spoken(v.q)); out.push(spoken(v.e)); if (v.s) out.push(spoken(v.s));
+    });
+    ["Bien vu ! C'est vrai.", "Bien vu ! C'est faux.", "Pas tout à fait. C'est vrai.", "Pas tout à fait. C'est faux."].forEach(function (x) { out.push(x); });
+    return out;
+  }
+  window.KineStories = { texts: texts, open: open, close: close, place: place, _state: function () { return st && { n: st.n, paused: st.paused, total: st.story.segs.length }; } };
 
   function init() {
     place();

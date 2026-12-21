@@ -97,6 +97,16 @@ test("accueil : stories du savais-tu et du vrai ou faux (bulles, lecteur automat
   await expect(st.locator(".kst-cap")).toContainText(/C'est (vrai|faux)/);
   await page.waitForTimeout(500); await page.screenshot({ path: "/tmp/g/kst-vf2.png" });
   expect(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("kf-vf-hist") || "{}")).length)).toBeGreaterThan(0);
+  await page.keyboard.press("Escape");
+  // Voix : une phrase enregistrée pour la story est jouée, et la story attend la fin de la phrase
+  await page.evaluate(() => { const S = KineSavoir, t = S.tips[S.today()], e = Object.values(KFV.map)[0]; KFV.map[kfNorm(t.title)] = e; window.__clip = e.f; });
+  await row.locator(".kst-b[data-k=ks]").click();
+  await expect.poll(() => page.evaluate(() => !!KFV.cur), { timeout: 6000 }).toBe(true);
+  await expect(st.locator(".kst-snd")).toHaveAttribute("aria-label", "Couper la voix");
+  await st.locator(".kst-snd").click();
+  expect(await page.evaluate(() => !!KFV.cur)).toBe(false);
+  expect(await page.evaluate(() => localStorage.getItem("kf-st-mute"))).toBe("true");
+  await page.keyboard.press("Escape");
   await clean(errs);
 });
 
