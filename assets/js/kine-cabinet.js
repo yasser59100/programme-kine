@@ -51,7 +51,9 @@ var KineCabinet = (function () {
     ["guide", "Guide", "<circle cx='12' cy='12' r='9'/><path d='M15.5 8.5l-2 5-5 2 2-5z'/>", "KineCabinet.guide(null)"]];
   var nDem = 0;
   function tabs(cur) {
+    var pv = proOn();   // nouvel espace : le premier onglet ouvre « Aujourd'hui », il s'appelle Accueil
     return "<nav class='kcb-tabs' aria-label='Espace kiné'>" + TABS.map(function (t) {
+      if (pv && t[0] === "list") t = ["list", "Accueil", "<path d='M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z'/>", t[3]];
       return "<button class='" + (t[0] === cur ? "on" : "") + "' onclick='" + t[3] + "'" + (t[0] === cur ? " aria-current='page'" : "") + "><svg width='23' height='23' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>" + t[2] + "</svg><span>" + t[1] + "</span>" +
         (t[0] === "demandes" && nDem ? "<em>" + nDem + "</em>" : "") + "</button>"; }).join("") + "</nav>";
   }
@@ -316,7 +318,7 @@ var KineCabinet = (function () {
       if (part === "etapes") etapes(); else if (part === "maison") maison(); else if (part === "bilans") bilans(); else ficheView(); }, fail);
   }
   function proList(rows) {
-    show("<div class='kcb-pro-tog'><button onclick='KineCabinet.proSet(false)'>Revenir à l'ancien espace</button></div><div id='kpro-host'></div>" +
+    show("<div id='kpro-host'></div>" +
       "<button class='kcb-fab' onclick='KineCabinet.nouveau()' aria-label='Nouveau patient'>" + ICON.plus + "</button>", null, "list");
     const host=$("kpro-host");
     // La réponse distante peut arriver après une interaction avec la liste en cache.

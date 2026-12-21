@@ -85,8 +85,13 @@ function dashboard(host,data,action){
       data.tasks.forEach(t=>row(main,t,true));
       if(!data.tasks.length) el(main,"p","Rien à traiter aujourd’hui");
       btn(main,"Voir tous les patients",()=>{page=1;render()},"card");
+      // changement d'espace replié, avec un libellé clair (le retour reste toujours possible)
+      if(window.KineCabinet&&KineCabinet.proSet){
+        const set=el(main,"details",null,"set");
+        el(set,"summary","Réglages du cabinet");
+        btn(set,"Revenir à l'ancien espace",()=>KineCabinet.proSet(false),"legacy");
+      }
     }else{
-      btn(main,"‹ Aujourd’hui",()=>{page=0;render()},"back");
       input(main,"Rechercher un patient",search,v=>{search=v;list()},"search");
       const filters=el(main,"div",null,"row");
       ["Tous","Cabinet","Hôpital"].forEach(g=>btn(filters,g,()=>{group=g;render()},null,group===g));

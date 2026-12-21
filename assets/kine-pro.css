@@ -85,3 +85,7 @@
   .ka2-pro .ka2-pad button { transition:transform .1s ease-out; }
   .ka2-pro .ka2-pad button:active { transform:scale(.96); }
 }
+
+.ka2-pro .ka2-set{background:white;border-radius:16px;margin:10px 0;box-shadow:0 4px 16px #172f5e0a}
+.ka2-pro .ka2-set>summary{display:flex;align-items:center;font-weight:600;padding:12px 14px}
+.ka2-pro .ka2-set .ka2-legacy{display:block;margin:0 8px 10px;color:#24399f}

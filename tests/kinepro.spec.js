@@ -59,8 +59,13 @@ test("espace kiné v2 : tâches du jour et quatre états, sans diagnostic", asyn
   await page.evaluate(() => KineCabinet.open());
   await expect(page.locator("#kpro-host .ka2-pro")).toBeVisible({ timeout: 8000 });
   // retour à l'ancien espace, toujours disponible
+  // premier onglet renommé Accueil dans le nouvel espace, changement d'espace replié dans les réglages
+  await expect(page.locator(".kcb-tabs button").first()).toContainText("Accueil");
+  await page.locator("#kpro-host summary", { hasText: "Réglages du cabinet" }).click();
+  await page.screenshot({ path: "/tmp/g/kpro-reglages.png" });
   await page.locator("button", { hasText: "Revenir à l'ancien espace" }).click();
   await expect(page.locator(".kcb-try")).toBeVisible();
+  await expect(page.locator(".kcb-tabs button").first()).toContainText("Patients");
   expect(errs).toEqual([]);
 });
 
