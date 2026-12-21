@@ -1,0 +1,14 @@
+--- a/assets/js/kine-programme.js
++++ b/assets/js/kine-programme.js
+@@ -54,7 +54,10 @@
+       box = document.createElement("div"); box.id = "prog-v2";
+       // L'ancien contenu (notice, rubriques détaillées) est conservé pour « Comprendre mon programme »
+       var more = document.createElement("div"); more.id = "prog-more";
+-      Array.prototype.slice.call(content.children).forEach(function (n) { more.appendChild(n); });
++      // Les onglets peuvent déjà être montés avant DOMContentLoaded.
++      Array.prototype.slice.call(content.children).forEach(function (n) {
++        if (!n.matches("#lu-exh, #lu-lib, #lu-rec")) more.appendChild(n);
++      });
+       content.appendChild(box); content.appendChild(more);
+       Array.prototype.slice.call(more.querySelectorAll(".kf-days")).forEach(function (el) {
+         var prev = el.previousElementSibling; if (prev && prev.classList.contains("v2-h")) prev.remove(); el.remove(); });
