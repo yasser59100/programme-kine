@@ -60,24 +60,12 @@ test("exercices : recherche et bibliothèque", async ({ page }, info) => {
   await clean(errs);
 });
 
-test("coin savoir : le savais-tu se débloque en répondant au vrai ou faux", async ({ page }, info) => {
+test("accueil : le savais-tu et le vrai ou faux restent affichés tous les deux", async ({ page }, info) => {
   const errs = []; await setup(page, errs);
   await page.route(/firebase|gstatic|googleapis/, r => r.abort());
   await page.goto("index.html"); await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 12000 }); await page.evaluate(() => window.kfNeed && kfNeed("suivi"));
-  const vf = page.locator("#ki-vf");
-  await expect(vf).toBeVisible({ timeout: 8000 });
-  await expect(page.locator("#ks-card")).toBeHidden();                 // une seule carte « apprendre » à l'écran
-  await expect(vf.locator(".ki-bonus-lock")).toHaveCount(1);
-  await vf.scrollIntoViewIfNeeded(); await page.waitForTimeout(400);
-  await page.screenshot({ path: "/tmp/g/edu-avant.png" });
-  await page.evaluate(() => KineIdees._vf(true));
-  const bonus = page.locator("#ki-vf .ki-bonus");
-  await expect(bonus).toBeVisible();
-  await bonus.scrollIntoViewIfNeeded(); await page.waitForTimeout(700);
-  await page.screenshot({ path: "/tmp/g/edu-apres.png" });
-  await bonus.click();
-  await expect(page.locator(".ks-sheet.open, #ks-sheet.open").first()).toBeVisible();
-  await page.waitForTimeout(500); await page.screenshot({ path: "/tmp/g/edu-sheet.png" });
+  await expect(page.locator("#ki-vf")).toBeVisible({ timeout: 8000 });
+  await expect(page.locator("#ks-card")).toBeVisible();
   await clean(errs);
 });
 

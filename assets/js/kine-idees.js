@@ -481,16 +481,10 @@
     var html = "<span class='ks-tag'>" + VF_ICON + (extra != null ? "Vrai ou faux, encore une" : "Vrai ou faux du jour") + "</span><p class='ki-q'>« " + esc(v.q) + " »</p>";
     if (mine == null) {
       html += "<div class='ki-vf-b'><button type='button' onclick='KineIdees._vf(true)'>Vrai</button><button type='button' onclick='KineIdees._vf(false)'>Faux</button></div>";
-      if (window.KineSavoir && extra == null) html += "<p class='ki-bonus-lock'>Réponds pour débloquer le « Le savais-tu ? » du jour</p>";
     } else {
       html += "<div class='ki-vf-r'>" + (face ? "<img src='" + face + "' alt=''>" : "") +
         "<div>" + verdict(v, mine) + "<p>" + esc(v.e) + "</p>" + (v.s ? "<small>" + esc(v.s) + "</small>" : "") +
         "<button type='button' class='ki-replay' onclick='KineIdees._vfSay(" + i + ")'>Écouter Yass</button></div></div>";
-      // Récompense : le « Le savais-tu ? » du jour se débloque une fois la question répondue
-      if (window.KineSavoir && KineSavoir.tips) {
-        var tip = KineSavoir.tips[KineSavoir.today()];
-        if (tip) html += "<button type='button' class='ki-bonus' onclick='KineSavoir.open(KineSavoir.today())'><span class='ki-bonus-t'>Débloqué : le savais-tu ?</span><span class='ki-bonus-q'>" + esc(tip.title) + "</span><span aria-hidden='true' class='ki-bonus-a'>›</span></button>";
-      }
     }
     var today = hist()[vfIdx()], todayDone = today && today.d === iso();
     if (mine != null && todayDone && pool().length) html += "<button type='button' class='ki-more' onclick='KineIdees.vfMore()'>Encore une question</button>";

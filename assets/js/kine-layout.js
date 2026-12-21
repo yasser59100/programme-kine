@@ -65,7 +65,7 @@
   // Coin savoir : la question vrai ou faux du jour d'abord ; le « Le savais-tu ? » est la récompense, ouverte depuis la réponse
   function eduShow(w) {
     if (w === "ks" && window.KineSavoir) { KineSavoir.open(KineSavoir.today()); return; }
-    var pg = $("page-home"); if (pg) { pg.classList.add("ka2-edu-vf"); pg.classList.remove("ka2-edu-ks"); }
+    // les deux cartes restent affichées à l'accueil
   }
   window.KineEdu = { show: eduShow };
 
@@ -129,8 +129,6 @@
         KineAccueil.render(card) + repriseHome() +
         (window.KineTheme && KineTheme.homeHtml ? KineTheme.homeHtml() : "");
       var pg2 = $("page-home"); if (pg2) pg2.classList.add("lx", "ka2-on");
-      // Écran plus léger : une seule carte « apprendre », le vrai ou faux ; le savais-tu se débloque en répondant
-      if (pg2) { pg2.classList.add("ka2-edu-vf"); pg2.classList.remove("ka2-edu-ks"); }
       return;
     }
     box.innerHTML =
