@@ -4694,3 +4694,49 @@ body:has(#page-home.active .ka2-welcome) .kf-snd { display:none!important; }
 .rc-zone { margin-top: 10px; }
 .rc-zone .rc-n { font-weight: 600; color: var(--text2); margin-left: 4px; margin-right: auto; }
 .rc-zone > .lu-cards { padding: 4px 0 10px; }
+
+/* ── Stories de l'accueil : le savais-tu et le vrai ou faux en bulles, puis en plein écran ── */
+:root:root:root #page-home.kst-on #ks-card, :root:root:root #page-home.kst-on #ki-vf { display: none !important; }
+.kst-row { display: flex; justify-content: flex-start; gap: 14px; margin: 2px 0 8px; padding: 2px 2px 0; }
+:root .kst-row .kst-b { flex: 0 0 auto; width: auto; margin: 0; }
+.kst-b { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; padding: 0; cursor: pointer; color: var(--text); font: 600 .74rem/1.1 var(--font, inherit); min-width: 68px; }
+.kst-ring { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; padding: 3px; background: conic-gradient(from 200deg, #4b5bff, #00aac8, #7be0c3, #a78bfa, #4b5bff); }
+.kst-b.seen .kst-ring { background: var(--border, #d8deea); }
+.kst-in { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: var(--surface, #fff); border: 3px solid var(--bg, #f4f6fb); color: #3f4ff0; }
+.kst-b[data-k=vf] .kst-in { color: #6a4fd0; }
+.kst-b:not(.seen) .kst-ring { animation: kstPulse 2.4s ease-in-out infinite; }
+@keyframes kstPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+.kst-b:focus-visible { outline: none; } .kst-b:focus-visible .kst-ring { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #3f4ff0; }
+.kst { position: fixed; inset: 0; z-index: 9000; display: flex; flex-direction: column; background: radial-gradient(120% 80% at 50% 20%, #24306b 0%, #0d1430 70%); color: #fff; padding: max(10px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom)); overscroll-behavior: contain; }
+.kst-vf { background: radial-gradient(120% 80% at 50% 20%, #3b2a7a 0%, #140d30 70%); }
+.kst-bars { display: flex; gap: 4px; }
+.kst-bars span { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.3); overflow: hidden; }
+.kst-bars i { display: block; height: 100%; width: 0; background: #fff; }
+.kst-top { display: flex; align-items: center; gap: 8px; margin-top: 10px; position: relative; z-index: 2; }
+.kst-t { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+.kst-t b { font-size: .95rem; } .kst-t small { opacity: .75; font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kst-top button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.14); color: #fff; font-size: 1.5rem; cursor: pointer; }
+.kst-pp::before { content: ""; display: inline-block; width: 12px; height: 14px; border-left: 4px solid #fff; border-right: 4px solid #fff; box-sizing: border-box; }
+.kst-pp.on::before { width: 0; height: 0; border: 0; border-left: 13px solid #fff; border-top: 8px solid transparent; border-bottom: 8px solid transparent; margin-left: 3px; }
+.kst-media { flex: 1; min-height: 0; display: grid; place-items: center; margin: 10px 0; pointer-events: none; }
+.kst-media .lq-hero { width: 100%; max-width: 420px; border-radius: 24px; }
+.kst-zone { position: absolute; top: 90px; bottom: 170px; width: 38%; background: none; border: 0; z-index: 1; cursor: pointer; }
+.kst-prev { left: 0; } .kst-next { right: 0; width: 62%; }
+.kst-foot { position: relative; z-index: 2; }
+.kst-cap { margin: 0 0 14px; font: 800 1.55rem/1.25 var(--lu-head, inherit); letter-spacing: -.01em; text-shadow: 0 2px 12px rgba(0,0,0,.35); }
+.kst-cap.hook { font-size: 1.85rem; }
+.kst-cap mark { background: #7be0c3; color: #0d1430; padding: 0 .18em; border-radius: 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.kst-cap em { display: block; font-style: normal; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #7be0c3; margin-bottom: 6px; }
+.kst-cap.ok { color: #7be0c3; } .kst-cap.ko { color: #ffb4a8; }
+.kst-cap.in { animation: kstIn .38s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes kstIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.kst-act { display: flex; gap: 10px; }
+.kst-act button { flex: 1; min-height: 56px; border-radius: 16px; border: 0; font: 800 1.1rem var(--font, inherit); cursor: pointer; }
+.kst-ans.yes { background: #7be0c3; color: #0d1430; } .kst-ans.no { background: #ffb4a8; color: #3a0d08; }
+.kst-more { background: #fff; color: #0d1430; }
+.kst.paused .kst-cap { opacity: .9; }
+@media (prefers-reduced-motion: reduce) { .kst-b:not(.seen) .kst-ring { animation: none; } .kst-cap.in { animation: none; } }
+.kst-face { width: min(60vw, 240px); height: auto; filter: drop-shadow(0 10px 30px rgba(0,0,0,.4)); }
+#page-home .ka2-welcome:has(#kst-row) { position: relative; }
+#page-home .ka2-welcome #kst-row { position: absolute; right: 0; bottom: 0; margin: 0; gap: 8px; }
+#page-home .ka2-welcome:has(#kst-row) .lu-hello { max-width: calc(100% - 140px); }

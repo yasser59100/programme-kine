@@ -60,12 +60,43 @@ test("exercices : recherche et bibliothèque", async ({ page }, info) => {
   await clean(errs);
 });
 
-test("accueil : le savais-tu et le vrai ou faux restent affichés tous les deux", async ({ page }, info) => {
+test("accueil : stories du savais-tu et du vrai ou faux (bulles, lecteur automatique, pause, réponse)", async ({ page }, info) => {
   const errs = []; await setup(page, errs);
   await page.route(/firebase|gstatic|googleapis/, r => r.abort());
   await page.goto("index.html"); await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 12000 }); await page.evaluate(() => window.kfNeed && kfNeed("suivi"));
-  await expect(page.locator("#ki-vf")).toBeVisible({ timeout: 8000 });
-  await expect(page.locator("#ks-card")).toBeVisible();
+  const row = page.locator("#kst-row");
+  await expect(row).toBeVisible({ timeout: 8000 });
+  await expect(row.locator(".kst-b")).toHaveCount(2);
+  await expect(row.locator(".kst-b.seen")).toHaveCount(0);                      // anneau coloré : rien vu aujourd'hui
+  await expect(page.locator("#ks-card")).toBeHidden(); await expect(page.locator("#ki-vf")).toBeHidden();   // pas de doublon
+  await page.screenshot({ path: "/tmp/g/kst-row.png" });
+  // Le savais-tu : déroulement automatique, pause, précédent/suivant, fermeture qui rend le focus
+  await row.locator(".kst-b[data-k=ks]").click();
+  const st = page.locator("#kst");
+  await expect(st).toBeVisible();
+  await expect(st.locator(".kst-cap")).not.toBeEmpty();
+  await page.waitForTimeout(600); await page.screenshot({ path: "/tmp/g/kst-ks.png" });
+  await expect.poll(() => page.evaluate(() => KineStories._state().n), { timeout: 12000 }).toBeGreaterThan(0);
+  await st.locator(".kst-pp").click();
+  const n = await page.evaluate(() => KineStories._state().n);
+  await page.waitForTimeout(4000);
+  expect(await page.evaluate(() => KineStories._state().n)).toBe(n);                    // en pause, ça n'avance pas
+  await page.keyboard.press("ArrowRight");
+  expect(await page.evaluate(() => KineStories._state().n)).toBe(n + 1);
+  await page.keyboard.press("Escape");
+  await expect(st).toHaveCount(0);
+  await expect(row.locator(".kst-b[data-k=ks]")).toBeFocused();
+  await expect(row.locator(".kst-b[data-k=ks].seen")).toHaveCount(1);
+  // Vrai ou faux : attend la réponse, puis enchaîne sur l'explication
+  await row.locator(".kst-b[data-k=vf]").click();
+  await expect(st.locator(".kst-ans")).toHaveCount(2);
+  await page.waitForTimeout(5000);
+  expect(await page.evaluate(() => KineStories._state().n)).toBe(0);                   // la question n'avance pas toute seule
+  await page.screenshot({ path: "/tmp/g/kst-vf.png" });
+  await st.locator(".kst-ans.yes").click();
+  await expect(st.locator(".kst-cap")).toContainText(/C'est (vrai|faux)/);
+  await page.waitForTimeout(500); await page.screenshot({ path: "/tmp/g/kst-vf2.png" });
+  expect(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("kf-vf-hist") || "{}")).length)).toBeGreaterThan(0);
   await clean(errs);
 });
 
@@ -106,7 +137,7 @@ test("vrai ou faux", async ({ page }, info) => {
   await page.goto("index.html"); await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 12000 }); await page.evaluate(() => window.kfNeed && kfNeed("suivi"));
   // l'accueil peut se redessiner juste après l'ouverture : on réessaie si le bloc a été remplacé
   // une carte « apprendre » par jour : on force le jour du vrai ou faux
-  const vfDay = () => page.evaluate(() => { const p = document.getElementById("page-home"); if (p) { p.classList.remove("ka2-edu-ks"); p.classList.add("ka2-edu-vf"); } });
+  const vfDay = () => page.evaluate(() => { const p = document.getElementById("page-home"); if (p) { p.classList.remove("ka2-edu-ks", "kst-on"); p.classList.add("ka2-edu-vf"); } });
   for (let i = 0; i < 4; i++) { try { await vfDay(); await page.locator("#ki-vf").scrollIntoViewIfNeeded({ timeout: 3000 }); break; } catch (e) { await page.waitForTimeout(500); } }
   await page.waitForTimeout(2500);
   const card = page.locator(".lq-card");

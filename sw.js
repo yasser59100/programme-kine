@@ -84,6 +84,7 @@ const APP_FILES = [
   'assets/js/kine-installer.js',
   'assets/js/kine-scenes.js',
   'assets/js/kine-ludique.js',
+  'assets/js/kine-stories.js',
   'assets/js/kine-createur.js',
   'assets/js/kine-capture.js',
   'assets/js/kine-eveil.js',
