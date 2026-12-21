@@ -147,7 +147,7 @@ test("vrai ou faux", async ({ page }, info) => {
   await page.goto("index.html"); await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 12000 }); await page.evaluate(() => window.kfNeed && kfNeed("suivi"));
   // l'accueil peut se redessiner juste après l'ouverture : on réessaie si le bloc a été remplacé
   // une carte « apprendre » par jour : on force le jour du vrai ou faux
-  const vfDay = () => page.evaluate(() => { const p = document.getElementById("page-home"); if (p) { p.classList.remove("ka2-edu-ks", "kst-on"); p.classList.add("ka2-edu-vf"); } });
+  const vfDay = () => page.evaluate(() => { if (window.KineStories) KineStories.off = true; const p = document.getElementById("page-home"); if (p) { p.classList.remove("ka2-edu-ks", "kst-on"); p.classList.add("ka2-edu-vf"); } });
   for (let i = 0; i < 4; i++) { try { await vfDay(); await page.locator("#ki-vf").scrollIntoViewIfNeeded({ timeout: 3000 }); break; } catch (e) { await page.waitForTimeout(500); } }
   await page.waitForTimeout(2500);
   const card = page.locator(".lq-card");

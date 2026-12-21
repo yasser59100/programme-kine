@@ -233,7 +233,7 @@
 
   function init() {
     place();
-    var pg = $("page-home"); if (pg) new MutationObserver(function () { if (!$("kst-row") || !pg.classList.contains("kst-on")) place(); }).observe(pg, { childList: true, subtree: true });
+    var pg = $("page-home"); if (pg) new MutationObserver(function () { if (window.KineStories.off) return; if (!$("kst-row") || !pg.classList.contains("kst-on")) place(); }).observe(pg, { childList: true, subtree: true });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(init, 60); }); else setTimeout(init, 60);
 })();
