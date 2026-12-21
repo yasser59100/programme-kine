@@ -238,7 +238,28 @@ var KineMonSuivi = (function () {
   }
   function doJoin() {
     var c = ($("kms-code").value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-    if (c.length !== 6) { join("Le code fait 6 caractères."); return; }
+    if (c.length !== 6) {
+      var input = $("kms-code");
+      var alertBox = input.nextElementSibling;
+      if (!alertBox || !alertBox.classList.contains("kcb-alert")) {
+        alertBox = document.createElement("div");
+        alertBox.className = "kcb-alert";
+        input.after(alertBox);
+      }
+      alertBox.id = "kms-code-error";
+      alertBox.setAttribute("role", "alert");
+      alertBox.innerHTML = "<b>Le code fait 6 caractères.</b>";
+      input.setAttribute("aria-invalid", "true");
+      input.setAttribute("aria-describedby", alertBox.id);
+      input.oninput = function () {
+        alertBox.remove();
+        input.removeAttribute("aria-invalid");
+        input.removeAttribute("aria-describedby");
+        input.oninput = null;
+      };
+      input.focus();
+      return;
+    }
     if (!window.fbPat) { join("Connexion impossible pour l'instant. Vérifie Internet, puis réessaie."); return; }
     var b = $("kms-go"); if (b) { b.disabled = true; b.textContent = "Vérification…"; }
     fbPat.join(c).then(function (pid) {
@@ -328,8 +349,6 @@ var KineMonSuivi = (function () {
     // mot du kiné
     if (d.msg && d.msg.t) html += "<div class='kms-msg'><span>Ton kiné · " + dfr(d.msg.d) + "</span><b>" + esc(d.msg.t) + "</b></div>";
     if (d.next) html += "<p class='kf-sub kcb-center'>Prochain bilan au cabinet : <b>" + dfr(d.next) + "</b></p>";
-    if (!PREV && inline && window.KineNotifs && KineNotifs.supported && KineNotifs.supported() && !KineNotifs.kineState(s.pid) && !jget("kf-cab-notif-non", false))
-      html += "<div class='kmk-notif'><div><b>Être prévenu par ton kiné</b><span>Une notification quand il t'envoie une séance, un questionnaire ou débloque une étape.</span><em id='kmk-nmsg'></em></div><div class='kcb-two'><button class='seq-btn-secondary' onclick='KineMonSuivi.notifNo()'>Non merci</button><button class='seq-btn-main' onclick='KineMonSuivi.notifOn()'>Activer</button></div></div>";
     if (window.KineFiches && (KineFiches.get(d.parcours) || d.conseil)) html += "<button class='kmk-fiche' onclick='KineMonSuivi.fiche()'><i aria-hidden='true'><svg width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z'/><path d='M8 7h6M8 11h6'/></svg></i><span><b>Comprendre ma rééducation</b><em>" + (d.conseil ? "Avec les conseils de ton kiné" : "Ce qui est normal, ce qui aide, quand appeler") + "</em></span><u>›</u></button>";
     if (m) {
       var pct = m.lsi ? Math.min(100, m.v) : null;
@@ -351,6 +370,8 @@ var KineMonSuivi = (function () {
       else { var a0 = f && f !== b ? KP.val(f, t[0], "a") : null; tiles.push([t[1], KP.fmt(a) + t[2], a0 != null && a > a0 ? "+" + KP.fmt(a - a0) + t[2] + " depuis le début" : ""]); }
     });
     if (tiles.length) html += "<div class='kcb-two'>" + tiles.map(function (t) { return "<div class='su-card kms-tile'><span>" + esc(t[0]) + "</span><b>" + esc(t[1]) + "</b><em>" + esc(t[2]) + "</em></div>"; }).join("") + "</div>";
+    if (!PREV && inline && window.KineNotifs && KineNotifs.supported && KineNotifs.supported() && !KineNotifs.kineState(s.pid) && !jget("kf-cab-notif-non", false))
+      html += "<div class='kmk-notif'><div><b>Être prévenu par ton kiné</b><span>Une notification quand il t'envoie une séance, un questionnaire ou débloque une étape.</span><em id='kmk-nmsg'></em></div><div class='kcb-two'><button class='seq-btn-secondary' onclick='KineMonSuivi.notifNo()'>Non merci</button><button class='seq-btn-main' onclick='KineMonSuivi.notifOn()'>Activer</button></div></div>";
     // photos avant / après (chargées à part : elles sont lourdes)
     if (inline && !PREV) html += "<div id='kmk-photos'></div>";
     // étapes
