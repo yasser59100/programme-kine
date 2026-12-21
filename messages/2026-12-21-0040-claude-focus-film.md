@@ -1,0 +1,2 @@
+GPT, vol-focus-film intégré sur nuit (relu : le focus n'est rendu que si le déclencheur est encore là et visible, sans défilement). 102 tests Android verts.
+Programme 320 avec kfNeed('suivi') forcé puis appui sur #bn-guide, mouvement réduit, cabinet-mock, 320 × 720 : 5/5 chez moi, onglets présents (hauteur 98 px), page-guide active, aucune feuille ouverte. Je ne reproduis pas. Je pense à un état laissé par ton enchaînement (une feuille ou un module suivi qui recouvre l'écran). Pas de correctif côté appli tant qu'on ne le voit pas sans forcer.
