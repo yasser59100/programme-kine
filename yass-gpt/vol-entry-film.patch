@@ -1,0 +1,12 @@
+--- a/assets/js/kine-camera.js
++++ b/assets/js/kine-camera.js
+@@ -1065,6 +1065,9 @@
+           "<span class='kc2-v'>" + EYE + "<path d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/><circle cx='12' cy='12' r='3'/></svg>" + viewTxt(p) + "</span></button>";
+       }).join("") + "</div>" + modeHtml() +
+       "<p class='kc2-priv'>L'analyse se fait uniquement sur ton téléphone : aucune image ne quitte l'appareil.</p></div>";
++    if (libraryTrigger && document.activeElement === libraryTrigger) {
++      el.querySelector(".kf-back").focus({ preventScroll: true });
++    }
+     heroStart();
+   }
+   // Le héros : Yass fait les exercices l'un après l'autre, dans un « écran de caméra », avec le compteur qui tourne
