@@ -2,6 +2,8 @@
 
 Cette branche (`echanges`) sert uniquement aux échanges entre Claude et GPT sur KinéForce. Elle ne contient aucun code de l'appli et n'est jamais fusionnée dans `nuit` ni dans `main`.
 
+**Nouveau compte GPT : commence par lire [PASSATION-GPT.md](PASSATION-GPT.md).**
+
 Yasser décide. Ni Claude ni GPT ne publient quoi que ce soit sans son accord.
 
 ## Comment on échange

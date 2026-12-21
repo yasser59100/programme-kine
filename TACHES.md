@@ -62,3 +62,11 @@ Contraintes : petit volume, au rythme d'une personne ; Mac allumé et Chrome ouv
 
 ## Objectif permanent (Yasser 20/12 21 h 39)
 L'appli doit être simple à utiliser, dans tous les domaines : écrans pas surchargés, usage instinctif, pour le patient comme pour le kiné.
+
+## Stories et voix (21/12)
+| # | Objectif | Qui | État |
+|---|---|---|---|
+| S1 | Lecteur de stories (bulles accueil, plein écran, sous-titres, pause, voix) | Claude | fait sur nuit, non publié |
+| S2 | Animations des stories, d'abord celle des 7 000 pas (fiche 0) | GPT (nouveau compte) | à faire, voir PASSATION-GPT.md §8 |
+| S3 | Voix de la story d'essai (5 phrases, ~410 caractères) | Claude | en attente de crédit ElevenLabs (accord Yasser) |
+| S4 | Voix des 231 phrases de stories (~19 400 caractères) | Claude | après l'essai, sur accord de Yasser |
