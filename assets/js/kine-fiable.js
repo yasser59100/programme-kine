@@ -93,7 +93,7 @@
   window.addEventListener("online", flush);
 
   // ── 1. Erreurs automatiques ──
-  var NOISE = /ResizeObserver loop|Script error\.?$|Non-Error promise rejection|AbortError|The play\(\) request was interrupted|NotAllowedError: play|webkitExitFullScreen|Load failed|Failed to fetch|NetworkError|chrome-extension|moz-extension/i;
+  var NOISE = /ResizeObserver loop|Script error\.?$|Non-Error promise rejection|AbortError|The play\(\) request was interrupted|NotAllowedError: play|webkitExitFullScreen|Load failed|Failed to fetch|NetworkError|auth\/network-request-failed|chrome-extension|moz-extension/i;
   function report(msg, src, stack) {
     msg = cut(msg, 600); if (!msg || NOISE.test(msg) || NOISE.test(src || "")) return;
     LOG.push(new Date().toISOString().slice(11, 19) + " " + cut(msg, 140)); if (LOG.length > 8) LOG.shift();
