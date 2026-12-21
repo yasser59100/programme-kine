@@ -1130,7 +1130,10 @@
       "<div class='kf-h1'>La caméra pendant les séances</div>" + modeHtml() + "</div>";
     el.classList.add("open");
   }
+  var libraryTrigger = null;
   function open(pid, opt) {
+    var active = document.activeElement;
+    if (active && active.matches("#lu-lib .lu-hero2")) libraryTrigger = active;
     if (!pid || !PROF[pid]) { picker(); return; }
     heroStop();
     if (pid === "bilan") { bilanIntro(); return; }
@@ -1404,6 +1407,9 @@
     heroStop(); demoStop(); stop(); if (window.KineCamSetup) KineCamSetup.stop(); if (REPLAY && REPLAY.url) URL.revokeObjectURL(REPLAY.url); REPLAY = null;
     var el = $("kcam-run"); if (el) { el.classList.remove("open"); el.innerHTML = ""; }
     document.body.classList.remove("kf-lock");
+    var trigger = libraryTrigger;
+    libraryTrigger = null;
+    if (trigger && trigger.isConnected && trigger.getClientRects().length) trigger.focus({ preventScroll: true });
     if (window.KineAvatar && KineAvatar.pause) KineAvatar.pause(false);
   }
   function flip() {
