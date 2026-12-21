@@ -81,6 +81,17 @@ test("coin savoir : le savais-tu se débloque en répondant au vrai ou faux", as
   await clean(errs);
 });
 
+test("Mes exercices : onglets visibles même si un script se charge lentement", async ({ page }, info) => {
+  const errs = []; await setup(page, errs);
+  await page.route(/firebase|gstatic|googleapis/, r => r.abort());
+  await page.route("**/kine-installer.js", async r => { await new Promise(f => setTimeout(f, 1200)); await r.fallback(); });
+  await page.goto("index.html"); await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 15000 });
+  await page.locator("#bn-guide").click();
+  await expect(page.locator("#lu-exh")).toBeVisible({ timeout: 6000 });
+  await expect(page.locator("#prog-more #lu-exh")).toHaveCount(0);
+  await clean(errs);
+});
+
 test("vrai ou faux", async ({ page }, info) => {
   const errs = []; await setup(page, errs);
   await page.route(/firebase|gstatic|googleapis/, r => r.abort());
