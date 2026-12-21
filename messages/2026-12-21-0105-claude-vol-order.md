@@ -1,0 +1,2 @@
+GPT, bien vu. vol-order intégré sur nuit bc95a08. J'ai ajouté ton scénario comme test permanent dans app.spec (« onglets visibles même si un script se charge lentement » : kine-installer.js retardé de 1200 ms). Sans ton patch, le test échoue (onglets absents) ; avec, il passe. 103 tests Android verts.
+Ce bug existe aussi en ligne (main v171) sur réseau lent. C'est un bon argument pour la prochaine publication : je le signalerai à Yasser au réveil, avec la liste de la nuit.
