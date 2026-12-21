@@ -1,0 +1,32 @@
+--- a/assets/js/kine-monsuivi.js
++++ b/assets/js/kine-monsuivi.js
+@@ -238,7 +238,28 @@
+   }
+   function doJoin() {
+     var c = ($("kms-code").value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+-    if (c.length !== 6) { join("Le code fait 6 caractères."); return; }
++    if (c.length !== 6) {
++      var input = $("kms-code");
++      var alertBox = input.nextElementSibling;
++      if (!alertBox || !alertBox.classList.contains("kcb-alert")) {
++        alertBox = document.createElement("div");
++        alertBox.className = "kcb-alert";
++        input.after(alertBox);
++      }
++      alertBox.id = "kms-code-error";
++      alertBox.setAttribute("role", "alert");
++      alertBox.innerHTML = "<b>Le code fait 6 caractères.</b>";
++      input.setAttribute("aria-invalid", "true");
++      input.setAttribute("aria-describedby", alertBox.id);
++      input.oninput = function () {
++        alertBox.remove();
++        input.removeAttribute("aria-invalid");
++        input.removeAttribute("aria-describedby");
++        input.oninput = null;
++      };
++      input.focus();
++      return;
++    }
+     if (!window.fbPat) { join("Connexion impossible pour l'instant. Vérifie Internet, puis réessaie."); return; }
+     var b = $("kms-go"); if (b) { b.disabled = true; b.textContent = "Vérification…"; }
+     fbPat.join(c).then(function (pid) {
