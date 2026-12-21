@@ -1,0 +1,10 @@
+--- a/assets/kine-app.css
++++ b/assets/kine-app.css
+@@ -3303,6 +3303,7 @@
+ .kmk-head { margin-bottom: 6px; }
+ .kmk-join { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+ .kmk-step { cursor: default; }
++.kmk-step .kms-ck { flex-wrap: wrap; gap: 4px 12px; }
+ /* Séance envoyée et accusé de réception */
+ .kcb-sentl { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 10px; }
+ .kcb-sentl span { display: flex; align-items: center; gap: 8px; font-weight: 600; }
