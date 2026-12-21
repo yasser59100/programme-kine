@@ -17,6 +17,7 @@ jobs:
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           MAX_CARACTERES: ${{ vars.MAX_CARACTERES }}
+          GROUPES: ${{ vars.GROUPES }}
         run: python3 tools/voix_leo.py
       - name: Enregistrer les fichiers dans la branche
         if: always()

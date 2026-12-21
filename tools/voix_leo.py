@@ -9,6 +9,7 @@ KEY = os.environ["ELEVENLABS_API_KEY"].strip()
 VOICE = os.environ.get("VOIX_ID", "AfbuxQ9DVtS4azaxN1W7")      # Léo
 API = "https://api.elevenlabs.io"
 DIR = "assets/voix/"
+ONLY = [g.strip() for g in os.environ.get("GROUPES", "").split(",") if g.strip()]
 VERSION = 2   # v2 : nombres en lettres, point final, dit comme au milieu d'une phrase (moins de « euh » final)
 from num2words import num2words   # obligatoire : sinon les chiffres seraient lus en anglais
 def pour_tts(t):
@@ -46,6 +47,7 @@ def main():
         if not k or k in seen: continue
         seen.add(k)
         if k in clips and os.path.exists(DIR + clips[k]["f"]) and not a_refaire(it["t"], clips[k]) and not clips[k].get("a"): continue   # « a » : provisoire (ancienne phrase au vouvoiement)
+        if ONLY and it.get("g", "seance") not in ONLY: continue   # GROUPES=story : ne génère que ce groupe (évite de dépenser le crédit sur le reste)
         todo.append((k, it["t"], it.get("g", "seance")))
     st, sub = call("GET", "/v1/user/subscription")
     say("abonnement", st, sub if st != 200 else {k: sub.get(k) for k in ("tier", "character_count", "character_limit")})
