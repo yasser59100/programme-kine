@@ -1,0 +1,339 @@
+diff --git a/tools/stories_yass/.gitignore b/tools/stories_yass/.gitignore
+new file mode 100644
+index 0000000..23333e6
+--- /dev/null
++++ b/tools/stories_yass/.gitignore
+@@ -0,0 +1,6 @@
++*.wav
++*.onnx*
++*.png
++three.js
++exports/
++__pycache__/
+diff --git a/tools/stories_yass/README.md b/tools/stories_yass/README.md
+new file mode 100644
+index 0000000..6fcd814
+--- /dev/null
++++ b/tools/stories_yass/README.md
+@@ -0,0 +1,11 @@
++# Cinq pilotes verticaux KinéForce
++
++Exécuter depuis ce répertoire dans une copie locale de travail. Ces scripts produisent les MP4 des fiches 1 à 5. Aucun branchement au lecteur ni déploiement.
++
++- Utiliser Python 3.12 avec numpy, scipy, Pillow, playwright et piper-tts (module piper_tts), Chromium sous /usr/bin/chromium, ffmpeg avec libx264 et DejaVu Sans Condensed Bold.
++- Placer ici three.js (version minifiée r128 de Three.js) et les deux fichiers de la voix française Tom medium du dépôt rhasspy/piper-voices, renommés tom.onnx et tom.onnx.json. Vérifier les droits de diffusion de la voix avant publication.
++- Lancer python full.py puis python squat.py pour préparer les poses. Le moteur de nuit est chargé en mémoire avec les textures locales.
++- Lancer python episodes.py pour la narration locale puis python montage.py pour le montage. Les sous-titres découpés sont dans cuts.py. Adapter également ce fichier si le texte change. Durées par phrase avec découpage interne approximatif.
++- Ne conserver dans Git que les sources. Les exports, aperçus et ressources téléchargées restent locaux.
++
++Les textes et images attendent la validation de Yasser.
+diff --git a/tools/stories_yass/cuts.py b/tools/stories_yass/cuts.py
+new file mode 100644
+index 0000000..92924c9
+--- /dev/null
++++ b/tools/stories_yass/cuts.py
+@@ -0,0 +1,6 @@
++cuts=[
++['Ton mal de dos revient souvent ?','Et si la marche pouvait|retarder la prochaine rechute ?','Dans un essai, 701 adultes|venaient de se remettre|d’une lombalgie.','Avec une marche progressive|et un suivi kiné,|le délai médian avant|une rechute limitante|était de 208 jours.','Sans ce programme,|c’était 112 jours.','Commence à ton rythme,|puis allonge tes balades|petit à petit.'],
++['Mal au dos ?|Faut-il rester au lit ?','Pour une lombalgie simple,|mieux vaut garder|un peu de mouvement.','Dix essais ont comparé|le repos au lit|et le conseil de rester actif.','En restant actif, on peut|avoir un peu moins mal|et reprendre plus facilement|ses activités.','Commence par quelques pas|chez toi.','Adapte le rythme|à ce que tu tolères.'],
++['Mal de dos chronique ?|Quel exercice choisir ?','Une revue a analysé|249 essais.','Au total, plus de 24 000 personnes|ont participé.','Avec l’exercice,|la douleur a baissé en moyenne|de 15 points sur 100|par rapport à l’absence|de traitement.','Marche ou renforcement ?','Choisis avec ton kiné|une activité que tu peux garder|dans la durée.'],
++['Une minute d’effort,|ça compte vraiment ?','Imagine que ton bus arrive|et que tu accélères le pas.','Des chercheurs ont suivi|plus de 25 000 personnes|qui ne faisaient pas de sport.','Trois efforts brefs et intenses|par jour étaient associés|à une mortalité plus faible.','Ce lien ne prouve pas|que l’effort en est la cause.','Si ta santé le permet,|essaie une courte marche rapide.'],
++['Combien de temps|pour renforcer tes muscles|chaque semaine ?','Seize études donnent un repère.','Entre 30 et 60 minutes|par semaine, plusieurs risques|de santé étaient plus faibles.','C’est une association,|pas une garantie.','Deux séances de 20 minutes,|ça fait déjà 40 minutes.','Et pour l’endurance,|tu peux aussi marcher !']]
+diff --git a/tools/stories_yass/episodes.py b/tools/stories_yass/episodes.py
+new file mode 100644
+index 0000000..fd34429
+--- /dev/null
++++ b/tools/stories_yass/episodes.py
+@@ -0,0 +1,15 @@
++stories=[
++["Ton mal de dos revient souvent ?","Et si la marche pouvait retarder la prochaine rechute ?","Dans un essai, 701 adultes venaient de se remettre d’une lombalgie.","Avec une marche progressive et un suivi kiné, le délai médian avant une rechute limitante était de 208 jours.","Sans ce programme, c’était 112 jours.","Commence à ton rythme, puis allonge tes balades petit à petit."],
++["Mal au dos ? Faut-il rester au lit ?","Pour une lombalgie simple, mieux vaut garder un peu de mouvement.","Dix essais ont comparé le repos au lit et le conseil de rester actif.","En restant actif, on peut avoir un peu moins mal et reprendre plus facilement ses activités.","Commence par quelques pas chez toi.","Adapte le rythme à ce que tu tolères."],
++["Mal de dos chronique ? Quel exercice choisir ?","Une revue a analysé 249 essais.","Au total, plus de 24 000 personnes ont participé.","Avec l’exercice, la douleur a baissé en moyenne de 15 points sur 100 par rapport à l’absence de traitement.","Marche ou renforcement ?","Choisis avec ton kiné une activité que tu peux garder dans la durée."],
++["Une minute d’effort, ça compte vraiment ?","Imagine que ton bus arrive et que tu accélères le pas.","Des chercheurs ont suivi plus de 25 000 personnes qui ne faisaient pas de sport.","Trois efforts brefs et intenses par jour étaient associés à une mortalité plus faible.","Ce lien ne prouve pas que l’effort en est la cause.","Si ta santé le permet, essaie une courte marche rapide."],
++["Combien de temps pour renforcer tes muscles chaque semaine ?","Seize études donnent un repère.","Entre 30 et 60 minutes par semaine, plusieurs risques de santé étaient plus faibles.","C’est une association, pas une garantie.","Deux séances de 20 minutes, ça fait déjà 40 minutes.","Et pour l’endurance, tu peux aussi marcher !"]]
++refs=['Pocovi et al. · The Lancet · 2024','Dahm et al. · Cochrane · 2010','Hayden et al. · Cochrane · 2021','Stamatakis et al. · Nature Medicine · 2022','Momma et al. · BJSM · 2022']
++if __name__=='__main__':
++ from piper_tts import PiperVoice,SynthesisConfig
++ import wave
++ v=PiperVoice.load("tom.onnx")
++ for i,story in enumerate(stories):
++  for j,t in enumerate(story):
++   for a,b in [('24 000','vingt-quatre mille'),('25 000','vingt-cinq mille'),('701','sept cent un'),('208','deux cent huit'),('112','cent douze'),('249','deux cent quarante-neuf'),('15','quinze'),('100','cent'),('30','trente'),('60','soixante'),('20','vingt'),('40','quarante')]:t=t.replace(a,b)
++   with wave.open(f'ep{i}{j}.wav','wb') as w:v.synthesize_wav(t.replace('’',"'"),w,syn_config=SynthesisConfig(length_scale=.96,noise_scale=.56,noise_w_scale=.34))
+diff --git a/tools/stories_yass/full.py b/tools/stories_yass/full.py
+new file mode 100644
+index 0000000..2b4e817
+--- /dev/null
++++ b/tools/stories_yass/full.py
+@@ -0,0 +1,31 @@
++from playwright.sync_api import sync_playwright
++import base64
++with sync_playwright() as pw:
++ b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--enable-unsafe-swiftshader'])
++ p=b.new_page()
++ p.on('pageerror',lambda e: print(e,flush=True))
++ p.add_script_tag(path='three.js')
++ src=open('../../assets/js/kine-avatar.js').read()
++ for file in ['yass-cheveux','tshirt-normal','jogging-normal']:
++  path='assets/lumiere/'+file+'.webp'
++  src=src.replace(path,'data:image/webp;base64,'+base64.b64encode(open('../../'+path,'rb').read()).decode())
++ p.add_script_tag(content=src.replace('R.studio(null);\n      applyPose(d.poses[th]);','R.studio(null); R.scene.children.forEach(o=>{if(o.isMesh && o.rotation.x===-Math.PI/2)o.visible=false});\n      applyPose(d.poses[th]);'))
++ p.evaluate("""()=>{window.loaded=[];window.errors=[];THREE.DefaultLoadingManager.onLoad=()=>window.ready=true;THREE.DefaultLoadingManager.onProgress=url=>loaded.push(url.slice(0,20));THREE.DefaultLoadingManager.onError=url=>errors.push(url.slice(0,20));}""")
++ p.evaluate("""()=>{let a=KineAvatar;a.register("warm",{poses:{walk:a.lib.STAND(.09,3)},start:'walk'});a.snapshot('warm',100)}""")
++ p.wait_for_function('window.ready')
++ print(p.evaluate('({loaded,errors})'),flush=True)
++ assert p.evaluate('loaded.length>=3&&!errors.length')
++ for i in range(24):
++  data=p.evaluate("""i=>{
++    const a=KineAvatar,pose=a.lib.STAND(.09,3),t=i/24,f=Math.cos(2*Math.PI*t);
++    for(const [side,s] of [['L',1],['R',-1]]){
++      const q=(t+(s<0?.5:0))%1,u=Math.max(0,(q-.54)/.46),lift=Math.sin(u*Math.PI);
++      const z=q<.54?.31-.62*q/.54:-.31+.62*u*u*(3-2*u);
++      pose[side]={foot:{at:[s*.094,.095*lift,.12+z],yaw:s*4,lift:22*lift*Math.cos(u*Math.PI)}};
++      pose[side+'A']={ang:[-24*s*f-4,7,0,29-9*s*f]};
++    }
++    pose.spine=[4,6*f,0];pose.head=0;
++    a.register('story'+i,{camera:{yaw:.72,pitch:.035,dist:3.88,ty:.94},poses:{walk:pose},start:'walk'});
++    return a.snapshot('story'+i,720)
++  }""",i)
++  open('full%02d.png'%i,'wb').write(base64.b64decode(data.split(',')[1]))
+diff --git a/tools/stories_yass/montage.py b/tools/stories_yass/montage.py
+new file mode 100644
+index 0000000..b34f1de
+--- /dev/null
++++ b/tools/stories_yass/montage.py
+@@ -0,0 +1,201 @@
++from episodes import *
++from PIL import Image,ImageDraw,ImageFont
++from functools import lru_cache
++import numpy as np,math as m,subprocess,sys,os
++from scipy.io import wavfile
++from scipy import signal
++r=44100
++fps=24
++out='exports/'
++os.makedirs(out,exist_ok=True)
++names=['01-WalkBack','02-Bouger','03-Dos-chronique','04-Efforts-courts','05-Renforcement']
++def soundtrack(k):
++ clips=[];times=[0]
++ for j in range(6):
++  sr,a=wavfile.read(f'ep{k}{j}.wav')
++  x=a.astype(float)/32768
++  q=np.where(abs(x)>.01)[0];x=x[max(0,q[0]-2000):q[-1]+4200]
++  x[:150]*=np.linspace(0,1,150);x[-800:]*=np.linspace(1,0,800)
++  x*=.14/np.mean(x*x)**.5
++  clips.extend([np.zeros(5200),x,np.zeros(10800)])
++  times.append(sum(map(len,clips))/r)
++ v=np.concatenate(clips+[np.zeros(r*2)])
++ v=signal.sosfilt(signal.butter(2,73,fs=r,btype='high',output='sos'),v)
++ v=np.tanh(v*1.35)*.85
++ music=np.zeros_like(v)
++ def add(s,x):
++  k=round(s*r)
++  if k<len(v):music[k:k+len(x)]+=x[:len(v)-k]
++ def note(start,n,d,g):
++  t=np.arange(int(d*r))/r
++  z=2*np.pi*440*2**((k-2)/12)*2**((n-69)/12)*t
++  add(start,g*(np.sin(z)+.21*np.sin(2*z)+.08*np.sin(3*z))*np.exp(-4*t/d)*np.minimum(1,t*70)*np.minimum(1,(d-t)*30))
++ rng=np.random.default_rng(42)
++ for i in range(22):
++  chord=[[38,57,60,65,69],[34,53,57,62,65],[41,57,60,64,69],[36,55,60,62,67]][(i+k)%4]
++  if i==17:chord=[41,57,60,65,72]
++  s=.04+2*i
++  note(s,chord[0],2.2,.054)
++  for j,n in enumerate(chord[1:]):note(s+j*.04,n,2.4,.016)
++  for j in range(4):
++   if i in (0,10,11,12,17):continue
++   t=np.arange(int(.29*r))/r
++   if j%2==0:add(s+j*.5,.087*np.sin(2*np.pi*(53*t+2.6*(1-np.exp(-43*t))))*np.exp(-17*t))
++   else:add(s+j*.5,.026*signal.sosfilt(signal.butter(2,[900,5700],fs=r,btype='bandpass',output='sos'),rng.normal(size=len(t)))*np.exp(-34*t))
++  if i in (0,4,8,13,16,17):
++   for j in range(3):note(s+j*.25,chord[j+2]+12,1.1,.022)
++ music[-r*2:]*=np.linspace(1,0,r*2)
++ wavfile.write(f"sound{k}.wav",r,((v+music*.72)*31500).clip(-32767,32767).astype('int16'))
++ return times+[len(v)/r]
++@lru_cache(None)
++def font(n):return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf',n)
++@lru_cache(None)
++def model(kind,i):
++ a=Image.open(f'{kind}{i:02}.png').convert('RGBA')
++ return a.crop(a.getbbox())
++ink='#0d1832';white='#fffdf3';mint='#76ffd0';gold='#ffda73'
++pal=[('#19467c','#ffa77a','#284579'),('#216977','#ffdb95','#185b68'),('#523e86','#ffa398','#493475'),('#174c82','#68dfed','#1b486c'),('#984138','#ffc35b','#702e45')]
++@lru_cache(None)
++def bg(k):
++ from PIL.ImageColor import getrgb
++ a,b,c=pal[k]
++ z=np.array([getrgb(x) for x in [ink,a,b,c,ink,ink]])
++ return Image.fromarray(np.stack([np.interp(np.arange(960),[0,255,560,655,752,959],v) for v in z.T],axis=1).astype('uint8')[:,None]).resize((540,960))
++topics=['MAL DE DOS','LOMBALGIE','DOULEUR CHRONIQUE','ACTIVITÉ','RENFORCEMENT']
++titles=[['Encore mal ?','La marche','701','208 jours','112 jours','À ton rythme'],['Au lit ?','En mouvement','10 essais','Un petit mieux','Quelques pas','À ton rythme'],['Quel exercice ?','249 essais','24 000 +','−15 / 100','À toi de choisir','Régularité'],['1 minute ?','Le bus arrive !','25 000 +','3 efforts','Un lien observé','Marche rapide'],['Combien ?','16 études','30 à 60 min','Un repère','2 × 20 min','Et la marche !']]
++def render(k,t,times):
++ j=sum(t>=q for q in times[1:]); j=min(6,j)
++ p=(t-times[j])/(times[j+1]-times[j])
++ def ease(v):
++  v=min(1,max(0,v));return v*v*(3-2*v)
++ a=bg(k).copy();d=ImageDraw.Draw(a)
++ accent=[mint,gold,'#ffd3fa',mint,gold][k]
++ def box(x,y,w,h,col,rad=12):d.rounded_rectangle((x,y,x+w,y+h),radius=rad,fill=col)
++ def circ(x,y,r,col):d.ellipse((x-r,y-r,x+r,y+r),fill=col)
++ def txt(s,y,n,col=white,x=255,limit=456):
++  while font(n).getlength(s)>limit:n-=1
++  d.text((x,y),s,font=font(n),anchor='mm',fill=col)
++ def line(pts,col,width):d.line(pts,fill=col,width=width,joint='curve')
++ def actor(x,y,h,kind='full',speed=1):
++  i=int(t*24*speed)%24 if kind=='full' else round(12-12*m.cos(t*2.35))
++  pic=model(kind,i)
++  h=int(h*(pic.height/610 if kind=='full' else pic.height/580))
++  w=int(h*pic.width/pic.height)
++  pic=pic.resize((w,h),Image.Resampling.BILINEAR)
++  d.ellipse((x-86,y-7,x+86,y+10),fill=ink)
++  a.paste(pic,(int(x-w/2),int(y-h)),pic)
++ def skyline():
++  circ(394,419,70,gold)
++  for q in range(2):
++   for i in range(-1,11):
++    x=i*74+int(t*(12+q*17))%74;y=523+q*67-((i*37)%86)
++    box(x,y,76,642-y,[pal[k][2],ink][q],3)
++    for l in range(3):box(x+11+18*l,y+12,7,10,gold if (l+i)%2 else '#749abc',1)
++  box(0,637,540,37,'#50717d',0)
++  for i in range(-1,9):box(i*80+int(t*133)%80,661,41,3,white,1)
++ def calendar(x,y,num,label):
++  box(x-110,y,220,192,white,22);box(x-110,y,220,48,'#ec5a47',12)
++  for off in (-64,64):box(x+off-6,y-11,12,32,ink,6)
++  txt(str(num),y+105,73,ink,x);txt('JOURS',y+159,19,ink,x);txt(label,y+222,19,white,x,225)
++ def book(x,y):
++  for i in range(3):
++   u=x-85+i*16;v=y-113+i*18-55*(1-ease(p*5-i*.5))
++   box(u,v,150,185,[ink,accent,white][i],12)
++   for b in range(3):box(u+19,v+22+b*20,112-20*b,7,ink,3)
++   for b in range(4):box(u+20+29*b,v+159-(26+13*b)*ease(3*p),18,(26+13*b)*ease(3*p),pal[k][2],3)
++ def bus(x,y):
++  box(x,y,346,146,gold,23)
++  for b in range(5):box(x+12+66*b,y+14,58,66,ink,7)
++  for b in (70,281):circ(x+b,y+143,26,ink);circ(x+b,y+143,11,white)
++  txt('BUS',y+106,20,ink,x+172)
++ if j==6:
++  skyline();actor(250,643,335)
++  txt('KinéForce',190,68,accent);txt('SOURCE',731,19,accent);txt(refs[k],780,23)
++  txt('Animation et voix de synthèse',824,17)
++ else:
++  title=titles[k][j]
++  if j==0:
++   skyline()
++   if k==1:
++    box(42,500,425,115,white);box(40,455,24,186,ink);box(65,476,126,37,accent);box(190,488,280,116,pal[k][2]);line([(68,538),(445,538)],ink,6)
++    if p>.53:actor(318,650,415)
++   elif k==3:
++    bus(520-int(680*ease(p)),440)
++    actor(166,649,337,'full',1.25)
++   elif k in (2,4): actor(253,644,395+45*p,'sq')
++   else: actor(258,1040-392*ease((p-.38)*2),760-369*ease((p-.38)*2))
++  elif k==0 and j in [3,4]:
++   box(19,318,480,338,ink,32)
++   if j==3:
++    calendar(252,374,round(208*ease(p*1.7)),'AVEC ACCOMPAGNEMENT')
++    if p>.64:title='Délai médian'
++   else:
++    calendar(138,375,208,'AVEC PROGRAMME');calendar(378,375,round(112*ease(p*2)),'SANS PROGRAMME'); title='Avant la rechute'
++  elif (k,j) in [(0,2),(1,2),(2,1),(2,2),(3,2),(4,1)]:
++   if 'essais' in title or 'études' in title:book(251,462)
++   else:
++    box(25,285,452,360,ink,26)
++    for l in range(40):
++     x=68+(l%8)*53;y=344+(l//8)*62;z=ease((p*1.6-l/40)*6)
++     if z:
++      col=accent if l%5==1 else white
++      circ(x,y,10*z,col);box(x-15*z,y+13,30*z,24*z,col,7*z)
++  elif k==2 and j==3:
++   box(38,353,435,224,ink,30);txt('DOULEUR MOYENNE',406,22,white)
++   box(76,459,360,26,white,13);box(382,459,54,26,'#ff836a',12)
++   circ(436-54*ease(p*2),472,18,gold)
++   txt('Écart entre les groupes',531,23,accent)
++  elif k==3 and j==1:
++   skyline();bus(390-620*ease(p),449);actor(330,648,327,'full',1.28)
++  elif (k,j) in [(3,3),(4,2),(4,4)]:
++   for idx,x in enumerate([112,255,398] if k==3 else [151,358]):
++    radius=62 if k==3 else 92
++    circ(x,450,radius,ink)
++    d.arc((x-radius,450-radius,x+radius,450+radius),-90,-90+359*ease(p*2.3-idx*.53),accent,10)
++    txt(['30','60'][idx] if j==2 else ('1' if k==3 else '20'),440,45,white,x)
++    txt('min',480,18,white,x)
++   txt('PAR JOUR' if k==3 else ('PAR SEMAINE' if j==2 else '= 40 MINUTES'),594,27,ink)
++  elif (k,j) in [(3,4),(4,3)]:
++   for side in (-1,1):
++    x=253+side*(120-52*ease(2*p));d.ellipse((x-98,350,x+98,546),outline=ink if side<0 else white,width=11)
++   txt('Association ≠ causalité',604,28,ink)
++  else:
++   skyline()
++   if k==2 and j==4:actor(135,645,289);actor(366,645,289,'sq')
++   else:
++    kind='sq' if k==2 else 'full'
++    actor(312-108*p,649,335+24*m.sin(p*3),kind,1.21 if k==3 else 1)
++  if j==5 and k!=2 and p<.39:
++   # Travelling vers les pieds, puis retour au plan large.
++   zoom=1+.32*(1-ease(p*2.6))
++   if zoom>1:
++    a=a.crop((int(257-257/zoom),int(670-670/zoom),int(257+283/zoom),int(670+290/zoom))).resize((540,960),Image.Resampling.BILINEAR);d=ImageDraw.Draw(a)
++    mask=Image.new('L',(1,960));mask.putdata([round(255*ease((152-y)/60)) for y in range(960)]);a.paste(bg(k),(0,0),mask.resize(a.size))
++  if j==5 and k!=2 and p<.35:title=""
++  txt(title,196+15*(1-ease(p*6)),72 if len(title)<11 else 55,accent)
++  if k==0 and j==0:
++   shade=Image.new('RGBA',a.size)
++   for yy in range(680,960):ImageDraw.Draw(shade).line((0,yy,540,yy),fill=(13,24,50,min(255,(yy-680)*4)))
++   a.paste(shade,(0,0),shade)
++  from cuts import cuts
++  groups=cuts[k][j].split('|')
++  pos=p*sum(len(g) for g in groups)
++  for g in groups:
++   if pos<len(g):break
++   pos-=len(g)
++  lines=['']
++  for word in g.split(' '):
++   if font(34).getlength(lines[-1]+' '+word)>425 and len(lines)<2:lines.append('')
++   lines[-1]=(lines[-1]+' '+word).strip()
++  for i,l in enumerate(lines):txt(l,755+44*i-22*(len(lines)-1),34,white if i==0 else accent,250,425)
++ box(35,76,445,5,'#566078',2);box(35,76,445*t/times[-1],5,accent,2)
++ txt('KINÉFORCE',115,19,white,100);txt(topics[k],115,17,accent,365,220)
++ return a
++if __name__=='__main__':
++ for k in range(5):
++  times=soundtrack(k);print(k,times,flush=True)
++  for j in range(7):render(k,times[j]*.35+times[j+1]*.65,times).resize((135,240)).save(f'preview{k}{j}.png')
++  if 'test' in sys.argv:continue
++  proc=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','540x960','-r','24','-i','-','-i',f'sound{k}.wav','-vf','scale=720:1280:flags=lanczos','-af','loudnorm=I=-16:TP=-1.5:LRA=8','-ar','48000','-c:a','aac','-b:a','160k','-c:v','libx264','-preset','veryfast','-threads','3','-crf','17','-pix_fmt','yuv420p','-movflags','+faststart',out+names[k]+'.mp4'],stdin=subprocess.PIPE)
++  for n in range(round(times[-1]*24)):proc.stdin.write(render(k,n/24,times).tobytes())
++  proc.stdin.close();assert proc.wait()==0
+diff --git a/tools/stories_yass/squat.py b/tools/stories_yass/squat.py
+new file mode 100644
+index 0000000..6236509
+--- /dev/null
++++ b/tools/stories_yass/squat.py
+@@ -0,0 +1,27 @@
++from playwright.sync_api import sync_playwright
++import base64
++with sync_playwright() as pw:
++ b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--enable-unsafe-swiftshader'])
++ p=b.new_page()
++ p.on('pageerror',lambda e: print(e,flush=True))
++ p.add_script_tag(path='three.js')
++ src=open('../../assets/js/kine-avatar.js').read()
++ for file in ['yass-cheveux','tshirt-normal','jogging-normal']:
++  path='assets/lumiere/'+file+'.webp'
++  src=src.replace(path,'data:image/webp;base64,'+base64.b64encode(open('../../'+path,'rb').read()).decode())
++ p.add_script_tag(content=src.replace('R.studio(null);\n      applyPose(d.poses[th]);','R.studio(null); R.scene.children.forEach(o=>{if(o.isMesh && o.rotation.x===-Math.PI/2)o.visible=false});\n      applyPose(d.poses[th]);'))
++ p.evaluate("""()=>{window.loaded=[];window.errors=[];THREE.DefaultLoadingManager.onLoad=()=>window.ready=true;THREE.DefaultLoadingManager.onProgress=url=>loaded.push(url.slice(0,20));THREE.DefaultLoadingManager.onError=url=>errors.push(url.slice(0,20));}""")
++ p.evaluate("""()=>{let a=KineAvatar;a.register("warm",{poses:{walk:a.lib.STAND(.09,3)},start:'walk'});a.snapshot('warm',100)}""")
++ p.wait_for_function('window.ready')
++ print(p.evaluate('({loaded,errors})'),flush=True)
++ assert p.evaluate('loaded.length>=3&&!errors.length')
++ for i in range(25):
++  data=p.evaluate("""i=>{
++    const a=KineAvatar,pose=a.lib.STAND(.13,12),u=(1-Math.cos(i*Math.PI/24))/2;
++    pose.pelvis={p:[0,.951-.294*u,-.222*u],r:[13*u,0,0]};
++    pose.spine=[2+10*u,0,0];pose.head=-14*u;
++    pose.LA=pose.RA={ang:[115*u,6,0,0]};
++    a.register('s'+i,{camera:{yaw:.91,pitch:.035,dist:4.15,ty:.94},poses:{pose},start:'pose'});
++    return a.snapshot('s'+i,720)
++  }""",i)
++  open('sq%02d.png'%i,'wb').write(base64.b64decode(data.split(',')[1]))
