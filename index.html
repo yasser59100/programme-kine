@@ -48,38 +48,11 @@ html.kf-boot body{visibility:hidden}
 #kf-splash{visibility:visible;position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
   background:radial-gradient(120% 70% at 50% 38%,#FFFFFF 0,#F6F8FB 55%,#E9EEFF 100%);font-family:"Bricolage","Figtree",system-ui,-apple-system,sans-serif;overflow:hidden;transition:opacity .25s ease,transform .25s ease,visibility 0s linear .25s}
 #kf-splash.out{visibility:hidden;opacity:0;transform:scale(1.04);pointer-events:none}
-#kf-splash .sp-mark{position:relative;width:104px;height:104px;margin-bottom:22px}
-#kf-splash .sp-ring{position:absolute;inset:0;border-radius:30px;border:3px solid #19C3A0;opacity:0;animation:spRing .74s .87s ease-out 1}
-#kf-splash .sp-ring.b{animation-delay:1.14s;border-color:#4B5BFF}
-#kf-splash .sp-tile{position:absolute;inset:0;border-radius:30px;background:linear-gradient(150deg,#5B6BFF,#3341E0);box-shadow:0 22px 40px -18px rgba(51,65,224,.7);transform:scale(0);animation:spPop .6s cubic-bezier(.3,1.6,.5,1) forwards,spBeat .42s 1s ease-out}
-#kf-splash .sp-tile svg{position:absolute;inset:0;width:100%;height:100%}
-#kf-splash .sp-k{fill:white;stroke:white;stroke-width:2;stroke-linejoin:round;stroke-dasharray:100;animation:spInk .78s .12s cubic-bezier(.33,.1,.25,1) both}
-@keyframes spInk{0%{stroke-dashoffset:100;fill-opacity:0}65%{fill-opacity:0}100%{stroke-dashoffset:0;fill-opacity:1;stroke-opacity:0}}
-#kf-splash .sp-ecg{width:200px;height:30px;margin-top:10px}
-#kf-splash .sp-pulse{fill:none;stroke:#19C3A0;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:280;stroke-dashoffset:280;animation:spDraw .7s .8s linear forwards}
-#kf-splash .sp-name{font-weight:800;font-size:34px;letter-spacing:-.04em;color:#0F1D2E;display:flex}
-#kf-splash .sp-name span{display:inline-block;opacity:0;transform:translateY(14px);animation:spUp .45s cubic-bezier(.2,1.3,.4,1) forwards}
-#kf-splash .sp-name .f{color:#3341E0}
-#kf-splash .sp-sub{margin-top:8px;font:500 14px/1.3 "Figtree",system-ui,sans-serif;color:#66768C;opacity:0;animation:spFade .4s 1.2s forwards}
-#kf-splash .sp-yass{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:8px;height:clamp(0px,min(30vh,calc(50vh - 163px - env(safe-area-inset-bottom,0px))),240px);background-repeat:no-repeat;background-position:0 0;transform:translateY(130%);
-  animation:spYass .55s .8s cubic-bezier(.25,1.4,.45,1) forwards,spFrames 1s 1.2s steps(var(--n)) forwards}
-#kf-splash .sp-yass.jump{animation:spYass .55s .8s cubic-bezier(.25,1.4,.45,1) forwards,spFrames 1s 1.2s steps(var(--n)) forwards,spJump .4s 1.3s cubic-bezier(.3,0,.5,1) 2}
-#kf-splash .sp-yass.pump{animation:spYass .55s .8s cubic-bezier(.25,1.4,.45,1) forwards,spFrames .95s 1.2s steps(var(--n)) forwards,spPump .45s 1.5s ease-in-out 2}
-@keyframes spFrames{to{background-position:100% 0}}
-@keyframes spJump{0%,100%{translate:0 0}45%{translate:0 -26px}}
-@keyframes spPump{50%{scale:1.05}}
-#kf-splash .sp-bar{position:absolute;left:50%;bottom:calc(46px + env(safe-area-inset-bottom,0px));width:120px;height:4px;margin-left:-60px;border-radius:4px;background:#E3E8EF;overflow:hidden}
-#kf-splash .sp-bar i{position:absolute;inset:0;width:40%;border-radius:4px;background:#4B5BFF;animation:spLoad 1s ease-in-out infinite}
-@keyframes spPop{to{transform:scale(1)}}
-@keyframes spBeat{0%{transform:scale(1)}18%{transform:scale(1.12)}34%{transform:scale(.98)}52%{transform:scale(1.16)}100%{transform:scale(1)}}
-@keyframes spDraw{to{stroke-dashoffset:0}}
-@keyframes spRing{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.55)}}
-@keyframes spUp{to{opacity:1;transform:none}}
-@keyframes spFade{to{opacity:1}}
-@keyframes spYass{to{transform:translateY(0)}}
-@keyframes spLoad{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
-@media (max-height:430px){#kf-splash .sp-yass{display:none}#kf-splash .sp-mark{width:72px;height:72px;margin-bottom:8px}}
-@media (prefers-reduced-motion:reduce){#kf-splash{transition:none}#kf-splash *{animation:none!important;opacity:1!important;transform:none!important;stroke-dashoffset:0!important}#kf-splash .sp-ring{display:none}#kf-splash .sp-k{stroke:none}}
+#kf-splash{background:#070c1e}
+#kf-splash picture{width:min(100vw,85vh,540px)}
+#kf-splash img{display:block;width:100%;height:auto;color:white;text-align:center;
+  mask-image:linear-gradient(transparent,black 15%,black 86%,transparent)}
+@media (prefers-reduced-motion:reduce){#kf-splash{transition:none}}
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -404,40 +377,28 @@ window.dispatchEvent(new Event("kf-fb-ready"));
 </head>
 <body>
 <div id="kf-splash" aria-hidden="true">
-  <div class="sp-mark"><div class="sp-ring"></div><div class="sp-ring b"></div>
-    <div class="sp-tile"><svg viewBox="0 0 104 104"><path class="sp-k" transform="translate(17 21) scale(.625)" pathLength="100" d="M0 100 28 0H50L40 36 86 0H112L56 50 92 100H66L42 62 32 72 24 100Z"/></svg></div></div>
-  <div class="sp-name"><span style='animation-delay:0.55s'>K</span><span style='animation-delay:0.60s'>i</span><span style='animation-delay:0.64s'>n</span><span style='animation-delay:0.69s'>é</span><span class='f' style='animation-delay:0.73s'>F</span><span class='f' style='animation-delay:0.78s'>o</span><span class='f' style='animation-delay:0.82s'>r</span><span class='f' style='animation-delay:0.86s'>c</span><span class='f' style='animation-delay:0.91s'>e</span></div>
-  <svg class="sp-ecg" viewBox="0 0 200 30" aria-hidden="true"><path class="sp-pulse" d="M2 18h62l8-12 9 22 8-26 8 16h101"/></svg>
-  <div class="sp-sub">Ta rééducation, avec Yass</div>
-  <div class="sp-yass" id="sp-yass"></div>
-  <script>
-  /* Yass change de geste à chaque ouverture (jamais deux fois le même d'affilée) */
-  (function(){var A=[["salut",12,239,""],["joie",13,244,"jump"],["biceps",10,245,"pump"],["etire",12,244,""],["pouce",10,247,"pump"]],last=-1;
-    try{last=+localStorage.getItem('kf-sp-last');}catch(e){}
-    var i=Math.floor(Math.random()*A.length);if(i===last)i=(i+1+Math.floor(Math.random()*(A.length-1)))%A.length;
-    try{localStorage.setItem('kf-sp-last',String(i));}catch(e){}
-    var a=A[i],el=document.getElementById('sp-yass');
-    el.style.cssText='aspect-ratio:'+a[2]+'/300;background-image:url(assets/lumiere/yass-anim/'+a[0]+'.webp);background-size:'+(a[1]*100)+'% 100%;--n:'+(a[1]-1);
-    if(a[3])el.classList.add(a[3]);})();
-  </script>
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/illus/kf-biceps-fixe.webp">
+    <img src="assets/illus/kf-biceps.webp" fetchpriority="high" width="540" height="630" alt="KinéForce">
+  </picture>
 </div>
 <script>
 /* Écran d'ouverture : reste au moins le temps de son animation, puis s'efface quand l'appli est dessinée.
    Au retour dans l'appli, si une nouvelle version est en ligne, il revient le temps de recharger. */
 (function(){
   var sp=document.getElementById('kf-splash'),d=document.documentElement,done=false;
-  // Durée fixe (2,2 s depuis l'apparition de l'écran) : identique quel que soit le téléphone ; si l'appli n'est pas encore prête, on attend qu'elle le soit
-  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches,DUR=reduced?0:2200,T0=performance.now();
-  // Battement : deux pulsations, au moment où la ligne verte passe ses deux pics
+  // Durée fixe (3 s depuis l'apparition de l'écran) : identique quel que soit le téléphone ; si l'appli n'est pas encore prête, on attend qu'elle le soit
+  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches,DUR=reduced?0:3000,T0=performance.now();
+  // Retour haptique au contact de la main sur le logo
   function beat(){
-    if(reduced||document.hidden)return;
+    if(reduced||document.hidden||sp.classList.contains('out'))return;
     try{if(navigator.vibrate){navigator.vibrate([35,100,55]);return;}}catch(e){}
     // iPhone : pas de vibration libre ; un interrupteur système donne un petit retour haptique quand le téléphone l'accepte
     try{var lb=document.createElement('label'),cb=document.createElement('input');cb.type='checkbox';cb.setAttribute('switch','');lb.appendChild(cb);
       lb.style.cssText='position:fixed;left:-99px;top:0;opacity:0;pointer-events:none';document.body.appendChild(lb);
       lb.click();setTimeout(function(){lb.click();},140);setTimeout(function(){lb.remove();},600);}catch(e){}
   }
-  setTimeout(beat,1000);
+  setTimeout(beat,1200);
   function hide(){if(done)return;done=true;var w=Math.max(0,DUR-(performance.now()-T0));
     function exitSplash(){
       var current=sp;
@@ -452,7 +413,7 @@ window.dispatchEvent(new Event("kf-fb-ready"));
     if(w>0)setTimeout(exitSplash,w);else exitSplash();}
   new MutationObserver(function(){if(!d.classList.contains('kf-boot'))hide();}).observe(d,{attributes:true,attributeFilter:['class']});
   setTimeout(hide,6000);
-  window.KineSplash={show:function(){done=true;sp.style.display='';sp.classList.remove('out');var c=sp.cloneNode(true);sp.parentNode.replaceChild(c,sp);sp=c;setTimeout(beat,1000);}};
+  window.KineSplash={show:function(){done=true;sp.style.display='';sp.classList.remove('out');var c=sp.cloneNode(true);c.querySelector("img").src="assets/illus/kf-biceps-fixe.webp";sp.parentNode.replaceChild(c,sp);sp=c;}};
   function ver(cb){try{fetch('sw.js?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/VERSION = '([^']+)'/);cb(m&&m[1]);}).catch(function(){});}catch(e){}}
   var mine=null,hiddenAt=0;
   window.addEventListener('load',function(){ver(function(v){mine=v;window.KF_VERSION=v;});});
