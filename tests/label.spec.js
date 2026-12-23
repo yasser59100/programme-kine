@@ -26,5 +26,19 @@ test("Libellés et stabilité du lecteur",async({page},info)=>{
    observer.disconnect();ui.destroy();host.remove();
    return res;
  });
+ // « Exercice 2 sur 6 » en haut, « 3 / 8 » dans l'anneau : deux compteurs qui ne se confondent plus
+ const lus=await page.evaluate(()=>{
+   const host=document.createElement("div"),noop=()=>{};
+   document.body.appendChild(host);
+   const ui=KineLecteur.mount(host,{pause:noop,resume:noop,stop:noop,pain:noop,review:noop,sound:noop});
+   const t=k=>host.querySelector("[data-val="+k+"]").textContent;
+   ui.update({position:"2 / 6",unite:"Répétition",nombre:"3 / 8",phase:"On monte",temps:"1 s",genre:"up",anneau:.5});
+   const actif=[t("position"),t("nombre"),t("phase"),host.firstChild.dataset.genre];
+   ui.update({pause:true});
+   const pause=[t("phase"),t("temps"),t("statut")];
+   ui.destroy();host.remove();
+   return {actif,pause};
+ });
+ expect(lus).toEqual({actif:["Exercice 2 sur 6","3 / 8","On monte","up"],pause:["","","En pause"]});
  expect(result).toEqual([0,"Exercice 2 sur 6",false,"false","Son de la séance",false]);
 });

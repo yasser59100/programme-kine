@@ -5,16 +5,16 @@
     var root = document.createElement("div");
     root.className = "ka2-reader";
     root.innerHTML =
-      '<div class="ka2-controls"><button data-act="stop" aria-label="Arrêter la séance">× Arrêter</button><b data-val="position"></b><button data-act="sound" aria-label="Son de la séance">Son</button></div>'+
+      '<div class="ka2-controls"><button data-act="stop" aria-label="Arrêter la séance">× Arrêter</button><b data-val="position"></b><button data-act="sound" aria-label="Son de la séance"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg></button></div>'+
       '<progress max="1" value="0" aria-label="Progression de la séance"></progress>'+
-      '<div data-val="titre"></div><strong data-val="cote"></strong>'+
+      '<div class="ka2-head"><b data-val="titre"></b><span data-val="tour"></span></div><strong data-val="cote"></strong>'+
       '<div class="ka2-arena"><div class="ka2-model"></div><div class="ka2-no-model" hidden><b>Démonstration 3D indisponible</b><span>En cas de doute, mets la séance en pause.</span></div><strong role="status" data-val="statut"></strong></div>'+
-      '<div class="ka2-metrics"><div><span data-val="unite"></span><b data-val="nombre"></b></div>'+
-      '<div><span data-val="phase"></span><b data-val="temps"></b></div></div>'+
+      '<div class="ka2-metrics"><div class="ka2-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="v" cx="60" cy="60" r="54" pathLength="100"/></svg><b data-val="nombre"></b><span data-val="unite"></span></div>'+
+      '<div class="ka2-phase"><b data-val="phase"></b><span data-val="temps"></span></div></div>'+
       '<div data-val="consigne"></div>'+
       '<div class="ka2-controls"><button data-act="toggle"></button><button data-act="pain">J’ai mal</button></div>'+
       '<button data-act="review">Revoir le mouvement</button><div data-val="suite"></div>';
-    var fields = {}, buttons = {}, state = {}, bar = root.querySelector("progress");
+    var fields = {}, buttons = {}, state = {}, bar = root.querySelector("progress"), ring = root.querySelector(".ka2-ring .v");
     root.querySelectorAll("[data-val]").forEach(function (el) { fields[el.dataset.val] = el; });
     root.querySelectorAll("[data-act]").forEach(function (btn) {
       btn.type = "button";
@@ -41,14 +41,25 @@
       root.classList.toggle("ka2-frozen",paused || countdown);
       var display = Object.assign({}, state, {
         statut:countdown ? "Reprise dans " + state.decompte + " s" : paused ? "En pause" : "",
-        phase:paused || countdown ? "Temps figé" : state.phase,
+        phase:paused || countdown ? "" : state.phase,
+        temps:paused || countdown ? "" : state.temps,
+        position:String(state.position || "").replace(/^(\d+) *\/ *(\d+)$/,"Exercice $1 sur $2"),
         consigne:paused && !countdown ? "Reprise après un décompte de 3 s" : state.consigne,
         suite:paused || countdown ? "" : state.suite
       });
       Object.keys(fields).forEach(function (k) {
         var str = display[k] == null ? "" : String(display[k]);
-        if (fields[k].textContent !== str) fields[k].textContent = str;
+        if (fields[k].textContent === str) return;
+        // « 3 / 10 » : le numéro en grand, le total en petit (même texte pour les lecteurs d'écran)
+        var rep = k === "nombre" && str.match(/^(\d+)( \/ \d+)$/);
+        fields[k].textContent = rep ? rep[1] : str;
+        if (rep) { var total = document.createElement("small"); total.textContent = rep[2]; fields[k].appendChild(total); }
       });
+      // L'anneau se vide pendant chaque temps du mouvement, dans la couleur de la phase
+      var kind = paused || countdown ? "stop" : state.genre || "hold";
+      if (root.dataset.genre !== kind) root.dataset.genre = kind;
+      var left = String(Math.round(100 * Math.max(0,Math.min(1,state.anneau == null ? 1 : Number(state.anneau) || 0))));
+      if (ring.dataset.left !== left) { ring.dataset.left = left; ring.style.strokeDashoffset = String(100 - left); }
       var fraction = Math.max(0, Math.min(1, Number(state.progression) || 0));
       if (bar.value !== fraction) bar.value = fraction;
       var position = String(state.position || "").match(/^(\d+) *\/ *(\d+)$/);
@@ -59,11 +70,8 @@
       }
       var toggle = paused && !countdown ? "Reprendre" : "Pause";
       if (buttons.toggle.textContent !== toggle) buttons.toggle.textContent = toggle;
-      var sound = state.son ? "Son activé" : "Son coupé";
-      if (buttons.sound.textContent !== sound) {
-        buttons.sound.textContent = sound;
-        buttons.sound.setAttribute("aria-pressed",String(!!state.son));
-      }
+      var sound = String(!!state.son);
+      if (buttons.sound.getAttribute("aria-pressed") !== sound) buttons.sound.setAttribute("aria-pressed",sound);
       var hideReview = !paused || countdown;
       if (hideReview && document.activeElement === buttons.review) buttons.toggle.focus();
       if (buttons.review.hidden !== hideReview) buttons.review.hidden = hideReview;

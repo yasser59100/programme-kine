@@ -15,7 +15,7 @@
   function hookStep() {
     if (!window.KineAvatar || !KineAvatar.step || KineAvatar.step.__pont) return;
     var base = KineAvatar.step;
-    KineAvatar.step = function (st) { step = { dur: st && st.dur || 0, t0: Date.now(), paused: 0 }; return base.apply(this, arguments); };
+    KineAvatar.step = function (st) { step = { dur: st && st.dur || 0, t0: Date.now(), paused: 0, kind: st && st.kind || "hold" }; return base.apply(this, arguments); };
     KineAvatar.step.__pont = true;
   }
 
@@ -51,13 +51,13 @@
     review: function () { var n = g().exName; if (n && window.KineBiblio && KineBiblio.demo) KineBiblio.demo(n); }
   };
 
-  // Une consigne courte, lisible à 2 m : la phrase du moment, sinon le conseil de l'exercice
-  function cue(ex) {
+  // Une seule phrase à la fois, lisible à 2 m : les consignes tournent toutes les deux répétitions (ou 10 s)
+  function cue(ex, tick) {
     var c = txt("rg2-cue").replace(/Consigne complète.*$/i, "").trim();
-    if (c && c.length <= 90) return c;
-    var t = ex && ex.tip ? String(ex.tip) : c;
-    t = t.split(/(?<=[.!?])\s/)[0] || t;
-    return t.length > 110 ? t.slice(0, 107).replace(/\s+\S*$/, "") + "…" : t;
+    var list = (c || String(ex && ex.tip || "")).split(/(?<=[.!?])\s+/).filter(function (x) { return x.trim(); });
+    if (!list.length) return "";
+    var t = list[Math.floor((tick || 0) / 2) % Math.min(3, list.length)];
+    return t.length > 90 ? t.slice(0, 87).replace(/\s+\S*$/, "") + "…" : t;
   }
   function sync() {
     if (!ui) return;
@@ -65,18 +65,23 @@
     var label = txt("rg-phase-label"), cote = "", m = label.match(/,?\s*(jambe|côté|bras|pied|main)\s+(gauche|droite)\s*$/i);
     if (m) { cote = m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase() + " " + m[2].toLowerCase(); label = label.slice(0, m.index).trim(); }
     if (/^en pause$/i.test(label)) label = "";
-    var timed = info.mode === "timed", reste = "";
+    var timed = info.mode === "timed", reste = "", anneau = 1, secs = timed ? parseInt(txt("rg-rep-num"), 10) || 0 : 0;
     if (!timed && step.dur && s.phase === "running") {
       if (s.paused) { if (!step.pausedAt) step.pausedAt = Date.now(); }
       else if (step.pausedAt) { step.t0 += Date.now() - step.pausedAt; step.pausedAt = 0; }
       var left = Math.max(0, step.dur - ((step.pausedAt || Date.now()) - step.t0) / 1000);
-      reste = Math.ceil(left) + " s";
+      reste = left > 0.05 ? Math.ceil(left) + " s" : ""; anneau = left / step.dur;
     }
     var total = d ? d.exercises.length : 0, idx = typeof seqExIdx !== "undefined" ? seqExIdx : 0;
     var done = s.totalReps ? Math.min(1, (s.currentRep || 0) / s.totalReps) : 0;
+    if (timed && info.seconds) anneau = secs / info.seconds;
     var next = d && d.exercises[idx + 1];
+    var fin = timed ? secs <= 10 : (s.totalReps || 0) - (s.currentRep || 0) <= 1;   // la suite ne s'annonce qu'à la fin
     ui.update({
-      titre: (s.exName || "") + (s.totalSeries ? " · Tour " + (s.currentSerie || 1) + " sur " + s.totalSeries : ""),
+      titre: s.exName || "",
+      tour: s.totalSeries ? "Tour " + (s.currentSerie || 1) + " sur " + s.totalSeries : "",
+      genre: timed ? "hold" : step.kind,
+      anneau: anneau,
       position: total ? (idx + 1) + " / " + total : "",
       cote: cote,
       son: typeof seqSoundOn !== "undefined" ? !!seqSoundOn : true,
@@ -84,8 +89,8 @@
       nombre: timed ? txt("rg-rep-num") : (s.currentRep || 0) + " / " + (s.totalReps || ""),
       phase: s.phase === "ready" ? "Prêt ?" : label,
       temps: reste,
-      consigne: cue(ex),
-      suite: next ? "Ensuite · " + next.name : "",
+      consigne: cue(ex, timed ? (info.seconds - secs) / 5 : (s.currentRep || 1) - 1),
+      suite: next && fin ? "Ensuite · " + next.name : "",
       progression: total ? (idx + done) / total : 0,
       pause: !!s.paused
     });
