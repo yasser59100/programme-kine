@@ -44,47 +44,54 @@ d.classList.add('kf-boot');window.__kfT0=Date.now();try{if(localStorage.getItem(
 <style>
 html.kf-boot,html.kf-boot[data-theme="light"]{background:#070c1e}
 html.kf-boot body{visibility:hidden}
-/* Lancement : Yass (images 3D transparentes) pousse le bloc K, puis montre ses biceps. Tout le reste est vectoriel, donc net
-   sur tous les écrans. Une seule horloge (.go) et seulement transform et opacity : fluide même pendant que l'appli se prépare.
-   L'état de base est l'image finale : c'est elle qu'on voit sans animation. --u : une unité du dessin (393 de large). */
-#kf-splash{--u:min(100vw / 393,100vh / 560,1.4px);visibility:visible;position:fixed;inset:0;z-index:2147483000;overflow:hidden;
-  background:radial-gradient(90% 46% at 50% 44%,#1b2a78 0,#101a4c 38%,#0a1130 70%,#070c1e 100%);transition:opacity .3s ease,transform .3s ease,visibility 0s linear .3s}
+/* Lancement : Yass (images 3D transparentes) pousse le bloc K éteint, le touche (tout s'allume), puis contracte ses biceps
+   (tout se rallume). Le reste est vectoriel, donc net sur tous les écrans. Une seule horloge (.go), seulement transform et
+   opacity : fluide même pendant que l'appli se prépare. L'état de base est l'image finale. --u : unité du dessin (393 de large). */
+#kf-splash{--u:min(100vw / 393,100vh / 560,1.4px);visibility:visible;position:fixed;inset:0;z-index:2147483000;overflow:hidden;background:#050918;transition:opacity .3s ease,transform .3s ease,visibility 0s linear .3s}
 #kf-splash.out{visibility:hidden;opacity:0;transform:scale(1.04);pointer-events:none}
 #kf-splash *{box-sizing:border-box}
-.sp-c{position:absolute;left:50%;top:47%;width:calc(var(--u)*360);height:calc(var(--u)*360);margin:calc(var(--u)*-190) 0 0 calc(var(--u)*-180)}
+.sp-f{position:absolute;inset:0;background:radial-gradient(95% 48% at 50% 43%,#22348f 0,#131f5c 36%,#0b133a 68%,#070c1e 100%)}
+.sp-c{position:absolute;left:50%;top:47%;width:calc(var(--u)*360);height:calc(var(--u)*360);margin:calc(var(--u)*-206) 0 0 calc(var(--u)*-180)}
 .sp-c>*{position:absolute}
-.sp-sol{left:calc(var(--u)*-60);top:calc(var(--u)*222);width:calc(var(--u)*480);height:calc(var(--u)*76);background:radial-gradient(closest-side,rgba(108,132,255,.42),rgba(108,132,255,0))}
-.sp-y{left:0;top:0;width:calc(var(--u)*231);height:calc(var(--u)*264);transform:translateX(calc(var(--u)*-26))}
+.sp-sol{left:calc(var(--u)*-50);top:calc(var(--u)*236);width:calc(var(--u)*300);height:calc(var(--u)*42);background:radial-gradient(closest-side,rgba(96,120,255,.5),rgba(96,120,255,0))}
+.sp-y{left:0;top:calc(var(--u)*148);width:calc(var(--u)*98);height:calc(var(--u)*112);transform:translateX(calc(var(--u)*14.5))}
 .sp-y img{display:block;width:100%;height:100%}
-.sp-t{left:0;top:calc(var(--u)*89);width:calc(var(--u)*168);height:calc(var(--u)*168);transform:translateX(calc(var(--u)*171))}
-.sp-y::before,.sp-t::before{content:"";position:absolute;z-index:-1;left:12%;right:12%;bottom:-3%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(2,5,20,.75),rgba(2,5,20,0))}
-.sp-y::before{left:18%;right:18%;bottom:.5%;height:6%}
+.sp-y::before{content:"";position:absolute;z-index:-1;left:20%;right:20%;bottom:.5%;height:6%;border-radius:50%;background:radial-gradient(closest-side,rgba(2,5,20,.8),rgba(2,5,20,0))}
+.sp-t{left:0;top:calc(var(--u)*106);width:calc(var(--u)*151);height:calc(var(--u)*151);transform:translateX(calc(var(--u)*104.5))}
 .sp-t>*{position:absolute;inset:0;width:100%;height:100%}
-.sp-halo{inset:-55%!important;width:auto!important;height:auto!important;background:radial-gradient(closest-side,rgba(98,118,255,.62),rgba(98,118,255,.18) 55%,rgba(98,118,255,0))}
-.sp-r{border-radius:26%;border:calc(var(--u)*2.5) solid #79edda;opacity:0}
-.sp-n{left:-20%;right:-20%;top:calc(var(--u)*284);text-align:center;white-space:nowrap;font:800 calc(var(--u)*58)/1.1 "Bricolage",system-ui,sans-serif;letter-spacing:-.045em;color:#fff}
-.sp-n span{display:inline-block}.sp-n .f{color:#8fa3ff}
-.sp-e{position:absolute;left:0;right:0;top:47%;margin-top:calc(var(--u)*176);height:calc(var(--u)*56);overflow:hidden}
-.sp-e svg{position:absolute;left:50%;top:0;height:100%;width:calc(var(--u)*1600);margin-left:calc(var(--u)*-800)}
-.sp-e path{fill:none;stroke:#5fe3cd;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.sp-t .sp-halo{inset:-62%;width:auto;height:auto;background:radial-gradient(closest-side,rgba(98,122,255,.85),rgba(98,122,255,.24) 58%,rgba(98,122,255,0))}
+.sp-t .sp-o{border-radius:26%;background:#060a1c;opacity:0}
+.sp-t .sp-touch{left:-34%;top:12%;width:68%;height:70%;background:radial-gradient(closest-side,rgba(121,237,218,.95),rgba(95,227,205,.35) 45%,rgba(95,227,205,0));opacity:0}
+.sp-r{border-radius:26%;border:calc(var(--u)*2) solid #79edda;opacity:0}
+.sp-n{left:-20%;right:-20%;top:calc(var(--u)*270);text-align:center;white-space:nowrap;font:800 calc(var(--u)*50)/1.1 "Bricolage",system-ui,sans-serif;letter-spacing:-.045em;color:#dfe4f7}
+.sp-n b{font-weight:800;color:#7488f5}.sp-n i{position:absolute;inset:0;font-style:normal;color:#fff;text-shadow:0 0 calc(var(--u)*14) rgba(190,205,255,.4)}
+.sp-n i b{color:#cfe2ff;text-shadow:0 0 calc(var(--u)*3) #a9c6ff,0 0 calc(var(--u)*10) #6f95ff,0 0 calc(var(--u)*24) #4b6bff,0 0 calc(var(--u)*44) #3a50ff}
+.sp-e{position:absolute;left:0;right:0;top:47%;margin-top:calc(var(--u)*140);height:calc(var(--u)*56);overflow:hidden}
+.sp-e svg{position:absolute;left:50%;top:0;height:100%;width:calc(var(--u)*2040);margin-left:calc(var(--u)*-1020)}
+.sp-e path{fill:none;stroke:#5fe3cd;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.sp-e .p{opacity:0}
 @media not (prefers-reduced-motion:reduce){
-#kf-splash:not(.go):not(.fixe) :is(.sp-c,.sp-e){opacity:0}
-.go .sp-c{animation:spI .22s ease-out both}.go .sp-y{animation:spY 2.9s both}.go .sp-t{animation:spT 2.9s both}
-.go .sp-halo{animation:spH .9s 1.12s ease-out both}
-.go .sp-r{animation:spR .8s 1.16s cubic-bezier(.2,.7,.3,1) forwards}.go .sp-r.b{animation-delay:1.32s}
-.go .sp-k{animation:spK .5s 1.1s ease-out both}
-.go .sp-n span{animation:spN .5s cubic-bezier(.2,1.25,.4,1) both;animation-delay:calc(1.22s + var(--i)*.035s)}
-.go .sp-e{animation:spE1 1.25s 1.3s cubic-bezier(.4,0,.5,1) both}.go .sp-e svg{animation:spE2 1.25s 1.3s cubic-bezier(.4,0,.5,1) both}
+#kf-splash:not(.go):not(.fixe) :is(.sp-f,.sp-c,.sp-e){opacity:0}
+.go .sp-c,.go .sp-e{animation:spI .2s ease-out both}
+.go .sp-y{animation:spY 2.9s both}.go .sp-t{animation:spT 2.9s both}
+.go :is(.sp-f,.sp-halo,.sp-n i){animation:spL 2.9s both}.go .sp-o{animation:spD 2.9s both}
+.go .sp-g{animation:spG 2.9s both}
+.go .sp-touch{animation:spC .6s 1.18s ease-out forwards}
+.go .sp-r{animation:spR .75s 1.2s cubic-bezier(.2,.7,.3,1) forwards}.go .sp-r.b{animation-delay:2.18s}.go .sp-r.c{animation-delay:2.36s}
+.go .sp-n{animation:spN .4s .5s ease-out both}
+.go .sp-e .b{animation:spB 1.7s 1.2s linear both,spI .12s 1.2s both}.go .sp-e .p{animation:spP .12s 1.2s both}
 }
-@keyframes spY{0%{transform:translateX(calc(var(--u)*-247));animation-timing-function:linear}29.6%{transform:translateX(calc(var(--u)*-82));animation-timing-function:ease-out}34.5%,37.2%{transform:translateX(calc(var(--u)*-76));animation-timing-function:ease-in-out}50%,100%{transform:translateX(calc(var(--u)*-26))}}
-@keyframes spT{0%{transform:translateX(calc(var(--u)*-36));animation-timing-function:linear}29.6%{transform:translateX(calc(var(--u)*129));animation-timing-function:cubic-bezier(.15,.7,.3,1)}43%{transform:translateX(calc(var(--u)*171))}46%{transform:translateX(calc(var(--u)*171)) scale(1.045)}52%,100%{transform:translateX(calc(var(--u)*171))}}
 @keyframes spI{0%{opacity:0}100%{opacity:1}}
-@keyframes spH{0%{opacity:0;transform:scale(.6)}45%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:none}}
-@keyframes spR{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(1.42)}}
-@keyframes spK{0%{opacity:.55}100%{opacity:1}}
-@keyframes spN{0%{opacity:0;transform:translateY(45%)}100%{opacity:1;transform:none}}
-@keyframes spE1{0%{transform:translateX(-100%)}100%{transform:none}}
-@keyframes spE2{0%{transform:translateX(100vw)}100%{transform:none}}
+@keyframes spY{0%{transform:translateX(calc(var(--u)*-78));animation-timing-function:linear}22.8%{transform:translateX(calc(var(--u)*8));animation-timing-function:ease-out}28%,33%{transform:translateX(calc(var(--u)*14.5));animation-timing-function:ease-in-out}41%,45%{transform:translateX(calc(var(--u)*18.5));animation-timing-function:ease-in-out}55%,100%{transform:translateX(calc(var(--u)*14.5))}}
+@keyframes spT{0%{transform:translateX(calc(var(--u)*12));animation-timing-function:linear}22.8%{transform:translateX(calc(var(--u)*98));animation-timing-function:ease-out}28%,41%{transform:translateX(calc(var(--u)*104.5))}44%{transform:translateX(calc(var(--u)*104.5)) scale(1.045)}52%,74.5%{transform:translateX(calc(var(--u)*104.5))}78%{transform:translateX(calc(var(--u)*104.5)) scale(1.05)}88%,100%{transform:translateX(calc(var(--u)*104.5))}}
+/* allumage au toucher (1,2 s), retombée, puis allumage avec les biceps (2,2 s) */
+@keyframes spL{0%{opacity:.06}41%{opacity:.1}43%{opacity:1}47%{opacity:.8}56%,74%{opacity:.18}76.5%,100%{opacity:1}}
+@keyframes spD{0%,41%{opacity:.5}43%{opacity:0}47%{opacity:.08}56%,74%{opacity:.4}76.5%,100%{opacity:0}}
+@keyframes spG{0%,41%{opacity:.62}43%{opacity:1}56%,74%{opacity:.8}76.5%,100%{opacity:1}}
+@keyframes spC{0%{opacity:0;transform:scale(.4)}20%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.25)}}
+@keyframes spR{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.36)}}
+@keyframes spN{0%{opacity:0;transform:translateY(calc(var(--u)*7))}100%{opacity:1;transform:none}}
+@keyframes spB{0%{transform:translateX(calc(var(--u)*340))}100%{transform:none}}
+@keyframes spP{0%{opacity:.4}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#kf-splash{transition:none}}
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -411,24 +418,26 @@ window.dispatchEvent(new Event("kf-fb-ready"));
 </head>
 <body>
 <div id="kf-splash" aria-hidden="true">
+  <div class="sp-f"></div>
   <div class="sp-c">
     <div class="sp-sol"></div>
-    <div class="sp-t"><div class="sp-halo"></div><div class="sp-r"></div><div class="sp-r b"></div>
+    <div class="sp-t"><div class="sp-halo"></div><div class="sp-r"></div><div class="sp-r b"></div><div class="sp-r c"></div>
       <svg viewBox="0 0 150 150"><defs><linearGradient id="spg" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#7383ff"/><stop offset=".5" stop-color="#4b5bff"/><stop offset="1" stop-color="#2f3cd6"/></linearGradient><linearGradient id="spl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
         <rect width="150" height="150" rx="39" fill="url(#spg)"/><rect x="1" y="1" width="148" height="148" rx="38" fill="none" stroke="url(#spl)" stroke-width="2"/>
-        <path class="sp-k" fill="#fff" transform="translate(25.5 30) scale(.9)" d="M0 100 28 0H50L40 36 86 0H112L56 50 92 100H66L42 62 32 72 24 100Z"/></svg></div>
-    <div class="sp-y"><img id="sp-img" width="560" height="640" alt="" fetchpriority="high"></div>
-    <div class="sp-n"><span style='--i:0'>K</span><span style='--i:1'>i</span><span style='--i:2'>n</span><span style='--i:3'>é</span><span class='f' style='--i:4'>F</span><span class='f' style='--i:5'>o</span><span class='f' style='--i:6'>r</span><span class='f' style='--i:7'>c</span><span class='f' style='--i:8'>e</span></div>
+        <path fill="#fff" transform="translate(25.5 30) scale(.9)" d="M0 100 28 0H50L40 36 86 0H112L56 50 92 100H66L42 62 32 72 24 100Z"/></svg>
+      <div class="sp-o"></div><div class="sp-touch"></div></div>
+    <div class="sp-y"><img id="sp-img" width="420" height="480" alt="" fetchpriority="high"></div>
+    <div class="sp-n"><span class="sp-g">Kiné<b>Force</b></span><i>Kiné<b>Force</b></i></div>
   </div>
-  <div class="sp-e"><svg viewBox="0 0 1600 56" preserveAspectRatio="none"><path d="M0 34H748q8-9 16 0h12l7 6 11-34 12 44 8-16h14q10-12 20 0H1600"/></svg></div>
+  <div class="sp-e"><svg class="p" viewBox="0 0 2040 56"><path d="M0 34H2040"/></svg><svg class="b" viewBox="0 0 2040 56"><path d="M0 34H290q8-9 16 0h12l7 6 11-34 12 44 8-16h14q10-12 20 0h240q8-9 16 0h12l7 6 11-34 12 44 8-16h14q10-12 20 0h240q8-9 16 0h12l7 6 11-34 12 44 8-16h14q10-12 20 0h240q8-9 16 0h12l7 6 11-34 12 44 8-16h14q10-12 20 0h240q8-9 16 0h12l7 6 11-34 12 44 8-16h14q10-12 20 0h290"/></svg></div>
 </div>
 <script>
 /* Écran d'ouverture : reste au moins le temps de son animation, puis s'efface quand l'appli est dessinée.
    Au retour dans l'appli, si une nouvelle version est en ligne, il revient le temps de recharger. */
 (function(){
   var sp=document.getElementById('kf-splash'),d=document.documentElement,done=false;
-  // Durée fixe (2,9 s depuis le départ de l'animation) : identique quel que soit le téléphone ; si l'appli n'est pas encore prête, on attend qu'elle le soit
-  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches,DUR=reduced?0:2900,T0=performance.now();
+  // Durée fixe (3 s depuis le départ de l'animation) : identique quel que soit le téléphone ; si l'appli n'est pas encore prête, on attend qu'elle le soit
+  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches,DUR=reduced?0:3000,T0=performance.now();
   // Retour haptique au contact de la main sur le logo
   function beat(){
     if(reduced||document.hidden||sp.classList.contains('out'))return;
@@ -442,7 +451,7 @@ window.dispatchEvent(new Event("kf-fb-ready"));
      Réseau trop lent (1,4 s) : on montre directement l'image finale. */
   var FIXE="assets/illus/kf-lancement-fixe.webp",img=document.getElementById('sp-img'),gone=false;
   function still(node){node.classList.remove('go');node.classList.add('fixe');node.querySelector('img').src=FIXE;}
-  function go(ok){if(gone)return;gone=true;T0=performance.now();if(ok){sp.classList.add('go');setTimeout(beat,1160);}else{still(sp);DUR=900;}}
+  function go(ok){if(gone)return;gone=true;T0=performance.now();if(ok){sp.classList.add('go');setTimeout(beat,1180);}else{still(sp);DUR=900;}}
   if(reduced){gone=true;still(sp);}
   else{img.onload=function(){go(true);};img.onerror=function(){go(false);};img.src="assets/illus/kf-lancement.webp";setTimeout(function(){go(false);},1400);}
   function hide(){if(done)return;if(!gone){setTimeout(hide,60);return;}done=true;var w=Math.max(0,DUR-(performance.now()-T0));

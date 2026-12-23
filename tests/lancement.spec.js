@@ -9,10 +9,10 @@ test("lancement : Yass et le bloc partent ensemble, tout tient à l'écran, puis
   await expect(sp).toHaveCount(1);
   const vu = await page.evaluate(async () => {
     const s = document.getElementById("kf-splash"); document.getAnimations().filter(a => s.contains(a.effect.target)).forEach(a => a.finish());
-    const r = q => s.querySelector(q).getBoundingClientRect(), t = r(".sp-t"), y = r(".sp-y"), n = r(".sp-n span:last-child");
+    const r = q => s.querySelector(q).getBoundingClientRect(), t = r(".sp-t"), y = r(".sp-y"), n = r(".sp-n span");
     return { image: document.getElementById("sp-img").naturalWidth, bloc: t.left >= 0 && t.right <= innerWidth, yass: y.top >= 0, nom: n.bottom < innerHeight && n.right <= innerWidth };
   });
-  expect(vu).toEqual({ image: 560, bloc: true, yass: true, nom: true });
+  expect(vu).toEqual({ image: 420, bloc: true, yass: true, nom: true });
   await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 12000 });
   await expect(page.locator("meta[name=theme-color]")).toHaveAttribute("content", "#F6F8FB");
 });
