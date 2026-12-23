@@ -34,7 +34,7 @@ jobs:
           exit $code
   tests:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -42,14 +42,22 @@ jobs:
           node-version: 20
       - name: Installer Playwright (Safari et Chrome)
         working-directory: tests
-        timeout-minutes: 14
+        timeout-minutes: 25
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
           npm i --no-save @playwright/test@1.56.0 >/dev/null 2>&1
-          # l'installation reste parfois bloquée côté GitHub : délai maximal et nouvel essai
-          for i in 1 2 3; do timeout 240 npx playwright install-deps chromium webkit > deps.log 2>&1 && break; echo "dépendances : essai $i bloqué"; tail -5 deps.log; done
-          for i in 1 2 3; do timeout 240 npx playwright install chromium webkit > nav.log 2>&1 && break; echo "navigateurs : essai $i bloqué"; tail -5 nav.log; done
+          # Le téléchargement est parfois très lent côté GitHub. Un essai interrompu laisse apt-get actif et le verrou pris :
+          # on l'arrête avant de recommencer (ce qui est déjà téléchargé est gardé). Si tout échoue, on s'arrête ici
+          # au lieu de lancer des tests sans navigateur.
+          ok=0; for i in 1 2 3; do
+            timeout 360 npx playwright install-deps chromium webkit > deps.log 2>&1 && { ok=1; break; }
+            echo "dépendances : essai $i bloqué"; tail -5 deps.log
+            sudo pkill apt-get || true; sleep 3; sudo dpkg --configure -a || true
+          done
+          [ $ok = 1 ] || { echo "::error::Installation des dépendances impossible (réseau), les tests n'ont pas été lancés"; exit 1; }
+          ok=0; for i in 1 2 3; do timeout 240 npx playwright install chromium webkit > nav.log 2>&1 && { ok=1; break; }; echo "navigateurs : essai $i bloqué"; tail -5 nav.log; done
+          [ $ok = 1 ] || { echo "::error::Installation des navigateurs impossible (réseau), les tests n'ont pas été lancés"; exit 1; }
           npx playwright --version
       - name: Lancer les tests
         working-directory: tests
