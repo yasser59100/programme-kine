@@ -403,7 +403,7 @@ var KineLumiere = (function () {
     document.documentElement.classList.add("lu");
     hookNav(); exHeader(); tab();
     // le fond de la barre d'état suit le nouveau fond clair
-    var m = document.querySelector("meta[name='theme-color']"); if (m) m.setAttribute("content", "#F6F8FB");
+    var m = document.querySelector("meta[name='theme-color']"), sp = document.getElementById("kf-splash"); if (m && (!sp || sp.classList.contains("out"))) m.setAttribute("content", "#F6F8FB");
     // iPhone : la zone de l'heure et de la batterie prend la couleur de la page. Quand un voile sombre couvre l'écran
     // (visite de Yass, bulle, fenêtres), on l'assombrit aussi, sinon une bande blanche reste en haut.
     var tint = "";
