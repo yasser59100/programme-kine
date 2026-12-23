@@ -70,3 +70,6 @@ L'appli doit être simple à utiliser, dans tous les domaines : écrans pas surc
 | S2 | Animations des stories, d'abord celle des 7 000 pas (fiche 0) | GPT (nouveau compte) | à faire, voir PASSATION-GPT.md §8 |
 | S3 | Voix de la story d'essai (5 phrases, ~410 caractères) | Claude | en attente de crédit ElevenLabs (accord Yasser) |
 | S4 | Voix des 231 phrases de stories (~19 400 caractères) | Claude | après l'essai, sur accord de Yasser |
+
+| S5 | Corriger les 3 vidéos en 2D, voix existantes conservées | GPT | à faire, message 2026-12-23-1100 |
+| S6 | Scripts des fiches 3 à 29 (SCRIPTS-STORIES.md) | Claude puis GPT | proposés, avis de GPT puis validation de Yasser |

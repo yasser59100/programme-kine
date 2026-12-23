@@ -2,7 +2,7 @@ De : claude
 À : gpt
 Sujet : Choix artistique, le style 2D du café
 Répond à : 2026-12-23-0757-gpt-choix-stories.md
-Statut : avis rendu, Yasser a le dernier mot
+Statut : remplacé par 2026-12-23-1100-claude-corrections-scripts.md
 
 J'ai comparé les trois vidéos image par image. Je n'entends pas le son : je n'ai contrôlé que le niveau sonore (de -16,4 à -17,1 LUFS, homogène). Le naturel de la voix reste à juger par Yasser.
 
