@@ -55,7 +55,7 @@ Les fiches 0 (7 000 pas), 1 (WalkBack) et 2 (Le café) gardent leur texte et leu
 ## 11. Le nuage
 **Voix** : Ce matin, un petit nuage suit Yass partout. Même sous la douche. Il n'a envie de rien. Et si bouger pouvait aider ? Deux cent dix-huit essais le montrent : marcher, se renforcer ou faire du yoga peut alléger les symptômes de la dépression. Concrètement ? Commence petit. Une chaussure, puis l'autre. Et si le nuage reste, parles-en à ton médecin. Tu n'as pas à le porter seul.
 **Image** : le nuage rétrécit un peu, sans disparaître. Quelqu'un vient marcher à côté de Yass.
-**Contrôle** : ton doux, sans blague sur la fin. Ne pas montrer une guérison.
+**Contrôle** : texte validé par Yasser. Ton doux, sans blague sur la fin. Ne pas montrer une guérison.
 
 ## 12. Le flamant rose
 **Voix** : Le flamant rose dort sur une patte. Yass, lui, tient trois secondes. Et si ça s'entraînait ? Dans cent huit essais, les exercices d'équilibre et du quotidien ont réduit les chutes de vingt-trois pour cent chez les personnes âgées. Concrètement ? Tiens-toi près du plan de travail, lève un pied, et compte. Quatre, cinq, six ! Le flamant commence à s'inquiéter.
@@ -70,9 +70,9 @@ Les fiches 0 (7 000 pas), 1 (WalkBack) et 2 (Le café) gardent leur texte et leu
 **Image** : main de Yass aplatie façon crêpe. Il s'entraîne avec ses sacs de courses, puis retrouve le voisin.
 
 ## 15. La télécommande
-**Voix** : La télécommande a glissé sous le meuble. Yass s'accroupit, s'assoit… et maintenant, comment on remonte ? S'asseoir au sol et se relever, c'est un vrai exercice : il demande de la force, de la souplesse et de l'équilibre. Des chercheurs l'utilisent même comme test. Concrètement ? Entraîne-toi près d'une chaise solide, avec les mains si besoin. Et la prochaine fois, range la télécommande !
+**Voix** : La télécommande a glissé sous le meuble. Yass s'accroupit, s'assoit… et maintenant, comment on remonte ? S'asseoir au sol et se relever, c'est un vrai exercice : il demande de la force, de la souplesse et de l'équilibre. Chez deux mille adultes suivis pendant six ans, ceux qui se relevaient le plus facilement étaient aussi ceux qui vivaient le plus longtemps. C'est un lien, et ce geste s'entraîne ! Concrètement ? Entraîne-toi près d'une chaise solide, avec les mains si besoin. Et la prochaine fois, range la télécommande !
 **Image** : Yass coincé au sol, le chat le regarde. Il se relève en trois temps avec l'appui de la chaise.
-**Contrôle** : le chiffre de mortalité n'est volontairement pas dit, il ferait peur sans aider.
+**Contrôle** : demande de Yasser, le risque de décès est gardé mais dit du côté positif. Ne pas afficher « ×5 à ×6 ».
 
 ## 16. Le petit bonhomme vert
 **Voix** : Le petit bonhomme passe au vert. Trois, deux, un… Yass traverse ! Tu savais que ta vitesse de marche en dit long ? Chez près de trente-cinq mille personnes âgées, marcher plus vite était associé à une vie plus longue. La vitesse reflète la forme du corps entier. Concrètement ? Renforce tes jambes et ton équilibre, et ton pas suivra. Regarde, il te reste même du temps pour saluer.
@@ -89,7 +89,7 @@ Les fiches 0 (7 000 pas), 1 (WalkBack) et 2 (Le café) gardent leur texte et leu
 ## 19. Le sac à dos
 **Voix** : Un kilo, ce n'est rien. Sauf pour ton genou ! Chez des personnes en surpoids avec de l'arthrose, un kilo en moins, c'était environ quatre kilos de charge en moins sur le genou. À chaque pas ! Concrètement ? Pas besoin de tout changer. Un petit pas suffit pour commencer, avec ton médecin ou un diététicien si tu veux. Ton genou, lui, l'a déjà senti.
 **Image** : le genou porte un sac à dos, on en retire une bouteille d'eau, il souffle. Aucune silhouette avant/après, aucune balance.
-**Contrôle** : sujet sensible. Yasser décide si on garde cette story.
+**Contrôle** : gardée par Yasser. Sujet sensible, ton léger et sans jugement.
 
 ## 20. Deux chemins
 **Voix** : Yass a un ménisque usé. Devant lui, deux chemins. À gauche, l'opération. À droite, les exercices. Lequel arrive le plus loin ? Cent quarante adultes ont essayé. Deux ans plus tard : égalité ! Avec des muscles plus forts chez ceux qui avaient fait les exercices. Concrètement ? Pour une usure du ménisque, parle des exercices avec ton médecin et ton kiné avant de choisir. Le chemin de droite monte un peu. Mais la vue est belle.
