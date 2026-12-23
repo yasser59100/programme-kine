@@ -28,3 +28,24 @@ test("lancement : image de Yass introuvable ou animations réduites, l'appli s'o
   await expect(page.locator("#kf-splash.go")).toHaveCount(0);
   await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 12000 });
 });
+test("lancement : son calé sur l'animation, muet si le patient a coupé le son", async ({ page }) => {
+  await pret(page);
+  await page.addInitScript(() => {
+    window.__son = []; const P = (window.AudioBufferSourceNode || {}).prototype, st = P.start;
+    P.start = function (w, o) { if (this.buffer && this.buffer.duration > 2) window.__son.push({ avance: Math.round((o || 0) * 1000), duree: this.buffer.duration }); return st.apply(this, arguments); };
+  });
+  await page.route(/firebase|gstatic|googleapis|cdnjs/, r => r.abort());
+  await page.goto("index.html", { waitUntil: "commit" });
+  await expect(page.locator("#kf-splash.go")).toHaveCount(1);
+  await page.waitForFunction(() => window.KineSplash && KineSplash._son);
+  await page.mouse.click(20, 20);   // certains téléphones attendent un toucher
+  await expect.poll(() => page.evaluate(() => window.__son.length), { timeout: 2500 }).toBe(1);
+  const v = await page.evaluate(() => window.__son[0]);
+  expect(v.duree).toBeGreaterThan(2.6); expect(v.avance).toBeLessThan(2700);
+  await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 12000 });
+  await page.evaluate(() => localStorage.setItem("kf-mute", "1"));
+  await page.reload({ waitUntil: "commit" });
+  await expect(page.locator("#kf-splash.go")).toHaveCount(1);
+  await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 12000 });
+  expect(await page.evaluate(() => window.__son.length)).toBe(0);
+});

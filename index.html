@@ -450,14 +450,38 @@ window.dispatchEvent(new Event("kf-fb-ready"));
   /* Départ : quand les images de Yass sont prêtes, pour que lui et le bloc partent ensemble.
      Réseau trop lent (1,4 s) : on montre directement l'image finale. */
   var FIXE="assets/illus/kf-lancement-fixe.webp",img=document.getElementById('sp-img'),gone=false;
+  /* Son du lancement (pas et glissement, impact au toucher à 1,2 s, biceps à 2,2 s). Rien si le patient a coupé le son.
+     Le téléphone peut refuser un son sans toucher : dans ce cas on reste muet, et un toucher pendant l'animation le lance
+     au bon moment. Moteur audio à part, fermé à la fin : il ne gêne ni la voix ni les bips de l'appli. */
+  var son=null;
+  function sonPret(){
+    try{if(localStorage.getItem('kf-mute')==='1')return;}catch(e){}
+    var AC=window.AudioContext||window.webkitAudioContext;if(!AC||!window.fetch)return;
+    fetch('assets/sons/lancement.mp3').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(b){
+      if(sp.classList.contains('out')||sp.classList.contains('fixe'))return;
+      var as=navigator.audioSession,was=as&&as.type;try{if(as)as.type='ambient';}catch(e){}   // iPhone : n'arrête pas la musique, respecte le mode silencieux
+      var c=new AC(),buf=null,joue=false,ev=['pointerdown','touchend','click'];
+      function lance(){
+        if(joue||!buf||c.state!=='running'||document.hidden||!sp.classList.contains('go')||sp.classList.contains('out'))return;
+        var t=(performance.now()-T0)/1000;if(t>=buf.duration)return;joue=true;son.joue=true;
+        var n=c.createBufferSource();n.buffer=buf;n.connect(c.destination);n.start(0,Math.max(0,t));
+      }
+      function touche(){try{c.resume().then(lance,function(){});}catch(e){}}
+      son={lance:lance,joue:false,fin:function(){ev.forEach(function(x){document.removeEventListener(x,touche,true);});
+        setTimeout(function(){try{c.close();}catch(e){}try{if(as&&as.type==='ambient')as.type=was||'auto';}catch(e){}},300);}};
+      ev.forEach(function(x){document.addEventListener(x,touche,true);});
+      c.onstatechange=lance;window.KineSplash._son=son;
+      c.decodeAudioData(b,function(d){buf=d;lance();},function(){});
+    }).catch(function(){});
+  }
   function still(node){node.classList.remove('go');node.classList.add('fixe');node.querySelector('img').src=FIXE;}
-  function go(ok){if(gone)return;gone=true;T0=performance.now();if(ok){sp.classList.add('go');setTimeout(beat,1180);}else{still(sp);DUR=900;}}
+  function go(ok){if(gone)return;gone=true;T0=performance.now();if(ok){sp.classList.add('go');if(son)son.lance();setTimeout(beat,1180);}else{still(sp);DUR=900;}}
   if(reduced){gone=true;still(sp);}
-  else{img.onload=function(){go(true);};img.onerror=function(){go(false);};img.src="assets/illus/kf-lancement.webp";setTimeout(function(){go(false);},1400);}
+  else{setTimeout(sonPret,0);img.onload=function(){go(true);};img.onerror=function(){go(false);};img.src="assets/illus/kf-lancement.webp";setTimeout(function(){go(false);},1400);}
   function hide(){if(done)return;if(!gone){setTimeout(hide,60);return;}done=true;var w=Math.max(0,DUR-(performance.now()-T0));
     function exitSplash(){
       var current=sp;
-      current.classList.add('out');
+      current.classList.add('out');if(son)son.fin();
       var m=document.querySelector('meta[name="theme-color"]');if(m)m.content='#F6F8FB';
       function finish(){if(current.classList.contains('out'))current.style.display='none';}
       if(reduced)finish();

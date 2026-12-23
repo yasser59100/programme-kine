@@ -1,7 +1,7 @@
 // KinéForce — Service Worker v2
 // Réseau d'abord pour l'appli (les mises à jour s'affichent dès la première ouverture),
 // cache en secours hors connexion. Bibliothèques et polices : cache d'abord.
-const VERSION = 'kineforce-v175';
+const VERSION = 'kineforce-v176';
 const VOIX = 'kineforce-voix';   // jamais vidé à chaque mise à jour
 const POSE = 'kineforce-pose-0.10.35';   // outil d'analyse caméra : téléchargé une fois, gardé entre les versions
 const ANATOMIE = 'kineforce-anatomie-1';   // os et muscles de Yass : téléchargés la première fois qu'on les affiche, gardés entre les versions
@@ -104,6 +104,7 @@ const APP_FILES = [
   'assets/lumiere/video-fente.webp',
   'assets/illus/kf-lancement.webp',
   'assets/illus/kf-lancement-fixe.webp',
+  'assets/sons/lancement.mp3',
   'assets/lumiere/yass-anim/salut.webp',
   'assets/lumiere/yass-anim/joie.webp',
   'assets/lumiere/yass-anim/biceps.webp',
