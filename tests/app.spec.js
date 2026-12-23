@@ -141,6 +141,51 @@ test("Récupération : étirements rangés par zone repliable, vignettes chargé
   await clean(errs);
 });
 
+test("réactifs : réglage sur un écran, plan et anneau pendant la série, progression proposée puis acceptée", async ({ page }, info) => {
+  test.setTimeout(150000);
+  const errs = []; await setup(page, errs);
+  await page.route(/firebase|gstatic|googleapis/, r => r.abort());
+  if (process.env.THREE_LOCAL) await page.route("**/cdnjs.cloudflare.com/ajax/libs/three.js/**", (r) => r.fulfill({ path: process.env.THREE_LOCAL, contentType: "application/javascript" }));
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("index.html"); await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 12000 });
+  await page.evaluate(() => { localStorage.setItem("kf-reactif-set", JSON.stringify({ exo: "fentes", count: 10, rythme: "soutenu", cols: ["rouge", "turquoise", "jaune"] })); KineReactif.open("fentes"); });
+  const sheet = page.locator("#kr-sheet");
+  await expect(sheet.locator("h2")).toHaveText("Fentes réactives");
+  await expect(sheet.locator(".kr-exo").first()).toBeHidden();                       // la liste des exercices reste repliée
+  await sheet.locator("details[data-k=regl] summary").click();
+  await sheet.locator("details[data-k=regl]").getByRole("button", { name: "20", exact: true }).click();
+  await expect(sheet.locator("details[data-k=regl]")).toHaveAttribute("open", "");  // un réglage ne referme pas le volet
+  await expect(sheet.locator("details[data-k=regl] summary em")).toHaveText("20 couleurs");
+  await page.evaluate(() => { KineReactif._set("count", 10); KineReactif.start(); });
+  const run = page.locator("#kr-run");
+  await expect(run.locator(".krx-map .hot")).toHaveCount(1, { timeout: 12000 });     // le plot demandé est mis en avant
+  await expect(run.locator(".krx-ring .v")).toHaveCount(1);
+  expect(await run.evaluate(e => e.scrollWidth <= e.clientWidth && [...e.querySelectorAll(".kr-btns button")].every(b => b.getBoundingClientRect().bottom <= innerHeight))).toBe(true);
+  await run.getByRole("button", { name: "Pause" }).click();
+  await expect(run).toHaveClass(/paused/);
+  await run.getByRole("button", { name: "Reprendre" }).click();
+  await expect(run.locator(".krx-feel button")).toHaveCount(4, { timeout: 45000 });
+  const rythme = () => page.evaluate(() => JSON.parse(localStorage.getItem("kf-reactif-set")).rythme);
+  await run.getByRole("button", { name: "Facile" }).click();
+  await expect(run.locator(".krx-tip")).toContainText("rapide");
+  expect(await rythme()).toBe("soutenu");                                            // rien ne change sans accord
+  await run.getByRole("button", { name: "J'ai eu mal" }).click();
+  await expect(run.locator(".krx-tip")).toContainText("parles-en à ton kiné");
+  await run.locator(".krx-tip button").click();
+  expect(await rythme()).toBe("calme");                                              // la douleur fait ralentir, jamais accélérer
+  expect(await run.evaluate(e => [...e.querySelectorAll(".kr-btns button")].every(b => b.getBoundingClientRect().bottom <= innerHeight))).toBe(true);
+  // en séance, la douleur fait passer l'exercice au lieu de relancer la série suivante
+  const vu = await page.evaluate(async () => {
+    KineReactif.stop(); let skip = 0, suite = 0; const base = window.seqSkipExercise; window.seqSkipExercise = () => skip++;
+    KineReactif.open("fleches", { serie: 1, onDone: () => suite++ }); KineReactif._set("rythme", "rapide"); KineReactif.start();
+    while (!document.querySelector("#kr-run .krx-feel")) await new Promise(r => setTimeout(r, 200));
+    KineReactif._feel("mal"); const t = document.querySelector("#kr-run .kr-btns .main").textContent;
+    document.querySelector("#kr-run .kr-btns .main").click(); window.seqSkipExercise = base; return [t, skip, suite];
+  });
+  expect(vu).toEqual(["Passer à l'exercice suivant", 1, 0]);
+  await clean(errs);
+});
+
 test("vrai ou faux", async ({ page }, info) => {
   const errs = []; await setup(page, errs);
   await page.route(/firebase|gstatic|googleapis/, r => r.abort());
@@ -608,6 +653,7 @@ test("test de saut au téléphone et réception sur signal", async ({ page }, in
   const lib = await page.evaluate(() => ({ e: !!(KineBiblio.find("Réception sur signal") || {}).reactif, lca: KineParcours.exos("lca_op", KineParcours.P.lca_op.etapes.length - 1, {}).indexOf("Réception sur signal") >= 0 }));
   expect(lib).toEqual({ e: true, lca: true });
   await page.evaluate(() => { document.querySelectorAll(".kf-sheet.open").forEach(e => e.classList.remove("open")); KineReactif.open("signal"); });
+  await page.locator("#kr-sheet details[data-k=place] summary").click();
   await expect(page.locator("#kr-sheet .kr-svg")).toBeVisible();
   await page.waitForTimeout(1500);
   await shot(page, info, "41-reception-signal");

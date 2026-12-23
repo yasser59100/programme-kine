@@ -4743,3 +4743,53 @@ body:has(#page-home.active .ka2-welcome) .kf-snd { display:none!important; }
 .kst-snd::before { content: ""; display: inline-block; width: 18px; height: 18px; background: #fff; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H2v6h4l5 4z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H2v6h4l5 4z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14'/%3E%3C/svg%3E") center/contain no-repeat; }
 .kst-snd.off { opacity: .55; } .kst-snd.off::after { content: ""; position: absolute; width: 22px; height: 2px; background: #fff; transform: rotate(-45deg); }
 .kst-top .kst-snd { position: relative; }
+
+/* ── Exercices réactifs : réglage sur un écran, plan des plots et anneau de temps pendant la série ── */
+.krx { display: flex; flex-direction: column; gap: 9px; }
+.krx > * { flex-shrink: 0; }
+.krx > .kf-back { align-self: flex-start; }
+.krx-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.krx-h h2 { margin: 0; font-size: 1.45rem; line-height: 1.15; }
+.krx-lvl { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; font-size: .85rem; font-weight: 600; color: var(--text2); }
+:root:root .krx .kr-demo { height: clamp(170px, 31vh, 280px); min-height: 0; aspect-ratio: auto; margin: 0; flex: 0 0 auto; }
+#kr-run .kr-big.long { font-size: clamp(2rem, 12vw, 5rem); }
+#kr-run .krx-stage .kr-sig { font-size: clamp(1.7rem, 9.5vw, 3.6rem); }
+#kr-run .krx-stage .kr-arr i { font-size: 3.2em; }
+.krx-brief span { white-space: nowrap; }
+:root:root .krx-map .kr-svg { color: #fff; }
+.krx-map .kr-svg > text:last-child { display: none; }
+.krx-brief { margin: 0; font-size: 1.12rem; line-height: 1.35; font-weight: 600; text-align: center; text-wrap: balance; }
+.krx-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 18px; background: var(--surface2, #e9edf6); }
+.krx-seg button { min-height: 54px; border: 0; border-radius: 14px; background: none; color: var(--text2); font: inherit; cursor: pointer; }
+.krx-seg b { display: block; font-size: 1.02rem; } .krx-seg small { font-size: .8rem; }
+.krx-seg button[aria-pressed=true] { background: #101828; color: #fff; }
+.krx-det { border-radius: 16px; background: var(--surface, #fff); border: 1px solid var(--border, #e3e8ef); }
+.krx-det summary { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 14px; font-weight: 600; cursor: pointer; list-style: none; }
+.krx-det summary::-webkit-details-marker { display: none; }
+.krx-det summary > span:first-child { flex: 1; }
+.krx-det summary::after { content: "›"; font-size: 1.3rem; color: var(--text2); transition: transform .2s; }
+.krx-det[open] summary::after { transform: rotate(90deg); }
+.krx-det summary em { font-style: normal; font-weight: 500; font-size: .88rem; color: var(--text2); }
+.krx-det > div { padding: 0 14px 14px; } .krx-det p { margin: 8px 0 0; line-height: 1.45; } .krx-det .kf-phase { color: var(--text2); margin: 14px 0 8px; }
+.krx-dots { display: inline-flex; } .krx-dots i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--surface, #fff); margin-left: -5px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+.krx-safe { margin: 0; font-size: .85rem; line-height: 1.4; color: var(--text2); text-align: center; }
+.krx-stage { position: relative; flex: 1; min-height: 0; width: 100%; display: grid; place-items: center; }
+.krx-ring { position: absolute; width: min(82vw, 42vh); aspect-ratio: 1; transform: rotate(-90deg); }
+.krx-ring circle { fill: none; stroke: currentColor; stroke-width: 3; opacity: .22; }
+.krx-ring .v { opacity: .95; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 100; animation: krxDrain linear both; }
+@keyframes krxDrain { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 100; } }
+#kr-run.paused .krx-ring .v { animation-play-state: paused; }
+#kr-run .krx-stage .kr-big { flex: none; }
+.krx-map { flex: 0 0 auto; align-self: center; margin-bottom: 8px; width: min(66vw, 256px); padding: 8px 10px 4px; border-radius: 20px; background: #0E141F; color: #fff; box-sizing: border-box; }
+.krx-map svg { display: block; width: 100%; height: auto; margin: 0; max-height: 22vh; }
+.krx-map .off { opacity: .22; } .krx-map .hot { transform-box: fill-box; transform-origin: center; transform: scale(1.5); }
+.krx-ask { font-weight: 700; font-size: 1.15rem; margin: 14px 0 8px; }
+.krx-feel { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.krx-feel button, .krx-tip button { min-height: 50px; border-radius: 14px; border: 1.5px solid rgba(255,255,255,.3); background: rgba(255,255,255,.08); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.krx-feel button[aria-pressed=true] { background: #79edda; border-color: #79edda; color: #082232; }
+.krx-tip { min-height: 5.6em; } .krx-tip p { margin: 12px 0 8px; } .krx-tip button { width: 100%; background: #4B5BFF; border-color: #4B5BFF; }
+#kr-run .kr-btns .main { background: #fff; color: #0E141F; }
+@media (max-height: 620px) { .krx-map svg { max-height: 17vh; } .krx-ring { width: min(70vw, 36vh); } }
+@media (orientation: landscape) and (max-height: 480px) { .krx-map { position: absolute; right: 14px; top: 60px; width: 150px; } .krx-ring { display: none; } }
+#kr-run .kr-small2 small { display: block; margin-top: 4px; font-size: .86rem; font-weight: 500; opacity: .8; text-wrap: balance; }
+#kr-run .kr-btns .wide { grid-column: 1 / -1; }

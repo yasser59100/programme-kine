@@ -32,69 +32,69 @@
 
   // Schémas vus de dessus : P = patient, C = chaise, plots = positions (x, y) dans un cadre 300 × 190
   var EXOS = [
-    { id: "fentes", name: "Fentes réactives", level: 3, sides: false,
+    { id: "fentes", name: "Fentes réactives", brief: "Fais une fente vers le plot annoncé, touche-le du pied, puis reviens.", level: 3, sides: false,
       kit: "tes plots et un sol dégagé",
       place: "Debout, pieds joints. Pose les plots au sol devant toi, en arc de cercle, à un grand pas : un en diagonale à gauche, un droit devant, un en diagonale à droite, et le quatrième sur le côté si tu en as quatre.",
       action: "À chaque couleur, fais une fente : avance le pied vers le plot de cette couleur, touche-le du pied en pliant les deux genoux, puis pousse pour revenir pieds joints.",
       cue: "Le genou avant reste dans l'axe du pied. Reviens toujours bien au centre avant la couleur suivante.",
       spots: [[80, 62], [150, 35], [220, 62], [250, 120]], feet: "both",
       av: [[0.62, 0.74], [0, 0.98], [-0.62, 0.74], [-1.0, 0.06]] },
-    { id: "bulgare", name: "Sauts bulgares réactifs", level: 3, sides: true, sideWord: "jambe",
+    { id: "bulgare", name: "Sauts bulgares réactifs", brief: "Pied arrière sur la chaise, saute à côté du plot annoncé, puis reviens.", level: 3, sides: true, sideWord: "jambe",
       kit: "une chaise stable calée contre un mur, et tes plots",
       place: "Dos à la chaise, pose le dessus du pied arrière sur l'assise, le pied avant un grand pas devant. Pose les plots au sol autour du pied avant, à 40 ou 50 cm : un à gauche, un devant, un à droite, et un en diagonale si tu en as quatre.",
       action: "À chaque couleur, fais un petit saut sur la jambe avant pour atterrir à côté du plot de cette couleur, genou fléchi, puis un petit saut pour revenir au centre. Le pied arrière reste sur la chaise.",
       cue: "Atterris en douceur, genou souple et dans l'axe du pied. Commence par de tout petits sauts.",
       spots: [[68, 100], [150, 38], [232, 100], [92, 50]], chair: true, feet: "split",
       av: [[0.42, 0.4], [-0.1, 0.9], [-0.62, 0.4], [0.28, 0.8]] },
-    { id: "chasses", name: "Pas chassés réactifs", level: 2, sides: false,
+    { id: "chasses", name: "Pas chassés réactifs", brief: "Rejoins le plot annoncé en pas chassés, touche-le, puis reviens.", level: 2, sides: false,
       kit: "tes plots et environ 3 mètres d'espace sur les côtés",
       place: "Debout au centre, légèrement fléchi. Pose un plot loin à gauche et un loin à droite (environ 3 pas chassés), puis les autres devant et derrière toi si tu en as plus.",
       action: "À chaque couleur, rejoins le plot en pas chassés, sans croiser les pieds, touche-le du pied, puis reviens au centre.",
       cue: "Reste fléchi, le buste face à l'avant, et pousse sur la jambe extérieure.",
       spots: [[30, 105], [270, 105], [150, 28], [150, 180]], feet: "both",
       av: [[1.25, 0.05], [-1.25, 0.05], [0, 1.15], [0, -1.0]] },
-    { id: "chasses1", name: "Sauts latéraux sur une jambe réactifs", level: 3, sides: true, sideWord: "jambe",
+    { id: "chasses1", name: "Sauts latéraux sur une jambe réactifs", brief: "Sur une jambe, saute à côté du plot annoncé, tiens, puis reviens.", level: 3, sides: true, sideWord: "jambe",
       kit: "tes plots et environ 2 mètres d'espace autour de toi, sol non glissant",
       place: "Debout sur une jambe au centre, genou légèrement fléchi. Pose un plot à gauche et un à droite, à environ 70 cm, puis un devant et un derrière si tu en as quatre.",
       action: "À chaque couleur, fais un petit saut sur la même jambe pour atterrir à côté du plot de cette couleur, tiens une seconde bien stable, puis reviens au centre en sautant.",
       cue: "Atterris en douceur sur l'avant du pied, genou souple et dans l'axe. Commence par de petits sauts, et pose l'autre pied si tu perds l'équilibre.",
       spots: [[50, 100], [250, 100], [150, 32], [150, 172]], feet: "one",
       av: [[0.82, 0.08], [-0.66, 0.08], [0.08, 0.78], [0.08, -0.6]] },
-    { id: "squat", name: "Squat réactif", level: 2, sides: false,
+    { id: "squat", name: "Squat réactif", brief: "Descends en squat, touche le plot annoncé avec la main, puis remonte.", level: 2, sides: false,
       kit: "tes plots",
       place: "Debout, pieds largeur d'épaules. Pose les plots au sol devant toi, en arc de cercle, à une longueur de bras : un à gauche, un au centre, un à droite.",
       action: "À chaque couleur, descends en squat et touche le plot de cette couleur avec la main, puis remonte bien droit.",
       cue: "Les fesses reculent, le dos reste plat, les talons restent au sol.",
       spots: [[80, 80], [150, 50], [220, 80], [150, 22]], feet: "both",
       av: [[0.4, 0.5], [0, 0.6], [-0.4, 0.5], [0, 0.78]] },
-    { id: "unipodal", name: "Équilibre réactif sur une jambe", level: 2, sides: true, sideWord: "jambe",
+    { id: "unipodal", name: "Équilibre réactif sur une jambe", brief: "En équilibre sur une jambe, touche le plot annoncé du bout du pied.", level: 2, sides: true, sideWord: "jambe",
       kit: "tes plots, et un appui stable à portée de main (mur, dossier de chaise)",
       place: "Debout sur une jambe au centre. Pose les plots au sol autour de toi, à environ 50 cm : un devant, un sur le côté, un en arrière en diagonale.",
       action: "À chaque couleur, touche le plot du bout du pied libre, sans poser le pied, puis reviens au centre.",
       cue: "Le genou d'appui est légèrement fléchi et reste dans l'axe du pied.",
       spots: [[150, 40], [235, 105], [80, 160], [70, 60]], feet: "one",
       av: [[-0.06, 0.62], [-0.6, 0.08], [0.32, -0.42], [0.42, 0.5]] },
-    { id: "pas", name: "Pas réactifs", level: 1, sides: false,
+    { id: "pas", name: "Pas réactifs", brief: "Fais un pas vers le plot annoncé, touche-le du pied, puis reviens.", level: 1, sides: false,
       kit: "tes plots et un peu d'espace",
       place: "Debout au centre. Pose les plots au sol autour de toi, à un grand pas : un devant, un à gauche, un à droite, un derrière si tu en as quatre.",
       action: "À chaque couleur, fais un pas vers le plot, touche-le du pied, puis reviens au centre.",
       cue: "Reste léger sur les pieds et reviens toujours au centre.",
       spots: [[150, 30], [55, 105], [245, 105], [150, 175]], feet: "both",
       av: [[0, 0.9], [0.9, 0.05], [-0.9, 0.05], [0, -0.8]] },
-    { id: "assis", name: "Réaction assis", level: 1, sides: false,
+    { id: "assis", name: "Réaction assis", brief: "Assis, touche le plot annoncé avec le pied, puis reviens.", level: 1, sides: false,
       kit: "une chaise stable sans roulettes et tes plots (ou objets de couleur)",
       place: "Assis au bord d'une chaise, pieds à plat. Pose les plots au sol autour de tes pieds, à portée : un à gauche, un devant, un à droite, un en diagonale si tu en as quatre.",
       action: "À chaque couleur, va toucher le plot de cette couleur avec le pied, puis repose le pied au centre.",
       cue: "Reste bien assis, le dos droit. Pour plus de difficulté, alterne les pieds.",
       spots: [[85, 70], [150, 40], [215, 70], [230, 130]], feet: "seat",
       av: [[0.42, 0.36], [0, 0.56], [-0.42, 0.36], [-0.46, -0.02]] },
-    { id: "signal", name: "Réception sur signal", level: 3, sides: false, signal: true,
+    { id: "signal", name: "Réception sur signal", brief: "Saute, puis atterris comme l'écran te l'annonce pendant le saut.", level: 3, sides: false, signal: true,
       kit: "un sol dégagé et non glissant, et ton téléphone posé à hauteur des yeux, à 2 ou 3 mètres",
       place: "Debout, pieds largeur de bassin, face au téléphone.",
       action: "Au bip « Saute », saute bien haut sur tes deux pieds. Pendant le saut, l'écran et Yass t'annoncent ta réception : gauche, droite ou deux pieds. Atterris comme annoncé et tiens 3 secondes, immobile.",
       cue: "Réception en douceur : genou fléchi et dans l'axe du pied, bassin bien horizontal. Commence avec le signal « Tôt », puis « En l'air » quand c'est facile.",
       spots: [], feet: "both", av: [] },
-    { id: "fleches", name: "Pas réactifs aux flèches", level: 1, sides: false, arrows: true,
+    { id: "fleches", name: "Pas réactifs aux flèches", brief: "Fais un grand pas dans le sens de la flèche, puis reviens.", level: 1, sides: false, arrows: true,
       kit: "un peu d'espace autour de toi, sans matériel",
       place: "Debout, face au téléphone posé à 2 ou 3 mètres, pieds largeur de bassin.",
       action: "À chaque flèche, fais un grand pas dans sa direction (avant, gauche, droite, arrière, ou en diagonale), puis reviens au centre.",
@@ -141,7 +141,7 @@
   function beep(f, d, v) { if (typeof playBeep === "function") playBeep(f, d, v, "triangle"); }
 
   /* ── Schéma de placement ── */
-  function diagram(ex, cols) {
+  function diagram(ex, cols, hot) {
     if (ex.arrows) return "<svg class='kr-svg' viewBox='0 0 300 120' role='img' aria-label='Les flèches'>" + ARROWS.slice(0, cols.length).map(function (a, i) { var x = 30 + i * (240 / Math.max(1, cols.length - 1)); return "<text x='" + x + "' y='70' text-anchor='middle' font-size='40' font-weight='800' fill='currentColor'>" + a.g + "</text><text x='" + x + "' y='104' text-anchor='middle' font-size='11' fill='currentColor' opacity='.7'>" + a.name + "</text>"; }).join("") + "</svg>";
     if (ex.signal) return "<svg class='kr-svg' viewBox=''0 0 300 120' role='img' aria-label='Les trois signaux de réception'>" + SIG.map(function (g, i) {
         var x = 55 + i * 95;
@@ -150,7 +150,7 @@
       }).join("") + "</svg>";
     var cones = ex.spots.slice(0, cols.length).map(function (p, i) {
       var c = cols[i];
-      return "<g><path d='M" + (p[0] - 11) + " " + (p[1] + 9) + " L" + p[0] + " " + (p[1] - 12) + " L" + (p[0] + 11) + " " + (p[1] + 9) + " Z' fill='" + c.hex + "' stroke='" + (c.ring ? "rgba(255,255,255,.75)" : "rgba(0,0,0,.35)") + "' stroke-width='1.5'/>" +
+      return "<g" + (hot == null ? "" : hot === i ? " class='hot'" : " class='off'") + "><path d='M" + (p[0] - 11) + " " + (p[1] + 9) + " L" + p[0] + " " + (p[1] - 12) + " L" + (p[0] + 11) + " " + (p[1] + 9) + " Z' fill='" + c.hex + "' stroke='" + (c.ring ? "rgba(255,255,255,.75)" : "rgba(0,0,0,.35)") + "' stroke-width='1.5'/>" +
         "<rect x='" + (p[0] - 14) + "' y='" + (p[1] + 8) + "' width='28' height='4' rx='2' fill='" + c.hex + "' opacity='.7'/></g>";
     }).join("");
     var cx = 150, cy = ex.chair ? 128 : (ex.feet === "one" ? 100 : ex.feet === "seat" ? 95 : 110);
@@ -328,59 +328,69 @@
 
   /* ── Écran de réglage ── */
   var SESS = null;   // lancé depuis une séance : { onDone } (la série validée fait avancer la séance)
-  function open(exoId, sess) {
+  function open(exoId, sess, stay) {
     if (sess !== undefined) SESS = sess || null;
     var s = settings(); if (exoId) { s.exo = exoId; save(s); }
     var el = $("kr-sheet");
     if (!el) { el = document.createElement("div"); el.id = "kr-sheet"; el.className = "kf-sheet"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Exercices réactifs"); document.body.appendChild(el); }
     var ex = exoOf(s.exo), hist = jget("kf-reactif-hist", []), last = hist.filter(function (h) { return h.exo === ex.id; })[0];
     var chip = function (cls, val, cur, txt) { return "<button type='button' class='" + (val === cur ? "sel" : "") + "' onclick='KineReactif._set(\"" + cls + "\"," + JSON.stringify(val) + ")'>" + txt + "</button>"; };
-    el.innerHTML = "<div class='kf-sheet-body'><button class='kf-back' onclick='KineReactif.close()' aria-label='Retour'>←</button>" +
-      "<div class='kf-h1'>Exercices réactifs</div><div class='kf-sub'>" + (ex.signal ? "Tu sautes, et pendant le saut Yass t'annonce sur quelle jambe atterrir : à toi de réagir en l'air." : "L'écran s'allume d'une couleur et Yass l'annonce : va toucher le plot de cette couleur, le plus vite possible, puis reviens.") + "</div>" +
-      (SESS ? "<p class='kr-sesstag'>Dans ta séance" + (SESS.serie ? " : série " + SESS.serie : "") + ". Règle la série, puis « C'est parti ».</p><div class='kr-exos' style='display:none'>" : "<div class='kr-exos'>") + EXOS.map(function (e) {
-        return "<button type='button' class='kr-exo" + (e.id === ex.id ? " on" : "") + "' onclick='KineReactif._set(\"exo\",\"" + e.id + "\")'><i class='kb-dot c" + e.level + "'></i><b>" + esc(e.name) + "</b><span>" + LVL[e.level][1] + (e.sides ? ", des deux côtés" : "") + "</span></button>";
+    var opened = {}; el.querySelectorAll("details[data-k]").forEach(function (d) { opened[d.dataset.k] = d.open; });
+    var det = function (k, title, extra, body) { return "<details class='krx-det' data-k='" + k + "'" + (opened[k] ? " open" : "") + "><summary><span>" + title + "</span>" + extra + "</summary><div>" + body + "</div></details>"; };
+    var cols = ex.arrows ? arrowCols(s) : mine(s), unit = ex.signal ? s.scount + " sauts" : s.count + (ex.arrows ? " flèches" : " couleurs") + (ex.sides ? " par " + ex.sideWord : "");
+    var list = "<div class='kr-exos'>" + EXOS.map(function (e) {
+      return "<button type='button' class='kr-exo" + (e.id === ex.id ? " on" : "") + "' onclick='KineReactif._pick(\"" + e.id + "\")'><i class='kb-dot c" + e.level + "'></i><b>" + esc(e.name) + "</b><span>" + LVL[e.level][1] + (e.sides ? ", des deux côtés" : "") + "</span></button>";
+    }).join("") + "</div>";
+    if (!SESS && exoId === undefined && !stay) opened.exo = true;   // ouvert sans exercice choisi : la liste d'abord
+    var dots = ex.arrows || ex.signal ? "" : "<span class='krx-dots'>" + cols.map(function (c) { return "<i style='background:" + c.hex + "'></i>"; }).join("") + "</span>";
+    var rythmes = ex.signal ? SRYTHMES : RYTHMES;
+    el.innerHTML = "<div class='kf-sheet-body krx'><button class='kf-back' onclick='KineReactif.close()' aria-label='Retour'>←</button>" +
+      "<div class='krx-h'><h2>" + esc(ex.name) + "</h2><span class='krx-lvl'><i class='kb-dot c" + ex.level + "'></i>" + LVL[ex.level][1] + (SESS && SESS.serie ? " · série " + SESS.serie : "") + "</span></div>" +
+      (!SESS && opened.exo ? det("exo", "Changer d'exercice", "", list) : "") +
+      (window.KineAvatar && KineAvatar.lib ? "<div class='kr-demo'><div class='kr-stage'></div><span class='kr-tag'></span></div>" : "") +
+      "<p class='krx-brief'>" + esc(ex.brief).replace(/touche-le/g, "<span>touche-le</span>") + "</p>" +
+      "<div class='krx-seg' role='group' aria-label='" + (ex.signal ? "Récupération entre deux sauts" : "Rythme") + "'>" + rythmes.map(function (r) {
+        return "<button type='button' aria-pressed='" + (r[0] === s.rythme) + "' onclick='KineReactif._set(\"rythme\",\"" + r[0] + "\")'><b>" + r[1] + "</b><small>" + (r[2] / 1000).toString().replace(".", ",") + " s</small></button>";
       }).join("") + "</div>" +
-      "<div class='kr-place'>" + (window.KineAvatar && KineAvatar.lib ? "<div class='kr-demo'><div class='kr-stage'></div><span class='kr-tag'></span></div>" : "") + diagram(ex, ex.arrows ? arrowCols(s) : mine(s)) +
-        "<p><strong>Mise en place.</strong> " + esc(ex.place) + "</p><p><strong>" + (ex.signal ? "À chaque saut." : "À chaque couleur.") + "</strong> " + esc(ex.action) + "</p>" +
-        "<p class='kr-cue'>" + esc(ex.cue) + "</p></div>" +
-      (ex.arrows ? arrOpts(s, chip) : ex.signal ? sigOpts(s, chip) : (      "<div class='kf-phase' style='color:var(--text2)'>Mes couleurs</div>" +
-      "<p class='lx-muted kr-small'>Touche les couleurs de tes plots, de 2 à 4. Choisies : " + s.cols.length + ".</p>" +
-      "<div class='kr-swatch kr-pick'>" + COLS.map(function (c) {
-        var on = s.cols.indexOf(c.id) >= 0;
-        return "<button type='button' class='" + (on ? "on" : "") + "' aria-pressed='" + on + "' style='background:" + c.hex + ";color:" + c.ink + "' onclick='KineReactif._col(\"" + c.id + "\")'>" + (on ? "✓ " : "") + c.name + "</button>";
-      }).join("") + "</div>" +
-      "<p class='lx-muted kr-small'>Pas de plots ? Des gobelets, des t-shirts ou des feuilles de couleur posés au sol font très bien l'affaire.</p>" +
-      "<div class='kf-phase' style='color:var(--text2)'>Couleurs par série" + (ex.sides ? " (pour chaque " + ex.sideWord + ")" : "") + "</div><div class='kf-chips'>" + COUNTS.map(function (n) { return chip("count", n, s.count, String(n)); }).join("") + "</div>" +
-      "<div class='kf-phase' style='color:var(--text2)'>Rythme</div><div class='kf-chips'>" + RYTHMES.map(function (r) { return chip("rythme", r[0], s.rythme, r[1] + " <small>· " + (r[2] / 1000).toString().replace(".", ",") + " s</small>"); }).join("") + "</div>" +
-      "<div class='kf-phase' style='color:var(--text2)'>Pièges</div><div class='kf-chips'>" + chip("pieges", false, !!s.pieges, "Non") + chip("pieges", true, !!s.pieges, "Oui") + "</div>" +
-      "<p class='lx-muted kr-small'>Avec les pièges, l'écran affiche parfois « Pas le bleu » : il ne faut pas bouger. Ça entraîne l'attention et le contrôle.</p>")) +
-      (last ? "<p class='lx-muted kr-small'>Dernière fois : " + last.n + (ex.signal ? " sauts" : " couleurs") + ", rythme " + esc(last.r) + ", le " + esc(last.d) + ".</p>" : "") +
-      "<div class='kf-kit'><strong>Il te faut :</strong> " + esc(ex.kit) + ". Espace dégagé, sol non glissant. Arrête si une douleur atteint 5 sur 10, ou en cas de vertige.</div>" +
+      det("place", ex.signal ? "Comment me placer ?" : ex.arrows ? "Comment me placer ?" : "Où poser les plots ?", "", diagram(ex, cols) + "<p>" + esc(ex.place) + "</p><p>" + esc(ex.action) + "</p><p class='kr-cue'>" + esc(ex.cue) + "</p><p><strong>Il te faut :</strong> " + esc(ex.kit) + ".</p>") +
+      det("regl", "Réglages", dots + "<em>" + unit + (s.pieges && !ex.arrows && !ex.signal ? ", pièges" : "") + "</em>", ex.arrows ? arrOpts(s, chip) : ex.signal ? sigOpts(s, chip) :
+        "<div class='kf-phase'>Mes plots, de 2 à 4 couleurs</div><div class='kr-swatch kr-pick'>" + COLS.map(function (c) {
+          var on = s.cols.indexOf(c.id) >= 0;
+          return "<button type='button' class='" + (on ? "on" : "") + "' aria-pressed='" + on + "' style='background:" + c.hex + ";color:" + c.ink + "' onclick='KineReactif._col(\"" + c.id + "\")'>" + (on ? "✓ " : "") + c.name + "</button>";
+        }).join("") + "</div><p class='lx-muted kr-small'>Pas de plots ? Des gobelets, des t-shirts ou des feuilles de couleur font l'affaire.</p>" +
+        "<div class='kf-phase'>Couleurs par série" + (ex.sides ? ", pour chaque " + ex.sideWord : "") + "</div><div class='kf-chips'>" + COUNTS.map(function (n) { return chip("count", n, s.count, String(n)); }).join("") + "</div>" +
+        "<div class='kf-phase'>Pièges</div><div class='kf-chips'>" + chip("pieges", false, !!s.pieges, "Non") + chip("pieges", true, !!s.pieges, "Oui") + "</div>" +
+        "<p class='lx-muted kr-small'>L'écran affiche parfois « Pas le bleu » : il ne faut pas bouger.</p>") +
+      (!SESS && !opened.exo ? det("exo", "Changer d'exercice", "", list) : "") +
+      "<p class='krx-safe'>Sol dégagé et non glissant. Arrête si la douleur atteint 5 sur 10, ou en cas de vertige.</p>" +
       "</div><div class='kf-sheet-foot'><button class='seq-btn-main' onclick='KineReactif.start()'>C'est parti</button></div>";
     el.classList.add("open");
-    var dm = el.querySelector(".kr-demo"); if (dm) demo(dm, ex, ex.arrows ? arrowCols(s) : mine(s));
-    var st = el.querySelector(".kr-sesstag"); if (st && window.KineExplique) KineExplique.once("reactifSeance", st);
+    // un volet qu'on ouvre vient sous les yeux, au lieu de rester caché sous le bouton
+    el.querySelectorAll("details[data-k] summary").forEach(function (m) { m.addEventListener("click", function () {
+      var d = m.parentNode; if (!d.open) setTimeout(function () { d.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, 30);
+    }); });
+    var dm = el.querySelector(".kr-demo"); if (dm) demo(dm, ex, cols);
   }
   // Réglages des flèches
   function arrOpts(s, chip) {
-    return "<div class='kf-phase' style='color:var(--text2)'>Flèches par série</div><div class='kf-chips'>" + COUNTS.map(function (n) { return chip("count", n, s.count, String(n)); }).join("") + "</div>" +
-      "<div class='kf-phase' style='color:var(--text2)'>Rythme</div><div class='kf-chips'>" + RYTHMES.map(function (r) { return chip("rythme", r[0], s.rythme, r[1] + " <small>· " + (r[2] / 1000).toString().replace(".", ",") + " s</small>"); }).join("") + "</div>" +
-      "<div class='kf-phase' style='color:var(--text2)'>Diagonales</div><div class='kf-chips'>" + chip("diag", false, !!s.diag, "Non") + chip("diag", true, !!s.diag, "Oui") + "</div>";
+    return "<div class='kf-phase'>Flèches par série</div><div class='kf-chips'>" + COUNTS.map(function (n) { return chip("count", n, s.count, String(n)); }).join("") + "</div>" +
+      "<div class='kf-phase'>Diagonales</div><div class='kf-chips'>" + chip("diag", false, !!s.diag, "Non") + chip("diag", true, !!s.diag, "Oui") + "</div>";
   }
   // Réglages propres à la réception sur signal
   function sigOpts(s, chip) {
-    return "<div class='kf-phase' style='color:var(--text2)'>Moment du signal</div><div class='kf-chips'>" + MOMENTS.map(function (m) { return chip("sig", m[0], s.sig, m[1] + " <small>· " + m[3] + "</small>"); }).join("") + "</div>" +
+    return "<div class='kf-phase'>Moment du signal</div><div class='kf-chips'>" + MOMENTS.map(function (m) { return chip("sig", m[0], s.sig, m[1] + " <small>· " + m[3] + "</small>"); }).join("") + "</div>" +
       "<p class='lx-muted kr-small'>Tôt : la jambe est annoncée avec le bip, tu as le temps de te préparer. En l'air : elle arrive pendant le vol, il faut réagir vite.</p>" +
-      "<div class='kf-phase' style='color:var(--text2)'>Sauts par série</div><div class='kf-chips'>" + SCOUNTS.map(function (n) { return chip("scount", n, s.scount, String(n)); }).join("") + "</div>" +
-      "<div class='kf-phase' style='color:var(--text2)'>Récupération entre deux sauts</div><div class='kf-chips'>" + SRYTHMES.map(function (r) { return chip("rythme", r[0], s.rythme, r[1] + " <small>· " + (r[2] / 1000).toString().replace(".", ",") + " s</small>"); }).join("") + "</div>" +
-      "<div class='kf-phase' style='color:var(--text2)'>Réception sur les deux pieds aussi</div><div class='kf-chips'>" + chip("deux", true, !!s.deux, "Oui") + chip("deux", false, !!s.deux, "Non") + "</div>";
+      "<div class='kf-phase'>Sauts par série</div><div class='kf-chips'>" + SCOUNTS.map(function (n) { return chip("scount", n, s.scount, String(n)); }).join("") + "</div>" +
+      "<div class='kf-phase'>Réception sur les deux pieds aussi</div><div class='kf-chips'>" + chip("deux", true, !!s.deux, "Oui") + chip("deux", false, !!s.deux, "Non") + "</div>";
   }
-  function setOpt(k, v) { var s = settings(); s[k] = v; save(s); var el = $("kr-sheet"), top = el ? el.querySelector(".kf-sheet-body").scrollTop : 0; open(); if (el) el.querySelector(".kf-sheet-body").scrollTop = top; }
+  function refresh() { var el = $("kr-sheet"), b = el && el.querySelector(".kf-sheet-body"), top = b ? b.scrollTop : 0; open(undefined, undefined, true); if (el) el.querySelector(".kf-sheet-body").scrollTop = top; }
+  function setOpt(k, v) { var s = settings(); s[k] = v; save(s); refresh(); }
+  function pick(id) { var d = $("kr-sheet") && $("kr-sheet").querySelector("details[data-k=exo]"); if (d) d.open = false; open(id); $("kr-sheet").querySelector(".kf-sheet-body").scrollTop = 0; }
   function toggleCol(id) {
     var s = settings(), i = s.cols.indexOf(id);
     if (i >= 0) { if (s.cols.length <= 2) return; s.cols.splice(i, 1); }
     else { if (s.cols.length >= 4) s.cols.shift(); s.cols.push(id); }
-    save(s); var el = $("kr-sheet"), top = el ? el.querySelector(".kf-sheet-body").scrollTop : 0; open(); if (el) el.querySelector(".kf-sheet-body").scrollTop = top;
+    save(s); refresh();
   }
   function close() { var el = $("kr-sheet"); if (el) el.classList.remove("open"); demoId++; if (!run) SESS = SESS && SESS.starting ? SESS : null; if (el && el.querySelector(".kr-stage canvas") && window.KineAvatar) KineAvatar.hide(); }
 
@@ -400,13 +410,17 @@
     if (!el) { el = document.createElement("div"); el.id = "kr-run"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Exercice réactif en cours"); document.body.appendChild(el); }
     return el;
   }
-  function paint(bg, ink, big, small, prog) {
+  // extra : { map: position du plot à montrer (-1 = tous), every: durée de l'anneau en ms }
+  function paint(bg, ink, big, small, prog, extra) {
+    extra = extra || {};
     var el = screen();
-    el.classList.remove("ring");
+    el.classList.remove("ring", "paused");
     el.style.background = bg; el.style.color = ink;
     el.innerHTML = "<div class='kr-top'><span>" + esc(run.ex.name) + (run.sideTxt ? " · " + esc(run.sideTxt) : "") + "</span><span>" + (prog || "") + "</span></div>" +
       "<div class='kr-bar'><i style='width:" + (run.total ? Math.round((run.calls || 0) / run.total * 100) : 0) + "%'></i></div>" +
-      "<div class='kr-big' aria-live='assertive'>" + big + "</div><div class='kr-small2'>" + (small || "") + "</div>" +
+      "<div class='krx-stage'>" + (extra.every ? "<svg class='krx-ring' viewBox='0 0 100 100' aria-hidden='true'><circle cx='50' cy='50' r='47'/><circle class='v' cx='50' cy='50' r='47' pathLength='100' style='animation-duration:" + extra.every + "ms'/></svg>" : "") +
+      "<div class='kr-big" + (big.length > 6 && big.charAt(0) !== "<" ? " long" : "") + "' aria-live='assertive'>" + big + "</div></div>" +
+      (extra.map != null && run.ex.spots.length ? "<div class='krx-map' aria-hidden='true'>" + diagram(run.ex, run.cols, extra.map < 0 ? null : extra.map).replace("0 0 300 190", "14 4 272 184") + "</div>" : "") + "<div class='kr-small2'>" + (small || "") + "</div>" +
       "<div class='kr-btns'><button type='button' onclick='KineReactif.pause()'>" + (run.paused ? "Reprendre" : "Pause") + "</button><button type='button' onclick='KineReactif.stop()'>Arrêter</button></div>";
     el.classList.add("open");
   }
@@ -435,7 +449,8 @@
     for (var k = 1; k < run.seq.length; k++) if (run.seq[k].trap && run.seq[k - 1].trap) run.seq[k].trap = false;   // jamais deux pièges de suite
     run.i = 0;
     run.sideTxt = run.sides[run.si] ? (run.ex.id === "bulgare" ? cap(run.sides[run.si]) + " devant" : "Sur la " + run.sides[run.si]) : "";
-    paint("#0E141F", "#fff", "Prêt ?", run.sideTxt ? esc(run.sideTxt) + ". " + esc(run.ex.place.split(".")[0]) + "." : "Mets-toi en place.", "");
+    paint("#0E141F", "#fff", "Prêt ?", run.sideTxt ? esc(run.sideTxt) + ". " + esc(run.ex.place.split(".")[0]) + "." : run.ex.spots.length ? "Vérifie tes plots et place-toi au centre." : "Mets-toi en place.", "", { map: -1 });
+    if (run.si === 0) screen().querySelector(".kr-small2").insertAdjacentHTML("beforeend", "<small>Sol dégagé et non glissant. Arrête si tu as mal ou la tête qui tourne.</small>");
     say(run.si === 0 ? "Mets-toi en place." : "Change de jambe.");
     var n = 3;
     later(function tick() {
@@ -456,10 +471,10 @@
     run.done++;
     if (run.ex.arrows) {
       var a = ARROWS[it.c];
-      paint("#0E141F", "#fff", "<span class='kr-sig kr-arr'><i aria-hidden='true'>" + a.g + "</i>" + a.name.toUpperCase() + "</span>", "", run.i + " / " + run.seq.length);
+      paint("#0E141F", "#fff", "<span class='kr-sig kr-arr'><i aria-hidden='true'>" + a.g + "</i>" + a.name.toUpperCase() + "</span>", "", run.i + " / " + run.seq.length, { every: run.every });
       say(a.name + " !"); beep(880, 0.06, 0.18); later(cue, run.every); return;
     }
-    paint(c.hex, c.ink, c.name, "", run.i + " / " + run.seq.length);
+    paint(c.hex, c.ink, c.name, "", run.i + " / " + run.seq.length, { map: it.c, every: run.every });
     screen().classList.toggle("ring", !!c.ring);
     say(c.name + " !"); beep(880, 0.06, 0.18);
     if (navigator.vibrate) { try { navigator.vibrate(60); } catch (e) {} }
@@ -525,13 +540,37 @@
       jset("kf-reactif-hist", h.slice(0, 30));
     }
     if (complete) {
-      paint("#0E141F", "#fff", "Bravo !", r.ex.signal ? r.done + " réceptions : " + r.cnt[0] + " à gauche, " + r.cnt[1] + " à droite" + (r.cnt[2] ? ", " + r.cnt[2] + " sur les deux pieds" : "") + ". Note si une réception a été difficile ou douloureuse, et pense à boire un peu d'eau."
-        : r.done + " couleurs touchées. Note si une douleur est apparue, et pense à boire un peu d'eau.", "");
+      paint("#0E141F", "#fff", "Bravo !", "", "");
       say("Série terminée, bravo !"); if (typeof playStartBeep === "function") playStartBeep();
-      var el = screen();
-      el.querySelector(".kr-btns").innerHTML = SESS ? "<button type='button' onclick='KineReactif.next()'>Continuer la séance</button>"
-        : "<button type='button' onclick='KineReactif.again()'>Recommencer</button><button type='button' onclick='KineReactif.stop()'>Terminer</button>";
+      var el = screen(), n = r.done, word = r.ex.signal ? " réceptions : " + r.cnt[0] + " à gauche, " + r.cnt[1] + " à droite" + (r.cnt[2] ? ", " + r.cnt[2] + " sur deux pieds" : "") : (r.ex.arrows ? " flèches" : " couleurs") + " au rythme " + r.rName.toLowerCase();
+      el.querySelector(".kr-small2").innerHTML = "<p>" + n + word + ".</p><p class='krx-ask'>C'était comment ?</p><div class='krx-feel'>" +
+        [["facile", "Facile"], ["bien", "Bien"], ["dur", "Dur"], ["mal", "J'ai eu mal"]].map(function (f) { return "<button type='button' aria-pressed='false' onclick='KineReactif._feel(\"" + f[0] + "\")'>" + f[1] + "</button>"; }).join("") + "</div><div class='krx-tip' aria-live='polite'></div>";
+      el.querySelector(".kr-btns").innerHTML = SESS ? "<button type='button' class='main wide' onclick='KineReactif.next()'>Continuer la séance</button>"
+        : "<button type='button' onclick='KineReactif.again()'>Recommencer</button><button type='button' class='main' onclick='KineReactif.stop()'>Terminer</button>";
     } else quit();
+  }
+  /* Ressenti de fin de série : une proposition pour la prochaine fois, jamais appliquée sans l'accord du patient.
+     La douleur passe avant tout : elle ne propose que de ralentir. */
+  function feel(f, ok) {
+    if (!run) return;
+    var s = settings(), L = run.ex.signal ? SRYTHMES : RYTHMES, i = 0, el = screen(), tip = el.querySelector(".krx-tip"), set = null, msg;
+    L.forEach(function (r, k) { if (r[0] === s.rythme) i = k; });
+    var h = jget("kf-reactif-hist", []); if (h[0] && h[0].exo === run.ex.id) { h[0].f = f; jset("kf-reactif-hist", h); }
+    el.querySelectorAll(".krx-feel button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.textContent === { facile: "Facile", bien: "Bien", dur: "Dur", mal: "J'ai eu mal" }[f])); });
+    if (f === "bien") msg = "Parfait, garde ce rythme.";
+    else if (f === "facile") {
+      if (i < L.length - 1) { set = { rythme: L[i + 1][0] }; msg = "Tu peux passer au rythme " + L[i + 1][1].toLowerCase() + "."; }
+      else if (!run.ex.signal && !run.ex.arrows && !s.pieges) { set = { pieges: true }; msg = "Tu peux ajouter les pièges."; }
+      else msg = "Tu es au maximum. Demande la suite à ton kiné.";
+    } else {
+      if (i > 0) set = { rythme: L[i - 1][0] };
+      msg = f === "mal" ? "Arrête cet exercice pour aujourd'hui, et parles-en à ton kiné." + (set ? " Reprends plus doucement la prochaine fois." : "") : set ? "Reviens au rythme " + L[i - 1][1].toLowerCase() + " la prochaine fois." : "Fais moins de " + (run.ex.signal ? "sauts" : run.ex.arrows ? "flèches" : "couleurs") + " la prochaine fois.";
+    }
+    if (ok && set) { Object.assign(s, set); save(s); msg = "C'est noté pour la prochaine fois."; set = null; }
+    // Dans une séance, la douleur fait passer l'exercice : on ne relance pas la série suivante du même mouvement
+    var main = SESS && el.querySelector(".kr-btns .main");
+    if (main) { var skip = f === "mal"; main.textContent = skip ? "Passer à l'exercice suivant" : "Continuer la séance"; main.setAttribute("onclick", skip ? "KineReactif._skip()" : "KineReactif.next()"); }
+    tip.innerHTML = "<p>" + msg + "</p>" + (set ? "<button type='button' onclick='KineReactif._feel(\"" + f + "\",true)'>D'accord, pour la prochaine fois</button>" : "");
   }
   function quit() {
     if (run) clearTimeout(run.t);
@@ -544,6 +583,7 @@
   function pause() {
     if (!run) return;
     run.paused = !run.paused;
+    screen().classList.toggle("paused", run.paused);
     var b = screen().querySelector(".kr-btns button"); if (b) b.textContent = run.paused ? "Reprendre" : "Pause";
     if (run.paused) { if (typeof stopSpeech === "function") stopSpeech(); say("Pause."); }
     else { var fn = run.resume; run.resume = null; say("On reprend."); if (fn) run.t = setTimeout(function () { if (run && !run.paused) fn(); }, 1200); }
@@ -568,7 +608,7 @@
   }
 
   window.KineReactif = { open: open, close: close, start: start, stop: function () { if (run && run.i > 0 && run.done < run.total) finish(false); else quit(); }, pause: pause,
-    mini: mini, _sess: function () { return SESS; }, again: function () { quit(); open(); }, next: function () { var cb = SESS && SESS.onDone; quit(); SESS = null; if (cb) cb(); }, _set: setOpt, _col: toggleCol, _avDef: avDef, exos: EXOS, colors: COLS };
+    mini: mini, _sess: function () { return SESS; }, again: function () { quit(); open(); }, next: function () { var cb = SESS && SESS.onDone; quit(); SESS = null; if (cb) cb(); }, _set: setOpt, _pick: pick, _feel: feel, _skip: function () { quit(); SESS = null; if (typeof seqSkipExercise === "function") seqSkipExercise(); }, _col: toggleCol, _avDef: avDef, exos: EXOS, colors: COLS };
   /* ── Les exercices réactifs rejoignent la bibliothèque et « Ma séance » ── */
   function thumb(cols) {
     var svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 104 104'><rect width='104' height='104' rx='16' fill='#101826'/>" +
