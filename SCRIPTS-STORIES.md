@@ -62,7 +62,7 @@ Les fiches 0 (7 000 pas), 1 (WalkBack) et 2 (Le café) gardent leur texte et leu
 **Image** : duel Yass contre flamant dans la cuisine, une main près de l'appui. Le flamant vacille.
 
 ## 13. Le bocal de cornichons
-**Voix** : Un bocal de cornichons. Trois générations. Personne n'y arrive. Alors arrive René, quatre-vingt-dix ans. À cet âge, on peut encore se muscler ? Des chercheurs ont essayé avec dix personnes de quatre-vingt-six à quatre-vingt-seize ans. En huit semaines, la force de leurs cuisses a presque triplé ! Concrètement ? Il n'est jamais trop tard, avec un programme à ton niveau. Et le bocal ? Demandez à René.
+**Voix** : Un bocal de cornichons. Trois générations. Personne n'y arrive. Alors arrive René, quatre-vingt-dix ans. À cet âge, on peut encore se muscler ? Des chercheurs ont essayé avec un petit groupe de quatre-vingt-dix ans environ. En huit semaines, chez les neuf qui ont terminé, la force des cuisses a presque triplé ! Concrètement ? Il n'est jamais trop tard, avec un programme à ton niveau. Et le bocal ? Demandez à René.
 **Image** : René retrousse ses manches. Pop du couvercle hors champ, puis René croque un cornichon.
 
 ## 14. La poignée de main
