@@ -134,8 +134,17 @@
     if (!EXOS.some(function (e) { return e.id === s.exo; })) s.exo = "fentes";
     return s;
   }
-  // Mode mémoire : 0 (une couleur à la fois), 2 ou 3 couleurs à retenir. Seulement pour les exercices à plots.
-  function memoOf(s, ex) { return ex.arrows || ex.signal ? 0 : s.memo === 3 ? 3 : s.memo ? 2 : 0; }
+  // Mode mémoire : 0 (une couleur à la fois) ou 2 à 7 couleurs à retenir. Seulement pour les exercices à plots.
+  var MEMO = [2, 3, 4, 5, 6, 7], MEMO_MAX = 7;
+  function memoOf(s, ex) { return ex.arrows || ex.signal || !s.memo ? 0 : Math.min(MEMO_MAX, Math.max(2, +s.memo || 2)); }
+  // Longueurs des suites d'une série : on part deux crans plus bas, on monte d'une couleur à la fois, puis on reste au niveau choisi
+  function memoPlan(count, n) {
+    var out = [], sum = 0, k;
+    for (k = Math.max(2, n - 2); k <= n; k++) { out.push(k); sum += k; }
+    for (; sum < count; sum += n) out.push(n);
+    return out;
+  }
+  function add(a) { return a.reduce(function (x, y) { return x + y; }, 0); }
   var FEEL = { facile: "facile", bien: "bien", dur: "dur", mal: "j'ai eu mal" };
   function doneTxt(h) {
     var ex = exoOf(h.exo);
@@ -357,7 +366,7 @@
     var chip = function (cls, val, cur, txt) { return "<button type='button' class='" + (val === cur ? "sel" : "") + "' onclick='KineReactif._set(\"" + cls + "\"," + JSON.stringify(val) + ")'>" + txt + "</button>"; };
     var opened = {}; el.querySelectorAll("details[data-k]").forEach(function (d) { opened[d.dataset.k] = d.open; });
     var det = function (k, title, extra, body) { return "<details class='krx-det' data-k='" + k + "'" + (opened[k] ? " open" : "") + "><summary><span>" + title + "</span>" + extra + "</summary><div>" + body + "</div></details>"; };
-    var cols = ex.arrows ? arrowCols(s) : mine(s), unit = ex.signal ? s.scount + " sauts" : (memo ? Math.ceil(s.count / memo) * memo : s.count) + (ex.arrows ? " flèches" : " couleurs") + (ex.sides ? " par " + ex.sideWord : "");
+    var cols = ex.arrows ? arrowCols(s) : mine(s), unit = ex.signal ? s.scount + " sauts" : (memo ? add(memoPlan(s.count, memo)) : s.count) + (ex.arrows ? " flèches" : " couleurs") + (ex.sides ? " par " + ex.sideWord : "");
     var list = "<div class='kr-exos'>" + EXOS.map(function (e) {
       return "<button type='button' class='kr-exo" + (e.id === ex.id ? " on" : "") + "' onclick='KineReactif._pick(\"" + e.id + "\")'><i class='kb-dot c" + e.level + "'></i><b>" + esc(e.name) + "</b><span>" + LVL[e.level][1] + (e.sides ? ", des deux côtés" : "") + "</span></button>";
     }).join("") + "</div>";
@@ -368,7 +377,7 @@
       "<div class='krx-h'><h2>" + esc(ex.name) + "</h2><span class='krx-lvl'><i class='kb-dot c" + ex.level + "'></i>" + LVL[ex.level][1] + (SESS && SESS.serie ? " · série " + SESS.serie : "") + "</span></div>" +
       (!SESS && opened.exo ? det("exo", "Changer d'exercice", "", list) : "") +
       (window.KineAvatar && KineAvatar.lib ? "<div class='kr-demo'><div class='kr-stage'></div><span class='kr-tag'></span></div>" : "") +
-      "<p class='krx-brief'>" + esc(ex.brief).replace(/touche-le/g, "<span>touche-le</span>") + "</p>" + (memo ? "<p class='krx-memo'>Mémoire : retiens " + memo + " couleurs, puis enchaîne dans l'ordre.</p>" : "") + lastTxt(last) +
+      "<p class='krx-brief'>" + esc(ex.brief).replace(/touche-le/g, "<span>touche-le</span>") + "</p>" + (memo ? "<p class='krx-memo'>Mémoire : retiens " + (memo > 2 ? "jusqu'à " : "") + memo + " couleurs, puis enchaîne dans l'ordre.</p>" : "") + lastTxt(last) +
       "<div class='krx-seg' role='group' aria-label='" + (ex.signal ? "Récupération entre deux sauts" : "Rythme") + "'>" + rythmes.map(function (r) {
         return "<button type='button' aria-pressed='" + (r[0] === s.rythme) + "' onclick='KineReactif._set(\"rythme\",\"" + r[0] + "\")'><b>" + r[1] + "</b><small>" + (r[2] / 1000).toString().replace(".", ",") + " s</small></button>";
       }).join("") + "</div>" +
@@ -379,8 +388,8 @@
           return "<button type='button' class='" + (on ? "on" : "") + "' aria-pressed='" + on + "' style='background:" + c.hex + ";color:" + c.ink + "' onclick='KineReactif._col(\"" + c.id + "\")'>" + (on ? "✓ " : "") + c.name + "</button>";
         }).join("") + "</div><p class='lx-muted kr-small'>Pas de plots ? Des gobelets, des t-shirts ou des feuilles de couleur font l'affaire.</p>" +
         "<div class='kf-phase'>Couleurs par série" + (ex.sides ? ", pour chaque " + ex.sideWord : "") + "</div><div class='kf-chips'>" + COUNTS.map(function (n) { return chip("count", n, s.count, String(n)); }).join("") + "</div>" +
-        "<div class='kf-phase'>Mode mémoire</div><div class='kf-chips'>" + chip("memo", 0, memo, "Non") + chip("memo", 2, memo, "2 couleurs") + chip("memo", 3, memo, "3 couleurs") + "</div>" +
-        "<p class='lx-muted kr-small'>Les couleurs défilent, tu les retiens, puis tu les touches dans l'ordre.</p>" +
+        "<div class='kf-phase'>Mode mémoire, couleurs à retenir</div><div class='kf-chips'>" + chip("memo", 0, memo, "Non") + MEMO.map(function (n) { return chip("memo", n, memo, String(n)); }).join("") + "</div>" +
+        "<p class='lx-muted kr-small'>Les couleurs défilent, tu les retiens, puis tu les touches dans l'ordre. La série commence plus court et monte d'une couleur à la fois.</p>" +
         (memo ? "" : "<div class='kf-phase'>Pièges</div><div class='kf-chips'>" + chip("pieges", false, !!s.pieges, "Non") + chip("pieges", true, !!s.pieges, "Oui") + "</div>" +
         "<p class='lx-muted kr-small'>L'écran affiche parfois « Pas le bleu » : il ne faut pas bouger.</p>")) +
       (!SESS && !opened.exo ? det("exo", "Changer d'exercice", "", list) : "") +
@@ -458,7 +467,7 @@
     if (typeof kfvPreloadAll === "function") { try { kfvPreloadAll(); } catch (e) {} }
     try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (w) { wake = w; }).catch(function () {}); } catch (e) {}
     var sides = ex.sides ? [ex.sideWord === "jambe" ? "jambe droite" : "côté droit", ex.sideWord === "jambe" ? "jambe gauche" : "côté gauche"] : [null];
-    run = { ex: ex, s: s, cols: mine(s), every: r[2], rName: r[1], sides: sides, si: 0, seq: [], i: 0, done: 0, memo: memoOf(s, ex), total: (memoOf(s, ex) ? Math.ceil(s.count / memoOf(s, ex)) * memoOf(s, ex) : s.count) * sides.length, paused: false, t: null };
+    run = { ex: ex, s: s, cols: mine(s), every: r[2], rName: r[1], sides: sides, si: 0, seq: [], i: 0, done: 0, memo: memoOf(s, ex), total: (memoOf(s, ex) ? add(memoPlan(s.count, memoOf(s, ex))) : s.count) * sides.length, paused: false, t: null };
     document.body.style.overflow = "hidden";
     side();
   }
@@ -483,9 +492,9 @@
   /* Mode mémoire : les couleurs défilent (ne pas bouger), puis « À toi » avec le temps de toutes les toucher,
      puis l'ordre s'affiche pour vérifier. L'appli ne sait pas si c'était juste : elle ne donne donc aucun score. */
   function memoShow() {
-    var n = run.memo, rounds = Math.ceil(run.s.count / n);
+    var plan = memoPlan(run.s.count, run.memo), rounds = plan.length;
     if (run.round >= rounds) return endSide();
-    run.round++;
+    var n = plan[run.round++];
     var suite = [], k = 0;
     while (suite.length < n) { var c = Math.floor(Math.random() * run.cols.length); if (c !== suite[suite.length - 1]) suite.push(c); }
     var prog = run.round + " / " + rounds, names = suite.map(function (i) { return run.cols[i]; });
@@ -500,8 +509,8 @@
       if (navigator.vibrate) { try { navigator.vibrate(60); } catch (e) {} }
       later(function () {
         run.calls = (run.calls || 0) + n; run.done += n;
-        paint("#0E141F", "#fff", "<span class='krx-seq'>" + names.map(function (c) { return "<i style='background:" + c.hex + ";color:" + c.ink + (c.ring ? ";box-shadow:0 0 0 2px #fff" : "") + "'>" + c.name + "</i>"; }).join("") + "</span>", "C'était dans cet ordre", prog);
-        later(memoShow, 2200);
+        paint("#0E141F", "#fff", "<span class='krx-seq" + (n > 4 ? " many" : "") + "'>" + names.map(function (c) { return "<i style='background:" + c.hex + ";color:" + c.ink + (c.ring ? ";box-shadow:0 0 0 2px #fff" : "") + "'>" + c.name + "</i>"; }).join("") + "</span>", "C'était dans cet ordre", prog);
+        later(memoShow, 1500 + n * 350);
       }, run.every * n);
     }, 300);
   }
@@ -589,7 +598,7 @@
     if (complete) {
       paint("#0E141F", "#fff", "Bravo !", "", "");
       say("Série terminée, bravo !"); if (typeof playStartBeep === "function") playStartBeep();
-      var el = screen(), n = r.done, word = r.ex.signal ? " réceptions : " + r.cnt[0] + " à gauche, " + r.cnt[1] + " à droite" + (r.cnt[2] ? ", " + r.cnt[2] + " sur deux pieds" : "") : (r.ex.arrows ? " flèches" : " couleurs") + (r.memo ? ", par suites de " + r.memo + "," : "") + " au rythme " + r.rName.toLowerCase();
+      var el = screen(), n = r.done, word = r.ex.signal ? " réceptions : " + r.cnt[0] + " à gauche, " + r.cnt[1] + " à droite" + (r.cnt[2] ? ", " + r.cnt[2] + " sur deux pieds" : "") : (r.ex.arrows ? " flèches" : " couleurs") + (r.memo ? ", " + (r.memo > 2 ? "jusqu'à " : "") + r.memo + " à retenir," : "") + " au rythme " + r.rName.toLowerCase();
       el.querySelector(".kr-small2").innerHTML = "<p>" + n + word + ".</p><p class='krx-ask'>C'était comment ?</p><div class='krx-feel'>" +
         [["facile", "Facile"], ["bien", "Bien"], ["dur", "Dur"], ["mal", "J'ai eu mal"]].map(function (f) { return "<button type='button' aria-pressed='false' onclick='KineReactif._feel(\"" + f[0] + "\")'>" + f[1] + "</button>"; }).join("") + "</div><div class='krx-tip' aria-live='polite'></div>";
       el.querySelector(".kr-btns").innerHTML = SESS ? "<button type='button' class='main wide' onclick='KineReactif.next()'>Continuer la séance</button>"
@@ -606,13 +615,13 @@
     el.querySelectorAll(".krx-feel button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.textContent === { facile: "Facile", bien: "Bien", dur: "Dur", mal: "J'ai eu mal" }[f])); });
     if (f === "bien") msg = "Parfait, garde ce rythme.";
     else if (f === "facile") {
-      if (i < L.length - 1) { set = { rythme: L[i + 1][0] }; msg = "Tu peux passer au rythme " + L[i + 1][1].toLowerCase() + "."; }
-      else if (run.memo === 2) { set = { memo: 3 }; msg = "Tu peux essayer de retenir 3 couleurs."; }
+      if (run.memo && run.memo < MEMO_MAX) { set = { memo: run.memo + 1 }; msg = "Tu peux essayer de retenir " + (run.memo + 1) + " couleurs."; }
+      else if (i < L.length - 1) { set = { rythme: L[i + 1][0] }; msg = "Tu peux passer au rythme " + L[i + 1][1].toLowerCase() + "."; }
       else if (!run.ex.signal && !run.ex.arrows && !run.memo && s.pieges) { set = { memo: 2 }; msg = "Tu peux essayer le mode mémoire."; }
       else if (!run.ex.signal && !run.ex.arrows && !run.memo) { set = { pieges: true }; msg = "Tu peux ajouter les pièges."; }
       else msg = "Tu es au maximum. Demande la suite à ton kiné.";
-    } else if (f === "dur" && run.memo && (run.memo === 3 || i === 0)) {
-      set = { memo: run.memo === 3 ? 2 : 0 }; msg = run.memo === 3 ? "Reviens à 2 couleurs la prochaine fois." : "Reviens à une couleur à la fois la prochaine fois.";
+    } else if (f === "dur" && run.memo) {
+      set = { memo: run.memo > 2 ? run.memo - 1 : 0 }; msg = run.memo > 2 ? "Reviens à " + (run.memo - 1) + " couleurs la prochaine fois." : "Reviens à une couleur à la fois la prochaine fois.";
     } else {
       if (i > 0) set = { rythme: L[i - 1][0] };
       msg = f === "mal" ? "Arrête cet exercice pour aujourd'hui, et parles-en à ton kiné." + (set ? " Reprends plus doucement la prochaine fois." : "") : set ? "Reviens au rythme " + L[i - 1][1].toLowerCase() + " la prochaine fois." : "Fais moins de " + (run.ex.signal ? "sauts" : run.ex.arrows ? "flèches" : "couleurs") + " la prochaine fois.";
@@ -659,7 +668,7 @@
   }
 
   window.KineReactif = { summaryLines: summaryLines, open: open, close: close, start: start, stop: function () { if (run && run.i > 0 && run.done < run.total) finish(false); else quit(); }, pause: pause,
-    mini: mini, _sess: function () { return SESS; }, again: function () { quit(); open(); }, next: function () { var cb = SESS && SESS.onDone; quit(); SESS = null; if (cb) cb(); }, _set: setOpt, _pick: pick, _feel: feel, _skip: function () { quit(); SESS = null; if (typeof seqSkipExercise === "function") seqSkipExercise(); }, _col: toggleCol, _avDef: avDef, exos: EXOS, colors: COLS };
+    mini: mini, _sess: function () { return SESS; }, again: function () { quit(); open(); }, next: function () { var cb = SESS && SESS.onDone; quit(); SESS = null; if (cb) cb(); }, _set: setOpt, _pick: pick, _feel: feel, _plan: memoPlan, _skip: function () { quit(); SESS = null; if (typeof seqSkipExercise === "function") seqSkipExercise(); }, _col: toggleCol, _avDef: avDef, exos: EXOS, colors: COLS };
   /* ── Les exercices réactifs rejoignent la bibliothèque et « Ma séance » ── */
   function thumb(cols) {
     var svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 104 104'><rect width='104' height='104' rx='16' fill='#101826'/>" +

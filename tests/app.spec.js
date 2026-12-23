@@ -198,7 +198,9 @@ test("réactifs : rappel de la dernière fois et mode mémoire", async ({ page }
   await ouvre([{ exo: "pas", n: 10, r: "calme", f: "mal", d: "21/12" }], {});
   await expect(sheet.locator(".krx-last.mal")).toContainText("Parles-en à ton kiné");
   await sheet.locator("details[data-k=regl] summary").click();
-  await sheet.getByRole("button", { name: "2 couleurs", exact: true }).click();
+  await sheet.getByRole("button", { name: "2", exact: true }).click();
+  // jusqu'à 7 couleurs : on part deux crans plus bas et on monte d'une couleur à la fois
+  expect(await page.evaluate(() => [2, 3, 5, 7].map(n => KineReactif._plan(10, n)))).toEqual([[2, 2, 2, 2, 2], [2, 3, 3, 3], [3, 4, 5], [5, 6, 7]]);
   await expect(sheet.locator(".krx-memo")).toContainText("retiens 2 couleurs");
   await expect(sheet.locator(".krx-brief")).toContainText("Fais un pas");   // le mouvement reste expliqué
   // on note les couleurs montrées puis on vérifie que la réponse les reprend dans le même ordre
@@ -209,9 +211,14 @@ test("réactifs : rappel de la dernière fois et mode mémoire", async ({ page }
   });
   expect(vus.vues.length).toBe(2); expect(vus.rep).toEqual(vus.vues);
   await expect(run.locator(".krx-feel button")).toHaveCount(4, { timeout: 60000 });
-  await expect(run.locator(".kr-small2")).toContainText("10 couleurs, par suites de 2");
+  await expect(run.locator(".kr-small2")).toContainText("10 couleurs, 2 à retenir");
   await run.getByRole("button", { name: "Facile" }).click();
   await expect(run.locator(".krx-tip")).toContainText("retenir 3 couleurs");
+  // téléphone couché : le ressenti et les boutons ne se chevauchent pas
+  const vp = page.viewportSize(); await page.setViewportSize({ width: 740, height: 360 });
+  await page.screenshot({ path: "captures/reactifs-fin-couche.png" });
+  expect(await run.evaluate(e => { const a = e.querySelector(".kr-small2").getBoundingClientRect(), b = e.querySelector(".kr-btns").getBoundingClientRect(), t = e.querySelector(".kr-bar").getBoundingClientRect(); return a.top >= t.bottom && a.bottom <= b.top && b.bottom <= innerHeight; })).toBe(true);
+  await page.setViewportSize(vp);
   await run.locator(".krx-tip button").click();
   expect(await page.evaluate(() => [JSON.parse(localStorage.getItem("kf-reactif-set")).memo, JSON.parse(localStorage.getItem("kf-reactif-hist"))[0].m])).toEqual([3, 2]);
   await clean(errs);
