@@ -782,10 +782,12 @@ var KineCabinet = (function () {
   /* Réglages faits par le patient à la maison : variantes prises, temps ou répétitions ajustés */
   function niveauxHtml() {
     var V = null; (C.journal || []).forEach(function (d) { if (d.v) V = d.v; }); if (!V) return "";
-    var sw = (V.sw || []).filter(function (x) { return x && x.a && x.b && x.a !== x.b; }), lv = V.lv || [], log = V.log || [];
-    if (!sw.length && !lv.length && !log.length) return "";
+    var sw = (V.sw || []).filter(function (x) { return x && x.a && x.b && x.a !== x.b; }), lv = V.lv || [], log = V.log || [], re = lv.filter(function (t) { return /^Réactif · /.test(t); });
+    lv = lv.filter(function (t) { return !/^Réactif · /.test(t); });
+    if (!sw.length && !re.length && !lv.length && !log.length) return "";
     return "<div class='su-card kcb-niv'><div class='su-card-h'><b>Ses réglages à la maison</b><span>plus facile, plus difficile</span></div>" +
       (sw.length ? "<div class='kcb-jh'>Variantes qu'il fait à la place</div>" + sw.slice(0, 8).map(function (x) { return "<div class='kcb-nv'><span>" + esc(x.a) + "</span><i aria-hidden='true'>→</i><b>" + esc(x.b) + "</b></div>"; }).join("") : "") +
+      (re.length ? "<div class='kcb-jh'>Exercices réactifs, son ressenti</div>" + re.map(function (t) { return "<div class='kcb-srow kcb-re" + (/ : j'ai eu mal/.test(t) ? " mal" : "") + "'><span>" + esc(t.replace(/^Réactif · /, "")) + "</span></div>"; }).join("") : "") +
       (lv.length ? "<div class='kcb-jh'>Temps ou répétitions ajustés</div>" + lv.slice(0, 8).map(function (t) { return "<div class='kcb-srow'><span>" + esc(t) + "</span></div>"; }).join("") : "") +
       (log.length ? "<details class='kcb-how'><summary>Derniers changements (" + log.length + ")</summary>" + log.slice(0, 12).map(function (x) { return "<div class='kcb-srow'><b>" + esc(x.d || "") + "</b><span>" + esc(x.t || "") + "</span></div>"; }).join("") + "</details>" : "") +
       (sw.some(function (x) { return (C.exos || []).indexOf(x.a) >= 0 && KineBiblio.find(x.b); }) ? "<button class='seq-btn-secondary' onclick='KineCabinet.varTake()'>Mettre ces variantes dans sa séance</button>" : "") + "</div>";

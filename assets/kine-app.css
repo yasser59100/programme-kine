@@ -4793,3 +4793,12 @@ body:has(#page-home.active .ka2-welcome) .kf-snd { display:none!important; }
 @media (orientation: landscape) and (max-height: 480px) { .krx-map { position: absolute; right: 14px; top: 60px; width: 150px; } .krx-ring { display: none; } }
 #kr-run .kr-small2 small { display: block; margin-top: 4px; font-size: .86rem; font-weight: 500; opacity: .8; text-wrap: balance; }
 #kr-run .kr-btns .wide { grid-column: 1 / -1; }
+.krx-last { margin: 0; text-align: center; font-size: .92rem; line-height: 1.4; color: var(--text2); text-wrap: balance; }
+.krx-last.mal { padding: 10px 12px; border-radius: 14px; background: #fdecec; color: #8f1d1d; font-weight: 600; }
+.krx-seq { display: flex; flex-direction: column; gap: 10px; width: min(70vw, 280px); }
+.krx-seq i { font-style: normal; font-size: clamp(1.3rem, 7vw, 2rem); font-weight: 800; letter-spacing: 0; line-height: 1; padding: .55em .4em; border-radius: 18px; animation: krxPop .3s both; }
+.krx-seq i:nth-child(2) { animation-delay: .15s; } .krx-seq i:nth-child(3) { animation-delay: .3s; }
+@keyframes krxPop { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .krx-seq i { animation: none; } }
+.kcb-re.mal span { color: #b42318; font-weight: 700; }
+.krx-memo { margin: 0; text-align: center; font-weight: 600; font-size: .98rem; line-height: 1.35; color: #3a46d6; text-wrap: balance; }

@@ -186,6 +186,37 @@ test("réactifs : réglage sur un écran, plan et anneau pendant la série, prog
   await clean(errs);
 });
 
+test("réactifs : rappel de la dernière fois et mode mémoire", async ({ page }) => {
+  test.setTimeout(150000);
+  const errs = []; await setup(page, errs);
+  await page.goto("index.html"); await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 12000 });
+  const ouvre = (h, set) => page.evaluate(([h, set]) => { localStorage.setItem("kf-reactif-hist", JSON.stringify(h)); localStorage.setItem("kf-reactif-set", JSON.stringify(Object.assign({ exo: "pas", count: 10, rythme: "rapide", cols: ["rouge", "jaune", "vert"] }, set))); KineReactif.open("pas"); }, [h, set]);
+  const sheet = page.locator("#kr-sheet"), run = page.locator("#kr-run");
+  await ouvre([], {}); await expect(sheet.locator(".krx-last")).toHaveCount(0);
+  await ouvre([{ exo: "pas", n: 10, r: "calme", f: "facile", d: "20/12" }], {});
+  await expect(sheet.locator(".krx-last")).toHaveText("La dernière fois : 10 couleurs, rythme calme, facile");
+  await ouvre([{ exo: "pas", n: 10, r: "calme", f: "mal", d: "21/12" }], {});
+  await expect(sheet.locator(".krx-last.mal")).toContainText("Parles-en à ton kiné");
+  await sheet.locator("details[data-k=regl] summary").click();
+  await sheet.getByRole("button", { name: "2 couleurs", exact: true }).click();
+  await expect(sheet.locator(".krx-memo")).toContainText("retiens 2 couleurs");
+  await expect(sheet.locator(".krx-brief")).toContainText("Fais un pas");   // le mouvement reste expliqué
+  // on note les couleurs montrées puis on vérifie que la réponse les reprend dans le même ordre
+  const vus = await page.evaluate(async () => {
+    KineReactif.start(); const big = () => { const b = document.querySelector("#kr-run .kr-big"); return b ? b.textContent : ""; }, vues = [];
+    while (!document.querySelector("#kr-run .krx-seq")) { const t = big(); if (/^(Rouge|Jaune|Vert)$/.test(t) && vues[vues.length - 1] !== t) vues.push(t); await new Promise(r => setTimeout(r, 60)); }
+    return { vues, rep: [...document.querySelectorAll("#kr-run .krx-seq i")].map(i => i.textContent) };
+  });
+  expect(vus.vues.length).toBe(2); expect(vus.rep).toEqual(vus.vues);
+  await expect(run.locator(".krx-feel button")).toHaveCount(4, { timeout: 60000 });
+  await expect(run.locator(".kr-small2")).toContainText("10 couleurs, par suites de 2");
+  await run.getByRole("button", { name: "Facile" }).click();
+  await expect(run.locator(".krx-tip")).toContainText("retenir 3 couleurs");
+  await run.locator(".krx-tip button").click();
+  expect(await page.evaluate(() => [JSON.parse(localStorage.getItem("kf-reactif-set")).memo, JSON.parse(localStorage.getItem("kf-reactif-hist"))[0].m])).toEqual([3, 2]);
+  await clean(errs);
+});
+
 test("vrai ou faux", async ({ page }, info) => {
   const errs = []; await setup(page, errs);
   await page.route(/firebase|gstatic|googleapis/, r => r.abort());
@@ -506,6 +537,7 @@ test("sauvegarde : identifiant, journal des séances à la maison et récupérat
     localStorage.setItem("kf-variant", JSON.stringify({ "Chaise contre le mur": "Position du skieur" }));
     localStorage.setItem("kf-variant-log", JSON.stringify([{ t: "Chaise contre le mur → Position du skieur", d: "30/10" }, { t: "Chaise contre le mur : 60 s", d: "29/10" }]));
     localStorage.setItem("kf-runs", JSON.stringify([{ id: "a", d: iso(0), min: 40, pain: 1, next: 0 }, { id: "b", d: iso(8), min: 30, pain: 0, next: 0 }, { id: "c", d: iso(15), min: 30, pain: 2, next: 1 }]));
+    localStorage.setItem("kf-reactif-hist", JSON.stringify([{ exo: "fentes", n: 10, r: "soutenu", f: "mal", d: "23/12" }, { exo: "fentes", n: 10, r: "calme", f: "bien", d: "20/12" }, { exo: "pas", n: 12, r: "calme", m: 2, f: "facile", d: "22/12" }]));
     KineMonSuivi.consent(1); });
   await expect.poll(() => page.evaluate(() => { const p = Object.values(window.__db.patients)[0]; return p.journal && p.journal["2026-10"] && p.journal["2026-10"].s.length; })).toBe(1);
   // identifiant et mot de passe
@@ -519,6 +551,9 @@ test("sauvegarde : identifiant, journal des séances à la maison et récupérat
   await page.evaluate(() => KineCabinet.maison());
   await expect(page.locator("#kcb-sheet .kcb-jh").first()).toBeVisible();
   await expect(page.locator("#kcb-sheet .kcb-niv .kcb-nv")).toContainText("Position du skieur");
+  // ressenti des exercices réactifs : une ligne par exercice, la plus récente, douleur mise en avant
+  await expect(page.locator("#kcb-sheet .kcb-re")).toHaveText(["Fentes réactives, le 23/12 : j'ai eu mal (10 couleurs, rythme soutenu)", "Pas réactifs, le 22/12 : facile (12 couleurs, rythme calme, mémoire 2)"]);
+  await expect(page.locator("#kcb-sheet .kcb-re.mal")).toHaveCount(1);
   await expect(page.locator("#kcb-sheet .kcb-run")).toContainText("3 sorties");
   await expect(page.locator("#kcb-sheet .kcb-runmsg")).toContainText("40 min cette semaine");
   await page.waitForTimeout(600); await page.evaluate(() => { const e = document.querySelector("#kcb-sheet .kcb-niv"); if (e) e.scrollIntoView({ block: "center" }); }); await page.waitForTimeout(300);
