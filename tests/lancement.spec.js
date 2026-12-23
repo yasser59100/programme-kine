@@ -43,7 +43,7 @@ test("lancement : son calé sur l'animation, muet si le patient a coupé le son"
   const v = await page.evaluate(() => window.__son[0]);
   expect(v.duree).toBeGreaterThan(2.6); expect(v.avance).toBeLessThan(2700);
   await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 12000 });
-  await page.evaluate(() => localStorage.setItem("kf-mute", "1"));
+  await page.addInitScript(() => localStorage.setItem("kf-mute", "1"));   // avant le chargement : l'appli enregistre aussi ce réglage
   await page.reload({ waitUntil: "commit" });
   await expect(page.locator("#kf-splash.go")).toHaveCount(1);
   await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 12000 });
