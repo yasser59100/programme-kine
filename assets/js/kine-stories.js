@@ -111,7 +111,12 @@
 
   /* ── Lecteur plein écran ── */
   var st = null;   // { story, n, t0, left, paused, raf, trigger }
-  function open(k, trigger) {
+  function open(k, trigger, sansVideo) {
+    // la fiche du jour a son histoire en vidéo : on la joue ; sans réseau, retour à la version animée
+    if (k === "ks" && !sansVideo && window.KineHistoires && KineHistoires.daily && window.KineSavoir) {
+      var hv = KineHistoires.forTip(KineSavoir.today());
+      if (hv && KineHistoires.open(hv.id, trigger, function () { open(k, trigger, true); })) { markSeen(k); return; }
+    }
     var story = k === "ks" ? savoir() : vraiFaux(); if (!story) return;
     close(true);
     var el = document.createElement("div"); el.id = "kst"; el.className = "kst kst-" + k;

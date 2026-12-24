@@ -4811,3 +4811,39 @@ body:has(#page-home.active .ka2-welcome) .kf-snd { display:none!important; }
   #kr-run:has(.krx-feel) .kr-small2 p { margin: 6px 0; }
   .krx-feel { grid-template-columns: repeat(4, 1fr); } .krx-tip { min-height: 0; }
 }
+
+/* ── Les histoires de Yass : carrousel de l'accueil, bouton de la fiche et lecteur vidéo ── */
+.khi-row { margin: 22px 0 8px; min-width: 0; }
+.khi-h { margin: 0; font-size: 1.25rem; line-height: 1.2; letter-spacing: -.01em; color: var(--text); }
+.khi-sub { margin: 4px 0 12px; font-size: .95rem; color: var(--text2); }
+.khi-track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin: 0 -20px; padding: 2px 20px 10px; scroll-padding: 0 20px; -webkit-overflow-scrolling: touch; }
+.khi-track::-webkit-scrollbar { display: none; }
+.khi-track > div { flex: 0 0 auto; scroll-snap-align: start; }
+:root .khi-c { position: relative; display: block; width: 132px; height: 226px; margin: 0; padding: 0; border: 0; border-radius: 22px; overflow: hidden; background: #141a48; color: #fff; cursor: pointer; text-align: left; box-shadow: 0 8px 20px rgba(20, 26, 72, .16); }
+.khi-c img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.khi-c::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(8, 11, 36, .88)); }
+.khi-d { position: absolute; z-index: 1; top: 9px; left: 9px; display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px 5px 7px; border-radius: 999px; background: rgba(10, 14, 44, .72); font-size: .8rem; font-weight: 700; line-height: 1; }
+.khi-t { position: absolute; z-index: 1; left: 12px; right: 10px; bottom: 12px; font-size: 1.02rem; font-weight: 800; line-height: 1.15; text-wrap: balance; }
+.khi-c.seen .khi-d { background: rgba(255, 255, 255, .92); color: #101828; }
+.khi-c:focus-visible, .khi-f:focus-visible { outline: 3px solid #4b5bff; outline-offset: 2px; }
+:root .khi-f { display: flex; align-items: center; gap: 14px; width: 100%; margin: 0; padding: 8px 18px 8px 8px; border: 0; border-radius: 20px; background: #141a48; color: #fff; text-align: left; cursor: pointer; }
+.khi-f img { width: 54px; height: 72px; object-fit: cover; border-radius: 14px; flex: 0 0 auto; }
+.khi-f span { flex: 1; min-width: 0; } .khi-f b { display: block; font-size: 1.08rem; line-height: 1.2; } .khi-f small { font-size: .88rem; color: #cfd6ff; } .khi-f svg { width: 26px; height: 26px; color: #7be0c3; flex: 0 0 auto; }
+.khi { position: fixed; inset: 0; z-index: 9000; background: #070a1c; color: #fff; overflow: hidden; overscroll-behavior: contain; }
+.khi-v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #070a1c; }
+:root .khi-tap { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; box-shadow: none; }
+.khi-tap::before { content: ""; position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; background: rgba(10, 14, 44, .72) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M8.5 5.2v13.6c0 .8.9 1.3 1.6.8l10-6.8a1 1 0 0 0 0-1.6l-10-6.8a1 1 0 0 0-1.6.8z'/%3E%3C/svg%3E") center/40px no-repeat; opacity: 0; transform: scale(.8); transition: opacity .18s ease, transform .18s ease; }
+.khi.paused .khi-tap::before { opacity: 1; transform: none; }
+.khi-tap:focus-visible { outline: 3px solid #7be0c3; outline-offset: -6px; }
+.khi-top { position: absolute; left: 0; right: 0; top: 0; padding: max(10px, env(safe-area-inset-top)) 12px 26px; background: linear-gradient(rgba(7, 10, 28, .7), transparent); pointer-events: none; }
+.khi-bar { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .3); overflow: hidden; } .khi-bar i { display: block; height: 100%; background: #fff; transform: scaleX(0); transform-origin: left; }
+.khi-ctl { display: flex; align-items: center; gap: 8px; margin-top: 8px; } .khi-ctl b { flex: 1; min-width: 0; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
+:root .khi-ctl button { position: relative; flex: 0 0 44px; width: 44px; height: 44px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; background: rgba(10, 14, 44, .6); color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer; pointer-events: auto; display: grid; place-items: center; }
+.khi-ctl button:focus-visible { outline: 3px solid #7be0c3; }
+.khi-end { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; gap: 10px; padding: 90px 16px max(18px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(7, 10, 28, .94) 38%); } .khi-end[hidden] { display: none; }
+.khi-src, .khi-msg { flex: 1 0 100%; margin: 0 0 2px; font-size: .88rem; color: #d5dbf7; } .khi-msg { font-size: 1.1rem; font-weight: 700; color: #fff; }
+:root .khi-b { flex: 1; min-height: 54px; margin: 0; border: 0; border-radius: 16px; background: rgba(255, 255, 255, .16); color: #fff; font: inherit; font-weight: 800; font-size: 1.05rem; cursor: pointer; } :root .khi-b.main { background: #fff; color: #101828; }
+:root .khi-n { flex: 1 0 100%; display: flex; align-items: center; gap: 12px; margin: 0; padding: 8px 16px 8px 8px; border: 0; border-radius: 18px; background: #7be0c3; color: #0d1430; font: inherit; font-weight: 800; font-size: 1.05rem; text-align: left; cursor: pointer; }
+.khi-n img { width: 42px; height: 54px; object-fit: cover; border-radius: 11px; } .khi-n span { flex: 1; min-width: 0; } .khi-n small { display: block; font-weight: 600; font-size: .82rem; } .khi-n svg { width: 24px; height: 24px; }
+.khi-b:focus-visible, .khi-n:focus-visible { outline: 3px solid #4b5bff; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .khi-tap::before { transition: none; } }

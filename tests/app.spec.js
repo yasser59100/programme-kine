@@ -64,6 +64,7 @@ test("accueil : stories du savais-tu et du vrai ou faux (bulles, lecteur automat
   const errs = []; await setup(page, errs);
   await page.route(/firebase|gstatic|googleapis/, r => r.abort());
   await page.goto("index.html"); await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 12000 }); await page.evaluate(() => window.kfNeed && kfNeed("suivi"));
+  await page.evaluate(() => { if (window.KineHistoires) KineHistoires.daily = false; });   // version animée, quel que soit le jour (la vidéo a ses propres tests)
   const row = page.locator("#kst-row");
   await expect(row).toBeVisible({ timeout: 8000 });
   await expect(row.locator(".kst-b")).toHaveCount(2);

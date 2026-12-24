@@ -85,6 +85,7 @@ const APP_FILES = [
   'assets/js/kine-scenes.js',
   'assets/js/kine-ludique.js',
   'assets/js/kine-stories.js',
+  'assets/js/kine-histoires.js',
   'assets/js/kine-createur.js',
   'assets/js/kine-capture.js',
   'assets/js/kine-eveil.js',
@@ -167,6 +168,9 @@ self.addEventListener('fetch', function (e) {
     }));
     return;
   }
+
+  // Histoires en vidéo : le navigateur les lit directement, par morceaux, sans passer par le cache de l'appli
+  if (url.origin === self.location.origin && /\/assets\/histoires\/[^/]+\.mp4$/.test(url.pathname)) return;
 
   // Voix enregistrée : chaque fichier a un nom unique et ne change jamais → cache d'abord, gardé entre les versions
   if (url.origin === self.location.origin && /\/assets\/voix\/[^/]+\.mp3$/.test(url.pathname)) {

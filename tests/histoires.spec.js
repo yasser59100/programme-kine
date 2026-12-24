@@ -1,0 +1,46 @@
+// Les histoires de Yass : carrousel de l'accueil, lecteur, fiche, bulle du jour, repli sans vidéo
+const { test, expect } = require("@playwright/test");
+async function go(page) {
+  await page.addInitScript(() => { localStorage.setItem("kf-onboarded", "1"); localStorage.setItem("kf-install-never", "1"); localStorage.setItem("kf-tour-v2", "1"); sessionStorage.setItem("kf-ressenti-later", "1"); });
+  await page.route(/firebase|gstatic|googleapis/, r => r.abort());
+  await page.goto("index.html"); await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 12000 });
+  await expect(page.locator("#khi-row")).toBeVisible({ timeout: 8000 });
+}
+test("carrousel : une vignette par histoire, fichiers présents, pas de débordement", async ({ page, request }) => {
+  await go(page);
+  const list = await page.evaluate(() => KineHistoires.list.map(h => ({ id: h.id, tip: h.tip, ok: !!KineSavoir.tips[h.tip] })));
+  await expect(page.locator(".khi-c")).toHaveCount(list.length);
+  expect(new Set(list.map(h => h.tip)).size).toBe(list.length);
+  for (const h of list) {
+    expect(h.ok).toBe(true);
+    for (const x of ["mp4", "webp"]) expect((await request.head(`assets/histoires/${h.id}.${x}`)).status(), h.id + "." + x).toBe(200);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  const c = await page.locator(".khi-c").first().boundingBox(); expect(c.width).toBeGreaterThan(100);
+});
+test("lecteur : ouverture, fin, histoire suivante, fiche, fermeture qui rend le focus", async ({ page }) => {
+  await go(page);
+  // le navigateur de test ne lit pas toujours le H.264 : on neutralise l'erreur de décodage pour tester l'écran
+  await page.evaluate(() => { document.addEventListener("error", e => { if (e.target.matches && e.target.matches(".khi-v")) e.stopImmediatePropagation(); }, true); });
+  const c = page.locator(".khi-c").first(), k = page.locator("#khi");
+  await c.scrollIntoViewIfNeeded(); await c.click(); await expect(k).toBeVisible();
+  await expect(k.locator(".kst-x")).toBeFocused();
+  await k.locator(".kst-snd").click(); await expect(k.locator(".kst-snd")).toHaveAttribute("aria-label", "Activer le son");
+  await k.locator("video").dispatchEvent("ended");
+  await expect(k.locator(".khi-end")).toBeVisible(); await expect(c).toHaveClass(/seen/);
+  const id = await page.evaluate(() => KineHistoires._state().id);
+  await k.locator(".khi-n").click(); expect(await page.evaluate(() => KineHistoires._state().id)).not.toBe(id);
+  await page.keyboard.press("Escape"); await expect(k).toHaveCount(0); await expect(c).toBeFocused();
+  await c.click(); await k.locator("video").dispatchEvent("ended"); await k.getByText("Lire la fiche").click();
+  await expect(page.locator("#ks-sheet.open .khi-f")).toHaveCount(1);
+});
+test("bulle du jour : vidéo si la fiche en a une, version animée si la vidéo ne se charge pas", async ({ page }) => {
+  await go(page);
+  await page.route(/histoires\/.*\.mp4/, r => r.abort());
+  await page.evaluate(() => { const t = KineHistoires.list[0].tip; KineSavoir.today = () => t; });
+  await page.locator(".kst-b[data-k=ks]").click();
+  await expect(page.locator("#kst")).toBeVisible({ timeout: 8000 }); await expect(page.locator("#khi")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  // depuis le carrousel : message clair et bouton pour réessayer
+  await page.locator(".khi-c").first().click(); await expect(page.locator("#khi .khi-msg")).toBeVisible({ timeout: 8000 });
+});
