@@ -16,6 +16,9 @@ La police est `brand.ttf` (Bricolage Grotesque), à copier dans ce dossier avant
 ## Lot 2
 `outils3.js` : montage par plans (`plan(début, caméra, ciel, dessin)`), Mamie, René, le vendeur, bocal, grille de 100 personnes. Textes dans `textes3.py`.
 
+## Lot 3
+`outils4.js` : canapé, vélo, squelette, cerveau, chat, clés… Textes dans `textes4.py`, bruitages dans `son4.py`. Les 30 fiches ont leur histoire.
+
 ## Règles
 - Un seul chiffre fort, sa source à l'écran. « Lien observé, pas une garantie » pour les études d'observation.
 - Pas de promesse de guérison. Une chute drôle, et un geste faisable aujourd'hui.

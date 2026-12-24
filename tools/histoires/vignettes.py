@@ -5,7 +5,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
   def __init__(s,*a):super().__init__(*a,directory='/home/claude')
   def log_message(s,*a):pass
 sv=http.server.ThreadingHTTPServer(('127.0.0.1',8699),Q);threading.Thread(target=sv.serve_forever,daemon=True).start()
-L=[(n,f'serie2/{n}.html',f'serie2/{n}.json',t) for n,t in [('hiver',2.0),('mamie',6.0),('rene',14.4),('ceinture',.95),('usure',35.0)]]
+L=[(n,f'serie2/{n}.html',f'serie2/{n}.json',t) for n,t in [('semaine', 26.6), ('canape', 9.0), ('meteo', 31.4), ('cles', 36.6), ('grince', 30.0), ('os', 29.0), ('sol', 34.6), ('chaise', 4.7), ('sprint', 2.2), ('cerveau', 33.5), ('poigne', 28.6), ('feu', 28.2), ('chemins', 34.6), ('kilo', 18.6), ('chantier', 4.6), ('nuage', 31.5), ('banc', 31.9)]]
 with sync_playwright() as p:
   b=p.chromium.launch(args=['--no-sandbox','--no-proxy-server'])
   for n,h,j,t in L:

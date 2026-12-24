@@ -7,6 +7,23 @@
   var DIR = "assets/histoires/";
   // tip : numéro de la fiche dans KineSavoir.tips ; d : durée en secondes. La plus récente d'abord.
   var LIST = [
+    { id: "semaine", tip: 6, t: "Samedi, enfin", d: 39 },
+    { id: "canape", tip: 7, t: "Le canapé a faim", d: 34 },
+    { id: "meteo", tip: 22, t: "La météo du dos", d: 37 },
+    { id: "cles", tip: 26, t: "Où sont mes clés ?", d: 40 },
+    { id: "grince", tip: 17, t: "Le genou qui grince", d: 36 },
+    { id: "os", tip: 25, t: "Le squelette s'ennuie", d: 31 },
+    { id: "sol", tip: 15, t: "La télécommande", d: 41 },
+    { id: "chaise", tip: 27, t: "La chaise collante", d: 35 },
+    { id: "sprint", tip: 23, t: "Dernière minute", d: 35 },
+    { id: "cerveau", tip: 29, t: "La salle du cerveau", d: 37 },
+    { id: "poigne", tip: 14, t: "La poignée de main", d: 34 },
+    { id: "feu", tip: 16, t: "Le petit bonhomme vert", d: 34 },
+    { id: "chemins", tip: 20, t: "Deux chemins", d: 36 },
+    { id: "kilo", tip: 19, t: "Un kilo", d: 34 },
+    { id: "chantier", tip: 10, t: "Le chantier", d: 34 },
+    { id: "nuage", tip: 11, t: "Le nuage", d: 34 },
+    { id: "banc", tip: 28, t: "La place d'à côté", d: 33 },
     { id: "hiver", tip: 24, t: "Moins dix degrés", d: 44 },
     { id: "mamie", tip: 9, t: "Les genoux de Mamie", d: 39 },
     { id: "rene", tip: 13, t: "Le bocal de cornichons", d: 39 },
