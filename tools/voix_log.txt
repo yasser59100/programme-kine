@@ -1,7 +1,3 @@
-abonnement 200 {'tier': 'payg', 'character_count': 2174, 'character_limit': 10000}
-à générer : 181 phrases, 12577 caractères ; reste sur l'abonnement : 7826
-0 / 181
-50 / 181
-100 / 181
-150 / 181
-fini : 2594 phrases dans l'appli ; 72 échecs ; caractères utilisés 2174 / 10000
+essai_v2 ok 128 caracteres 8.68 s
+essai_v3 ok 152 caracteres 13.12 s
+total 280 caracteres
