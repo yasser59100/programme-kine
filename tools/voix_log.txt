@@ -1,6 +1,6 @@
-sport ok 478 caracteres 44.17 s
-bus ok 505 caracteres 45.84 s
-agenda ok 463 caracteres 43.77 s
-nuit ok 521 caracteres 50.8 s
-flamant ok 481 caracteres 49.92 s
-total 2448 caracteres
+hiver ok 507 caracteres 55.37 s
+rene ok 538 caracteres 52.64 s
+usure ok 509 caracteres 50.64 s
+ceinture ok 549 caracteres 40.65 s
+mamie ok 514 caracteres 48.56 s
+total 2617 caracteres
