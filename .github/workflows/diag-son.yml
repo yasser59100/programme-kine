@@ -1,0 +1,17 @@
+name: Diagnostic son
+on:
+  push:
+    branches: [diag-son]
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - working-directory: tests
+        run: |
+          npm i --no-save @playwright/test@1.56.0 >/dev/null 2>&1
+          timeout 600 npx playwright install --with-deps webkit >/dev/null 2>&1
+          npx playwright test -c playwright.config.js --project=iphone --retries=0 --reporter=list diag
