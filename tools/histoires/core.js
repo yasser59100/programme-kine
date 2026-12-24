@@ -60,7 +60,7 @@ function yass(p,mid,cup){if(p.V&&!p.V_){const o={...C};Object.assign(C,p.V);cons
  const br=(p.br||0),shN=loc(-6,-212-br*3),shF=loc(30,-210-br*3);
  const arm=(s,hx,hy,far)=>{const [ex,ey,wx,wy]=ik(s[0],s[1],hx,hy,132,126,far?(p.bf??1):(p.bn??1));
   const c=far?C.skD:C.skin;cap(ex,ey,23,wx,wy,17,c);if(!far)cap(ex+ (wy-ey)*.04,ey-(wx-ex)*.04,12,wx,wy,9,al(C.skL,.6));
-  const mx=lp(s[0],ex,.8),my=lp(s[1],ey,.8);cap(s[0],s[1],32,ex,ey,24,c);cap(s[0],s[1],far?35:38,mx,my,34,far?'#bcc3d6':C.tee);
+  const mx=lp(s[0],ex,.8),my=lp(s[1],ey,.8);cap(s[0],s[1],32,ex,ey,24,c);cap(s[0],s[1],far?35:38,mx,my,34,far?(C.tee=='#fbf8f0'?'#bcc3d6':C.teD):C.tee);
   if(!far){cap(s[0]-6,s[1]+8,26,mx-6,my+4,22,al(C.teD,.55));const u=.82,qx=lp(ex,wx,u),qy=lp(ey,wy,u),n=Math.atan2(wy-ey,wx-ex);g.save();g.translate(qx,qy);g.rotate(n);rc(-8,-21,16,42,'#20263f',6);rc(-9,-10,18,20,'#6fe0c6',5);g.restore()}
   hand(wx,wy,(far?p.gf:p.gn)??Math.atan2(wy-ey,wx-ex),far,!far&&p.grip)};
  const leg=(hx,hy,fx,fy,fa,far)=>{const [kx,ky,wx,wy]=ik(hx,hy,fx,fy,182,176,-1),c=far?C.paD:C.pan;cap(kx,ky,36,wx,wy-2,25,c);cap(hx,hy,51,kx,ky,36,c);

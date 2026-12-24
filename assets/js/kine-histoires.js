@@ -7,6 +7,11 @@
   var DIR = "assets/histoires/";
   // tip : numéro de la fiche dans KineSavoir.tips ; d : durée en secondes. La plus récente d'abord.
   var LIST = [
+    { id: "hiver", tip: 24, t: "Moins dix degrés", d: 44 },
+    { id: "mamie", tip: 9, t: "Les genoux de Mamie", d: 39 },
+    { id: "rene", tip: 13, t: "Le bocal de cornichons", d: 39 },
+    { id: "ceinture", tip: 21, t: "La ceinture magique", d: 37 },
+    { id: "usure", tip: 18, t: "Un cheveu blanc", d: 37 },
     { id: "flamant", tip: 12, t: "Le flamant et Yass", d: 39 },
     { id: "nuit", tip: 8, t: "Trois heures du matin", d: 40 },
     { id: "sport", tip: 3, t: "La grande finale", d: 38 },
@@ -18,6 +23,7 @@
   ];
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function muet() { try { return localStorage.getItem("kf-mute") === "1"; } catch (e) { return false; } }   // son de l'appli coupé : la vidéo s'ouvre sans son
   function jget(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function jset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function byTip(i) { for (var n = 0; n < LIST.length; n++) if (LIST[n].tip === i) return LIST[n]; return null; }
@@ -63,7 +69,7 @@
     if (window.stopSpeech) try { stopSpeech(); } catch (e) {}
     var el = document.createElement("div"); el.id = "khi"; el.className = "khi";
     el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Histoire de Yass : " + h.t);
-    var m = jget("kf-st-mute", false);
+    var m = jget("kf-st-mute", false) || muet();
     el.innerHTML = "<video class='khi-v' playsinline webkit-playsinline preload='auto' poster='" + DIR + h.id + ".webp' src='" + DIR + h.id + ".mp4'></video>" +
       "<button type='button' class='khi-tap' aria-label='Mettre en pause'></button>" +
       "<div class='khi-top'><div class='khi-bar' aria-hidden='true'><i></i></div><div class='khi-ctl'><b>" + esc(h.t) + "</b>" +

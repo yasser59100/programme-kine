@@ -44,3 +44,10 @@ test("bulle du jour : vidéo si la fiche en a une, version animée si la vidéo 
   // depuis le carrousel : message clair et bouton pour réessayer
   await page.locator(".khi-c").first().click(); await expect(page.locator("#khi .khi-msg")).toBeVisible({ timeout: 8000 });
 });
+test("son de l'appli coupé : la vidéo s'ouvre sans son", async ({ page }) => {
+  await go(page);
+  await page.evaluate(() => { document.addEventListener("error", e => { if (e.target.matches && e.target.matches(".khi-v")) e.stopImmediatePropagation(); }, true); document.getElementById("kf-snd").click(); });
+  await page.locator(".khi-c").first().click();
+  expect(await page.evaluate(() => document.querySelector(".khi-v").muted)).toBe(true);
+  await expect(page.locator("#khi .kst-snd")).toHaveAttribute("aria-label", "Activer le son");
+});

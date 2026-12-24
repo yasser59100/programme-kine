@@ -123,6 +123,83 @@ elif NOM=='agenda':
     for a in (17,18):stamp(K(a)-.02);cloche(K(a),[784,988][a-17],.12)
     for a in (.12,.42):add(K(19)+a+.12,thud(900,.04,2),.35);cloche(K(19)+a+.14,2100,.05,.3)
     boum(K(20),.8);tada(K(20)+.03,.2)
+elif NOM=='hiver':
+    VMUS=1.4;TEMPO=.27;CALME=lambda q:q<K(11)-.1;ACC=NUI if 0 else MAJ
+    n=bp(rg.standard_normal(int(K(6)*r)),250,900);add(0,n/abs(n).max()*(.6+.4*np.sin(np.arange(len(n))/r*1.1)),.12);bip(K(2)+.5,2200,.08);add(K(2)+.55,cloth(.12),.2)
+    for i,a in enumerate((3,4,5)):
+        t=tt(.55);f=70-22*t;ph=2*np.pi*np.cumsum(f)/r;add(K(a)-.02,(np.sin(ph)+.6*np.sign(np.sin(ph*3)))*np.exp(-5*t)*(.6+.4*np.sin(2*np.pi*13*t)),.3);pshh(K(a)+.2,.5,.08)
+    wsh(K(6)-.25,.35,.3);boum(K(6)+1.0,.7);d=K(7)-K(6)-1.0;t=tt(d);f=60+190*(t/d)**1.3;ph=np.cumsum(f)/r;add(K(6)+1.0,(np.sin(2*np.pi*ph)+.5*np.sign(np.sin(2*np.pi*ph))+.4*np.sin(6*np.pi*ph))*np.minimum(1,t*6),.14)
+    boum(K(7)-.02,1);t=tt(.5);add(K(7),bp(np.sign(np.sin(2*np.pi*620*t))*np.exp(-5*t),400,5000),.12);wsh(K(8)-.2,.35,.3)
+    for i in range(26):add(K(8)+.1+i*.11,thud(900+200*(i%3),.03,1.5),.07)
+    P((K(9)+.1,520),);wsh(K(10)-.3,.35,.3);course(K(10)+.1,K(11)-.4,600,300,.13);w=[q[2] for q in J['words'] if q[0]=='p10' and q[1].startswith('trente')][0]
+    for i in range(16):bip(w+1.2*i/16,700+40*i,.05)
+    boum(w+1.2,.5);tada(w+1.25,.1)
+    for i,a in enumerate((11,12,13,14)):boum(K(a)-.08,.4);cloche(K(a)-.05,[523,659,784,1047][i],.12)
+    course(K(11),K(12)-.1,470,270,.2);wsh(K(12)+.2,.5,.15);t=tt(.5);add(K(14)+.1,np.sin(2*np.pi*(300*t+500*t*t))*np.sin(np.pi*t/.5),.08);boum(K(14)+.62,.4)
+    wsh(K(15)-.3,.35,.3);tada(K(16)-.1,.1);stamp([q[2] for q in J['words'] if q[0]=='p16' and q[1].startswith('saute')][0]);wsh(K(17)-.3,.35,.3);moteur(K(17)+.1,.9,.1)
+    moteur(K(18)-.05,3.2,.26);pshh(K(18),.5,.16);wsh(K(18)+.2,1.2,.4);tada(K(18)+.35,.18);birds(K(18)+.6,D-.3,8)
+elif NOM=='rene':
+    VMUS=1.4;TEMPO=.29;CALME=lambda q:K(7)-.2<q<K(11) or K(17)<q<K(19)
+    cloche(.1,2100,.07,.7);wsh(K(1)-.25,.4,.25)
+    def grince(a,b):
+        n=int((b-a)*r);t=np.arange(n)/r;f=260+90*np.sin(2*np.pi*1.7*t)+30*rg.standard_normal(n).cumsum()/np.sqrt(np.arange(n)+1);ph=2*np.pi*np.cumsum(f)/r;add(a,np.sign(np.sin(ph))*(.5+.5*np.sin(2*np.pi*23*t))*np.sin(np.pi*np.arange(n)/n),.035)
+    for a,b in ((1,2),(3,4),(5,6)):grince(K(a)+.05,K(b)-.08);stamp(K(b)-.02)
+    add(K(6)+.2,np.sin(2*np.pi*(300*tt(.6)-150*tt(.6)**2))*np.sin(np.pi*tt(.6)/.6),.08);wsh(K(3)-.3,.4,.3);wsh(K(5)-.3,.4,.3);boum(K(7)-.12,.5)
+    t=tt(1.2);add(K(8)-.1,np.sign(np.sin(2*np.pi*np.cumsum(90+40*np.sin(2*np.pi*1.2*t))/r))*np.sin(np.pi*t/1.2)*.6,.05);boum(K(9)-.03,.9);tada(K(9),.14);boum(K(10)-.03,1);foule(K(10),1.4,.1)
+    wsh(K(11)-.2,.35,.25)
+    for i in range(10):add(K(12)+1.0+i*.05,pop(480+40*i),.16)
+    q=K(13)
+    while q<K(14)-.2:add(q+.3,thud(170,.15,.8),.22);bip(q,900,.05);q+=1.257
+    for i in range(20):bip(K(15)+.1+i*.055,420+45*i,.05)
+    boum(K(15)+1.2,.6);tada(K(15)+1.2,.16);wsh(K(16)-.3,.35,.25)
+    for i in range(3):P((K(16)+.4+.35*i,500+90*i),)
+    wsh(K(17)-.3,.35,.25);coeur(K(17)+.7,K(19)-.25)
+    grince(K(18)+.35,K(19)-.05);add(K(19)-.02,pop(300),1.3);add(K(19)-.02,thud(220,.2,.8),.8);pshh(K(19)+.02,.4,.12);tada(K(19)+.15,.22);foule(K(19)+.15,2,.2)
+    for i in range(5):add(K(19)+1.45+i*.21,thud(700,.06,2.4),.28)
+elif NOM=='usure':
+    VMUS=1.35;TEMPO=.33;OCT=lambda q:2 if q>K(8) else 1;ACC=NUI;CALME=lambda q:K(1)+.3<q<K(9)
+    add(.1,cloth(.35),.25);wsh(K(1)-.1,1.2,.2);boum(K(2)-.02,1.1);stamp(K(2)-.02);cloche(K(2),110,.16,2.4)
+    for i in range(16):add(K(3)+.05+i*.09,pop(700+300*rg.random()),.09)
+    P((K(4),420),(K(6),420));stamp(K(5));stamp(K(7));boum(K(5),.4);boum(K(7),.4)
+    t=tt(.35);add(K(8)-.3,np.sin(2*np.pi*(200*t+2400*t*t))*np.sin(np.pi*t/.35),.08);boum(K(8)-.02,.8);tada(K(8),.12);P((K(9)+.25,520),(K(9)+.47,600),(K(9)+.69,680))
+    for i in range(37):bip(K(10)+.1+i*.045,600+12*i,.035)
+    for i in range(50):bip(K(11)+i*.035,700+16*i,.035)
+    boum(K(12)+.3,.6);tada(K(12)+.3,.12);wsh(K(13)-.3,.35,.25);w=[q[2] for q in J['words'] if q[0]=='p13' and q[1].startswith('cheveu')][0];cloche(w,1568,.14);cloche(w+.12,2093,.1);t=tt(.3);add(w-.05,np.sin(2*np.pi*(400*t+1500*t*t))*np.exp(-6*t),.12);P((K(14),560),(K(14)+1.2,700));wsh(K(15)-.25,.35,.22);P((K(15)+.1,520),)
+    wsh(K(16)-.3,.35,.25);add(K(16)+.35,cloche and pop(900),.2);cloche(K(16)+.4,2400,.05,.3);add(K(16)+1.3,thud(130,.15,.6),.4);wsh(K(16)+1.4,.5,.2);tada(K(16)+2.15,.2)
+    for i in range(4):add(K(16)+2.35+i*.524,thud(92,.14,.4),.3)
+    wsh(K(17)-.35,.35,.25);t=tt(.4);add(K(18)-.05,np.sin(2*np.pi*(400*t+1500*t*t))*np.exp(-5*t),.14);cloche(K(18)+.1,1568,.16);cloche(K(18)+.22,2093,.12);tada(K(18)+.9,.14)
+elif NOM=='ceinture':
+    VMUS=1.45;TEMPO=.235;CALME=lambda q:K(3)+.6<q<K(11) or K(15)-.1<q<K(16)
+    foule(0,K(4),.13);tada(.05,.14);cloche(K(1),1568,.14);tada(K(1)+.05,.12)
+    for i in range(18):cloche(K(1)+.2+i*.16,2093+300*(i%4),.025,.3)
+    steps(K(2),K(2)+1.1,670);add(K(3)+.35,cloth(.2),.2)
+    for i in range(5):cloche(K(3)+.6+i*.13,2600+200*(i%2),.05,.25)
+    t=tt(.5);add(K(4)-.3,bp(rg.standard_normal(len(t)),300,3000)*np.sin(np.pi*t/.5)*(1+np.sin(2*np.pi*18*t)),.25);boum(K(4)-.1,.6)
+    q=K(4);i=0
+    while q<K(7)-.1:bip(q,1400 if i%2 else 1100,.05);q+=.42;i+=1
+    for i in range(21):add(K(5)+.035*i,cloth(.07),.12)
+    boum(K(6),.5);wsh(K(7)-.25,.35,.25);cloche(K(7),1568,.08);stamp(K(8));boum(K(8),.7);trombone(K(8)+.1);P((K(9),480),);stamp(K(10));boum(K(10),.5)
+    P((K(11)+.1,520),(K(11)+.4,460));wsh(K(12)-.25,.3,.25);tada(K(12),.13);w=[q[2] for q in J['words'] if q[0]=='p12' and q[1].startswith('comprendre')][0];tada(w,.13)
+    for i in range(18):bip(K(13)+.1+1.4*i/18,500+50*i,.05)
+    boum(K(13)+1.5,.6);tada(K(13)+1.5,.12)
+    for i in range(4):wsh(K(14)-.2+(K(15)-K(14))*i/4,.3,.2)
+    wsh(K(15)-.35,.35,.3);foule(K(15),2,.06);P((K(16),620),);cloche(K(16)+.3,1047,.1)
+    a=K(16)+1.75;t=tt(.45);add(a-.05,np.sin(2*np.pi*(1500*t-1300*t*t))*np.sin(np.pi*t/.45),.1);add(a+.05,cloth(.3),.4);boum(a+.27,.8);trombone(a+.35);foule(a+.3,1.9,.2)
+elif NOM=='mamie':
+    VMUS=1.45;TEMPO=.25;CALME=lambda q:K(1)-.1<q<K(4) or K(14)<q<K(16)
+    birds(0,K(3),14,.03);add(.3,cloth(.4),.3);add(.9,cloth(.4),.3);t=tt(1.5);add(K(1)+.1,np.sin(2*np.pi*(150*t+40*t*t))*np.sin(np.pi*t/1.5)*.7,.12);boum(K(2)-.03,1.1);tada(K(2),.12);wsh(K(2)-.25,.35,.35);stamp(K(3)+.1)
+    for i in range(8):wsh(K(3)+.1+i*.21,.16,.1)
+    wsh(K(4)-.25,.35,.25);P((K(4)+.05,480),)
+    for i in range(50):bip(K(5)+i*.048,500+14*i,.03)
+    P((K(6),520),(K(8),620));w=[q[2] for q in J['words'] if q[0]=='p7' and q[1].startswith('dix')][0]
+    for i in range(10):add(w+.05+i*.06,pop(380+15*i),.16)
+    for i in range(4):add(K(9)-.1+i*.13,pop(620+60*i),.2)
+    boum(w+.6,.4);tada(K(9)+.05,.14);wsh(K(11)-.35,.35,.25);b=[q[2] for q in J['words'] if q[0]=='p13' and q[1].startswith('trottines')][0]-.15
+    q=K(11)-.1
+    while q<K(15)-.3:
+        v=600/300 if b<q<K(13)+1.95 else 230/205;add(q,thud(92,.14,.45),.26);q+=1/v
+    birds(K(11),K(15),9,.025);P((K(12),560),(K(14)+.1,640));cloche(K(14)+.3,1047,.08);wsh(K(15)-.35,.35,.25);course(K(15)-.1,K(17)+.1,560,310,.24);t=tt(1.2);add(K(16)-.1,bp(rg.standard_normal(len(t)),200,2500)*np.minimum(1,t*1.5),.2)
+    course(K(16)+.05,K(17)+2.4,700,220,.2);boum(K(17)-.03,.9);tada(K(17),.24);wsh(K(17)-.1,.9,.45);foule(K(17)+.1,1.8,.12)
 else:
     TEMPO=.4;VMUS=1.35;CALME=lambda q:q<K(4) or K(13)<q<K(18)
     birds(0,K(8),26,.03);t=tt(7);n=bp(rg.standard_normal(len(t)*2),200,900);add(0,n/abs(n).max()*.6*(.6+.4*np.sin(np.arange(len(n))/r*1.3)),.05)
