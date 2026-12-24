@@ -1,5 +1,6 @@
 """Génère la voix de Léo (ElevenLabs) pour toutes les phrases de tools/voix_textes.json.
 Ne régénère pas ce qui existe déjà. La clé vient du secret GitHub ELEVENLABS_API_KEY (jamais affichée)."""
+# lot 3 : 17 fiches restantes
 # lot 2 : hiver, rene, usure, ceinture, mamie
 import os
 if os.path.exists("tools/voix_histoires.json"):   # branche voix-leo : voix des histoires en vidéo seulement

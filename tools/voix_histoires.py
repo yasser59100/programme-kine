@@ -12,10 +12,13 @@ def post(body):
     except urllib.error.HTTPError as e: return e.code, e.read().decode("utf-8", "replace")[:300]
     except Exception as e: return 0, repr(e)[:200]
 tot = 0
+MAX = int(os.environ.get("MAX_CARACTERES", "0") or 0)   # plafond choisi par Yasser (0 : aucun)
+say("plafond", MAX or "aucun")
 for j in json.load(open("tools/voix_histoires.json", encoding="utf-8")):
     f = DIR + j["id"]
     if os.path.exists(f + ".mp3"): continue
     t = j["t"]
+    if MAX and tot + len(t) > MAX: say(j["id"], "plafond atteint, voix non générée"); continue
     if j["m"] == "v2":
         t = re.sub(r"\[[^\]]+\]\s*", "", t)
         b = {"text": t, "model_id": "eleven_multilingual_v2", "language_code": "fr", "voice_settings": {"stability": .26, "similarity_boost": .8, "style": .8, "speed": 1.03, "use_speaker_boost": True}}
