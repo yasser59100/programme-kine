@@ -1,6 +1,19 @@
-hiver ok 507 caracteres 55.37 s
-rene ok 538 caracteres 52.64 s
-usure ok 509 caracteres 50.64 s
-ceinture ok 549 caracteres 40.65 s
-mamie ok 514 caracteres 48.56 s
-total 2617 caracteres
+plafond aucun
+semaine ok 491 caracteres 47.44 s
+canape ok 465 caracteres 43.14 s
+chantier ok 469 caracteres 39.84 s
+nuage ok 402 caracteres 40.16 s
+poigne ok 461 caracteres 37.44 s
+sol ok 515 caracteres 60.02 s
+feu ok 474 caracteres 42.09 s
+grince ok 460 caracteres 45.13 s
+kilo ok 465 caracteres 45.44 s
+chemins ok 454 caracteres 41.52 s
+meteo ok 495 caracteres 41.37 s
+sprint ok 503 caracteres 38.41 s
+os ok 458 caracteres 40.01 s
+cles ok 498 caracteres 46.01 s
+chaise ok 474 caracteres 41.85 s
+banc ok 392 caracteres 41.61 s
+cerveau ok 460 caracteres 45.05 s
+total 7936 caracteres
