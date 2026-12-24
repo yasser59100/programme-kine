@@ -49,3 +49,16 @@ test("lancement : son calé sur l'animation, muet si le patient a coupé le son"
   await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 12000 });
   expect(await page.evaluate(() => window.__son.length)).toBe(0);
 });
+test("son coupé avec le bouton du haut : le choix tient au lancement suivant, et le guidage peut le rallumer", async ({ page }) => {
+  await pret(page);
+  await page.route(/firebase|gstatic|googleapis|cdnjs/, r => r.abort());
+  await page.goto("index.html"); await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 20000 });
+  await page.evaluate(() => { document.getElementById("kf-snd").click(); });
+  expect(await page.evaluate(() => [localStorage.getItem("kf-mute"), seqSoundOn])).toEqual(["1", false]);
+  await page.reload(); await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 20000 });
+  expect(await page.evaluate(() => [localStorage.getItem("kf-mute"), seqSoundOn])).toEqual(["1", false]);
+  await expect(page.locator("#kf-snd")).toHaveClass(/off/);
+  await page.evaluate(() => { document.getElementById("kf-snd").click(); });
+  await page.reload(); await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 20000 });
+  expect(await page.evaluate(() => [localStorage.getItem("kf-mute"), seqSoundOn])).toEqual(["0", true]);
+});

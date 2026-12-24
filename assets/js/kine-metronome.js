@@ -15,8 +15,10 @@
     ["mute", "Silencieux", "Aucun son"]
   ];
   function get() { try { var m = localStorage.getItem(KEY); return /^(both|voice|metro|mute)$/.test(m) ? m : "both"; } catch (e) { return "both"; } }
-  function apply() {
-    var m = get();
+  // Au démarrage, un son coupé avec le bouton du haut (« kf-mute ») reste coupé : le guidage ne le rallume pas.
+  function coupe() { try { return localStorage.getItem("kf-mute") === "1"; } catch (e) { return false; } }
+  function apply(debut) {
+    var m = get(); if (debut === true && coupe()) m = "mute";
     if (typeof seqSoundOn !== "undefined") seqSoundOn = m !== "mute";
     if (m === "mute" && typeof stopSpeech === "function") stopSpeech();
     var btn = document.getElementById("seq-sound-btn");
@@ -111,8 +113,8 @@
     return true;
   }
   if (!hook()) document.addEventListener("DOMContentLoaded", hook);
-  apply();
-  document.addEventListener("DOMContentLoaded", apply);
+  apply(true);
+  document.addEventListener("DOMContentLoaded", function () { apply(true); });
 
   window.KineGuide = { menu: menu, get: get, set: set, label: label };
 })();
