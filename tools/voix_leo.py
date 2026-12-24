@@ -1,5 +1,8 @@
 """Génère la voix de Léo (ElevenLabs) pour toutes les phrases de tools/voix_textes.json.
 Ne régénère pas ce qui existe déjà. La clé vient du secret GitHub ELEVENLABS_API_KEY (jamais affichée)."""
+import os
+if os.path.exists("tools/voix_histoires.json"):   # branche voix-leo : voix des histoires en vidéo seulement
+    import runpy; runpy.run_path("tools/voix_histoires.py"); raise SystemExit
 import hashlib, json, os, re, subprocess, sys, time, traceback, unicodedata, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 LOG = open("tools/voix_log.txt", "w", encoding="utf-8")
