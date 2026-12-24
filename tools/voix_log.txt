@@ -1,3 +1,6 @@
-essai_v2 ok 128 caracteres 8.68 s
-essai_v3 ok 152 caracteres 13.12 s
-total 280 caracteres
+sport ok 478 caracteres 44.17 s
+bus ok 505 caracteres 45.84 s
+agenda ok 463 caracteres 43.77 s
+nuit ok 521 caracteres 50.8 s
+flamant ok 481 caracteres 49.92 s
+total 2448 caracteres
