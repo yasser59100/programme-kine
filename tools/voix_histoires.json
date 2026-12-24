@@ -1,12 +1,27 @@
 [
  {
-  "id": "essai_v2",
-  "m": "v2",
-  "t": "Huit heures douze. Le bus est là. Yass… est là-bas. [shouting] Cours, Yass ! [breathless] Souffle court, cœur qui tape : une minute d'effort, une vraie."
+  "id": "sport",
+  "m": "v3",
+  "t": "[excited] Mesdames et messieurs… la grande finale ! Le meilleur exercice contre le mal de dos ! Couloir un : le gainage. Couloir deux : le Pilates. Couloir trois : la marche ! À vos marques… Prêts… [shouting] Partez ! [dramatic] Deux cent quarante-neuf essais plus tard… photo-finish ! Bouger soulage le mal de dos qui dure. Mais aucun exercice n'écrase les autres. [curious] Alors, qui gagne ? [warmly] Celui que tu feras encore le mois prochain. Choisis le tien… et garde-le !"
  },
  {
-  "id": "essai_v3",
+  "id": "bus",
   "m": "v3",
-  "t": "Huit heures douze. Le bus est là. Yass… est là-bas. [shouting] Cours, Yass ! [breathless] Souffle court, cœur qui tape : une minute d'effort, une vraie."
+  "t": "Huit heures douze. Le bus est là. Yass… est là-bas. [shouting] Cours, Yass ! [breathless] Souffle court, cœur qui tape : une minute d'effort, une vraie. [excited] Et cette minute… elle compte ! Chez des gens qui ne font pas de sport, trois petits efforts comme ça, chaque jour, sont liés à trente-huit pour cent de mortalité en moins. Un lien, pas une garantie. L'escalier ? D'un bon pas ! Les courses ? À la main ! [curious] Et le bus ? [sighs] Raté. [laughs] Tant pis… il court jusqu'au prochain arrêt !"
+ },
+ {
+  "id": "agenda",
+  "m": "v3",
+  "t": "Lundi ? Plein. Mardi ? Plein. Mercredi ? [sighs] N'en parlons pas. Yass n'a pas le temps de se muscler ! [curious] Mais combien il en faut, au juste ? Une heure par jour ? Non. [excited] Trente minutes à une heure… par semaine ! Dans seize études, c'est là que le bénéfice est le plus net. [dramatic] Une semaine, c'est cent soixante-huit heures. Toi, il t'en faut… une. Deux petites séances, et c'est plié. Mardi. Jeudi. [excited] Allez, bloque-les. Maintenant !"
+ },
+ {
+  "id": "nuit",
+  "m": "v3",
+  "t": "[whispers] Trois heures du matin. Yass compte les moutons. Quatre cent douze… quatre cent treize… [sighs] Même les moutons n'en peuvent plus. [dramatic] Et demain, tout fera plus mal. C'est dans sa tête ? Presque : c'est dans son cerveau ! Après une nuit blanche, la zone qui reçoit la douleur réagit plus de deux fois plus fort. [excited] Le volume est monté ! La bonne nouvelle ? Bien dormir aide à le baisser. Même heure chaque soir. Écrans coupés. Et on éteint. [whispers] Bonne nuit, Yass. Chut… les moutons dorment."
+ },
+ {
+  "id": "flamant",
+  "m": "v3",
+  "t": "[whispers] Approchons-nous, sans bruit. Le flamant rose dort sur une patte. Depuis des heures. Et juste à côté… Yass. Il tient trois secondes. [laughs] Aïe ! [excited] Mais l'équilibre, ça se travaille ! Cent huit essais, et un verdict : avec de l'exercice, les personnes âgées chutent vingt-trois pour cent de moins. À toi ! Une main près du plan de travail. Un pied décolle. Et tu comptes ! Un… deux… trois… quatre… [shouting] Dix ! [curious] Et le flamant ? [laughs] Par terre !"
  }
 ]
