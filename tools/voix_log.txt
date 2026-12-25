@@ -1,9 +1,9 @@
 plafond aucun
-moral echec 401 {"detail":{"type":"invalid_request","code":"quota_exceeded","message":"This request exceeds your quota of 10000. You have 41 credits remaining, while 92 credits are required for this request.","status":"quota_exceeded","request_id":"eeee4f738f1596ae2137dc34de0efd1c"}}
-dodo echec 401 {"detail":{"type":"invalid_request","code":"quota_exceeded","message":"This request exceeds your quota of 10000. You have 41 credits remaining, while 102 credits are required for this request.","status":"quota_exceeded","request_id":"e360942fa20f38d4465c7799a13d2a88"}}
-prenom echec 401 {"detail":{"type":"invalid_request","code":"quota_exceeded","message":"This request exceeds your quota of 10000. You have 41 credits remaining, while 102 credits are required for this request.","status":"quota_exceeded","request_id":"901c3ce3417388780b640871fdd3edb5"}}
-clope echec 401 {"detail":{"type":"invalid_request","code":"quota_exceeded","message":"This request exceeds your quota of 10000. You have 41 credits remaining, while 113 credits are required for this request.","status":"quota_exceeded","request_id":"b2ee1ef413401e39d26a01c546062625"}}
-assiette echec 401 {"detail":{"type":"invalid_request","code":"quota_exceeded","message":"This request exceeds your quota of 10000. You have 41 credits remaining, while 104 credits are required for this request.","status":"quota_exceeded","request_id":"1ae93256f154b285aee7e6c96e3ceee4"}}
-tirelire echec 401 {"detail":{"type":"invalid_request","code":"quota_exceeded","message":"This request exceeds your quota of 10000. You have 41 credits remaining, while 110 credits are required for this request.","status":"quota_exceeded","request_id":"17c93df29d513e526fc44827c29fdb87"}}
-total 0 caracteres
-quota payg 9959 / 10000 remise a zero 2027-01-11T00:57:08+00:00
+moral ok 420 caracteres 44.4 s
+dodo ok 464 caracteres 49.6 s
+prenom ok 465 caracteres 45.84 s
+clope ok 515 caracteres 47.84 s
+assiette ok 474 caracteres 48.8 s
+tirelire ok 501 caracteres 46.96 s
+total 2839 caracteres
+quota starter 540 / 40000 remise a zero 2027-01-25T06:49:47+00:00
