@@ -426,3 +426,32 @@ body:has(#page-cab-today.active .kc-tete) #kf-me{right:16px}
 #mes-root .ky-plus{margin-top:12px}
 .ky-cherche{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;margin-top:10px;padding:0 18px;border:1.5px solid var(--border,#dfe5f0);border-radius:18px;background:#fff;color:var(--text2);font:500 1rem/1 var(--font,inherit);text-align:left;cursor:pointer}
 @media(max-width:360px){.ky-voir,.ky-voir .ky-im{width:92px}.ky-l li{gap:10px}.ky-hero .ky-im{width:122px}.ky-seg button{padding:8px}.ky-a button{padding:0 11px}#ky-panier button{padding-inline:16px}}
+/* ══ Grandes cases en couleur franche, petites cases en pastel (choix de Yasser, 25/12) ══
+   La couleur forte dit où appuyer en premier : séance du jour, carte principale, choix sélectionné, bandeau de la page.
+   Tout ce qui se choisit dans une liste ou une grille passe en pastel avec un texte foncé. */
+:root{--p1:#e3eaf2;--p2:#cfdae7;--pt:#1b2a44}
+[data-sc=jambes]{--p1:#f8e6dc;--p2:#f1d3c4}
+[data-sc=haut]{--p1:#dcefe9;--p2:#c3e0d7}
+[data-sc=dos]{--p1:#dfe9f7;--p2:#c6d8f0}
+[data-sc=fessiers]{--p1:#e9e4f7;--p2:#d5ccf0}
+[data-sc=global]{--p1:#f5e2ec;--p2:#ebcedd}
+.kh-card.c0,[style*="--g1:#ff9f5a"],[style*="--g1:#ffb43c"]{--p1:#fdeadb;--p2:#f7d5bd}
+.kh-card.c1,[style*="--g1:#5566ff"],[style*="--g1:#2f9be0"]{--p1:#e2e7fb;--p2:#ccd5f6}
+.kh-card.c2,[style*="--g1:#12a37f"],[style*="--g1:#34b36b"]{--p1:#dcefe6;--p2:#c2e1d2}
+.kh-card.c3,[style*="--g1:#8a6cf5"]{--p1:#e9e3f9;--p2:#d5caf2}
+:root:root:root :is(.mx-grp[data-sc],.lu-ses[data-sc]:not(.today),.kb-aff button,.ky-th button:not(.on),.ky-voir,.kgq-tile[data-sc]:not(.on)){background:radial-gradient(circle at var(--rx,74%) var(--ry,38%),#ffffff8f 0 var(--rr,48px),transparent calc(var(--rr,48px) + 1px)),linear-gradient(140deg,var(--p1),var(--p2))!important;color:var(--pt);text-shadow:none}
+:root:root:root .mx-grp[data-sc]{--rx:50%;--ry:42px;--rr:36px}
+:root:root:root .lu-ses[data-sc]:not(.today){--rx:50%;--ry:38%;--rr:62px}
+:root:root:root .lu-ses[data-sc]:not(.today):last-child:nth-child(odd){--rx:21%;--ry:50%}
+.ky-voir{--rx:50%;--ry:42%;--rr:44px}
+:root:root:root :is(.mx-grp[data-sc],.lu-ses[data-sc]:not(.today),.kb-aff button,.ky-th button:not(.on),.kgq-tile[data-sc]:not(.on)) :is(b,small,span,em){color:var(--pt)!important;text-shadow:none}
+.ky-s-im>span{background:linear-gradient(140deg,var(--p1),var(--p2))}
+.ky-th button:not(.on) .ky-ok{background:#ffffffb3;box-shadow:inset 0 0 0 2px #1b2a4473}
+:root:root .kh-card:is(.c0,.c1,.c2,.c3){background:linear-gradient(150deg,var(--p1),var(--p2));color:var(--pt);box-shadow:none}
+:root:root .kh-card span{opacity:1}
+:root:root .kh-ed-n{background:linear-gradient(155deg,var(--p1),var(--p2));color:var(--pt)}
+.kh-ed-n .kh-thp.sm.gl{background:#ffffffa6;color:var(--pt)}
+.kcb-pat[data-sc]:not(.warn)>i{background:linear-gradient(140deg,var(--p1),var(--p2));color:var(--pt)}
+/* message de reprise sur la scène d'accueil : il était foncé sur fond foncé */
+:root:root:root #page-home.ka2-on:has(.ka2-hero) #today-card .lx-rule{position:relative;z-index:1;margin:10px 0 0;padding:10px 14px;border:0;border-radius:14px;background:#ffffffeb;color:#1b2a44!important;font-size:.92rem;line-height:1.35}
+@media(min-height:641px) and (min-width:361px){#page-home.ka2-on .ka2-welcome:has(#kst-row){padding-top:14px!important}}

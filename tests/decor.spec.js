@@ -113,3 +113,15 @@ test("bibliothèque : une affiche par zone, puis la zone seule, sans débordemen
   await S.locator(".kb-nb button").click(); await expect(S.locator(".kb-aff")).toBeVisible();
   await S.locator(".kf-back").click(); await expect(S).not.toHaveClass(/open/);
 });
+test("grandes cases en couleur franche, petites en pastel ; message de reprise lisible", async ({ page }) => {
+  await page.addInitScript(() => { for (const k of ["kf-masc-off", "kf-install-never", "kf-onboarded", "kf-tour-v2", "kf-mes-guide"]) localStorage.setItem(k, "1"); sessionStorage.setItem("kf-ressenti-later", "1");
+    const s = new Date(); s.setDate(s.getDate() - 9); localStorage.setItem("kf-start", s.toLocaleDateString("sv")); });
+  await page.route(/firebase|gstatic|googleapis/, r => r.abort());
+  await page.goto("index.html"); await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 12000 });
+  const clair = sel => page.evaluate(q => { const m = getComputedStyle(document.querySelector(q)).color.match(/[\d.]+/g).map(Number); return (m[0] + m[1] + m[2]) / 3 > 140; }, sel);
+  await expect(page.locator("#today-card .lx-rule")).toContainText("Plus d'une semaine sans séance"); expect(await clair("#today-card .lx-rule")).toBe(false);
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector("#today-card .lx-rule")).backgroundColor)).toMatch(/255, 255, 255/);
+  await page.evaluate(() => { showPage("mes"); KineCompose.tab(); KineCompose.open(); });
+  expect(await clair(".ky-th button.on b")).toBe(true); expect(await clair(".ky-th button:not(.on) b")).toBe(false);   // choisi : blanc sur couleur ; à choisir : foncé sur pastel
+  expect(await clair(".mx-grp b")).toBe(false); expect(await clair(".ky-hero h2")).toBe(true);
+});
