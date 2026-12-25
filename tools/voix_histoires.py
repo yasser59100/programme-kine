@@ -30,3 +30,10 @@ for j in json.load(open("tools/voix_histoires.json", encoding="utf-8")):
     json.dump({"t": t, "c": a["characters"], "d": a["character_start_times_seconds"], "f": a["character_end_times_seconds"]}, open(f + ".json", "w", encoding="utf-8"), ensure_ascii=False)
     tot += len(t); say(j["id"], "ok", len(t), "caracteres", round(a["character_end_times_seconds"][-1], 2), "s")
 say("total", tot, "caracteres")
+try:   # quota : des nombres et une date, jamais la clé
+    import datetime
+    r = urllib.request.Request("https://api.elevenlabs.io/v1/user/subscription", headers={"xi-api-key": KEY})
+    d = json.loads(urllib.request.urlopen(r, timeout=30).read())
+    say("quota", d.get("tier"), d.get("character_count"), "/", d.get("character_limit"), "remise a zero", datetime.datetime.fromtimestamp(d.get("next_character_count_reset_unix") or 0, datetime.timezone.utc).isoformat())
+except urllib.error.HTTPError as e: say("quota illisible", e.code)
+except Exception as e: say("quota illisible", type(e).__name__)

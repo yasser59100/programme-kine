@@ -1,6 +1,6 @@
 """Génère la voix de Léo (ElevenLabs) pour toutes les phrases de tools/voix_textes.json.
 Ne régénère pas ce qui existe déjà. La clé vient du secret GitHub ELEVENLABS_API_KEY (jamais affichée)."""
-# lot hopital : six fiches
+# lot hopital : six fiches (essai 2)
 # lot 3 : 17 fiches restantes
 # lot 2 : hiver, rene, usure, ceinture, mamie
 import os
