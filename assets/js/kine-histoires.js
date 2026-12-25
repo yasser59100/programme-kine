@@ -38,12 +38,17 @@
     { id: "chien", tip: 1, t: "Le chien veut sortir", d: 58 },
     { id: "pas", tip: 0, t: "7 000 pas", d: 64 }
   ];
+  // Espace hôpital : tip = numéro de la fiche dans KineHopital.tips. Une histoire peut servir aux deux espaces.
+  var HOP = [
+    { id: "chaise", tip: 5, t: "La chaise collante", d: 35 }
+  ];
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function muet() { try { return localStorage.getItem("kf-mute") === "1"; } catch (e) { return false; } }   // son de l'appli coupé : la vidéo s'ouvre sans son
   function jget(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function jset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function byTip(i) { for (var n = 0; n < LIST.length; n++) if (LIST[n].tip === i) return LIST[n]; return null; }
+  function hopTip(i) { for (var n = 0; n < HOP.length; n++) if (HOP[n].tip === i) return HOP[n]; return null; }
   function byId(id) { for (var n = 0; n < LIST.length; n++) if (LIST[n].id === id) return LIST[n]; return null; }
   function seen(id) { return !!jget("kf-hist-vus", {})[id]; }
   function markSeen(id) { var s = jget("kf-hist-vus", {}); s[id] = 1; jset("kf-hist-vus", s); paint(); }
@@ -79,8 +84,8 @@
 
   /* ── Lecteur plein écran ── */
   var st = null;   // { el, v, h, trigger, raf, onfail }
-  function open(id, trigger, onfail) {
-    var h = byId(id); if (!h) return false;
+  function open(id, trigger, onfail, hop) {
+    var h = byId(id); if (hop) h = HOP.filter(function (x) { return x.id === id; })[0]; if (!h) return false;
     close(true);
     if (window.kfvStop) try { kfvStop(); } catch (e) {}
     if (window.stopSpeech) try { stopSpeech(); } catch (e) {}
@@ -95,7 +100,7 @@
       "<div class='khi-end' hidden></div>";
     document.body.appendChild(el); document.body.classList.add("kf-lock");
     var v = el.querySelector("video"); v.muted = m;
-    st = { el: el, v: v, h: h, trigger: trigger || document.activeElement, onfail: onfail };
+    st = { el: el, v: v, h: h, trigger: trigger || document.activeElement, onfail: onfail, hop: !!hop };
     el.querySelector(".kst-x").onclick = function () { close(); };
     el.querySelector(".kst-snd").onclick = function () { v.muted = !v.muted; jset("kf-st-mute", v.muted); this.classList.toggle("off", v.muted); this.setAttribute("aria-label", v.muted ? "Activer le son" : "Couper le son"); };
     el.querySelector(".khi-tap").onclick = function () { if (v.paused) play(); else v.pause(); };
@@ -130,23 +135,23 @@
     end(true);
   }
   function end(bad) {
-    if (!st) return; var h = st.h, i = LIST.indexOf(h), next = null;
+    if (!st) return; var h = st.h, hop = st.hop, L = hop ? HOP : LIST, i = L.indexOf(h), next = null;
     if (!bad) markSeen(h.id);
-    for (var n = 1; n < LIST.length; n++) { var c = LIST[(i + n) % LIST.length]; if (!seen(c.id)) { next = c; break; } }
-    if (!next) next = LIST[(i + 1) % LIST.length];
-    var tip = window.KineSavoir && KineSavoir.tips && KineSavoir.tips[h.tip], box = st.el.querySelector(".khi-end");
+    for (var n = 1; n < L.length; n++) { var c = L[(i + n) % L.length]; if (!seen(c.id)) { next = c; break; } }
+    if (!next && L.length > 1) next = L[(i + 1) % L.length];
+    var K = hop ? window.KineHopital : window.KineSavoir, tip = K && K.tips && K.tips[h.tip], box = st.el.querySelector(".khi-end");
     st.el.classList.remove("paused"); st.el.classList.add("fini");
     box.innerHTML = (bad ? "<p class='khi-msg' role='status'>La vidéo ne se charge pas. Vérifie ta connexion.</p>" : "") +
       (tip && !bad ? "<p class='khi-src'>Source : " + esc(tip.source) + "</p>" : "") +
       (tip ? "<button type='button' class='khi-b main' data-a='fiche'>Lire la fiche</button>" : "") +
       "<button type='button' class='khi-b' data-a='re'>" + (bad ? "Réessayer" : "Revoir") + "</button>" +
-      (bad ? "" : "<button type='button' class='khi-n' data-a='next'><img src='" + DIR + next.id + ".webp' alt=''><span><small>À suivre</small>" + esc(next.t) + "</span>" + PLAY + "</button>");
+      (bad || !next ? "" : "<button type='button' class='khi-n' data-a='next'><img src='" + DIR + next.id + ".webp' alt=''><span><small>À suivre</small>" + esc(next.t) + "</span>" + PLAY + "</button>");
     box.hidden = false;
     box.onclick = function (e) {
       var b = e.target.closest("button"); if (!b || !st) return; var a = b.getAttribute("data-a"), tr = st.trigger;
-      if (a === "fiche") { close(true); KineSavoir.open(h.tip); }
-      else if (a === "next") open(next.id, tr);
-      else if (bad) open(h.id, tr);
+      if (a === "fiche") { close(true); if (hop) { K.tipOpen(h.tip, 1); var sb = document.querySelector("#kh-sheet .kh-sf button:last-child"); if (sb) sb.focus({ preventScroll: true }); } else K.open(h.tip); }
+      else if (a === "next") open(next.id, tr, null, hop);
+      else if (bad) open(h.id, tr, null, hop);
       else { st.v.currentTime = 0; play(); st.el.querySelector(".khi-tap").focus({ preventScroll: true }); }
     };
     var first = box.querySelector("button"); if (first) first.focus({ preventScroll: true });
@@ -159,11 +164,14 @@
   }
 
   /* ── Bouton en haut de la fiche ── */
+  function btnHtml(h, attr) {
+    return "<button type='button' class='khi-f'" + (attr || "") + "><img src='" + DIR + h.id + ".webp' alt=''><span><b>" + esc(h.t) + "</b><small>L'histoire en vidéo, " + h.d + " s</small></span>" + PLAY + "</button>";
+  }
+  function hopHtml(i) { var h = hopTip(i); return h ? btnHtml(h, " onclick=\"KineHistoires.open('" + h.id + "',this,null,true)\"") : ""; }   // premier écran d'une fiche de l'espace hôpital
   function onFiche() {
     var sh = $("ks-sheet"), H = sh && sh.querySelector(".ks-h"), n = sh && sh.querySelector(".ks-count"); if (!H || !n || sh.querySelector(".khi-f")) return;
     var h = byTip((parseInt(n.textContent, 10) || 1) - 1); if (!h) return;
-    var b = document.createElement("button"); b.type = "button"; b.className = "khi-f";
-    b.innerHTML = "<img src='" + DIR + h.id + ".webp' alt=''><span><b>" + esc(h.t) + "</b><small>L'histoire en vidéo, " + h.d + " s</small></span>" + PLAY;
+    var d = document.createElement("div"); d.innerHTML = btnHtml(h); var b = d.firstChild;
     b.onclick = function () { open(h.id, b); };
     H.parentNode.insertBefore(b, H.nextSibling);
   }
@@ -172,6 +180,6 @@
     var pg = $("page-home"); if (pg) new MutationObserver(place).observe(pg, { childList: true, subtree: true });
     var seenSheet = null; new MutationObserver(function () { var sh = $("ks-sheet"); if (sh && sh !== seenSheet) { seenSheet = sh; new MutationObserver(onFiche).observe(sh, { childList: true }); onFiche(); } }).observe(document.body, { childList: true });
   }
-  window.KineHistoires = { list: LIST, open: open, close: close, forTip: byTip, daily: true, _state: function () { return st && { id: st.h.id, paused: st.v.paused, t: st.v.currentTime }; } };
+  window.KineHistoires = { list: LIST, open: open, close: close, forTip: byTip, hop: HOP, hopHtml: hopHtml, daily: true, _state: function () { return st && { id: st.h.id, paused: st.v.paused, t: st.v.currentTime }; } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(watch, 80); }); else setTimeout(watch, 80);
 })();

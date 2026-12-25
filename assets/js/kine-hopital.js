@@ -235,7 +235,7 @@
     sh.className = "kh-story open"; sh.style.setProperty("--g1", th.a); sh.style.setProperty("--g2", th.b);
     var bars = ""; for (var k = 0; k < 3; k++) bars += "<i class='" + (k < sl ? "d" : k === sl ? "c" : "") + "'></i>";
     var body = "";
-    if (sl === 0) body = "<div class='kh-sk'>Le savais-tu ? · " + esc(t.theme) + "</div><h2>" + esc(t.title) + "</h2><div class='kh-sbig'><b>" + esc(t.stat) + "</b><span>" + esc(t.statLabel) + "</span></div>";
+    if (sl === 0) body = "<div class='kh-sk'>Le savais-tu ? · " + esc(t.theme) + "</div><h2>" + esc(t.title) + "</h2><div class='kh-sbig'><b>" + esc(t.stat) + "</b><span>" + esc(t.statLabel) + "</span></div>" + (window.KineHistoires && KineHistoires.hopHtml ? KineHistoires.hopHtml(cur) : "");
     else if (sl === 1) body = "<div class='kh-sk'>Ce que montrent les études</div><p class='kh-sp'>" + esc(t.body) + "</p><div class='kh-sref'><span>Source</span><strong>" + esc(t.source) + "</strong><a href='" + esc(t.url) + "' target='_blank' rel='noopener'>Voir l'étude</a></div>";
     else { markRead(cur); body = "<div class='kh-sk'>Pour toi</div><p class='kh-sp big'>" + esc(t.action) + "</p><button type='button' class='kh-listen on-dark' onclick='KineHopital.listen(" + cur + ")'><svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12'/></svg>Écouter toute la fiche</button><p class='kh-snote'>Ces informations générales ne remplacent pas l'avis de ton équipe soignante.</p>"; }
     sh.innerHTML = "<div class='kh-sbars'>" + bars + "</div><button class='kh-bx' onclick='KineHopital.tipClose()' aria-label='Fermer'>×</button>" +
