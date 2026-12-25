@@ -633,6 +633,24 @@ var KineBiblio = (function () {
     if (!el) { el = document.createElement("div"); el.id = "kb-sheet"; el.className = "kf-sheet"; el.setAttribute("role", "dialog"); document.body.appendChild(el); }
     return el;
   }
+  // Une affiche par groupe : la couleur de la zone et Yass dans un geste du groupe
+  var AFF = { genou: ["jambes", "Squat bilatéral"], ischio: ["jambes", "Soulevé de terre roumain"], mollet: ["jambes", "Élévation des talons"], hanche: ["fessiers", "Pont de hanche"], dos: ["dos", "Superman quadrupédique en gainage"], gainage: ["dos", "Plank — gainage avant-bras"], cou: ["dos", ""], epaule: ["haut", "Rotation externe d'épaule"], poussee: ["haut", "Pompes sur genoux"], tirage: ["haut", "Superman en Y et en W"], bras: ["haut", ""], main: ["haut", ""], equilibre: ["global", "Équilibre unipodal"], mobilite: ["global", ""], cardio: ["global", "Fente latérale avec toucher sol"], reactif: ["global", ""], salle: ["", ""] };
+  function vig(g, size) {
+    var A = AFF[g] || ["", ""], n = find(A[1]) ? A[1] : (all().filter(function (e) { return e.group === g; })[0] || {}).name;
+    try { return n && window.KineAvatar && KineAvatar.supports(n) ? KineAvatar.snapshot(n, size) || "" : ""; } catch (e) { return ""; }
+  }
+  function affiches() {
+    return "<div class='kb-aff'>" + GROUPS.map(function (gr) {
+      var n = all().filter(function (e) { return e.group === gr[0]; }).length; if (!n) return "";
+      var u = vig(gr[0], 200);
+      return "<button type='button' data-sc='" + (AFF[gr[0]] || [""])[0] + "' onclick='KineBiblio.open(\"" + gr[0] + "\")'>" + (u ? "<img src='" + u + "' alt=''>" : "") + "<b>" + esc(gr[1]) + "</b><small>" + n + " exercices</small></button>";
+    }).join("") + "</div>";
+  }
+  function tete() {
+    var u = filter ? vig(filter, 260) : "", n = filter ? all().filter(function (e) { return e.group === filter; }).length : all().length;
+    return "<div class='kb-tete" + (filter ? " kb-tete-g" : "") + "' data-sc='" + (filter ? (AFF[filter] || [""])[0] : "") + "'>" + (u ? "<img src='" + u + "' alt=''>" : "") +
+      "<div class='kf-h1'>" + (filter ? esc(gname(filter)) : "Bibliothèque d'exercices") + "</div><div class='kf-sub'>" + n + " exercices" + (filter ? "" : ", classés par groupe musculaire") + "</div></div>";
+  }
   function open(g) {
     wire();
     if (g != null) filter = g;
@@ -645,7 +663,7 @@ var KineBiblio = (function () {
     var rows = GROUPS.map(function (gr) {
       var items = list.filter(function (e) { return e.group === gr[0]; }).sort(function (a, b) { return a.color - b.color; });
       if (!items.length) return "";
-      return "<div class='kf-phase' style='color:var(--text2)'>" + esc(gr[1]) + "</div>" + items.map(function (e) {
+      return (filter ? "" : "<div class='kf-phase' style='color:var(--text2)'>" + esc(gr[1]) + "</div>") + items.map(function (e) {
         var thumb = e.thumb || (window.KineAvatar && KineAvatar.supports(e.name) ? KineAvatar.snapshot(e.name, 104) : null), c = color(e.name);
         return "<button class='pg-ex kb-ex' onclick='KineBiblio.demo(" + JSON.stringify(e.name).replace(/'/g, "&#39;") + ")'>" +
           (thumb ? "<img src='" + thumb + "' alt=''>" : "<span class='pg-fig' aria-hidden='true'></span>") +
@@ -654,10 +672,10 @@ var KineBiblio = (function () {
     }).join("");
     var el = sheet();
     el.innerHTML = "<div class='kf-sheet-body'><button class='kf-back' onclick='KineBiblio.close()' aria-label='Retour'>←</button>" +
-      "<div><div class='kf-h1'>Bibliothèque d'exercices</div><div class='kf-sub'>" + all().length + " exercices, classés par groupe musculaire</div></div>" +
+      tete() + (filter ? "" : affiches()) +
       "<div class='kb-legend'>" + dot(1) + "Facile " + dot(2) + "Intermédiaire " + dot(3) + "Difficile</div>" +
       "<div class='kb-note'>La façon de faire compte : un tempo lent, un maintien, une jambe à la fois ou une charge rendent l'exercice plus difficile.</div>" +
-      "<div class='kb-chips'>" + chips + "</div>" + rows + "</div>";
+      "<div class='kb-chips" + (filter ? "" : " kb-tous") + "'>" + chips + "</div>" + rows + "</div>";
     el.classList.add("open");
   }
 

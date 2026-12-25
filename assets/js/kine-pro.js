@@ -42,13 +42,19 @@ function dashboard(host,data,action){
   const rank=p=>states.includes(p.status)?states.indexOf(p.status):2;
   function render(){
     const [main,foot]=screen(host,selected?selected.name:pages[page]);
+    // Bandeau : la date, le nombre de patients ou l'étape du patient, avec le titre
+    const heading=main.firstChild, band=el(main,"div",null,"tete");
+    if(!selected) el(band,"p",page?data.patients.length+(data.patients.length>1?" patients suivis":" patient suivi"):data.date);
+    band.append(heading); heading.focus({preventScroll:true});
     if(selected){
       const p=selected;
+      band.classList.add("ka2-tete-p");
       main.prepend(btn(main,"‹ Patients",()=>{selected=null;page=1;render()},"back"));
-      el(main,"p",patient(p));
-      el(main,"strong",p.stage);
+      band.prepend(face(p));
+      el(band,"p",patient(p));
+      el(band,"strong",p.stage);
       if(p.total>0){
-        const bar=el(main,"progress");
+        const bar=el(band,"progress");
         bar.max=p.total;bar.value=p.step;bar.setAttribute("aria-label","Étape du programme");
       }
       const box=el(main,"div",null,"card");
@@ -64,6 +70,12 @@ function dashboard(host,data,action){
       if(tab) btn(main,tab===1?"Composer la séance":"Nouveau bilan",()=>action(tab===1?"compose":"assess",p.id),"primary");
       return;
     }
+    function face(p){
+      const i=document.createElement("i");
+      i.className="ka2-av"+(states.includes(p.status)?rank(p):4);
+      i.textContent=String(p.name||"?").replace(/[^A-Za-zÀ-ÿ ]/g," ").trim().split(/\s+/).slice(0,2).map(w=>w.charAt(0).toUpperCase()).join("")||"?";
+      return i;
+    }
     function badge(box,p){
       el(box,"strong",p.status||"Statut indisponible","state"+(states.includes(p.status)?rank(p):4));
       el(box,"small",p.date);
@@ -72,7 +84,7 @@ function dashboard(host,data,action){
       const card=el(box,"div",null,"card");
       badge(card,p);
       const who=el(card,"div",null,"who");
-      el(who,"i",String(p.name||"?").replace(/[^A-Za-zÀ-ÿ ]/g," ").trim().split(/\s+/).slice(0,2).map(w=>w.charAt(0).toUpperCase()).join("")||"?","av"+(states.includes(p.status)?rank(p):4));
+      who.append(face(p));
       el(who,"h3",p.name);
       el(card,"div",p.reason);
       btn(card,task?p.action:"Ouvrir la fiche",()=>{
@@ -81,9 +93,29 @@ function dashboard(host,data,action){
       });
     }
     if(!page){
-      el(main,"p",data.date);
+      const n=f=>data.patients.filter(f).length, stats=el(main,"div",null,"stats");
+      [["à revoir",n(p=>p.status===states[0]),0],["à vérifier",n(p=>p.status===states[1]||p.status===states[2]),1],["dans le rythme",n(p=>p.status===states[3]),3]].forEach(([label,v,k])=>{
+        const b=btn(stats,null,()=>{page=1;render()},"stat"+k);
+        el(b,"b",v); el(b,"span",label);
+      });
+      el(main,"h3","À faire"+(data.tasks.length?" · "+data.tasks.length:""),"sec");
       data.tasks.forEach(t=>row(main,t,true));
-      if(!data.tasks.length) el(main,"p","Rien à traiter aujourd’hui");
+      if(!data.tasks.length){
+        const vide=el(main,"div",null,"vide"), im=el(vide,"img");
+        im.src="assets/lumiere/yass-salut.webp"; im.alt="";
+        const t=el(vide,"div");
+        el(t,"b","Rien à traiter aujourd’hui");
+        el(t,"p",data.patients.length?"Une demande, une douleur à revoir ou un bilan prévu s’affichera ici.":"Ajoute ton premier patient avec le bouton +.");
+      }
+      const vus=new Set(data.tasks.map(t=>t.patientId)), suite=data.patients.filter(p=>!vus.has(p.id)).sort((a,b)=>rank(a)-rank(b)).slice(0,3);
+      if(suite.length){
+        el(main,"h3","Mes patients","sec");
+        suite.forEach(p=>{
+          const b=btn(main,null,()=>{selected=p;tab=0;render()},"ligne");
+          b.append(face(p));
+          const t=el(b,"span"); el(t,"b",p.name); el(t,"small",p.reason);
+        });
+      }
       btn(main,"Voir tous les patients",()=>{page=1;render()},"card");
       // changement d'espace replié, avec un libellé clair (le retour reste toujours possible)
       if(window.KineCabinet&&KineCabinet.proSet){

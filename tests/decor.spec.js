@@ -85,3 +85,18 @@ test("cabinet : bulles, histoires, parcours et espace kiné mis en scène", asyn
   await page.waitForTimeout(600); expect(await large()).toBeLessThanOrEqual(1);
   expect(errs.filter(e => !/firebase|gstatic|fetch|NetworkError|Load failed|play\(\)|NotAllowed|Abort/i.test(e))).toEqual([]);
 });
+test("bibliothèque : une affiche par zone, puis la zone seule, sans débordement", async ({ page }) => {
+  await page.addInitScript(() => { for (const k of ["kf-masc-off", "kf-install-never", "kf-onboarded", "kf-tour-v2"]) localStorage.setItem(k, "1"); sessionStorage.setItem("kf-ressenti-later", "1"); });
+  await page.route(/firebase|gstatic|googleapis/, r => r.abort());
+  await page.goto("index.html"); await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 12000 });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.evaluate(() => KineBiblio.open(""));
+  const S = page.locator("#kb-sheet");
+  expect(await S.locator(".kb-aff button").count()).toBeGreaterThan(14);
+  expect(await S.evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
+  await S.locator(".kb-aff button", { hasText: "Hanche et fessiers" }).click();
+  await expect(S.locator(".kb-tete .kf-h1")).toHaveText("Hanche et fessiers");
+  await expect(S.locator(".kb-aff")).toHaveCount(0); await expect(S.locator(".kb-chips")).toBeVisible();
+  const n = await page.evaluate(() => KineBiblio.all().filter(e => e.group === "hanche").length);
+  await expect(S.locator(".kb-ex")).toHaveCount(n);
+});
