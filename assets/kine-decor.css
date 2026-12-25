@@ -171,7 +171,7 @@ body.kf-hosp #kf-cele :is(.cele-pluie,.cele-rays){display:none}
 /* Accueil du patient suivi au cabinet : la même scène que l'accueil général */
 #page-cab-today .kh-wrap{position:relative;isolation:isolate}
 :root:root:root #page-cab-today:has(.ka2-hero) .kc-tete :is(.kc-date,.lx-title,.kst-l){color:#fff!important}
-.kc-tete{position:relative;z-index:1;padding-top:34px}
+.kc-tete{position:relative;z-index:1;padding-top:66px}
 :root:root:root .kc-tete .lx-title{font-size:clamp(1.4rem,7.2vw,1.9rem)!important;white-space:nowrap}
 .kc-tete .kst-in{background:#fff}
 .kc-tete #kst-row{position:absolute;right:0;bottom:0;margin:0;gap:8px}
@@ -264,5 +264,6 @@ body:has(#page-cab-today.active .kc-tete) #kf-me{right:16px}
 .kgq-tile .kd-vig{position:absolute;right:-4px;top:2px;width:104px;height:104px;object-fit:contain}
 .kgq-tile[data-sc]{padding-right:30%}
 #kpro-host .ka2-body>h2:first-child{margin:0 0 14px;padding:22px 72px 22px 18px;border-radius:24px;color:#fff;font:800 1.9rem/1.05 var(--lu-head,inherit);letter-spacing:-.03em;background:radial-gradient(circle at 86% 30%,#ffffff1a 0 64px,transparent 65px),linear-gradient(120deg,#1d2c7a,#4453de)}
+:root:root #kcb-sheet #kpro-host:has(.ka2-body>h2:first-child) + .kcb-fab{top:36px;right:32px;background:#fff;color:#1d2c7a;box-shadow:none}
 @media(max-width:340px){.kgq-tile .kd-vig{width:80px;height:80px}.kc-ses .kd-vig{width:38%}}
-@media(max-width:360px){.kc-tete{padding-top:56px}}
+@media(max-width:360px){.kc-tete{padding-top:76px}}
