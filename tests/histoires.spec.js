@@ -57,8 +57,8 @@ test("espace hôpital : la fiche ouvre sa vidéo, la fin ramène à la bonne fic
   await page.evaluate(() => { document.addEventListener("error", e => { if (e.target.matches && e.target.matches(".khi-v")) e.stopImmediatePropagation(); }, true); });
   const hop = await page.evaluate(() => KineHistoires.hop.map(h => ({ id: h.id, tip: h.tip, ok: !!KineHopital.tips[h.tip] })));
   for (const h of hop) { expect(h.ok).toBe(true); for (const x of ["mp4", "webp"]) expect((await request.head(`assets/histoires/${h.id}.${x}`)).status()).toBe(200); }
-  await page.evaluate(() => KineHopital.tipOpen(0)); const avec = hop.some(h => h.tip === 0);
-  await expect(page.locator("#kh-sheet .khi-f")).toHaveCount(avec ? 1 : 0);
+  expect(hop.map(h => h.tip).sort()).toEqual(await page.evaluate(() => KineHopital.tips.map((t, i) => i)));   // toutes les fiches ont leur vidéo
+  await page.evaluate(() => KineHopital.tipOpen(0)); await expect(page.locator("#kh-sheet .khi-f")).toHaveCount(1);
   const h = hop[hop.length - 1]; await page.evaluate(i => KineHopital.tipOpen(i), h.tip);
   await page.locator("#kh-sheet .khi-f").click(); expect(await page.evaluate(() => KineHistoires._state().id)).toBe(h.id);
   await page.locator("#khi video").dispatchEvent("ended"); await expect(page.locator("#khi .khi-src")).toBeVisible();

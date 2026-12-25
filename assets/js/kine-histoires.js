@@ -40,7 +40,13 @@
   ];
   // Espace hôpital : tip = numéro de la fiche dans KineHopital.tips. Une histoire peut servir aux deux espaces.
   var HOP = [
-    { id: "chaise", tip: 5, t: "La chaise collante", d: 35 }
+    { id: "moral", tip: 0, t: "L'envie est en retard", d: 37 },
+    { id: "dodo", tip: 1, t: "Deux moutons", d: 40 },
+    { id: "prenom", tip: 2, t: "Comment il s'appelle ?", d: 36 },
+    { id: "clope", tip: 3, t: "Ouf", d: 39 },
+    { id: "assiette", tip: 4, t: "Du beige", d: 39 },
+    { id: "chaise", tip: 5, t: "La chaise collante", d: 35 },
+    { id: "tirelire", tip: 6, t: "La tirelire", d: 40 }
   ];
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -55,17 +61,16 @@
   var PLAY = "<svg viewBox='0 0 24 24' width='16' height='16' fill='currentColor' aria-hidden='true'><path d='M8 5.2v13.6c0 .8.9 1.3 1.6.8l10-6.8a1 1 0 0 0 0-1.6l-10-6.8A1 1 0 0 0 8 5.2z'/></svg>";
 
   /* ── Carrousel de l'accueil ── */
-  function rowHtml() {
-    return "<h2 class='khi-h' id='khi-h'>Les histoires de Yass</h2><p class='khi-sub'>Une idée utile en une minute</p>" +
-      "<div class='khi-track' role='list'>" + LIST.map(function (h) {
+  function rowHtml(hop) {
+    return "<h2 class='khi-h' id='khi-h" + (hop ? "p" : "") + "'>Les histoires de Yass</h2><p class='khi-sub'>Une idée utile en une minute</p>" +
+      "<div class='khi-track' role='list'>" + (hop ? HOP : LIST).map(function (h) {
         var v = seen(h.id);
-        return "<div role='listitem'><button type='button' class='khi-c" + (v ? " seen" : "") + "' data-h='" + h.id + "' aria-label=\"" + esc(h.t + ", vidéo de " + h.d + " secondes" + (v ? ", déjà vue" : "")) + "\">" +
+        return "<div role='listitem'><button type='button' class='khi-c" + (v ? " seen" : "") + "' data-h='" + h.id + "'" + (hop ? " onclick=\"KineHistoires.open('" + h.id + "',this,null,true)\"" : "") + " aria-label=\"" + esc(h.t + ", vidéo de " + h.d + " secondes" + (v ? ", déjà vue" : "")) + "\">" +
           "<img src='" + DIR + h.id + ".webp' alt='' loading='lazy' width='270' height='480'><span class='khi-d'>" + PLAY + h.d + " s</span><span class='khi-t'>" + esc(h.t) + "</span></button></div>";
       }).join("") + "</div>";
   }
   function paint() {
-    var r = $("khi-row"); if (!r) return;
-    Array.prototype.forEach.call(r.querySelectorAll(".khi-c"), function (b) {
+    Array.prototype.forEach.call(document.querySelectorAll(".khi-row .khi-c"), function (b) {
       var h = byId(b.getAttribute("data-h")), v = seen(h.id);
       b.classList.toggle("seen", v); b.setAttribute("aria-label", h.t + ", vidéo de " + h.d + " secondes" + (v ? ", déjà vue" : ""));
     });
@@ -167,6 +172,7 @@
   function btnHtml(h, attr) {
     return "<button type='button' class='khi-f'" + (attr || "") + "><img src='" + DIR + h.id + ".webp' alt=''><span><b>" + esc(h.t) + "</b><small>L'histoire en vidéo, " + h.d + " s</small></span>" + PLAY + "</button>";
   }
+  function hopRow() { return "<section class='khi-row khi-hop' aria-labelledby='khi-hp'>" + rowHtml(true) + "</section>"; }   // page « Apprendre » de l'espace hôpital
   function hopHtml(i) { var h = hopTip(i); return h ? btnHtml(h, " onclick=\"KineHistoires.open('" + h.id + "',this,null,true)\"") : ""; }   // premier écran d'une fiche de l'espace hôpital
   function onFiche() {
     var sh = $("ks-sheet"), H = sh && sh.querySelector(".ks-h"), n = sh && sh.querySelector(".ks-count"); if (!H || !n || sh.querySelector(".khi-f")) return;
@@ -180,6 +186,6 @@
     var pg = $("page-home"); if (pg) new MutationObserver(place).observe(pg, { childList: true, subtree: true });
     var seenSheet = null; new MutationObserver(function () { var sh = $("ks-sheet"); if (sh && sh !== seenSheet) { seenSheet = sh; new MutationObserver(onFiche).observe(sh, { childList: true }); onFiche(); } }).observe(document.body, { childList: true });
   }
-  window.KineHistoires = { list: LIST, open: open, close: close, forTip: byTip, hop: HOP, hopHtml: hopHtml, daily: true, _state: function () { return st && { id: st.h.id, paused: st.v.paused, t: st.v.currentTime }; } };
+  window.KineHistoires = { list: LIST, open: open, close: close, forTip: byTip, hop: HOP, hopHtml: hopHtml, hopRow: hopRow, daily: true, _state: function () { return st && { id: st.h.id, paused: st.v.paused, t: st.v.currentTime }; } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(watch, 80); }); else setTimeout(watch, 80);
 })();

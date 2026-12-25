@@ -202,6 +202,8 @@ elif NOM=='mamie':
     course(K(16)+.05,K(17)+2.4,700,220,.2);boum(K(17)-.03,.9);tada(K(17),.24);wsh(K(17)-.1,.9,.45);foule(K(17)+.1,1.8,.12)
 elif NOM in __import__('son4').S:
     import son4;exec(son4.W);exec(son4.S[NOM])
+elif NOM in __import__('son5').S:
+    import son4,son5;exec(son4.W);exec(son5.S[NOM])
 else:
     TEMPO=.4;VMUS=1.35;CALME=lambda q:q<K(4) or K(13)<q<K(18)
     birds(0,K(8),26,.03);t=tt(7);n=bp(rg.standard_normal(len(t)*2),200,900);add(0,n/abs(n).max()*.6*(.6+.4*np.sin(np.arange(len(n))/r*1.3)),.05)

@@ -19,6 +19,9 @@ La police est `brand.ttf` (Bricolage Grotesque), à copier dans ce dossier avant
 ## Lot 3
 `outils4.js` : canapé, vélo, squelette, cerveau, chat, clés… Textes dans `textes4.py`, bruitages dans `son4.py`. Les 30 fiches ont leur histoire.
 
+## Lot hôpital
+Six histoires pour les fiches de `kine-hopital.js` (liste `HOP` de `kine-histoires.js`) ; « La chaise collante » sert aux deux espaces. `outils5.js`, `chambre.js`, `textes5.py`, `son5.py`. Ton plus doux, rappel de l'équipe soignante quand un traitement est en jeu.
+
 ## Règles
 - Un seul chiffre fort, sa source à l'écran. « Lien observé, pas une garantie » pour les études d'observation.
 - Pas de promesse de guérison. Une chute drôle, et un geste faisable aujourd'hui.

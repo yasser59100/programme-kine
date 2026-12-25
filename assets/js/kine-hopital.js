@@ -373,6 +373,7 @@
       if (km) h += "<div class='kh-kmsg kh-in' style='--i:2'><em>Un mot de ton kiné</em><p>« " + esc(km) + " »</p></div>";
       var ti = day() % TIPS.length, th = TH[t.theme] || TH.def;
       h += "<button type='button' class='kh-lh kh-in' style='--i:3;--g1:" + th.a + ";--g2:" + th.b + "' onclick='KineHopital.tipOpen(" + ti + ")'><span class='kh-lh-t'><em>Info du jour · " + esc(t.theme) + "</em><b>" + esc(t.title) + "</b><span class='kh-lh-s'><strong>" + esc(t.stat) + "</strong>" + esc(t.statLabel) + "</span><span class='kh-lh-go'>Lire en 1 minute<i aria-hidden='true'>›</i></span></span>" + thPic(th, "lg") + "</button>";
+      if (window.KineHistoires && KineHistoires.hopRow) h += KineHistoires.hopRow();
       h += vfBlock().replace("class='kh-vf'", "class='kh-vf kh-in' style='--i:4'");
       h += "<button type='button' class='kh-br-card kh-in' style='--i:5' onclick='KineHopital.breathe()'><span class='kh-bo' aria-hidden='true'><i></i><i></i><i></i></span><span class='kh-br-t'><em>À essayer</em><b>Pourquoi bien respirer ?</b><span>Le rôle du diaphragme, expliqué simplement, puis 3 minutes guidées.</span></span><span class='kh-arr' aria-hidden='true'>›</span></button>";
       h += "<div class='kh-sec kh-in' style='--i:6'>À lire ensuite · " + Object.keys(reads()).length + " sur " + TIPS.length + " lues</div><div class='kh-ed kh-in' style='--i:7'>";
