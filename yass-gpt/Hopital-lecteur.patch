@@ -1,0 +1,568 @@
+diff --git a/assets/js/kine-avatar.js b/assets/js/kine-avatar.js
+index 300df49..b24e0fa 100644
+--- a/assets/js/kine-avatar.js
++++ b/assets/js/kine-avatar.js
+@@ -3424,3 +3424,3 @@
+   var errPlay = false, frameN = 0;   // « Erreur à éviter » en cours ; compteur d'images (intensité des muscles)
+-  var def = null, current = null, tween = null, raf = 0, host = null, paused = false, lastNow = 0, curSide = "L";
++  var def = null, current = null, tween = null, raf = 0, host = null, paused = false, preview = null, frozenAt = 0, curSide = "L";
+   function curWeek() { try { return window.KineProgress ? KineProgress.week() : 1; } catch (e) { return 1; } }
+@@ -3684,6 +3684,5 @@
+     if (cw && ch && (cw !== lastW || ch !== lastH || R.canvas.width !== Math.floor(cw * R.renderer.getPixelRatio()) || R.canvas.height !== Math.floor(ch * R.renderer.getPixelRatio()))) { lastW = cw; lastH = ch; resize(); }
+-    if (paused && tween) tween.start += now - lastNow; // figé pendant la pause
+-    lastNow = now;
+     if (tween) {
+-      var k = Math.max(0, Math.min(1, (now - tween.start) / tween.dur)); // borné : pas d'extrapolation au-delà des poses
++      var time = tween.clock ? tween.clock() : paused ? frozenAt : now;
++      var k = Math.max(0, Math.min(1, (time - tween.start) / tween.dur)); // borné : pas d'extrapolation au-delà des poses
+       tween.kNow = easeInOut(k);
+@@ -3914,3 +3913,3 @@
+     // L'avatar atteint la pose de l'étape en exactement `dur` secondes
+-    step: function (s) {
++    step: function (s, clock, origin) {
+       if (!def || !raf || !s || !s.pose || !def.poses[s.pose]) return;
+@@ -3922,3 +3921,3 @@
+       var target = side === "R" ? mirror(to) : to;
+-      tween = { from: current, to: target, start: performance.now(), dur: Math.max(0.05, dur) * 1000, kNow: 0, limbs: dur > 0.06 ? limbTween(current, target) : null };
++      tween = { from: current, to: target, clock: clock, start: clock ? origin : performance.now(), dur: Math.max(0.05, dur) * 1000, kNow: 0, limbs: dur > 0.06 ? limbTween(current, target) : null };
+       // Visage d'effort (GPT) pendant la phase difficile ; intensité des muscles travaillés selon la phase (mode Muscles)
+@@ -3948,3 +3947,37 @@
+ 
+-    pause: function (on) { paused = !!on; },
++    // Le même canevas rejoue le geste sans modifier la trajectoire suspendue.
++    review: function (steps, done) {
++      if (!paused || !def || !raf || preview || !steps.length ||
++          !steps.every(function (s) { return !!def.poses[s.pose] || s.pose === "hold"; })) return false;
++      preview = { pose: current, tween: tween, side: curSide, yaw: R.view.yawGoal,
++                  light: ANAT.lightGoal, frozen: frozenAt };
++      paused = false;
++      var start = def.poses[startPose(def)], i = 0;
++      current = steps[0].side === "R" ? mirror(start) : start;
++      function play() {
++        if (i === steps.length) { API.endReview(); done(); return; }
++        var st = steps[i++];
++        if (st.pose === "hold" && !def.poses.hold) st = Object.assign({}, st, {pose:startPose(def)});
++        var seconds = Math.min(4, Math.max(.45, st.dur));
++        API.step(Object.assign({}, st, {dur: seconds}));
++        preview.timer = setTimeout(play, seconds * 1000 + (i === steps.length ? 450 : 0));
++      }
++      play();
++      return true;
++    },
++    endReview: function () {
++      if (!preview) return;
++      clearTimeout(preview.timer);
++      paused = true; frozenAt = preview.frozen;
++      current = preview.pose; tween = preview.tween; curSide = preview.side;
++      R.view.yawGoal = preview.yaw; ANAT.lightGoal = preview.light;
++      preview = null; showLoad(def, curSide);
++    },
++    pause: function (on) {
++      API.endReview();
++      if (!!on === paused) return;
++      if (on) frozenAt = performance.now();
++      else if (tween && !tween.clock) tween.start += performance.now() - frozenAt;
++      paused = !!on;
++    },
+     host: function () { return host; },
+@@ -4295,2 +4328,3 @@
+       if (R) R.studio(null);
++      API.endReview();
+       raf = 0; host = null; tween = null; paused = false; lastSigns = null;
+diff --git a/assets/js/kine-hopital.js b/assets/js/kine-hopital.js
+index b86ebf8..d1236b3 100644
+--- a/assets/js/kine-hopital.js
++++ b/assets/js/kine-hopital.js
+@@ -132,7 +132,7 @@
+     why3: "Pose une main sur le ventre. Inspire par le nez : ta main avance, les épaules restent basses. Souffle lentement par la bouche, comme à travers une paille. Si tu as la tête qui tourne, reprends ton rythme normal."
+   };
+   function say(t, now) { try { if (typeof speak === "function" && t) speak(t, { prio: 1, now: now !== false, ttl: 60000 }); } catch (e) {} }
+-  function hush() { try { if (typeof kfvStop === "function") kfvStop(); if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
++  function hush() { try { if (typeof stopSpeech === "function") return stopSpeech(); if (typeof kfvStop === "function") kfvStop(); if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
+   function tipVoice(T) { return T.title + " " + T.body + " " + T.action; }
+   function vfVoice(v) { return (v.a ? "C'est vrai. " : "C'est faux. ") + v.e; }
+   /* toutes les phrases que Yass dit dans l'espace hôpital : alimente le fichier de voix (tools/voix_textes.json) */
+@@ -229,6 +229,7 @@
+   function reads() { return jget("kf-hop-read", {}); }
+   function markRead(i) { var r = reads(); if (!r[i]) { r[i] = 1; jset("kf-hop-read", r); } }
+   function tipOpen(i, slide) {
++    hush();
+     var n = TIPS.length; cur = (i + n) % n; sl = Math.max(0, Math.min(2, slide || 0));
+     var t = TIPS[cur], th = TH[t.theme] || TH.def, sh = $("kh-sheet");
+     if (!sh) { sh = document.createElement("div"); sh.id = "kh-sheet"; sh.setAttribute("role", "dialog"); sh.setAttribute("aria-label", "Le savais-tu ?"); document.body.appendChild(sh);
+@@ -248,7 +249,7 @@
+     var sb = sh.querySelector(".kh-sbody"); sh.style.touchAction = sb.scrollHeight > sb.clientHeight + 2 ? "pan-y" : "none";   // texte long : il défile normalement
+   }
+   function pas(d) { if (d > 0) { if (sl < 2) tipOpen(cur, sl + 1); else tipOpen(cur + 1, 0); } else if (sl > 0) tipOpen(cur, sl - 1); else if (cur > 0) tipOpen(cur - 1, 2); }
+-  function listen(i) { say(tipVoice(TIPS[i])); }
++  function listen(i) { hush(); say(tipVoice(TIPS[i])); }
+   function tipClose() { hush(); var sh = $("kh-sheet"); if (sh) sh.classList.remove("open"); try { var pg = $("page-hop-learn"); if (pg && pg.classList.contains("active")) paintHop("hop-learn"); } catch (e) {} }
+ 
+   /* ── semaine : les séances faites se remplissent ── */
+@@ -397,15 +398,39 @@
+ 
+   /* ── Respirer : explication du diaphragme, puis 3 minutes guidées (5 s d'inspiration, 5 s d'expiration) ── */
+   var BT = null;
+-  var DIA = "<svg class='kh-dia' viewBox='0 0 220 240' aria-hidden='true'><defs><linearGradient id='khdl' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#bcd0ff'/><stop offset='1' stop-color='#5b6cff'/></linearGradient><linearGradient id='khdb' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ffd58a'/><stop offset='1' stop-color='#ff9f5a'/></linearGradient></defs>" +
+-    "<path d='M64 26Q110 10 156 26Q176 34 178 66L182 130Q186 190 164 226L56 226Q34 190 38 130L42 66Q44 34 64 26Z' fill='rgba(255,255,255,.05)' stroke='rgba(255,255,255,.3)' stroke-width='2'/>" +
+-    "<path d='M110 26v90' stroke='rgba(255,255,255,.18)' stroke-width='3' stroke-linecap='round'/>" +
+-    "<ellipse cx='80' rx='26' fill='url(#khdl)' opacity='.92'><animate attributeName='ry' values='42;52;42' calcMode='spline' keyTimes='0;.5;1' keySplines='.45 0 .55 1;.45 0 .55 1' dur='10s' repeatCount='indefinite'/><animate attributeName='cy' values='80;90;80' calcMode='spline' keyTimes='0;.5;1' keySplines='.45 0 .55 1;.45 0 .55 1' dur='10s' repeatCount='indefinite'/><animate attributeName='cx' values='80;76;80' calcMode='spline' keyTimes='0;.5;1' keySplines='.45 0 .55 1;.45 0 .55 1' dur='10s' repeatCount='indefinite'/></ellipse>" +
+-    "<ellipse cx='140' rx='26' fill='url(#khdl)' opacity='.92'><animate attributeName='ry' values='42;52;42' calcMode='spline' keyTimes='0;.5;1' keySplines='.45 0 .55 1;.45 0 .55 1' dur='10s' repeatCount='indefinite'/><animate attributeName='cy' values='80;90;80' calcMode='spline' keyTimes='0;.5;1' keySplines='.45 0 .55 1;.45 0 .55 1' dur='10s' repeatCount='indefinite'/><animate attributeName='cx' values='140;144;140' calcMode='spline' keyTimes='0;.5;1' keySplines='.45 0 .55 1;.45 0 .55 1' dur='10s' repeatCount='indefinite'/></ellipse>" +
+-    "<path fill='none' stroke='#3cf2b0' stroke-width='6' stroke-linecap='round'><animate attributeName='d' values='M48 140Q110 100 172 140;M48 158Q110 152 172 158;M48 140Q110 100 172 140' calcMode='spline' keyTimes='0;.5;1' keySplines='.45 0 .55 1;.45 0 .55 1' dur='10s' repeatCount='indefinite'/></path>" +
+-    "<ellipse cx='110' cy='190' fill='url(#khdb)' opacity='.9'><animate attributeName='rx' values='34;48;34' calcMode='spline' keyTimes='0;.5;1' keySplines='.45 0 .55 1;.45 0 .55 1' dur='10s' repeatCount='indefinite'/><animate attributeName='ry' values='22;30;22' calcMode='spline' keyTimes='0;.5;1' keySplines='.45 0 .55 1;.45 0 .55 1' dur='10s' repeatCount='indefinite'/></ellipse>" +
+-    "</svg><div class='kh-leg'><span><i style='background:#7f93ff'></i>Poumons</span><span><i style='background:#3cf2b0'></i>Diaphragme</span><span><i style='background:#ffb55e'></i>Ventre</span></div>";
++  // Même cycle que les légendes : 5 s d'inspiration puis 5 s d'expiration.
++  function morph(a, b) {
++    return "<path d='" + a + "'><animate attributeName='d' values='" + a + ";" + b + ";" + a +
++      "' dur='10s' repeatCount='indefinite' calcMode='spline' keyTimes='0;.5;1' keySplines='.42 0 .58 1;.42 0 .58 1'/></path>";
++  }
++  function bronchi(sign) {
++    return "<g transform='translate(110 79) scale(" + sign + " 1)' fill='none' stroke='#edfaff' stroke-linecap='round' stroke-linejoin='round'>" +
++      "<path stroke-width='7' d='M0 0 Q10 12 23 17 T43 42'/><path stroke-width='4' d='M21 16Q32 8 34 -13 M33 26L56 15 M37 34L29 49 M41 39L55 47'/>" +
++      "<path stroke-width='2' d='M31 3L48 -7 M32 0L26 -10 M44 21L58 26 M48 19L50 9 M32 44L21 48 M49 44L58 39 M42 41L44 54'/>" +
++      "<path stroke='#6eceff' stroke-width='2.5' stroke-dasharray='3 10' d='M0 -52V0 Q10 12 23 17 T43 42'><animate attributeName='stroke-dashoffset' values='0;-130;0' dur='10s' repeatCount='indefinite'/></path></g>";
++  }
++  var DIA = "<svg class='kh-dia' viewBox='0 0 220 240' aria-hidden='true'><defs>" +
++    "<radialGradient id='khL' cx='.38' cy='.28' r='.83'><stop stop-color='#bedbff'/><stop offset='.55' stop-color='#789afa'/><stop offset='1' stop-color='#484eb5'/></radialGradient>" +
++    "<linearGradient id='khD' x2='0' y2='1'><stop stop-color='#9bffdf'/><stop offset='1' stop-color='#10ba91'/></linearGradient>" +
++    "<radialGradient id='khB'><stop stop-color='#ffb55e' stop-opacity='.52'/><stop offset='1' stop-color='#ffb55e' stop-opacity='0'/></radialGradient></defs>" +
++    "<path fill='#ffffff09' stroke='#bcd9ff70' stroke-width='1.6' d='M87 7Q88 25 72 29L33 41Q9 47 15 90L25 83Q40 144 32 220Q110 236 188 220Q180 144 195 83L205 90Q211 47 187 41L148 29Q132 25 133 7'/>" +
++    "<path d='M35 44Q61 38 101 54M185 44Q159 38 119 54' stroke='#bad9ff55' stroke-width='4' fill='none' stroke-linecap='round'/>" +
++    "<ellipse cx='110' cy='195' rx='64' ry='34' fill='url(#khB)'><animate attributeName='ry' values='26;44;26' dur='10s' repeatCount='indefinite'/></ellipse>" +
++    "<g fill='url(#khL)' stroke='#c4ddff' stroke-width='1.4'>" +
++    morph("M101 69C100 33 73 47 58 76C45 100 42 129 46 150Q69 127 103 141C97 118 105 93 101 69Z",
++          "M101 66C100 28 68 43 51 76C38 100 34 145 38 174Q69 161 103 169C97 133 105 93 101 66Z") +
++    morph("M119 69C120 32 149 49 162 76C176 103 178 130 174 154Q154 135 121 144C152 118 114 108 119 69Z",
++          "M119 66C120 28 152 43 169 76C182 103 186 145 182 175Q154 163 121 169C152 136 114 108 119 66Z") +
++    "</g><g stroke='#354897' opacity='.55' fill='none'>" +
++    morph("M48 109Q68 116 96 99M63 111L88 136M170 100Q162 123 135 133","M40 118Q68 126 96 99M63 121L92 165M178 108Q162 136 135 152") +
++    "</g><path stroke='#d4ecff' stroke-width='12' stroke-linecap='round' d='M110 24V79'/><path stroke='#8cb5d2' stroke-width='11' stroke-dasharray='1 5' d='M110 25V75'/>" +
++    bronchi(-1) + bronchi(1) + "<g fill='url(#khD)' stroke='#a2ffe4' stroke-width='1'>" +
++    morph("M41 160Q65 128 110 147Q151 135 179 164L177 175Q149 148 110 159Q66 140 43 171Z",
++          "M34 180Q64 163 110 173Q155 165 186 181L184 191Q155 176 110 184Q64 174 36 190Z") +
++    "</g><path d='M110 188v20m-6 -6l6 6 6 -6' fill='none' stroke='#ffc580' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><animateTransform attributeName='transform' type='rotate' values='0 110 198;180 110 198' calcMode='discrete' keyTimes='0;.5' dur='10s' repeatCount='indefinite'/></path></svg>" +
++    "<div class='kh-leg'><span><i style='background:#7f93ff'></i>Poumons</span><span><i style='background:#3cf2b0'></i>Diaphragme</span><span><i style='background:#ffb55e'></i>Ventre</span></div>";
+   function breathe(go) {
++    hush();
+     var sh = $("kh-breath");
+     if (!sh) { sh = document.createElement("div"); sh.id = "kh-breath"; sh.setAttribute("role", "dialog"); sh.setAttribute("aria-label", "Respirer"); document.body.appendChild(sh); }
+     if (BT) clearInterval(BT); BT = null;
+@@ -423,22 +448,29 @@
+     sh.querySelector(".kh-bi").scrollTop = 0;
+   }
+   function calmLoad() { try { if (window.KFV && KFV.map) Object.keys(KFV.map).forEach(function (k) { var e = KFV.map[k]; if (e.g === "calme" && typeof kfvLoad === "function") kfvLoad(e); }); } catch (e) {} }
+-  function breatheListen() { say(BR.why1); say(BR.why2, false); say(BR.why3, false); }
++  function breatheListen() { hush(); say(BR.why1); say(BR.why2, false); say(BR.why3, false); }
+   function breatheGo() {
+     var sh = $("kh-breath"); if (!sh) return; sh.className = "kh-bro open"; hush(); calmLoad(); say(BR.intro); var lastPh = -1, nIn = 0, nOut = 0;
+     sh.innerHTML = "<button class='kh-bx' onclick='KineHopital.breathe()' aria-label='Retour'>‹</button><div class='kh-bs'>" +
+       "<div class='kh-bk'>3 minutes</div><div class='kh-orb2'><svg viewBox='0 0 260 260' class='kh-ring2' aria-hidden='true'><circle cx='130' cy='130' r='122' fill='none' stroke='rgba(255,255,255,.12)' stroke-width='4'/><circle id='kh-prog' cx='130' cy='130' r='122' fill='none' stroke='#3cf2b0' stroke-width='4' stroke-linecap='round' stroke-dasharray='766' stroke-dashoffset='766' transform='rotate(-90 130 130)'/></svg>" +
+       "<i class='o3'></i><i class='o2'></i><i class='o1'></i><b id='kh-bw'>Prépare-toi</b></div>" +
+       "<div class='kh-bt' id='kh-bt'>3:00</div><p>Une main sur le ventre. Suis le cercle.</p></div><div class='kh-bf'><button type='button' class='ghost' onclick='KineHopital.breatheClose()'>Terminer</button></div>";
+-    var t0 = Date.now() + 2500, pr = $("kh-prog"), orb = sh.querySelector(".kh-orb2"); if (BT) clearInterval(BT);
+-    if (!reduced()) setTimeout(function () { orb.classList.add("go"); if (pr) { pr.style.transition = "stroke-dashoffset 180s linear"; pr.style.strokeDashoffset = "0"; } }, 2500);
++    var t0 = null, deadline = performance.now() + 8500, pr = $("kh-prog"), orb = sh.querySelector(".kh-orb2");
++    if (BT) clearInterval(BT);
+     BT = setInterval(function () {
+-      var e = Date.now() - t0, w = $("kh-bw"), c = $("kh-bt"); if (!w) { clearInterval(BT); return; }
+-      if (e < 0) { w.textContent = "Prépare-toi"; return; }
++      var now = performance.now(), w = $("kh-bw"), c = $("kh-bt");
++      if (!w) { clearInterval(BT); return; }
++      if (t0 === null) {
++        if (typeof isSpeaking !== "undefined" && isSpeaking && now < deadline) return;
++        t0 = now;
++        if (!reduced()) orb.classList.add("go");
++      }
++      var e = now - t0;
++      if (pr) pr.style.strokeDashoffset = String(766 * Math.max(0, 1 - e / 180000));
+       var left = Math.max(0, 180 - Math.floor(e / 1000)); c.textContent = Math.floor(left / 60) + ":" + ("0" + (left % 60)).slice(-2);
+-      var k5 = Math.floor(e / 5000), ph = k5 % 2 === 0; if (k5 !== lastPh && left > 0) { lastPh = k5; w.textContent = ph ? "Inspire" : "Souffle"; haptic(10); if (k5 < 4 || k5 % 6 === 0) say(ph ? BR.in[nIn++ % 2] : BR.out[nOut++ % 2]); }
+-      if (left === 0) { w.textContent = "Bravo"; orb.classList.remove("go"); clearInterval(BT); haptic([14, 40, 14]); say(BR.end); }
+-    }, 250);
++      var k5 = Math.floor(e / 5000), ph = k5 % 2 === 0; if (k5 !== lastPh && left > 0) { lastPh = k5; w.textContent = ph ? "Inspire" : "Souffle"; haptic(10); hush(); say(ph ? BR.in[nIn++ % 2] : BR.out[nOut++ % 2]); }
++      if (left === 0) { w.textContent = "Bravo"; orb.classList.remove("go"); clearInterval(BT); haptic([14, 40, 14]); hush(); say(BR.end); }
++    }, 100);
+   }
+   function breatheClose() { hush(); if (BT) clearInterval(BT); BT = null; var sh = $("kh-breath"); if (sh) sh.className = "kh-bro"; }
+ 
+diff --git a/assets/js/kine-lecteur-pont.js b/assets/js/kine-lecteur-pont.js
+index a8454a0..57e6206 100644
+--- a/assets/js/kine-lecteur-pont.js
++++ b/assets/js/kine-lecteur-pont.js
+@@ -3,7 +3,7 @@
+    Ce pont affiche par-dessus le lecteur sombre de GPT (KineLecteur) et lui relaie l'état toutes les 150 ms. */
+ (function () {
+   "use strict";
+-  var ui = null, host = null, loop = null, cd = null, step = { dur: 0, t0: 0 }, cur = "";
++  var ui = null, host = null, loop = null, cd = null, reviewing = false, cur = "";
+ 
+   function $(id) { return document.getElementById(id); }
+   function txt(id) { var e = $(id); return e ? e.textContent.trim() : ""; }
+@@ -11,15 +11,20 @@
+   function exNow() { var d = day(); return d && typeof seqExIdx !== "undefined" ? d.exercises[seqExIdx] : null; }
+   function g() { return typeof rgState !== "undefined" ? rgState : {}; }
+ 
+-  // Durée de l'étape en cours (descente, montée, maintien) pour afficher le temps qui reste
++  function canSkip() {
++    var overlay = $("seq-overlay");
++    return !!(overlay && overlay.classList.contains("open") && exNow() && window.seqSkipExercise);
++  }
++  function endReview() {
++    if (reviewing && window.KineAvatar) KineAvatar.endReview();
++    reviewing = false;
++  }
+   function hookStep() {
+-    if (!window.KineAvatar || !KineAvatar.step || KineAvatar.step.__pont) return;
+-    var base = KineAvatar.step;
+-    KineAvatar.step = function (st) { step = { dur: st && st.dur || 0, t0: Date.now(), paused: 0, kind: st && st.kind || "hold" }; return base.apply(this, arguments); };
+-    KineAvatar.step.__pont = true;
++    if (!window.KineAvatar || !KineAvatar.show || KineAvatar.show.__pont) return;
+     // Le moteur redessine Yass dans son ancien cadre, caché, à chaque étape : sans ce renvoi il disparaissait un quart de seconde
+     var montre = KineAvatar.show;
+     KineAvatar.show = function (c, name) { return montre.call(this, ui && c && c.id === "rg-image-container" ? ui.stage : c, name); };
++    KineAvatar.show.__pont = true;
+   }
+ 
+   function cancelCountdown() { if (cd) { clearInterval(cd); cd = null; } if (ui) ui.update({ decompte: 0 }); }
+@@ -34,7 +39,7 @@
+   }
+ 
+   var actions = {
+-    stop: function () { cancelCountdown(); if (window.closeRepGuide) closeRepGuide(); },
++    stop: function () { endReview(); cancelCountdown(); if (window.closeRepGuide) closeRepGuide(); },
+     sound: function () { if (window.toggleSeqSound) toggleSeqSound(); if (window.rgSyncSound) rgSyncSound(); sync(); },
+     pause: function () {
+       if (cd) { cancelCountdown(); return; }
+@@ -43,15 +48,28 @@
+       sync();
+     },
+     resume: function () {
++      endReview(); sync();
+       countdown(function () {
+         var s = g();
+         if (s.phase === "ready" && window.repGuideStart) repGuideStart();
+-        else if (s.paused && window.rgTogglePause) { if (step.t0) step.t0 += Date.now() - (step.pausedAt || Date.now()); rgTogglePause(); }
++        else if (s.paused && window.rgTogglePause) { rgTogglePause(); }
+         sync();
+       });
+     },
+-    pain: function () { cancelCountdown(); if (window.rgOpenPain) rgOpenPain(); sync(); },
+-    review: function () { var n = g().exName; if (n && window.KineBiblio && KineBiblio.demo) KineBiblio.demo(n); }
++    pain: function () { endReview(); cancelCountdown(); if (window.rgOpenPain) rgOpenPain(); sync(); },
++    skip: function () {
++      if (!g().paused || !g().active || cd || !canSkip()) return;
++      endReview(); closeRepGuide(); seqSkipExercise();
++    },
++    review: function () {
++      var s = g();
++      if (!s.paused || cd || !window.KineAvatar || !KineAvatar.review) return;
++      if (reviewing) { endReview(); sync(); return; }
++      var steps = s.motion ? s.motion.steps : rgPlan(s.currentRep || 1).steps;
++      if (!rgHasSteps(s.exName)) steps = [{pose:"hold", side:s.block && s.block.side, dur:3}];
++      reviewing = KineAvatar.review(steps, function () { reviewing = false; sync(); });
++      sync();
++    }
+   };
+ 
+   // Une seule phrase à la fois, lisible à 2 m : les consignes tournent toutes les deux répétitions (ou 10 s)
+@@ -69,15 +87,19 @@
+     if (m) { cote = m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase() + " " + m[2].toLowerCase(); label = label.slice(0, m.index).trim(); }
+     if (/^en pause$/i.test(label)) label = "";
+     var timed = info.mode === "timed", reste = "", anneau = 1, secs = timed ? parseInt(txt("rg-rep-num"), 10) || 0 : 0;
++    var motion = s.motion, step = motion && motion.st || {};
++    var clock = typeof rgNow === "function" ? rgNow() : 0;
+     if (!timed && step.dur && s.phase === "running") {
+-      if (s.paused) { if (!step.pausedAt) step.pausedAt = Date.now(); }
+-      else if (step.pausedAt) { step.t0 += Date.now() - step.pausedAt; step.pausedAt = 0; }
+-      var left = Math.max(0, step.dur - ((step.pausedAt || Date.now()) - step.t0) / 1000);
++      var left = Math.max(0, step.dur - (clock - motion.origin) / 1000);
+       reste = left > 0.05 ? Math.ceil(left) + " s" : ""; anneau = left / step.dur;
+     }
++    if (timed && s.block) {
++      var remaining = Math.max(0, s.block.seconds - (clock - s.block.origin) / 1000);
++      secs = Math.ceil(remaining); anneau = remaining / s.block.seconds;
++    }
+     var total = d ? d.exercises.length : 0, idx = typeof seqExIdx !== "undefined" ? seqExIdx : 0;
+     var done = s.totalReps ? Math.min(1, (s.currentRep || 0) / s.totalReps) : 0;
+-    if (timed && info.seconds) anneau = secs / info.seconds;
++    if (timed && info.seconds && !s.block) anneau = secs / info.seconds;
+     var next = d && d.exercises[idx + 1];
+     var fin = timed ? secs <= 10 : (s.totalReps || 0) - (s.currentRep || 0) <= 1;   // la suite ne s'annonce qu'à la fin
+     ui.update({
+@@ -89,16 +111,22 @@
+       cote: cote,
+       son: typeof seqSoundOn !== "undefined" ? !!seqSoundOn : true,
+       unite: timed ? "Secondes" : "Répétition",
+-      nombre: timed ? txt("rg-rep-num") : (s.currentRep || 0) + " / " + (s.totalReps || ""),
++      nombre: timed ? String(secs) : (s.currentRep || 0) + " / " + (s.totalReps || ""),
+       phase: s.phase === "ready" ? "Prêt ?" : label,
+       temps: reste,
+       consigne: cue(ex, timed ? (info.seconds - secs) / 5 : (s.currentRep || 1) - 1),
+       suite: next && fin ? "Ensuite · " + next.name : "",
+       progression: total ? (idx + done) / total : 0,
++      reviewing: reviewing, canSkip: canSkip(),
++      canReview: !!(window.KineAvatar && KineAvatar.review && ui.stage.querySelector("canvas")),
+       pause: !!s.paused
+     });
+     // le moteur redessine Yass dans son ancien cadre à chaque étape : on le ramène dans le lecteur
+-    try { if (s.exName && window.KineAvatar && KineAvatar.show && !ui.stage.querySelector("canvas")) KineAvatar.show(ui.stage, s.exName); } catch (e) {}
++    try { if (s.exName && window.KineAvatar && KineAvatar.show && !ui.stage.querySelector("canvas") && KineAvatar.show(ui.stage, s.exName)) {
++      if (motion) KineAvatar.step(step, rgNow, motion.origin);
++      else if (s.block) KineAvatar.step({pose:"hold", side:s.block.side, dur:1}, rgNow, s.block.origin);
++      KineAvatar.pause(!!s.paused);
++    } } catch (e) {}
+   }
+ 
+   function mount() {
+@@ -110,13 +138,13 @@
+     ui = KineLecteur.mount(host, actions);
+     cur = g().exName || "";
+     try { if (window.KineAvatar && KineAvatar.show && cur) KineAvatar.show(ui.stage, cur); } catch (e) {}
+-    loop = setInterval(sync, 150); sync();
++    loop = setInterval(sync, 80); sync();
+   }
+   function unmount() {
+     if (!ui) return;
+-    cancelCountdown(); clearInterval(loop); loop = null;
++    endReview(); cancelCountdown(); clearInterval(loop); loop = null;
+     var name = cur; ui.destroy(); ui = null; if (host) host.remove(); host = null;
+-    try { var back = $("rg-image-container"); if (back && window.KineAvatar && KineAvatar.show && name) KineAvatar.show(back, name); } catch (e) {}
++    try { var back = $("rg-image-container"); if (g().active && back && window.KineAvatar && KineAvatar.show && name) KineAvatar.show(back, name); } catch (e) {}
+   }
+   function watch() {
+     var rg = $("rep-guide"); if (!rg) return;
+@@ -126,7 +154,7 @@
+       if (open && st === "running") {
+         // le moteur remplit rgState juste après avoir changé l'état : on attend un instant
+         setTimeout(function () {
+-          if (!rg.classList.contains("open")) return;
++          if (!rg.classList.contains("open") || rg.getAttribute("data-state") !== "running") return;
+           if (ui && g().exName && g().exName !== cur) unmount();   // exercice suivant : on remonte proprement
+           mount();
+         }, 60);
+diff --git a/assets/js/kine-lecteur.js b/assets/js/kine-lecteur.js
+index f6064bc..eac82bd 100644
+--- a/assets/js/kine-lecteur.js
++++ b/assets/js/kine-lecteur.js
+@@ -13,7 +13,7 @@
+       '<div class="ka2-phase"><b data-val="phase"></b><span data-val="temps"></span></div></div>'+
+       '<div data-val="consigne"></div>'+
+       '<div class="ka2-controls"><button data-act="toggle"></button><button data-act="pain">J’ai mal</button></div>'+
+-      '<button data-act="review">Revoir le mouvement</button><div data-val="suite"></div>';
++      '<div class="ka2-extra"><button data-act="review">Revoir le mouvement</button><button data-act="skip" hidden>Exercice suivant →</button></div><div data-val="suite"></div>';
+     var fields = {}, buttons = {}, state = {}, bar = root.querySelector("progress"), ring = root.querySelector(".ka2-ring .v");
+     root.querySelectorAll("[data-val]").forEach(function (el) { fields[el.dataset.val] = el; });
+     root.querySelectorAll("[data-act]").forEach(function (btn) {
+@@ -39,12 +39,13 @@
+       }
+       var paused = !!state.pause, countdown = Number(state.decompte) > 0;
+       root.classList.toggle("ka2-frozen",paused || countdown);
++      root.classList.toggle("ka2-reviewing",!!state.reviewing);
+       var display = Object.assign({}, state, {
+-        statut:countdown ? "Reprise dans " + state.decompte + " s" : paused ? "En pause" : "",
++        statut:countdown ? "Reprise dans " + state.decompte + " s" : paused && !state.reviewing ? "En pause" : "",
+         phase:paused || countdown ? "" : state.phase,
+         temps:paused || countdown ? "" : state.temps,
+         position:String(state.position || "").replace(/^(\d+) *\/ *(\d+)$/,"Exercice $1 sur $2"),
+-        consigne:paused && !countdown ? "Reprise après un décompte de 3 s" : state.consigne,
++        consigne:state.reviewing ? "Démonstration · séance en pause" : paused && !countdown ? "Reprise après un décompte de 3 s" : state.consigne,
+         suite:paused || countdown ? "" : state.suite
+       });
+       Object.keys(fields).forEach(function (k) {
+@@ -72,7 +73,11 @@
+       if (buttons.toggle.textContent !== toggle) buttons.toggle.textContent = toggle;
+       var sound = String(!!state.son);
+       if (buttons.sound.getAttribute("aria-pressed") !== sound) buttons.sound.setAttribute("aria-pressed",sound);
+-      var hideReview = !paused || countdown;
++      var hideReview = !paused || countdown || state.canReview === false;
++      buttons.skip.hidden = !paused || countdown || !state.canSkip || !actions.skip;
++      buttons.review.parentNode.hidden = hideReview && buttons.skip.hidden;
++      var reviewLabel = state.reviewing ? "Arrêter la démo" : "Revoir le mouvement";
++      if (buttons.review.textContent !== reviewLabel) buttons.review.textContent = reviewLabel;
+       if (hideReview && document.activeElement === buttons.review) buttons.toggle.focus();
+       if (buttons.review.hidden !== hideReview) buttons.review.hidden = hideReview;
+     }
+@@ -81,7 +86,7 @@
+     });
+     root.addEventListener("keydown",function(e){
+       if (e.key !== "Tab" || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+-      var last = buttons.review.hidden ? buttons.pain : buttons.review;
++      var last = !buttons.skip.hidden ? buttons.skip : buttons.review.hidden ? buttons.pain : buttons.review;
+       if (e.target !== (e.shiftKey ? buttons.stop : last)) return;
+       e.preventDefault();
+       (e.shiftKey ? last : buttons.stop).focus();
+diff --git a/assets/kine-lecteur.css b/assets/kine-lecteur.css
+index 37cbf30..b584e72 100644
+--- a/assets/kine-lecteur.css
++++ b/assets/kine-lecteur.css
+@@ -90,3 +90,9 @@
+   #rep-guide[data-state="done"] #rg-image-container { animation:ka2Enter .32s ease-out both; }
+   #rep-guide[data-state="done"] #rg-rep-num { animation:ka2Done .38s ease-out both; }
+ }
++
++.ka2-reader .ka2-extra:not([hidden]) {display:flex;gap:8px}
++.ka2-reader .ka2-extra button {flex:1;padding:8px 4px;font-size:.94rem}
++.ka2-reader .ka2-extra [data-act=skip] {color:#9df6e7;background:#154457}
++.ka2-reader .ka2-extra[hidden],.ka2-extra button[hidden] {display:none}
++.ka2-frozen.ka2-reviewing .ka2-model {opacity:1;pointer-events:auto}
+diff --git a/index.html b/index.html
+index 2f75162..4a6cf93 100644
+--- a/index.html
++++ b/index.html
+@@ -1522,7 +1522,7 @@ function playTickBeep()   { playBeep(880, 0.05, 0.15, "square"); }
+ function playDoneBeep()   { playBeep(523, 0.1, 0.3); setTimeout(function(){ playBeep(659, 0.1, 0.3); },100); setTimeout(function(){ playBeep(784, 0.1, 0.3); },200); setTimeout(function(){ playBeep(1047, 0.4, 0.4); },300); }
+ 
+ // ── SPEECH SYNTHESIS ──
+-var speechQueue = [];
++var speechQueue = [], speechEpoch = 0;
+ var isSpeaking = false;
+ 
+ // ── VOIX ENREGISTRÉE (voix du kiné) ──
+@@ -1734,8 +1734,8 @@ function processSpeechQueue() {
+   }
+   if (!item) { isSpeaking = false; return; }
+   isSpeaking = true; kfCurPrio = item.prio || 0;
+-  var text = item.text, finished = false;
+-  var next = function (delay) { if (finished) return; finished = true; clearTimeout(kfSpeechWatch); setTimeout(processSpeechQueue, delay); };
++  var text = item.text, finished = false, epoch = speechEpoch;
++  var next = function (delay) { if (finished || epoch !== speechEpoch) return; finished = true; clearTimeout(kfSpeechWatch); kfSpeechWatch = setTimeout(processSpeechQueue, delay); };
+   var ents = kfvResolve(text);
+   // Le fichier n'est pas encore chargé : on lui laisse un court instant plutôt que de changer de voix
+   // (une longue réponse de la mascotte peut attendre un peu plus : plusieurs fichiers à charger)
+@@ -1765,6 +1765,7 @@ function processSpeechQueue() {
+ }
+ 
+ function stopSpeech() {
++  var stopped = ++speechEpoch;
+   speechQueue = [];
+   isSpeaking = false;
+   clearTimeout(kfSpeechWatch);
+@@ -1773,7 +1774,7 @@ function stopSpeech() {
+     window.speechSynthesis.cancel();
+     // iOS sometimes needs a double cancel
+     setTimeout(function() {
+-      if (window.speechSynthesis) window.speechSynthesis.cancel();
++      if (speechEpoch === stopped && !isSpeaking && window.speechSynthesis) window.speechSynthesis.cancel();
+     }, 50);
+   }
+ }
+@@ -2401,16 +2402,17 @@ function setPhaseLabel(text, type) {
+   el.className = "rg-phase-label " + (type || "hold");
+ }
+ 
+-function startTimingBar(durationSec, colorClass, onDone) {
++function startTimingBar(durationSec, colorClass, onDone, origin) {
+   var fill = document.getElementById("rg-timing-fill");
+   if (!fill) return;
+   fill.className = "rg-timing-fill " + colorClass;
+   fill.style.width = "0%";
+   if (rgState.timingInterval) { clearInterval(rgState.timingInterval); rgState.timingInterval = null; }
+-  var startTime = rgNow();
++  var startTime = origin == null ? rgNow() : origin;
+   var ms = durationSec * 1000;
+   rgState.timingInterval = setInterval(function() {
+     if (!rgState.active) { clearInterval(rgState.timingInterval); return; }
++    if (rgState.paused) return;
+     var pct = Math.min(100, ((rgNow() - startTime) / ms) * 100);
+     fill.style.width = pct + "%";
+     if (rgNow() - startTime >= ms) {
+@@ -2455,7 +2457,7 @@ function rgPlan(rep) {
+ function rgAlive(id) { return rgState.active && rgState.runId === id; }
+ // Horloge du guide : elle ne compte pas le temps passé en pause
+ function rgNow() {
+-  return Date.now() - (rgState.pausedTotal || 0) - (rgState.paused ? Date.now() - rgState.pauseStart : 0);
++  return (rgState.paused ? rgState.pauseStart : performance.now()) - (rgState.pausedTotal || 0);
+ }
+ 
+ // ── PAUSE ──
+@@ -2465,7 +2467,7 @@ function rgTogglePause(forceOn) {
+   if (!rgState.paused || forceOn === true) {
+     if (rgState.paused) return;
+     rgState.paused = true;
+-    rgState.pauseStart = Date.now();
++    rgState.pauseStart = performance.now();
+     stopSpeech();
+     if (window.KineAvatar && KineAvatar.pause) KineAvatar.pause(true);
+     var el = document.getElementById("rg-phase-label");
+@@ -2473,7 +2475,7 @@ function rgTogglePause(forceOn) {
+     setPhaseLabel("En pause", "hold");
+     if (btn) btn.innerHTML = "Reprendre";
+   } else {
+-    rgState.pausedTotal = (rgState.pausedTotal || 0) + Date.now() - rgState.pauseStart;
++    rgState.pausedTotal = (rgState.pausedTotal || 0) + performance.now() - rgState.pauseStart;
+     rgState.paused = false;
+     if (window.KineAvatar && KineAvatar.pause) KineAvatar.pause(false);
+     if (rgState.labelBeforePause) setPhaseLabel(rgState.labelBeforePause[0], rgState.labelBeforePause[1]);
+@@ -2604,6 +2606,7 @@ function launchRepGuide(exName, repsLabel, currentSerie, totalSeries, onComplete
+   rgState.totalSeries = totalSeries;
+   rgState.phase = "ready";
+   rgState.paused = false; rgState.pausedTotal = 0;
++  rgState.motion = rgState.block = null;
+   rgState.onSerieComplete = onComplete;
+   var pb = document.getElementById("rg-pause-btn");
+   if (pb) { pb.disabled = true; pb.innerHTML = RG_PAUSE_ICON + " Pause"; }
+@@ -2653,8 +2656,9 @@ function repGuideStart() {
+   var pb = document.getElementById("rg-pause-btn");
+   if (pb) pb.disabled = false;
+   var id = rgState.runId;
+-  setTimeout(function() {
++  setTimeout(function beginBlock() {
+     if (!rgAlive(id)) return;
++    if (rgState.paused) { setTimeout(beginBlock, 100); return; }
+     if (rgState.info.mode === "timed") runTimed(id); else doNextRep(id);
+   }, (seqSoundOn && seqVoiceOn) ? Math.max(600, kfSpeechDur(go) * 1000 + 150) : 600);
+ }
+@@ -2669,7 +2673,9 @@ function runSteps(steps, i, ok, rep, done) {
+   var st = steps[i];
+   setPhaseLabel(st.label, st.kind);
+   updateRepImage(st.kind);
+-  if (window.KineAvatar) KineAvatar.step(st);
++  var origin = rgNow();
++  rgState.motion = { st: st, origin: origin, steps: steps };
++  if (window.KineAvatar) KineAvatar.step(st, rgNow, origin);
+   var say = st.say;
+   if (i === 0 && rep > 1) {
+     // Le numéro, puis la consigne si le temps le permet ; un encouragement remplace la consigne
+@@ -2690,10 +2696,11 @@ function runSteps(steps, i, ok, rep, done) {
+   var isoTick = null;
+   if (st.iso) {
+     // Phase isométrique : compte à rebours affiché, 3-2-1 à la voix
+-    var t0 = rgNow(), base = st.label, lastSaid = null;
++    var t0 = origin, base = st.label, lastSaid = null;
+     setPhaseLabel(base + " " + st.iso + " s", "hold");
+     isoTick = setInterval(function() {
+       if (!ok()) { clearInterval(isoTick); return; }
++      if (rgState.paused) return;
+       var left = Math.max(0, Math.ceil(st.iso - (rgNow() - t0) / 1000));
+       setPhaseLabel(base + " " + left + " s", "hold");
+       if (left <= 3 && left >= 1 && left !== lastSaid && st.iso >= 5) { lastSaid = left; speak(String(left), { prio: 2, ttl: 700 }); }
+@@ -2703,7 +2710,7 @@ function runSteps(steps, i, ok, rep, done) {
+   startTimingBar(st.dur, st.kind === "up" ? "up-color" : "down-color", function() {
+     if (isoTick) { clearInterval(isoTick); playBeep(660, 0.08, 0.2); }
+     runSteps(steps, i + 1, ok, rep, done);
+-  });
++  }, origin);
+ }
+ 
+ // ── MODE RÉPÉTITIONS ──
+@@ -2765,10 +2772,12 @@ function timedBlock(id, side, seconds, done) {
+   var t0 = rgNow(), live = true, cues = (rgState.info.cues || []).slice();
+   var talk = !cues.length && seconds >= 30, saidMid = false, saidEnd = false;
+   var ok = function() { return live && rgAlive(id); };
++  rgState.block = { origin: t0, seconds: seconds, side: side };
+   numEl.textContent = seconds;
+ 
+   var tick = setInterval(function() {
+     if (!rgAlive(id)) { clearInterval(tick); live = false; return; }
++    if (rgState.paused) return;
+     var el = (rgNow() - t0) / 1000;
+     numEl.textContent = Math.max(0, Math.ceil(seconds - el));
+     while (cues.length && el >= cues[0].at) {
+@@ -2779,6 +2788,7 @@ function timedBlock(id, side, seconds, done) {
+     if (talk && !saidMid && el >= seconds / 2) { saidMid = true; speak(kfSay("holdMid"), { prio: 0 }); }
+     if (talk && !saidEnd && seconds - el <= 10.5 && seconds - el > 4) { saidEnd = true; speak(kfSay("holdEnd"), { prio: 0 }); }
+     if (el >= seconds) {
++      rgState.block = rgState.motion = null;
+       clearInterval(tick); live = false;
+       playBeep(660, 0.08, 0.2);
+       done();
