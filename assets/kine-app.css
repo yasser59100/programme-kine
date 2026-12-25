@@ -1321,13 +1321,8 @@ html[data-theme="light"] .kn-msg { color: #a86400; }
 .kx-row span { font-size: .92rem; line-height: 1.45; color: var(--text2); }
 html[data-theme="light"] .kx-tag { color: #1f6fd1; }
 html[data-theme="light"] .kx-term { text-decoration-color: #1f6fd1; }
-.kr-libcard { display: flex; align-items: center; gap: 12px; width: 100%; margin: 4px 0 8px; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(123, 136, 255, .45); background: linear-gradient(135deg, rgba(255, 77, 94, .1), rgba(61, 142, 240, .1) 50%, rgba(255, 210, 63, .1)); color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .kr-dots { display: flex; gap: 4px; flex: none; }
 .kr-dots i { width: 12px; height: 26px; border-radius: 6px; }
-.kr-lt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.kr-lt b { font-size: 1rem; }
-.kr-lt small { font-size: .82rem; color: var(--text2); line-height: 1.3; }
-.kr-libcard > span:last-child { font-size: 1.3rem; color: var(--blue); }
 .kr-exos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
 .kr-exo { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 11px 12px; border-radius: 14px; border: 1px solid var(--border2); background: var(--surface2); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .kr-exo b { font-size: .92rem; line-height: 1.25; }
@@ -1365,9 +1360,9 @@ html.kf-lock, html.kf-lock body { overflow: hidden; overscroll-behavior: none; }
 :root { --kf-ease: cubic-bezier(.32, .72, 0, 1); --kf-out: cubic-bezier(.4, 0, .9, .6); }
 * { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }   /* pas de zoom au double toucher ; le zoom à deux doigts reste possible */
 @media (prefers-reduced-motion: no-preference) {
-  :is(button, [role="button"], .kf-ex, .pg-ex, .lx-item, .lx-srow, .ks-card, .ki-express, .kr-libcard, .kr-exo, .v2-row) { transition: transform .28s var(--kf-ease), background-color .2s ease, border-color .2s ease, opacity .2s ease; }
+  :is(button, [role="button"], .kf-ex, .pg-ex, .lx-item, .lx-srow, .ks-card, .ki-express, .kr-exo, .v2-row) { transition: transform .28s var(--kf-ease), background-color .2s ease, border-color .2s ease, opacity .2s ease; }
   :is(button, .lx-cta, .seq-btn-main, .seq-btn-secondary, .kf-chips button, .ki-n, .ki-vf-b button, .kr-pick button, .bnav-btn):active:not(:disabled) { transform: scale(.96); transition-duration: .08s; }
-  :is(.kf-ex, .pg-ex, .lx-item, .lx-srow, .ks-card, .ki-express, .kr-libcard, .kr-exo, .v2-row, .kr-links button, .ki-vf, .lx-hrow):active { transform: scale(.985); transition-duration: .08s; }
+  :is(.kf-ex, .pg-ex, .lx-item, .lx-srow, .ks-card, .ki-express, .kr-exo, .v2-row, .kr-links button, .ki-vf, .lx-hrow):active { transform: scale(.985); transition-duration: .08s; }
   .kx-term:active { transform: none; }
   :root:root .page.active { animation: none !important; }
   .kf-sheet.kf-entering { animation: kfSheetIn .38s var(--kf-ease) both; box-shadow: -12px 0 40px rgba(0, 0, 0, .35); will-change: transform; }
@@ -1455,8 +1450,6 @@ html.kf-theme-anim, html.kf-theme-anim * { transition: background-color .35s eas
 #kcam-run .kcam-big .ok b { color: #2ECC71; }
 #kcam-run .kcam-tip { padding: 12px 14px; border-radius: 14px; background: rgba(255, 77, 94, .1); border: 1px solid rgba(255, 77, 94, .35); line-height: 1.45; margin: 0; }
 #kcam-run .kcam-tip.ok { background: rgba(46, 204, 113, .1); border-color: rgba(46, 204, 113, .4); }
-.kcam-libcard { background: linear-gradient(135deg, rgba(34, 211, 238, .12), rgba(123, 136, 255, .12)) !important; }
-.kcam-libcard .kcam-ico { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(123, 136, 255, .18); color: var(--blue); }
 #kcam-run .kcam-snd { margin-left: auto; }
 #kcam-run .kcam-snd + .kcam-flip { margin-left: 0; }
 #kcam-run .kcam-rtitle { color: #fff; font-weight: 800; font-size: 1.05rem; margin-left: 6px; text-shadow: 0 1px 6px rgba(0,0,0,.5); }

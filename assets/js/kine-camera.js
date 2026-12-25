@@ -1603,19 +1603,6 @@
     window.launchRepGuide.__kcam = true;
   }
 
-  /* ── Carte dans la bibliothèque ── */
-  function libCard() {
-    var box = $("kb-sheet"); if (!box) return;
-    var body = box.querySelector(".kf-sheet-body"); if (!body || body.querySelector(".kcam-libcard")) return;
-    var after = body.querySelector(".kr-libcard") || body.querySelector(".kb-chips"); if (!after) return;
-    var c = document.createElement("button");
-    c.type = "button"; c.className = "kr-libcard kcam-libcard";
-    c.innerHTML = "<span class='kcam-ico' aria-hidden='true'><svg viewBox='0 0 24 24' width='26' height='26' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><circle cx='12' cy='4.5' r='2'/><path d='M12 7v6M7 10l5 1 5-1M12 13l-3 6M12 13l3 6'/></svg></span>" +
-      "<span class='kr-lt'><b>Mon mouvement à la caméra <em class='kcam-tag'>essai</em></b><small>Squat, fente, pont, équilibre, planche : Yass suit tes articulations et te guide</small></span><span aria-hidden='true'>›</span>";
-    c.onclick = function () { open(); };
-    after.parentNode.insertBefore(c, after.nextSibling);
-  }
-  function watch() { var box = $("kb-sheet"); if (!box || box.__kcam) return; box.__kcam = 1; new MutationObserver(libCard).observe(box, { childList: true }); libCard(); }
 
   function sndIc(m) { return "<svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M11 5 6 9H3v6h3l5 4z'/>" + (m ? "<path d='m16 9 5 6M21 9l-5 6'/>" : "<path d='M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13'/>") + "</svg>"; }
   function mute() { var m = !muted(); jset("kf-cam-mute", m ? 1 : 0); var b = $("kcam-snd"); if (b) b.innerHTML = sndIc(m); if (!m) say("Bien !"); }
@@ -1627,6 +1614,6 @@
           step: function (lm, t, raw, wl) { if (!raw) lm = clean(lm, t); world(wl, t); var sm = raw ? lm : smooth(lm, t); if (!visible(sm)) return { lost: 1 }; var o = analyse(sm, t); return { out: o, reps: A.reps, good: A.good, phase: A.phase, view: A.view, kNear: A.lastK, maxD: A.maxD, down: A.down, base: A.base, swaps: A.swaps || 0, jumps: A.jumps || 0, qBad: A.qBadN || 0 }; },
           feed: function (lm, t) { var sm = smooth(lm); if (!visible(sm)) return { lost: 1 }; var o = analyse(sm, t); var b = A.b || {}; return { out: o, i: b.i, ph: b.ph, live: b.live, view: A.view }; },
           result: function () { bilanResult(A.b); }, demo: function (Av) { return demoDefs(Av); } } };
-  function init() { watch(); new MutationObserver(watch).observe(document.body, { childList: true }); hookSession(); setTimeout(hookSession, 1600); }
+  function init() { hookSession(); setTimeout(hookSession, 1600); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

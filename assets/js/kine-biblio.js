@@ -639,52 +639,90 @@ var KineBiblio = (function () {
     var A = AFF[g] || ["", ""], n = find(A[1]) ? A[1] : (all().filter(function (e) { return e.group === g; })[0] || {}).name;
     try { return n && window.KineAvatar && KineAvatar.supports(n) ? KineAvatar.snapshot(n, size) || "" : ""; } catch (e) { return ""; }
   }
+  // Ce qu'on regarde : une zone (ou tout), un texte cherché, un niveau, un matériel
+  var F = { q: "", niv: "", kit: "" }, direct = false;
+  var KITS = [["sans", "Sans matériel"], ["elastique", "Élastique"], ["chaise", "Chaise"]];
+  // « Sans matériel » : rien, ou seulement ce qu'il y a partout (un mur, le sol, un tapis)
+  function kitOk(e, k) {
+    var L = e.kit || [];
+    if (k === "sans") return !isReact(e) && e.group !== "salle" && L.every(function (x) { return /^(un tapis|un mur|un mur libre|un couloir dégagé|un sol (lisse|dégagé)|un lit ou un tapis|environ 2 mètres d'espace)$/.test(x); });
+    return !k || norm(L.join(" ")).indexOf(k) >= 0;
+  }
+  function liste() {
+    var q = norm(F.q).trim();
+    return all().filter(function (e) { return (!filter || e.group === filter) && matches(e, F.q, F.niv) && kitOk(e, F.kit); })
+      .sort(function (a, b) { var x = q && norm(a.name).indexOf(q) >= 0 ? 0 : 1, y = q && norm(b.name).indexOf(q) >= 0 ? 0 : 1; return x - y || color(a.name) - color(b.name); });
+  }
+  function ligne(e) {
+    var thumb = e.thumb || (window.KineAvatar && KineAvatar.supports(e.name) ? KineAvatar.snapshot(e.name, 104) : null), c = color(e.name);
+    return "<button class='pg-ex kb-ex' onclick='KineBiblio.demo(" + JSON.stringify(e.name).replace(/'/g, "&#39;") + ")'>" +
+      (thumb ? "<img src='" + thumb + "' alt=''>" : "<span class='pg-fig' aria-hidden='true'></span>") +
+      "<span class='pg-day-t'><b>" + dot(c) + esc(e.name) + "</b><span>" + (e.isNew ? "<em class='kb-new'>Nouveau</em> " : "") + (filter ? "" : esc(gname(e.group)) + " · ") + esc(e.repsLabel) + (e.kit && e.kit.length ? ", " + esc(e.kit.join(", ")) : "") + "</span></span><span class='pg-chev' aria-hidden='true'>›</span></button>";
+  }
   function affiches() {
-    return "<div class='kb-aff'>" + GROUPS.map(function (gr) {
+    var autre = function (genre, geste, titre, texte, clic, deco) {
+      var u = ""; try { u = window.KineAvatar && KineAvatar.supports(geste) ? KineAvatar.snapshot(geste, 220) || "" : ""; } catch (e) {}
+      return "<button type='button' class='kb-duo-" + genre + "' onclick='" + clic + "'>" + deco + (u ? "<img src='" + u + "' alt=''>" : "") + "<b>" + titre + "</b><small>" + texte + "</small></button>";
+    };
+    return "<h2 class='kb-h'>S'entraîner autrement</h2><div class='kb-duo'>" +
+      autre("couleurs", "Fente latérale avec toucher sol", "Réagis aux couleurs", "Yass annonce une couleur, tu bouges", "window.KineReactif&&KineReactif.open()", "<span class='kb-plots' aria-hidden='true'><i></i><i></i><i></i></span>") +
+      autre("camera", "Squat bilatéral", "Filme ton mouvement", "Yass regarde ton geste et te guide", "window.KineCamera&&KineCamera.open()", "<span class='kb-viseur' aria-hidden='true'></span><em>Essai</em>") + "</div>" +
+      "<h2 class='kb-h'>Par zone du corps</h2><div class='kb-aff'>" + GROUPS.map(function (gr) {
+      if (gr[0] === "reactif") return "";
       var n = all().filter(function (e) { return e.group === gr[0]; }).length; if (!n) return "";
       var u = vig(gr[0], 200);
-      return "<button type='button' data-sc='" + (AFF[gr[0]] || [""])[0] + "' onclick='KineBiblio.open(\"" + gr[0] + "\")'>" + (u ? "<img src='" + u + "' alt=''>" : "") + "<b>" + esc(gr[1]) + "</b><small>" + n + " exercices</small></button>";
+  return "<button type='button' data-sc='" + (AFF[gr[0]] || [""])[0] + "' onclick='KineBiblio.zone(\"" + gr[0] + "\")'>" + (u ? "<img src='" + u + "' alt=''>" : "") + "<b>" + esc(gr[1]) + "</b><small>" + n + " exercices</small></button>";
     }).join("") + "</div>";
   }
   function tete() {
     var u = filter ? vig(filter, 260) : "", n = filter ? all().filter(function (e) { return e.group === filter; }).length : all().length;
     return "<div class='kb-tete" + (filter ? " kb-tete-g" : "") + "' data-sc='" + (filter ? (AFF[filter] || [""])[0] : "") + "'>" + (u ? "<img src='" + u + "' alt=''>" : "") +
-      "<div class='kf-h1'>" + (filter ? esc(gname(filter)) : "Bibliothèque d'exercices") + "</div><div class='kf-sub'>" + n + " exercices" + (filter ? "" : ", classés par groupe musculaire") + "</div></div>";
+      "<div class='kf-h1'>" + (filter ? esc(gname(filter)) : "Bibliothèque d'exercices") + "</div><div class='kf-sub'>" + n + " exercices</div></div>";
   }
-  function open(g) {
-    wire();
-    if (g != null) filter = g;
-    var list = all().filter(function (e) { return !filter || e.group === filter; });
-    var chips = "<button class='kb-chip" + (!filter ? " on" : "") + "' onclick='KineBiblio.open(\"\")'>Tous</button>" +
-      GROUPS.map(function (gr) {
-        var n = all().filter(function (e) { return e.group === gr[0]; }).length; if (!n) return "";
-        return "<button class='kb-chip" + (filter === gr[0] ? " on" : "") + "' onclick='KineBiblio.open(\"" + gr[0] + "\")'>" + esc(gr[1]) + " <small>" + n + "</small></button>";
-      }).join("");
-    var rows = GROUPS.map(function (gr) {
-      var items = list.filter(function (e) { return e.group === gr[0]; }).sort(function (a, b) { return a.color - b.color; });
-      if (!items.length) return "";
-      return (filter ? "" : "<div class='kf-phase' style='color:var(--text2)'>" + esc(gr[1]) + "</div>") + items.map(function (e) {
-        var thumb = e.thumb || (window.KineAvatar && KineAvatar.supports(e.name) ? KineAvatar.snapshot(e.name, 104) : null), c = color(e.name);
-        return "<button class='pg-ex kb-ex' onclick='KineBiblio.demo(" + JSON.stringify(e.name).replace(/'/g, "&#39;") + ")'>" +
-          (thumb ? "<img src='" + thumb + "' alt=''>" : "<span class='pg-fig' aria-hidden='true'></span>") +
-          "<span class='pg-day-t'><b>" + dot(c) + esc(e.name) + "</b><span>" + (e.isNew ? "<em class='kb-new'>Nouveau</em> " : "") + esc(COLORS[c][1]) + ", " + esc(e.repsLabel) + (e.kit && e.kit.length ? ", " + esc(e.kit.join(", ")) : "") + "</span></span><span class='pg-chev' aria-hidden='true'>›</span></button>";
-      }).join("");
-    }).join("");
+  function puces() {
+    var P = function (sorte, id, nom, pt) { var on = F[sorte] === id; return "<button type='button' class='" + (on ? "on" : "") + "' aria-pressed='" + on + "' onclick='KineBiblio.filtre(\"" + sorte + "\",\"" + id + "\")'>" + (pt ? "<i class='kb-dot " + id + "'></i>" : "") + nom + "</button>"; };
+    return P("niv", "c1", "Facile", 1) + P("niv", "c2", "Intermédiaire", 1) + P("niv", "c3", "Difficile", 1) + KITS.map(function (k) { return P("kit", k[0], k[1]); }).join("");
+  }
+  var tout = false;
+  function peindre() {
+    var box = $("kb-res"); if (!box) return;
+    var cherche = F.q.trim() || F.niv || F.kit, L = filter || cherche ? liste() : [], h = "";
+    var cl = document.querySelector("#kb-sheet .kf-clear"); if (cl) cl.hidden = !F.q;
+    var ch = document.querySelector("#kb-sheet .kf-fchips"); if (ch) ch.innerHTML = puces();
+    if (!filter && !cherche) { box.innerHTML = affiches(); return; }
+    if (cherche) h += "<div class='kb-nb' role='status'><b>" + (L.length ? L.length + (L.length > 1 ? " exercices trouvés" : " exercice trouvé") : "Aucun exercice trouvé") + "</b><button type='button' onclick='KineBiblio.effacer()'>Tout effacer</button></div>";
+    if (!L.length) h += "<p class='kf-none'>Essaie un autre mot, comme « genou », « fesses » ou « équilibre », ou retire un filtre.</p>";
+    if (!L.length && filter) h += "<button type='button' class='kb-plus' onclick='KineBiblio.partout()'>Chercher dans toutes les zones</button>";
+    if (filter && !F.q.trim()) [1, 2, 3].forEach(function (c) {   // dans une zone : du plus facile au plus difficile
+      var N = L.filter(function (e) { return color(e.name) === c; });
+      if (N.length) h += "<h2 class='kb-h'>" + dot(c) + esc(COLORS[c][1]) + " <small>" + N.length + "</small></h2>" + N.map(ligne).join("");
+    });
+    else {
+      h += (tout ? L : L.slice(0, 30)).map(ligne).join("");
+      if (!tout && L.length > 30) h += "<button type='button' class='kb-plus' onclick='KineBiblio.plus()'>Voir les " + (L.length - 30) + " autres</button>";
+    }
+    if (filter) h += "<div class='kb-note'>La façon de faire compte : un tempo lent, un maintien, une jambe à la fois ou une charge rendent l'exercice plus difficile.</div>";
+    box.innerHTML = h;
+  }
+  function dessiner() {
+    wire(); tout = false;
     var el = sheet();
-    el.innerHTML = "<div class='kf-sheet-body'><button class='kf-back' onclick='KineBiblio.close()' aria-label='Retour'>←</button>" +
-      tete() + (filter ? "" : affiches()) +
-      "<div class='kb-legend'>" + dot(1) + "Facile " + dot(2) + "Intermédiaire " + dot(3) + "Difficile</div>" +
-      "<div class='kb-note'>La façon de faire compte : un tempo lent, un maintien, une jambe à la fois ou une charge rendent l'exercice plus difficile.</div>" +
-      "<div class='kb-chips" + (filter ? "" : " kb-tous") + "'>" + chips + "</div>" + rows + "</div>";
-    el.classList.add("open");
+    el.innerHTML = "<div class='kf-sheet-body'><button class='kf-back' onclick='KineBiblio.retour()' aria-label='Retour'>←</button>" + tete() +
+      "<div class='kb-cherche'>" + searchUI("KineBiblio", F.q, "", filter ? "Chercher dans cette zone" : "Muscle, geste ou matériel", true).replace(/<\/div>$/, "<div class='kf-fchips' role='group' aria-label='Filtrer'></div></div>") + "</div><div id='kb-res'></div></div>";
+    peindre(); el.classList.add("open"); el.scrollTop = 0; var b = el.querySelector(".kf-sheet-body"); if (b) b.scrollTop = 0;
   }
+  // open(zone) : appelé par le reste de l'appli ; open() ou open("") : toute la bibliothèque
+  function open(g) { filter = g || ""; direct = !!filter; F = { q: "", niv: "", kit: "" }; dessiner(); }
+  function zone(g) { filter = g; direct = false; dessiner(); }
+  function retour() { if (filter && !direct) { filter = ""; F = { q: "", niv: "", kit: "" }; dessiner(); } else close(); }
 
   /* ── Recherche et filtres, partagés par la bibliothèque, la création de séance et « Ma séance » ── */
   function norm(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’']/g, " "); }
   function gname(id) { for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i][0] === id) return GROUPS[i][1]; return ""; }
   function isReact(e) { return !!(e && (e.reactif || e.group === "reactif")); }
   // Texte dans lequel on cherche : nom, groupe musculaire, type, et quelques mots courants
-  function hay(e) { var c = color(e.name); return norm([e.name, gname(e.group), isReact(e) ? "reactif reactivite couleurs reflexe" : "classique", COLORS[c] ? COLORS[c][1] : "", e.kit && e.kit.join ? e.kit.join(" ") : ""].join(" ")); }
+  var MOTS = { genou: "cuisse quadriceps jambe rotule", ischio: "arriere de la cuisse jambe", mollet: "jambe achille", hanche: "fesse bassin", dos: "lombaire lombalgie", gainage: "ventre abdo abdominaux", cou: "cervicale", epaule: "coiffe", poussee: "pectoraux poitrine", tirage: "dorsaux omoplate", bras: "biceps triceps", main: "doigt", equilibre: "stabilite proprioception", mobilite: "souplesse", cardio: "souffle endurance", salle: "machine musculation" };
+  function hay(e) { var c = color(e.name); return norm([e.name, gname(e.group), MOTS[e.group] || "", isReact(e) ? "reactif reactivite couleurs reflexe" : "classique", COLORS[c] ? COLORS[c][1] : "", e.kit && e.kit.join ? e.kit.join(" ") : ""].join(" ")); }
   var FILTERS = [["", "Tous"], ["reactif", "Réactifs"], ["classique", "Classiques"], ["c1", "Faciles"], ["c2", "Intermédiaires"], ["c3", "Difficiles"]];
   var SVG_S = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' aria-hidden='true'><circle cx='11' cy='11' r='7'/><path d='m20 20-3.5-3.5'/></svg>";
   // Barre de recherche + puces de filtre. ns : nom de l'objet global qui reçoit q(texte) et f(filtre)
@@ -726,7 +764,9 @@ var KineBiblio = (function () {
   }
 
   return { searchUI: searchUI, setChips: setChips, matches: matches, applyFind: applyFind, isReact: isReact, groupName: gname, norm: norm,
-           groups: GROUPS, colors: COLORS, all: all, find: find, extend: extend, color: color, open: open, close: close, demo: demo, wire: wire, NEW: NEW,
+           groups: GROUPS, colors: COLORS, all: all, find: find, extend: extend, color: color, open: open, close: close, demo: demo, zone: zone, retour: retour,
+           q: function (t) { F.q = t; tout = false; peindre(); }, filtre: function (s, id) { F[s] = F[s] === id ? "" : id; tout = false; peindre(); },
+           effacer: function () { F = { q: "", niv: "", kit: "" }; var i = document.querySelector("#kb-sheet .kf-search input"); if (i) i.value = ""; tout = false; peindre(); }, plus: function () { tout = true; peindre(); }, partout: function () { filter = ""; direct = false; dessiner(); }, wire: wire, NEW: NEW,
            reset: function () { FULL = null; }, baseColor: function (n) { var e = find(n); return e ? e.base : 0; } };
 })();
 window.KineBiblio = KineBiblio;

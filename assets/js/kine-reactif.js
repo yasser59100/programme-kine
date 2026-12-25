@@ -650,22 +650,6 @@
   }
   function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
 
-  /* ── Accès depuis la bibliothèque ── */
-  function libCard() {
-    var box = $("kb-sheet"); if (!box) return;
-    var body = box.querySelector(".kf-sheet-body"); if (!body || body.querySelector(".kr-libcard")) return;
-    var chips = body.querySelector(".kb-chips"); if (!chips) return;
-    var c = document.createElement("button");
-    c.type = "button"; c.className = "kr-libcard";
-    c.innerHTML = "<span class='kr-dots' aria-hidden='true'>" + COLS.slice(0, 3).map(function (x) { return "<i style='background:" + x.hex + "'></i>"; }).join("") + "</span>" +
-      "<span class='kr-lt'><b>Exercices réactifs : les couleurs</b><small>Fentes, sauts, pas chassés, squat, équilibre, assis, réception sur signal : réagis à ce que Yass annonce</small></span><span aria-hidden='true'>›</span>";
-    c.onclick = function () { open(); };
-    chips.parentNode.insertBefore(c, chips.nextSibling);
-  }
-  function watch() {
-    var box = $("kb-sheet"); if (!box || box.__kr) return; box.__kr = 1;
-    new MutationObserver(libCard).observe(box, { childList: true }); libCard();
-  }
 
   window.KineReactif = { summaryLines: summaryLines, open: open, close: close, start: start, stop: function () { if (run && run.i > 0 && run.done < run.total) finish(false); else quit(); }, pause: pause,
     mini: mini, _sess: function () { return SESS; }, again: function () { quit(); open(); }, next: function () { var cb = SESS && SESS.onDone; quit(); SESS = null; if (cb) cb(); }, _set: setOpt, _pick: pick, _feel: feel, _plan: memoPlan, _skip: function () { quit(); SESS = null; if (typeof seqSkipExercise === "function") seqSkipExercise(); }, _col: toggleCol, _avDef: avDef, exos: EXOS, colors: COLS };
@@ -695,6 +679,6 @@
     };
     window.tryLaunchRepGuide.__kr = true;
   }
-  function init() { addToLibrary(); hookSession(); watch(); new MutationObserver(watch).observe(document.body, { childList: true }); }
+  function init() { addToLibrary(); hookSession(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

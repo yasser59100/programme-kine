@@ -96,7 +96,20 @@ test("bibliothèque : une affiche par zone, puis la zone seule, sans débordemen
   expect(await S.evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
   await S.locator(".kb-aff button", { hasText: "Hanche et fessiers" }).click();
   await expect(S.locator(".kb-tete .kf-h1")).toHaveText("Hanche et fessiers");
-  await expect(S.locator(".kb-aff")).toHaveCount(0); await expect(S.locator(".kb-chips")).toBeVisible();
+  await expect(S.locator(".kb-aff")).toHaveCount(0); 
   const n = await page.evaluate(() => KineBiblio.all().filter(e => e.group === "hanche").length);
   await expect(S.locator(".kb-ex")).toHaveCount(n);
+  // les deux entraînements à part ne s'affichent que sur l'accueil de la bibliothèque
+  await expect(S.locator(".kb-duo")).toHaveCount(0);
+  // chercher : sans accent, par mot courant, avec un niveau et un matériel ; Retour ramène à l'accueil puis ferme
+  await S.locator(".kf-back").click(); await expect(S.locator(".kb-duo button")).toHaveCount(2);
+  await S.locator("input").fill("equilibre fesses"); await expect(S.locator(".kf-none")).toBeVisible();
+  const trouves = await page.evaluate(() => KineBiblio.all().filter(e => KineBiblio.matches(e, "fesses", "")).length); expect(trouves).toBeGreaterThanOrEqual(n);
+  await S.locator("input").fill("fesses"); await expect(S.locator(".kb-nb b")).toHaveText(trouves + " exercices trouvés"); await expect(S.locator(".kb-ex")).toHaveCount(30);
+  await S.locator(".kb-plus").click(); await expect(S.locator(".kb-ex")).toHaveCount(trouves);
+  await S.locator(".kf-fchips button", { hasText: "Élastique" }).click();
+  for (const t of await S.locator(".kb-ex").allTextContents()) expect(t).toMatch(/élastique/i);
+  expect(await S.evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
+  await S.locator(".kb-nb button").click(); await expect(S.locator(".kb-aff")).toBeVisible();
+  await S.locator(".kf-back").click(); await expect(S).not.toHaveClass(/open/);
 });
