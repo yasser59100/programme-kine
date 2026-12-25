@@ -1,9 +1,10 @@
-plafond aucun
-moral ok 420 caracteres 44.4 s
-dodo ok 464 caracteres 49.6 s
-prenom ok 465 caracteres 45.84 s
-clope ok 515 caracteres 47.84 s
-assiette ok 474 caracteres 48.8 s
-tirelire ok 501 caracteres 46.96 s
-total 2839 caracteres
-quota starter 540 / 40000 remise a zero 2027-01-25T06:49:47+00:00
+abonnement 200 {'tier': 'starter', 'character_count': 1136, 'character_limit': 40000}
+à générer : 326 phrases, 31572 caractères ; reste sur l'abonnement : 38864
+0 / 326
+50 / 326
+100 / 326
+150 / 326
+200 / 326
+250 / 326
+300 / 326
+fini : 2920 phrases dans l'appli ; 0 échecs ; caractères utilisés 10431 / 40000
