@@ -17,6 +17,9 @@
     var base = KineAvatar.step;
     KineAvatar.step = function (st) { step = { dur: st && st.dur || 0, t0: Date.now(), paused: 0, kind: st && st.kind || "hold" }; return base.apply(this, arguments); };
     KineAvatar.step.__pont = true;
+    // Le moteur redessine Yass dans son ancien cadre, caché, à chaque étape : sans ce renvoi il disparaissait un quart de seconde
+    var montre = KineAvatar.show;
+    KineAvatar.show = function (c, name) { return montre.call(this, ui && c && c.id === "rg-image-container" ? ui.stage : c, name); };
   }
 
   function cancelCountdown() { if (cd) { clearInterval(cd); cd = null; } if (ui) ui.update({ decompte: 0 }); }
@@ -102,6 +105,7 @@
     if (ui || !window.KineLecteur) return;
     hookStep();
     host = document.createElement("div"); host.id = "ka2-reader-host";
+    if (window.KineDecor) KineDecor.poser(host, KineDecor.enCours());
     document.body.appendChild(host);
     ui = KineLecteur.mount(host, actions);
     cur = g().exName || "";

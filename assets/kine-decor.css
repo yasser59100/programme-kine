@@ -1,0 +1,118 @@
+/* KinéForce · décor : une couleur par séance, Yass 3D dans un décor dessiné (maquette validée par Yasser le 25/12).
+   Que du CSS : pas de canvas en plus, tout s'arrête si le téléphone demande moins d'animations. */
+:root{--sc1:#3a6390;--sc2:#17335a;--sc3:#081426}
+[data-sc=jambes]{--sc1:#c2532b;--sc2:#8a3317;--sc3:#4a190a}
+[data-sc=haut]{--sc1:#23877a;--sc2:#115c51;--sc3:#06302b}
+[data-sc=dos]{--sc1:#336fc4;--sc2:#1d4a94;--sc3:#0b2350}
+[data-sc=fessiers]{--sc1:#6f51d6;--sc2:#472ea0;--sc3:#211250}
+[data-sc=global]{--sc1:#b0457f;--sc2:#7c2757;--sc3:#410f2d}
+
+/* ── Accueil : le haut de la page devient une scène ── */
+#page-home.ka2-on:has(.ka2-welcome) #today-card{position:relative;isolation:isolate}
+#page-home.ka2-on .ka2-welcome{position:relative;z-index:1;padding-bottom:0!important}
+:root:root:root #page-home.ka2-on .ka2-welcome :is(.lu-hello,.lx-date,.ka2-brand,.ka2-brand span,.kst-l){color:#fff!important}
+#page-home.ka2-on .ka2-welcome .kst-in{background:#fff}
+#page-home.ka2-on .ka2-card{background:none;box-shadow:none;border-radius:0;overflow:visible}
+#page-home.ka2-on .ka2-home{margin-inline:calc(var(--kd-bord,20px) * -1)}
+#page-home.ka2-on .ka2-hero{background:none!important;min-height:252px;padding:28px calc(41% + 12px) 30px var(--kd-bord,20px)}
+#page-home.ka2-on .ka2-hero::before{content:"";position:absolute;z-index:-1;inset:-900px 0 -40px;pointer-events:none;
+  background:
+    linear-gradient(to top,transparent 47px,#7be0c3 47px 53px,#4fbf9f 53px 55px,transparent 55px) right bottom/68% 60px no-repeat,
+    linear-gradient(to top,#7f8bea,#a9b4f6 58px,transparent 58px),
+    radial-gradient(circle at 78% calc(100% - 178px),#ffffff1f 0 92px,transparent 93px),
+    radial-gradient(circle at 78% calc(100% - 178px),#ffffff17 0 140px,transparent 141px),
+    radial-gradient(circle at 78% calc(100% - 178px),#ffffff12 0 192px,transparent 193px),
+    linear-gradient(to top,#98a3f8 56px,#5866ea 128px,#4a59e4 260px,#4050da 430px)}
+#page-home.ka2-on .ka2-hero h2{font-size:clamp(1.4rem,7vw,1.95rem)}
+#page-home.ka2-on .ka2-hero :is(h2,p){position:relative;z-index:1}
+#page-home.ka2-on .ka2-hero .ka2-gesture{position:absolute;inset:auto 8px 0 auto;width:41%;height:248px}
+#page-home.ka2-on .ka2-gesture::before{display:none}
+#page-home.ka2-on .ka2-body{position:relative;background:#fff;border-radius:28px;padding:22px var(--kd-bord,20px) 20px;box-shadow:0 10px 24px #21308412}
+#page-home.ka2-on .ka2-week{margin:14px var(--kd-bord,20px) 0}
+.kd-halt{position:absolute;right:52%;bottom:13px;width:74px;height:24px;z-index:0;pointer-events:none}
+/* repos : une fin de journée calme */
+#page-home.ka2-on .ka2-home[data-kind=repos] .ka2-hero::before{background:
+    linear-gradient(to top,#4fa57f 34px,#6cbf97 44px,transparent 45px),
+    radial-gradient(120% 90px at 20% 100%,#8fd0b0 0 60%,transparent 61%),
+    radial-gradient(90% 130px at 90% 100%,#6fb7a3 0 60%,transparent 61%),
+    radial-gradient(circle at 78% calc(100% - 190px),#fff3c4 0 34px,#ffe9a540 35px 74px,transparent 75px),
+    linear-gradient(to top,#6db8b2 40px,#257d8a 128px,#1b6b7c 260px,#105568 430px)}
+/* le soir : la même scène, de nuit */
+#page-home.ka2-on .ka2-home[data-moment=soir] .ka2-hero::before{background:
+    linear-gradient(to top,transparent 47px,#5fb3a4 47px 53px,#3e8f7e 53px 55px,transparent 55px) right bottom/68% 60px no-repeat,
+    linear-gradient(to top,#3a3f8c,#4c53ab 58px,transparent 58px),
+    radial-gradient(circle at 52% calc(100% - 270px),#fff 0 1.4px,transparent 2px),radial-gradient(circle at 92% calc(100% - 252px),#fff 0 1.2px,transparent 2px),
+    radial-gradient(circle at 60% calc(100% - 120px),#fff 0 1.2px,transparent 2px),radial-gradient(circle at 50% calc(100% - 352px),#fff 0 1.4px,transparent 2px),
+    radial-gradient(circle at 96% calc(100% - 130px),#fff 0 1.3px,transparent 2px),radial-gradient(circle at 36% calc(100% - 395px),#fff 0 1.3px,transparent 2px),
+    radial-gradient(circle at 78% calc(100% - 178px),#ffffff14 0 92px,transparent 93px),radial-gradient(circle at 78% calc(100% - 178px),#ffffff0f 0 140px,transparent 141px),
+    linear-gradient(to top,#5a61bd 56px,#3b429e 128px,#2f3690 230px,#1b2063 430px,#171b57)}
+@media(max-height:700px){#page-home.ka2-on .ka2-hero{min-height:196px;padding-block:18px 26px}#page-home.ka2-on .ka2-hero .ka2-gesture{height:196px}}
+@media(max-height:640px){.kd-halt{display:none}#page-home.ka2-on .ka2-hero{min-height:140px;padding-block:8px 20px}#page-home.ka2-on .ka2-home[data-kind=cycle] .ka2-hero{min-height:110px}#page-home.ka2-on .ka2-hero .ka2-gesture{height:min(100%,170px)}#page-home.ka2-on .ka2-body{padding-block:12px}#page-home.ka2-on .ka2-action{margin-top:4px}#page-home.ka2-on .ka2-brand{min-height:36px}}
+@media(max-width:360px){#page-home.ka2-on .ka2-welcome .lu-top{padding-right:150px}#page-home.ka2-on .ka2-welcome .lx-date{line-height:1.25}}
+@media(min-width:760px){#page-home.ka2-on .ka2-welcome{padding-inline:20px}#page-home.ka2-on .ka2-home{margin-inline:0}#page-home.ka2-on .ka2-week{margin-inline:0}#page-home.ka2-on .ka2-hero::before{border-radius:0 0 28px 28px}#page-home.ka2-on .ka2-body{border-radius:28px}}
+
+/* ── Aperçu et lecteur : la couleur de la séance ── */
+[data-sc] .ka2-prevhero{background:radial-gradient(circle at 82% 56%,#ffffff26 0 27%,transparent 27.5%),radial-gradient(circle at 82% 56%,#ffffff12 0 40%,transparent 40.5%),linear-gradient(120deg,var(--sc2),var(--sc1))}
+[data-sc] .ka2-preview .ka2-motion{background:#00000042}
+#ka2-reader-host[data-sc] .ka2-reader{background:radial-gradient(ellipse at 51% 40%,var(--sc1),var(--sc2) 58%,var(--sc3))}
+#ka2-reader-host[data-sc] .ka2-reader{--phase:#ffd98a}
+#ka2-reader-host[data-sc] .ka2-reader[data-genre=up]{--phase:#8ff2dd}
+#ka2-reader-host[data-sc] .ka2-reader[data-genre=down]{--phase:#ffe0a3}
+#ka2-reader-host[data-sc] :is([data-val=titre],[data-val=suite],[data-val=position],[data-val=tour],[data-val=unite],small){color:#fff}
+#ka2-reader-host[data-sc] progress::-webkit-progress-bar{background:#ffffff38}
+#ka2-reader-host[data-sc] [data-act=pain]{background:#00000030;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff99}
+@media (orientation:landscape) and (min-width:500px) and (max-height:480px){#ka2-reader-host[data-sc] .ka2-controls:has([data-act=pain]){background:var(--sc3)}}
+
+/* ── Pause : le minuteur en haut, l'exercice suivant en grand ── */
+#seq-overlay:has(.v2-rest){background:radial-gradient(circle at 50% 66%,#ffffff1a 0 150px,transparent 151px),radial-gradient(circle at 50% 66%,#ffffff12 0 215px,transparent 216px),linear-gradient(var(--sc2),var(--sc1) 78%)}
+#seq-overlay:has(.v2-rest) .seq-ex-counter{color:#fff}
+#seq-overlay:has(.v2-rest) .seq-progress-bar{background:#ffffff38}
+#seq-overlay:has(.v2-rest) .seq-progress-fill{background:#8ff2dd}
+#seq-overlay .v2-rest{gap:10px;padding-top:2px}
+:root:root:root #seq-overlay .v2-rest .v2-rest-k,#seq-overlay .v2-rest :is(.ka2-complete,.ka2-series-done){color:#fff!important}
+#seq-overlay .v2-rest :is(.v2-ring-num,.v2-ring-sub,.v2-rest-msg){color:#fff}
+#seq-overlay .v2-ring{width:142px;height:142px;border-radius:50%;background:#0000003d}
+#seq-overlay .v2-ring svg{width:100%;height:100%}
+#seq-overlay .v2-ring circle:first-child{stroke:#ffffff2b}
+#seq-overlay .v2-ring #seq-t-fg{--green:#8ff2dd;--amber:#ffd27a}
+#seq-overlay .v2-ring-num{font-size:2.35rem}
+#seq-overlay .v2-ring-sub{font-size:.8rem;margin-top:3px}
+#seq-overlay .v2-rest~.seq-next{flex-direction:column-reverse;align-items:center;text-align:center;gap:0;background:none;border:0;box-shadow:none;padding:4px 0 0;margin:8px auto 0}
+:root:root:root #seq-overlay .v2-rest~.seq-next :is(.seq-next-k,.seq-next-name,.seq-next-meta){color:#fff!important}
+#seq-overlay .v2-rest~.seq-next .seq-next-demo,#seq-overlay .v2-rest~.seq-next .seq-next-demo canvas{background:none;width:clamp(130px,32dvh,300px)!important;height:clamp(130px,32dvh,300px)!important}
+#seq-overlay:has(.v2-rest) .seq-actions{background:var(--surface,#fff);border-radius:28px 28px 0 0;padding-top:18px}
+@media(max-height:660px){#seq-overlay .v2-ring{width:112px;height:112px}#seq-overlay .v2-ring-num{font-size:1.9rem}#seq-overlay .v2-ring-sub{font-size:.68rem}
+  #seq-overlay .v2-rest~.seq-next{flex-direction:row;text-align:left;gap:12px;padding:8px 12px;background:#0000002e;border-radius:20px}
+  #seq-overlay .v2-rest~.seq-next .seq-next-demo,#seq-overlay .v2-rest~.seq-next .seq-next-demo canvas{width:104px!important;height:104px!important}}
+
+/* ── Fin de séance : Yass dans la lumière, les chiffres sur un panneau ── */
+:root #kf-cele.open{background:linear-gradient(#4653ee,#8a74ea 32%,#e6a6a8 58%,#ffcfa0 72%,var(--surface,#fff) 72.1%)}
+#kf-cele .cele-in{padding-inline:0;padding-bottom:0;gap:0;max-width:none;overflow:hidden}
+#kf-cele .cele-stage{overflow:visible;z-index:0;height:clamp(150px,calc(100dvh - 440px),440px);margin-bottom:-26px}
+#kf-cele .cele-stage canvas{width:min(116cqw,122cqh)!important;height:min(116cqw,122cqh)!important;max-width:none;max-height:none;-webkit-mask-image:linear-gradient(#000 66%,transparent 84%);mask-image:linear-gradient(#000 66%,transparent 84%)}
+#kf-cele .cele-pose{background:none}
+#kf-cele .cele-h:focus{outline:none}
+#kf-cele .cele-rays{z-index:-1;height:auto;width:240vmax;max-width:none;border-radius:50%;left:50%;top:50%;margin:-120vmax 0 0 -120vmax;
+  background:repeating-conic-gradient(#ffffff1c 0 12deg,transparent 12deg 30deg);-webkit-mask-image:radial-gradient(#000 10%,transparent 34%);mask-image:radial-gradient(#000 10%,transparent 34%)}
+#kf-cele .cele-rays i{display:none}
+.cele-pluie{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.cele-pluie i{position:absolute;top:-20px;left:var(--x);width:11px;height:7px;border-radius:2px;background:var(--c);opacity:0}
+.cele-panel{position:relative;z-index:1;flex:1 0 auto;width:100%;box-sizing:border-box;background:var(--surface,#fff);border-radius:28px 28px 0 0;
+  padding:22px 20px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:10px}
+.cele-panel>*{max-width:480px}
+body.kf-hosp #kf-cele.open{background:linear-gradient(#7fb9cc,#bfe0dc 45%,#f3ecd2 72%,var(--surface,#fff) 72.1%)}
+body.kf-hosp #kf-cele :is(.cele-pluie,.cele-rays){display:none}
+@media (prefers-reduced-motion:no-preference){
+  #kf-cele .cele-rays{animation:kdTour 60s linear infinite}
+  .cele-pluie i{animation:kdPluie var(--d) var(--r) linear 3 both}
+  #kf-cele .cele-panel{animation:kdMonte .42s cubic-bezier(.2,.8,.2,1) both}
+}
+@keyframes kdTour{to{transform:rotate(1turn)}}
+@keyframes kdPluie{0%{opacity:0;transform:none}8%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translate(var(--v),78vh) rotate(620deg)}}
+@keyframes kdMonte{from{transform:translateY(40px)}to{transform:none}}
+@media(max-height:660px){.cele-panel{padding-top:14px;gap:6px}#kf-cele .cele-stage{height:clamp(120px,calc(100dvh - 380px),260px)}}
+@media (orientation:landscape) and (max-height:480px) and (min-width:620px){
+  #kf-cele .cele-in{padding-left:34%}
+  #kf-cele .cele-stage{height:90%;margin:0}
+  .cele-panel{border-radius:28px 0 0 28px;min-height:100dvh}
+}

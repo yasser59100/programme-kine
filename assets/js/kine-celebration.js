@@ -77,9 +77,9 @@
     for (var i = 1; i <= PER_WEEK; i++) dots += "<i class='" + (i < st.week ? "on" : i === st.week ? "on new" : "") + "'></i>";
     stopCheer();
     el.innerHTML =
-      "<div class='cele-in'>" +
+      "<div class='cele-in'>" + (window.KineDecor ? KineDecor.pluie() : "") +
         "<div class='cele-stage' id='cele-stage'></div>" +
-        "<h1 class='cele-h'>" + esc(st.title) + "</h1>" +
+        "<div class='cele-panel'><h1 class='cele-h'>" + esc(st.title) + "</h1>" +
         "<p class='cele-sub'>" + esc(st.sub) + "</p>" +
         "<div class='cele-week' aria-label='" + st.weekRaw + " séance" + (st.weekRaw > 1 ? "s" : "") + " cette semaine sur " + PER_WEEK + "'>" + dots + "</div>" +
         "<div class='cele-stats'>" +
@@ -89,7 +89,7 @@
         "</div>" +
         (window.KineHopital && KineHopital.isHop() ? KineHopital.feelHtml() : "") +
         "<button class='seq-btn-main cele-go' id='cele-go'>Faire mon bilan</button>" +
-      "</div>";
+      "</div></div>";
     el.classList.add("open");
     el.scrollTop = 0;
     el.setAttribute("aria-modal", "true");

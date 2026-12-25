@@ -31,6 +31,7 @@
     var data; try { data = KineApercu.day(id); } catch (e) { return false; }
     var p = window.KineEtat && KineEtat.pending(); if (p && p.d === id) data.resume = p.ex + 1;
     host = document.createElement("div"); host.id = "ka2-apercu-host"; host.setAttribute("role", "dialog"); host.setAttribute("aria-modal", "true");
+    if (window.KineDecor) KineDecor.poser(host, SEQ_DAYS[id].label);
     document.body.appendChild(host); document.body.style.overflow = "hidden";
     var opener = document.activeElement;
     function back() {
