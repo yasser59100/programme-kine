@@ -250,6 +250,16 @@
       { name: "Fente basse au sol pour l'iliopsoas", dur: 80, move: "lowLunge", sides: true, cue: "Genou arrière au sol, avance le bassin, buste droit." },
       { name: "Demi-grand écart assis, adducteurs", dur: 40, move: "adductorSeated", cue: "Jambes écartées, dos droit, penche-toi légèrement." },
       { name: "Respiration abdominale de clôture", dur: 60, move: "breathSupine", breath: [4, 6], cue: "Le ventre se gonfle à l'inspiration, se vide à l'expiration." }],
+    // Séance express (10 minutes) : l'essentiel, sans saut
+    "Échauffement court": [
+      { name: "Marche sur place, rythme croissant", dur: 30, move: "march", cue: "Commence doucement, puis accélère progressivement." },
+      { name: "Rotations des épaules", dur: 15, move: "shoulderCircles", cue: "Grands cercles de bras." },
+      { name: "Rotations des hanches", dur: 15, move: "hipCircles", cue: "Mains sur les hanches, grands cercles." },
+      { name: "Squats dynamiques à faible amplitude", dur: 20, move: "miniSquat", cue: "Petite flexion, talons au sol, rythme régulier." }],
+    "Étirements courts": [
+      { name: "Étirement des mollets", dur: 30, move: "calfWall", sides: true, cue: "Jambe arrière tendue, talon au sol." },
+      { name: "Étirement des pectoraux", dur: 30, move: "pecWall", sides: true, cue: "Avant-bras sur le mur, buste tourné à l'opposé." },
+      { name: "5 grandes respirations de préparation", dur: 40, move: "bigBreaths", breath: [4, 4], cue: "Lève les bras en inspirant, descends-les en expirant." }],
     "Échauffement global progressif": [
       { name: "Marche sur place genoux hauts, rythme croissant", dur: 45, move: "highKnees", cue: "Commence doucement, puis accélère." },
       { name: "Jumping jacks à rythme modéré", dur: 35, move: "jacks", cue: "Écarte pieds et bras ensemble, sans sauter si besoin." },

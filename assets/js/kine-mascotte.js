@@ -591,7 +591,7 @@
     { title: "Faire une série devant la caméra", kw: "caméra filmer mouvement silhouette corriger replay vidéo",
       text: "Pendant la séance, touche la pastille « Caméra » en haut de l'écran de l'exercice. Pose le téléphone à 2 ou 3 mètres : je dessine ta silhouette, je te corrige à voix haute, je compte et tu peux revoir ta série. Tu choisis dans les réglages de la caméra si je la propose, si je l'ouvre seul, ou jamais. Rien n'est envoyé." },
     { title: "Débloquer les exercices difficiles (rouges)", kw: "rouge difficile bloqué verrou débloquer accès anticipé rééducation terminée",
-      text: "Les exercices rouges s'ouvrent quand un exercice orange du même groupe devient facile, après 2 semaines, ou tout de suite si tu as fini ta rééducation : dans « Ma séance », touche « Rééducation terminée ? » et réponds aux 6 questions." },
+      text: "Les exercices rouges sont difficiles. Tu peux les choisir, mais fais-les seulement si la version plus facile passe sans douleur. À l'hôpital, c'est ton kiné qui les ouvre." },
     { title: "Mettre des exercices réactifs dans ma séance", kw: "réactif couleurs plots ma séance ajouter",
       text: "Dans « Ma séance », les exercices réactifs sont dans le groupe « Réactivité ». Pendant la séance, avant chaque série, tu règles tes couleurs, le nombre, le rythme et les pièges." },
     { title: "Envoyer mes résultats à mon kiné", kw: "envoyer partager kiné bilan résumé message mail sms whatsapp transmettre",

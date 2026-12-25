@@ -1,15 +1,16 @@
 /* ═══════════ KinéForce — « Ma séance » : le patient compose sa séance ═══════════
    Règles (validées par le kiné) :
    · 5 à 8 exercices, échauffement et retour au calme ajoutés automatiquement ;
+   · express : 3 ou 4 exercices, environ 10 minutes, échauffement et étirements courts ;
    · 2 exercices difficiles (rouges) au plus, 3 exercices d'un même groupe au plus ;
-   · un rouge se débloque quand un orange du même groupe a progressé (2 « trop facile »),
-     ou après 2 semaines d'utilisation, ou par le kiné ;
+   · un rouge n'est plus bloqué : un avertissement, avec une version plus facile à côté (choix de Yasser, 26/12) ;
+     il reste fermé dans les zones protégées par le kiné et en mode hôpital, sauf si le kiné l'ouvre ;
    · ordre automatique : on alterne les groupes musculaires ;
    · zones protégées réglées par le kiné (code) : « pas de rouge » ou « exclu ».
    Tout reste sur le téléphone. */
 var KineCompose = (function () {
   "use strict";
-  var MIN = 5, MAX = 8, MAX_RED = 2, MAX_GROUP = 3, UNLOCK_DAYS = 14, MAX_MIN = 45;
+  var MIN = 5, EXPRESS = 3, MAX = 8, MAX_RED = 2, MAX_GROUP = 3, MAX_MIN = 45;
   var GKEY = "kf-gear", KEY = "kf-custom", ZKEY = "kf-zones", PKEY = "kf-kine-pin", UKEY = "kf-reds-open";
   var REGION = { genou: "bas", hanche: "bas", ischio: "bas", mollet: "bas", epaule: "haut", poussee: "haut", tirage: "haut", bras: "haut",
                  dos: "tronc", gainage: "tronc", equilibre: "autre", mobilite: "autre", cardio: "autre", reactif: "autre" };
@@ -21,13 +22,6 @@ var KineCompose = (function () {
 
   /* ════════ Règles ════════ */
   function zones() { return jget(ZKEY, {}); }
-  function daysUsed() {
-    var start = null; try { start = localStorage.getItem("kf-start"); } catch (e) {}
-    var s = typeof sessions !== "undefined" && sessions && sessions.length ? sessions.map(function (x) { return x.date; }).filter(Boolean).sort()[0] : null;
-    var first = [start, s].filter(Boolean).sort()[0];
-    if (!first) return 0;
-    var p = first.split("-"); return Math.floor((Date.now() - new Date(+p[0], +p[1] - 1, +p[2]).getTime()) / 86400000);
-  }
   // Pourquoi un exercice n'est pas disponible (ou null s'il l'est)
   function lockReason(e) {
     var z = zones()[e.group];
@@ -35,73 +29,8 @@ var KineCompose = (function () {
     var c = KineBiblio.color(e.name);
     if (c < 3) return null;
     if (z === "nored") return "Difficile : désactivé par ton kiné";
-    if (jget(UKEY, false) || daysUsed() >= UNLOCK_DAYS) return null;
-    var mastered = KineBiblio.all().some(function (o) {
-      if (o.group !== e.group || KineBiblio.color(o.name) !== 2) return false;
-      var r = window.KineLevel && KineLevel.get(o.name); return !!(r && (r.d > 0 || r.tempo));
-    });
-    return mastered ? null : "Se débloque quand un exercice orange du même groupe est devenu facile, après 2 semaines, ou avec l'accès anticipé";
-  }
-
-  /* ════════ Accès anticipé au niveau rouge : pour ceux qui ont fini leur rééducation ════════
-     6 questions, toutes à « oui » pour ouvrir les exercices difficiles. Les zones réglées par le kiné restent prioritaires.
-     Le résultat figure dans le résumé envoyé au kiné. */
-  var EKEY = "kf-reds-early";
-  var EQ = [
-    ["fini", "Ma rééducation est terminée, ou mon kiné m'a dit que je pouvais continuer seul."],
-    ["repos", "Je n'ai pas de douleur au repos, et pas plus de 2 sur 10 pendant l'effort."],
-    ["orange", "Je fais les exercices orange sans douleur et sans compenser (par exemple 3 séries de 12 squats)."],
-    ["unipodal", "Je tiens 30 secondes sur une jambe, de chaque côté, sans me tenir."],
-    ["escalier", "Je monte et descends un escalier normalement, sans me tenir à la rampe."],
-    ["recent", "Je n'ai eu ni opération ni nouvelle blessure ces 3 derniers mois."]
-  ];
-  var eAns = {};
-  function needEarly() {
-    if (jget(UKEY, false) || daysUsed() >= UNLOCK_DAYS) return false;
-    return KineBiblio.all().some(function (e) { return KineBiblio.color(e.name) === 3 && lockReason(e) && zones()[e.group] !== "nored" && zones()[e.group] !== "off"; });
-  }
-  function earlyOpen() {
-    eAns = {};
-    var el = $("kc-early");
-    if (!el) { el = document.createElement("div"); el.id = "kc-early"; el.className = "kf-sheet"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Accès anticipé au niveau difficile"); document.body.appendChild(el); }
-    var last = jget(EKEY, null);
-    el.innerHTML = "<div class='kf-sheet-body'><button class='kf-back' onclick='KineCompose.earlyClose()' aria-label='Retour'>←</button>" +
-      "<div class='kf-h1'>Accès anticipé au niveau difficile</div>" +
-      "<div class='kf-sub'>Pour ceux qui ont terminé leur rééducation. Réponds honnêtement : les exercices rouges demandent un corps prêt. Si une seule réponse est « non », on continue encore un peu en orange.</div>" +
-      (last && !last.ok ? "<p class='lx-muted'>Dernier essai le " + esc(last.d) + ".</p>" : "") +
-      "<div class='kc-eq'>" + EQ.map(function (q, i) {
-        return "<div class='kc-eqi' data-k='" + q[0] + "'><p><b>" + (i + 1) + ".</b> " + esc(q[1]) + "</p><div class='kf-chips'>" +
-          "<button type='button' onclick='KineCompose.earlyAns(\"" + q[0] + "\",1,this)'>Oui</button><button type='button' onclick='KineCompose.earlyAns(\"" + q[0] + "\",0,this)'>Non</button></div></div>";
-      }).join("") + "</div><p class='kc-eres' id='kc-eres' role='status'></p></div>" +
-      "<div class='kf-sheet-foot'><button class='seq-btn-main' id='kc-ego' disabled onclick='KineCompose.earlyCheck()'>Valider mes réponses</button></div>";
-    el.classList.add("open");
-  }
-  function earlyAns(k, v, btn) {
-    eAns[k] = v;
-    btn.parentNode.querySelectorAll("button").forEach(function (b) { b.classList.toggle("sel", b === btn); });
-    var b = $("kc-ego"); if (b) b.disabled = Object.keys(eAns).length < EQ.length;
-  }
-  function earlyCheck() {
-    var no = EQ.filter(function (q) { return !eAns[q[0]]; }), d = new Date(), ds = d.getDate() + "/" + (d.getMonth() + 1);
-    var r = $("kc-eres"), foot = $("kc-ego");
-    jset(EKEY, { ok: !no.length, d: ds, no: no.map(function (q) { return q[0]; }) });
-    if (!no.length) {
-      jset(UKEY, true);
-      r.innerHTML = "<strong>C'est ouvert !</strong> Les exercices rouges sont disponibles dans « Ma séance » et la bibliothèque. Garde au plus 2 exercices rouges par séance, et arrête si une douleur dépasse 5 sur 10.";
-      r.className = "kc-eres ok";
-      foot.textContent = "Composer ma séance"; foot.disabled = false; foot.onclick = function () { earlyClose(); };
-    } else {
-      r.innerHTML = "<strong>Pas encore.</strong> " + no.map(function (q) { return esc(q[1].replace(/\.$/, "")); }).join(" ; ") + " : c'est à travailler d'abord. " +
-        "Continue les exercices orange : le niveau rouge s'ouvre aussi tout seul quand un orange du même groupe devient facile, ou après 2 semaines. Parles-en à ton kiné au besoin.";
-      r.className = "kc-eres no";
-      foot.textContent = "Compris"; foot.onclick = function () { earlyClose(); };
-    }
-    r.scrollIntoView({ block: "center", behavior: "smooth" });
-  }
-  function earlyClose() { var el = $("kc-early"); if (el) el.classList.remove("open"); if ($("kc-sheet") && $("kc-sheet").classList.contains("open")) render(); }
-  function earlyLines() {
-    var e = jget(EKEY, null); if (!e) return [];
-    return ["", "Accès anticipé au niveau rouge (questionnaire du patient) : " + (e.ok ? "accordé" : "refusé (" + e.no.join(", ") + ")") + " le " + e.d + "."];
+    if (isHopP() && !jget(UKEY, false)) return "Exercice difficile : demande à ton kiné de l'ouvrir pour toi.";
+    return null;
   }
   // Ce qui empêche d'ajouter cet exercice à la sélection
   function addBlock(sel, e) {
@@ -129,20 +58,27 @@ var KineCompose = (function () {
     return out;
   }
   function estimate(names) {
-    define("perso", "Estimation", names);
+    define("perso", "Estimation", names, names.length < MIN);
     var s = window.KineProgram ? KineProgram.estimate("perso") : names.length * 240 + 600;
     return Math.round(s / 60);
   }
 
   /* ════════ La séance perso devient une séance comme les autres (sans apparaître dans les 5 séances) ════════ */
-  function define(id, name, names) {
+  function define(id, name, names, express) {
     var warm = SEQ_DAYS.day4.exercises[0], cool = SEQ_DAYS.day4.exercises[SEQ_DAYS.day4.exercises.length - 1];
+    if (express) {
+      warm = { name: "Échauffement court", phase: "warm", series: 1, repsLabel: "1 minute 30", restAfter: 0, desc: "Quelques gestes simples pour te mettre en route." };
+      cool = { name: "Étirements courts", phase: "cool", series: 1, repsLabel: "2 minutes", restAfter: 0, desc: "Deux étirements et quelques respirations pour finir." };
+    }
     var ex = [warm].concat(names.map(function (n) {
       var e = KineBiblio.find(n) || { name: n, repsLabel: "10 répétitions" };
       return { name: e.name, phase: "work", series: 2, repsLabel: e.repsLabel, restAfter: 60, desc: e.desc, tip: e.tip, stop: e.stop };
     })).concat([cool]);
     var day = { label: "Ma séance — " + name, color: "var(--blue)", exercises: ex, custom: true };
+    if (express) { day.tours = 1; day.tourRest = 90; }
     Object.defineProperty(SEQ_DAYS, id, { value: day, enumerable: false, configurable: true, writable: true });
+    // express : deux tours si ça tient dans une dizaine de minutes, sinon un seul
+    if (express && window.KineProgram) { day.tours = 2; if (KineProgram.estimate(id) > 690) day.tours = 1; }
     return day;
   }
 
@@ -191,7 +127,7 @@ var KineCompose = (function () {
     }
     // zone retirée par le kiné ou thème court : on complète avec des exercices faciles d'ailleurs
     if (out.length < CH.n) ["jambes", "dos", "bras", "equilibre", "souple"].forEach(function (id) { theme(id).v.forEach(function (n) { if (out.length < CH.n) essaie(n); }); });
-    while (out.length > MIN && estimate(order(out)) > MAX_MIN) out.pop();
+    while (CH.n >= MIN && out.length > MIN && estimate(order(out)) > MAX_MIN) out.pop();
     return order(out);
   }
   function remplacant(name) {
@@ -256,13 +192,13 @@ var KineCompose = (function () {
     return "<div class='kf-sheet-body ky'>" + dos() + "<div class='kf-h1'>Qu'est-ce que tu veux travailler ?</div><div class='kf-sub'>Touche une ou plusieurs images. Yass te propose une séance toute prête.</div>" +
       "<div class='ky-th'>" + THEMES.map(function (T) { var on = CH.th.indexOf(T.id) >= 0; return "<button type='button' data-sc='" + T.sc + "' class='" + (on ? "on" : "") + (T.id === "tout" ? " ky-tout" : "") + "' aria-pressed='" + on + "' onclick='KineCompose.theme(\"" + T.id + "\")'>" + img(T.g) + "<b>" + T.t + "</b><i class='ky-ok' aria-hidden='true'>✓</i></button>"; }).join("") + "</div>" +
       "<h2 class='ky-h'>Quel niveau ?</h2><div class='ky-seg ky-2'>" + B("niv", 1, "Tranquille", "Des gestes faciles", 1) + B("niv", 2, "Un peu plus dur", "Facile et intermédiaire", 2) + "</div>" +
-      "<h2 class='ky-h'>Quelle longueur ?</h2><div class='ky-seg'>" + B("n", 5, "Courte", "5 exercices") + B("n", 6, "Moyenne", "6 exercices") + B("n", 8, "Longue", "8 exercices") + "</div></div>" +
+      "<h2 class='ky-h'>Quelle longueur ?</h2><div class='ky-seg ky-2'>" + B("n", 3, "Express", "Moins de 10 minutes") + B("n", 5, "Courte", "5 exercices") + B("n", 6, "Moyenne", "6 exercices") + B("n", 8, "Longue", "8 exercices") + "</div></div>" +
       "<div class='kf-sheet-foot ky-foot'><button class='seq-btn-main' onclick='KineCompose.propose()'>Voir ma séance</button><button type='button' class='ky-lien' onclick='KineCompose.ajout()'>Je préfère choisir moi-même</button></div>";
   }
   function htmlSeance() {
-    var L = order(sel), mins = L.length ? estimate(L) : 0, manque = MIN - sel.length, long = mins > MAX_MIN, ok = manque <= 0 && !long;
+    var L = order(sel), mins = L.length ? estimate(L) : 0, manque = EXPRESS - sel.length, long = mins > MAX_MIN, ok = manque <= 0 && !long;
     return "<div class='kf-sheet-body ky'>" + dos() + "<div class='kf-h1'>" + (editing ? "Modifier ma séance" : "Ta séance") + "</div>" +
-      "<div class='kf-sub' role='status'>" + (manque > 0 ? "Encore " + manque + " exercice" + (manque > 1 ? "s" : "") + " à ajouter." : sel.length + " exercices, environ " + mins + " minutes. L'échauffement et les étirements sont compris." + (long ? " C'est un peu long : retire un exercice." : "")) + "</div>" +
+      "<div class='kf-sub' role='status'>" + (manque > 0 ? "Encore " + manque + " exercice" + (manque > 1 ? "s" : "") + " à ajouter." : sel.length + " exercices, environ " + mins + " minutes. " + (sel.length < MIN ? "C'est une séance express, échauffement et étirements courts compris." : "L'échauffement et les étirements sont compris.") + (long ? " C'est un peu long : retire un exercice." : "")) + "</div>" +
       "<ol class='ky-l'>" + L.map(function (n, i) {
         var e = KineBiblio.find(n) || { name: n, repsLabel: "" }, c = KineBiblio.color(n), G = KineBiblio.affiche(e.group);
         return "<li><button type='button' class='ky-voir' data-sc='" + G[0] + "' aria-label='Voir le mouvement : " + esc(n) + "' onclick='KineBiblio.demo(" + q(n) + ")'>" + img(n) + "<span>" + JOUER + "Voir</span></button>" +
@@ -308,15 +244,14 @@ var KineCompose = (function () {
       if (!L.length) h = "<p class='kf-none'>Rien pour ce mot. Essaie « genou », « assis » ou « équilibre ».</p>";
       h += "<div class='ky-g'>" + (toutA ? L : L.slice(0, 24)).map(carte).join("") + "</div>";
       if (!toutA && L.length > 24) h += "<button type='button' class='kb-plus' onclick='KineCompose.plusAjout()'>Voir les " + (L.length - 24) + " autres</button>";
-      if (L.some(function (e) { return KineBiblio.color(e.name) === 3 && lockReason(e); }) && needEarly()) h += "<button type='button' class='kc-early-card' onclick='KineCompose.early()'><b>Rééducation terminée ?</b><small>Accès anticipé aux exercices difficiles : 6 questions</small></button>";
     }
     h += "<div class='kc-gear'><b>J'ai aussi chez moi</b>" + [["elastique", "Un élastique"], ["charge", "Haltères ou charges"]].map(function (g) {
       var on = !!gear[g[0]]; return "<button type='button' class='kb-chip" + (on ? " on" : "") + "' aria-pressed='" + on + "' onclick='KineCompose.gear(\"" + g[0] + "\")'>" + (on ? "✓ " : "") + g[1] + "</button>"; }).join("") + "</div>";
     box.innerHTML = h; panier(); images();
   }
   function panier() {
-    var p = $("ky-panier"); if (!p) return; var m = MIN - sel.length;
-    p.innerHTML = "<span role='status'><b>" + sel.length + "</b> exercice" + (sel.length > 1 ? "s" : "") + (m > 0 ? ", encore " + m : sel.length >= MAX ? ", c'est complet" : ", c'est bon") + "</span><button class='seq-btn-main' " + (sel.length ? "" : "disabled ") + "onclick='KineCompose.vaSeance()'>Voir ma séance</button>";
+    var p = $("ky-panier"); if (!p) return; var m = EXPRESS - sel.length;
+    p.innerHTML = "<span role='status'><b>" + sel.length + "</b> exercice" + (sel.length > 1 ? "s" : "") + (m > 0 ? ", encore " + m : sel.length >= MAX ? ", c'est complet" : sel.length < MIN ? ", séance express" : ", c'est bon") + "</span><button class='seq-btn-main' " + (sel.length ? "" : "disabled ") + "onclick='KineCompose.vaSeance()'>Voir ma séance</button>";
   }
   // La mascotte explique la règle, en bas de l'écran de composition
   var msgT = null;
@@ -330,7 +265,11 @@ var KineCompose = (function () {
   function toggle(name) {
     var i = sel.indexOf(name), el = sheet(), b = el.querySelector(".kf-sheet-body"), y = el.scrollTop, yb = b ? b.scrollTop : 0;
     if (i >= 0) sel.splice(i, 1);
-    else { var e = KineBiblio.find(name), why = e && addBlock(sel, e); if (why) { say(why); return; } sel.push(name); }
+    else {
+      var e = KineBiblio.find(name), why = e && addBlock(sel, e); if (why) { say(why); return; }
+      if (e && KineBiblio.color(name) === 3 && !prevenu[name]) { avertir(name); return; }
+      sel.push(name);
+    }
     if (etape === "ajout") {   // on ne redessine que la carte touchée
       var c = [].filter.call(el.querySelectorAll(".ky-c"), function (x) { return x.getAttribute("data-n") === name; })[0], on = i < 0;
       if (c) { c.classList.toggle("on", on); c.querySelector(".ky-choisir").setAttribute("aria-pressed", on); c.querySelector(".ky-ok").textContent = on ? "✓" : "+"; }
@@ -338,6 +277,26 @@ var KineCompose = (function () {
     }
     render(); el.scrollTop = y; b = el.querySelector(".kf-sheet-body"); if (b) b.scrollTop = yb;
   }
+  // Exercice difficile : on prévient une fois, avec la version plus facile juste à côté. Le patient décide.
+  var prevenu = {}, avant = null;
+  function plusFacile(name) {
+    var e = KineBiblio.find(name), dispo = function (o) { return o && KineBiblio.color(o.name) < 3 && sel.indexOf(o.name) < 0 && !addBlock(sel, o); }, V = window.KineVariantes && KineVariantes.chains || [];
+    for (var i = 0; i < V.length; i++) for (var k = V[i].indexOf(name) - 1; k >= 0; k--) { var o = KineBiblio.find(V[i][k]); if (dispo(o)) return o; }
+    var L = KineBiblio.all().filter(function (o) { return o.group === e.group && !o.gear && dispo(o); }).sort(function (a, b) { return KineBiblio.color(b.name) - KineBiblio.color(a.name); });
+    return L[0] || null;
+  }
+  var AV = "Celui-ci est difficile. Fais-le seulement si la version plus facile passe sans douleur.";
+  function avertir(name) {
+    finAvertir(); avant = document.activeElement;
+    var f = plusFacile(name), d = document.createElement("div"); d.id = "ky-av"; d.className = "ky-av"; d.setAttribute("role", "alertdialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "Exercice difficile");
+    var c = function (n, t, cl) { return "<button type='button' class='" + cl + "' onclick='KineCompose.averti(" + q(name) + "," + q(n) + ")'>" + img(n) + "<span><small><i class='kb-dot c" + KineBiblio.color(n) + "'></i>" + t + "</small><b>" + esc(n) + "</b></span></button>"; };
+    d.innerHTML = "<div class='ky-av-b'><h2>Exercice difficile</h2><p>" + AV + "</p>" + (f ? c(f.name, "Plus facile", "ky-av-f") : "") + c(name, "Je garde le difficile", "ky-av-d") + "<button type='button' class='ky-lien' onclick='KineCompose.averti()'>Annuler</button></div>";
+    d.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); finAvertir(); } });
+    sheet().appendChild(d); images(); d.querySelector("button").focus();
+    if (typeof speak === "function" && (typeof seqSoundOn === "undefined" || seqSoundOn)) { try { speak(AV, { prio: 1, now: true }); } catch (e) {} }
+  }
+  function finAvertir() { var d = $("ky-av"); if (d) { d.remove(); if (avant && avant.isConnected) avant.focus(); } }
+  function averti(voulu, pris) { finAvertir(); if (!pris) return; if (pris === voulu) prevenu[pris] = 1; toggle(pris); }
   function change(name) {
     var n = remplacant(name), el = sheet(), b = el.querySelector(".kf-sheet-body"), y = b ? b.scrollTop : 0, y0 = el.scrollTop;
     if (!n) { say("Je n'ai pas d'autre exercice du même genre pour toi. Tu peux le retirer et en ajouter un autre."); return; }
@@ -345,9 +304,10 @@ var KineCompose = (function () {
   }
   function nomLibre(list) { var b = nomAuto(), n = b, k = 2; while (list.some(function (x) { return x.name === n; })) n = b + " " + k++; return n; }
   function save(launch) {
-    if (sel.length < MIN) { say("Encore " + (MIN - sel.length) + " exercice" + (MIN - sel.length > 1 ? "s" : "") + " et ta séance est prête !"); return; }
+    if (sel.length < EXPRESS) { say("Encore " + (EXPRESS - sel.length) + " exercice" + (EXPRESS - sel.length > 1 ? "s" : "") + " et ta séance est prête !"); return; }
     var list = jget(KEY, []), id = editing || "c" + Date.now().toString(36);
     var rec = { id: id, name: (title || "").trim() || nomLibre(list), ex: order(sel), at: Date.now() };
+    if (sel.length < MIN) rec.express = 1;
     list = list.filter(function (x) { return x.id !== id; }); list.unshift(rec); jset(KEY, list.slice(0, 12));
     close();
     if (window.KineProgram) KineProgram.render(); if (window.KineLayout) KineLayout.render(); page();
@@ -355,7 +315,7 @@ var KineCompose = (function () {
   }
   function start(id) {
     var s = jget(KEY, []).filter(function (x) { return x.id === id; })[0]; if (!s) return;
-    define("perso", s.name, s.ex);
+    define("perso", s.name, s.ex, s.express);
     if (typeof openPreview === "function") openPreview("perso"); else if (typeof launchSeq === "function") launchSeq("perso");
   }
   function remove(id) {
@@ -408,7 +368,7 @@ var KineCompose = (function () {
     el.innerHTML = "<div class='kf-sheet-body'><button class='kf-back' onclick='KineCompose.close()' aria-label='Retour'>←</button>" +
       "<div><div class='kf-h1'>Espace kiné</div><div class='kf-sub'>Connecté avec le compte kiné. Les zones protégées s'appliquent à ce téléphone, pour « Ma séance ».</div></div>" +
       "<div class='su-card'><b>Zones protégées</b><div class='kf-sub'>« Pas de rouge » retire les exercices difficiles du groupe, « Exclu » retire tout le groupe.</div>" + rows + "</div>" +
-      "<label class='kc-check'><input type='checkbox' " + (open ? "checked " : "") + "onchange='KineCompose.reds(this.checked)'> Débloquer dès maintenant les exercices difficiles (hors zones protégées)</label>" +
+      "<label class='kc-check'><input type='checkbox' " + (open ? "checked " : "") + "onchange='KineCompose.reds(this.checked)'> Mode hôpital : ouvrir les exercices difficiles à ce patient (hors zones protégées)</label>" +
       (window.KineCabinet ? "<button class='v2-row kcb-entry' onclick='KineCompose.close();KineCabinet.open()'><b>Mes patients : suivi au cabinet</b><span>›</span></button>" : "") +
       "<button class='v2-row' onclick='KineCompose.close();KineOfficiel.open()'><b>Programme officiel (tous les patients)</b><span>›</span></button>" +
       "<button class='v2-row' onclick='KineCompose.close();KineFiable.admin()'><b>Rapports de bugs</b><span>›</span></button>" +
@@ -473,7 +433,7 @@ var KineCompose = (function () {
   }
   function isHopP() { try { return !!(window.KineHopital && KineHopital.isHop()); } catch (e) { return false; } }
   var GUIDE = [
-    { sel: "#mx-create", text: "Ici, tu crées ta propre séance : tu choisis 5 à 8 exercices, je m'occupe de l'échauffement, des étirements et de l'ordre.", gesture: "wave" },
+    { sel: "#mx-create", text: "Ici, tu crées ta propre séance : dis-moi ce que tu veux travailler, je choisis les exercices avec toi.", gesture: "wave" },
     { sel: "#mx-lib", text: "Touche un groupe pour voir ses exercices, et un exercice pour me voir le faire.", gesture: "open" }
   ];
   function tab() {
@@ -490,7 +450,7 @@ var KineCompose = (function () {
 
   return {
     page: page, tab: tab,
-    retour: retour, change: change, ajout: function () { va("ajout"); }, vaSeance: function () { va("seance"); }, propose: function () { sel = proposer(); va("seance"); }, _proposer: function (c) { CH = c; return proposer(); }, themes: THEMES,
+    retour: retour, change: change, averti: averti, ajout: function () { va("ajout"); }, vaSeance: function () { va("seance"); }, propose: function () { sel = proposer(); va("seance"); }, _proposer: function (c) { CH = c; return proposer(); }, themes: THEMES,
     choix: function (k, v) { CH[k] = v; garde(); },
     theme: function (id) {   // plusieurs zones possibles ; « Tout le corps » les remplace toutes
       if (id === "tout") CH.th = ["tout"];
@@ -502,9 +462,8 @@ var KineCompose = (function () {
     name: function (v) { title = v; }, saved: function () { return jget(KEY, []); },
     gear: function (k) { var g = jget(GKEY, {}); g[k] = !g[k]; jset(GKEY, g); peindreAjout(); }, kine: kine, zone: zone,
     reds: function (v) { if (isKine()) jset(UKEY, !!v); },
-    early: earlyOpen, earlyAns: earlyAns, earlyCheck: earlyCheck, earlyClose: earlyClose, earlyLines: earlyLines,
     lock: function () { close(); if (window.fbSignOut) fbSignOut(); },   // sur le téléphone d'un patient : on ne laisse pas le compte kiné connecté
-    rules: { MIN: MIN, MAX: MAX, MAX_RED: MAX_RED, MAX_GROUP: MAX_GROUP },
+    rules: { MIN: MIN, EXPRESS: EXPRESS, MAX: MAX, MAX_RED: MAX_RED, MAX_GROUP: MAX_GROUP },
     // recherche en place, sans redessiner le champ : le clavier reste ouvert
     q: function (v) { cq = v; toutA = false; peindreAjout(); }
   };

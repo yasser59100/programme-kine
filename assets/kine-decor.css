@@ -455,3 +455,29 @@ body:has(#page-cab-today.active .kc-tete) #kf-me{right:16px}
 /* message de reprise sur la scène d'accueil : il était foncé sur fond foncé */
 :root:root:root #page-home.ka2-on:has(.ka2-hero) #today-card .lx-rule{position:relative;z-index:1;margin:10px 0 0;padding:10px 14px;border:0;border-radius:14px;background:#ffffffeb;color:#1b2a44!important;font-size:.92rem;line-height:1.35}
 @media(min-height:641px) and (min-width:361px){#page-home.ka2-on .ka2-welcome:has(#kst-row){padding-top:14px!important}}
+/* ── Hôpital : Yass de face, on touche la zone ── */
+.kh-body.kr2{padding:0;background:#fff;overflow:hidden}
+.kr2-c{padding:20px 18px 0;color:#fff;background:linear-gradient(to top,#00000024 30px,transparent 31px),radial-gradient(circle at 48% 66%,#ffffff21 0 104px,transparent 105px),radial-gradient(circle at 48% 66%,#ffffff14 0 158px,transparent 159px),linear-gradient(150deg,#26349c,#5866ea)}
+.kr2 .kh-body-h{font:800 1.4rem/1.15 var(--lu-head,inherit);color:#fff}.kr2 .kh-body-s{margin:6px 0 4px;font-size:.95rem;color:#fff}
+.kr2-map{position:relative;display:block;width:auto;height:270px}
+.kr2-map>img{position:absolute;left:48%;bottom:4px;height:262px;width:262px;transform:translateX(-50%)}
+:root:root .kr2-pin{position:absolute;z-index:2;right:-6px;transform:translateY(-50%);min-height:46px;max-width:35%;padding:6px 12px;border:0;border-radius:15px;background:#fff;color:#122139;font-size:.92rem;line-height:1.15;text-align:left;box-shadow:0 6px 16px -6px #0a154a99}
+:root:root .kr2-pin.p-dos{right:auto;left:-6px}
+:root:root .kr2-pin.on{background:#ffd98a;color:#3a2300}
+:root:root .kr2-pin:active{transform:translateY(-50%) scale(.97)}
+.kr2-pt{position:absolute;z-index:3;width:48px;height:48px;margin:-24px 0 0 -24px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+.kr2-pt::before{content:"";width:14px;height:14px;border:3px solid #fff;border-radius:50%;background:#5566ff;box-shadow:0 0 0 5px #ffffff59}
+.kr2-pt.on::before{background:#ff7a2e;box-shadow:0 0 0 7px #ffb06b99}
+.kr2-t{position:absolute;z-index:1;height:0;border-top:2px dashed #ffffff8c}.kr2-t.t-haut{left:57%;right:26%}.kr2-t.t-bas{left:50%;right:26%}.kr2-t.t-dos{left:16%;right:60%}
+.kr2-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px 14px 4px}
+:root:root .kr2-b{min-height:52px;border:0;border-radius:16px;justify-content:center;background:linear-gradient(140deg,#dcefe6,#c9e5d8);color:#1b2a44}
+:root:root .kr2-b.b-fatigue{background:linear-gradient(140deg,#e9e3f9,#d9cff5)}
+:root:root .kr2-b.on{background:#0f1d2e;color:#fff}
+.kr2 .kh-advice:not(:empty){margin:10px 14px 16px}.kr2 .kh-advice:empty{height:10px}
+/* ── Exercice difficile : prévenir sans interdire ── */
+.ky-av{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;background:#0b1430a6;animation:khRiseIn .2s ease-out both}
+.ky-av-b{width:100%;max-width:560px;margin:0 auto;box-sizing:border-box;padding:22px 18px calc(12px + env(safe-area-inset-bottom,0px));border-radius:28px 28px 0 0;background:#fff;display:flex;flex-direction:column;gap:10px}
+.ky-av h2{margin:0;font:800 1.4rem/1.15 var(--lu-head,inherit)}.ky-av p{margin:0 0 4px;line-height:1.45;color:var(--text)}
+.ky-av-b>button:not(.ky-lien){display:flex;align-items:center;gap:14px;min-height:92px;padding:8px 14px;border:0;border-radius:20px;text-align:left;font-family:inherit;color:#122139;cursor:pointer}
+.ky-av .ky-im{flex:none;width:84px;height:80px}.ky-av small{display:flex;align-items:center;font-size:.86rem}.ky-av b{display:block;margin-top:2px;font-size:1.05rem;line-height:1.2}
+.ky-av-f{background:linear-gradient(140deg,#dcefe6,#bfe2d2);box-shadow:inset 0 0 0 3px #1c8a6c}.ky-av-d{background:#f3eef0}

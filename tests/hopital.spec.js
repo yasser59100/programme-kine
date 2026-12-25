@@ -71,7 +71,8 @@ test("espace hôpital : séances prêtes, le savais-tu, vrai ou faux côté pati
   await expect(page.locator("#page-hop-seances .kh-card").first()).toBeVisible({ timeout: 8000 });
   expect(await page.locator("#page-hop-seances .kh-card").count()).toBe(4);
   await page.evaluate(() => showPage("hop-today"));
-  await page.locator(".kh-zone[data-z=\"dos\"]").dispatchEvent("click");
+  await page.locator(".kr2-pt[data-z=\"dos\"]").dispatchEvent("click");   // sur Yass : le nom de la zone s'allume avec le point
+  await expect(page.locator(".kh-zone[data-z=\"dos\"]")).toHaveAttribute("aria-pressed", "true");
   // zone sensible : deux séances au choix, avec l'avertissement ; la mobilité ne touche pas aux séances enregistrées
   await expect(page.locator("#kh-advice .kh-ch")).toHaveCount(2);
   await expect(page.locator("#kh-advice .kh-ch-doux")).toContainText("Opération récente");

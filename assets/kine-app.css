@@ -1442,15 +1442,6 @@ html.kf-theme-anim, html.kf-theme-anim * { transition: background-color .35s eas
 .kcam-sess .kcam-tag { display: inline-block; font-style: normal; font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; padding: 2px 7px; border-radius: 999px; background: rgba(255, 138, 43, .18); color: #FF8A2B; }
 #rep-guide:not([data-state="ready"]) #kcam-sess { display: none; }
 .kr-sesstag { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: rgba(123, 136, 255,.12); font-weight: 600; font-size: .92rem; }
-.kc-early-card { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; margin: 10px 0 4px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(255, 77, 94, .45); background: rgba(255, 77, 94, .08); color: inherit; font: inherit; text-align: left; }
-.kc-early-card small { color: var(--text2); font-size: .85rem; }
-#kc-early .kc-eq { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-#kc-early .kc-eqi { padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); }
-#kc-early .kc-eqi p { margin: 0 0 8px; line-height: 1.4; }
-#kc-early .kc-eres { margin: 14px 0 4px; padding: 12px 14px; border-radius: 14px; line-height: 1.45; }
-#kc-early .kc-eres:empty { display: none; }
-#kc-early .kc-eres.ok { background: rgba(46, 204, 113, .12); border: 1px solid rgba(46, 204, 113, .45); }
-#kc-early .kc-eres.no { background: rgba(255, 138, 43, .12); border: 1px solid rgba(255, 138, 43, .45); }
 .kcam-mode { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
 .kcam-mode small { color: var(--text2); font-size: .85rem; line-height: 1.35; }
 .kcam-pill { position: absolute; top: 12px; left: 12px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 18px;
@@ -3649,26 +3640,7 @@ html.kf-scroll-down .kcb-fab { transform: translateY(90px); opacity: 0; pointer-
 .kh-adv-go{background:linear-gradient(170deg,#5566ff,#3342d8)!important;color:#fff!important;box-shadow:0 8px 18px rgba(51,66,216,.3)}
 
 /* Yass joue la gêne choisie */
-.kh-figw{flex:none;width:132px;height:150px;position:relative;display:flex;align-items:flex-end;justify-content:center}
-.kh-sp{height:150px;background-repeat:no-repeat;background-position:0 0;position:relative;filter:drop-shadow(0 10px 10px rgba(30,40,120,.25))}
-.kh-sp.play{animation:spFramesLu var(--d,1.2s) steps(var(--n)) infinite}
-.kh-ring{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid #ff7a2e;background:rgba(255,140,66,.28);box-shadow:0 0 14px rgba(255,120,50,.8);opacity:0;pointer-events:none}
-.kh-ring.on{opacity:1;animation:khRing 1.3s ease-in-out infinite}
-.kh-zz{position:absolute;right:2px;top:6px;font-weight:800;color:#8a6cf5;opacity:0;pointer-events:none}
-.kh-zz b{font-size:20px;margin-left:2px}.kh-zz em{font-size:26px;margin-left:2px;font-style:normal}
-.kh-zz.on{opacity:1;animation:khZz 2.6s ease-in-out infinite}
-@keyframes khRing{0%,100%{transform:scale(.85);opacity:.75}50%{transform:scale(1.25);opacity:1}}
-@keyframes khZz{0%{transform:translateY(8px);opacity:0}30%{opacity:1}100%{transform:translateY(-14px);opacity:0}}
-@media (prefers-reduced-motion:reduce){.kh-sp.play,.kh-ring.on,.kh-zz.on{animation:none!important}}
 
-.kh-bedsvg{display:none;width:132px;height:auto;position:absolute;left:0;bottom:0;overflow:visible}
-.kh-figw.bed .kh-sp{display:none}
-.kh-figw.bed .kh-bedsvg{display:block;animation:khRiseIn .5s both}
-.kh-blank{transform-box:fill-box;transform-origin:50% 100%;animation:khSleep 3.4s ease-in-out infinite}
-.kh-figw.bed + .kh-zones{}
-.kh-zz{left:34px;right:auto;top:26px}
-@keyframes khSleep{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.07)}}
-@media (prefers-reduced-motion:reduce){.kh-blank{animation:none!important}}
 .kh-grid{display:grid;grid-template-columns:1fr 1fr;overflow:visible;margin:0;padding:2px 0 10px;gap:12px}
 .kh-grid .kh-card{width:auto}
 .kh-more{display:flex;flex-direction:column;gap:10px}
@@ -3773,7 +3745,6 @@ html.kf-scroll-down .kcb-fab { transform: translateY(90px); opacity: 0; pointer-
 .kh-sk{font-size:.74rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.85}
 .kh-sbody h2{font-size:1.9rem;line-height:1.14;letter-spacing:-.025em;margin:0}
 .kh-sbig{display:flex;flex-direction:column;gap:6px;margin-top:10px}.kh-sbig b{font-size:3.2rem;line-height:1;letter-spacing:-.04em}.kh-sbig span{font-size:1.05rem;opacity:.92;line-height:1.35}
-.kh-sp{font-size:1.15rem;line-height:1.55;margin:0}.kh-sp.big{font-size:1.45rem;line-height:1.4;font-weight:700}
 .kh-sref{display:flex;flex-direction:column;gap:3px;font-size:.85rem;opacity:.9;background:rgba(255,255,255,.14);border-radius:16px;padding:12px 14px}.kh-sref a{color:#fff;font-weight:700}
 .kh-snote{font-size:.8rem;opacity:.7;margin:0}
 .kh-sf{flex-direction:row!important;background:none!important}.kh-sf button{flex:1}.kh-sf .sm{flex:none;width:56px}

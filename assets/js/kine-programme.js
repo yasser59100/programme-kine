@@ -21,7 +21,7 @@
 
   // Durée estimée d'une séance (échauffement + séries au tempo + repos + étirements)
   function estimate(id) {
-    var d = SEQ_DAYS[id], p = plan(), w = p.week, tot = 0;
+    var d = SEQ_DAYS[id], p = plan(), w = p.week, tot = 0, tours = d.tours || p.series;
     d.exercises.forEach(function (ex) {
       if (ex.phase !== "work") { var st = window.KineRoutine && KineRoutine.steps(ex.name); tot += st ? st.reduce(function (a, s) { return a + s.dur; }, 0) : 300; return; }
       var inf = window.KineAvatar ? KineAvatar.info(ex.name, KineProgress.repsLabel(ex), w) : { mode: "reps", reps: 12 };
@@ -29,9 +29,9 @@
       if (inf.mode === "timed") per = inf.seconds * (inf.sides ? 2 : 1);
       else if (window.KineAvatar && KineAvatar.hasSteps(ex.name)) { var st2 = KineAvatar.plan(ex.name, 1, inf, w).steps; per = st2.reduce(function (a, s) { return a + s.dur; }, 0) * (inf.reps || 12) + (KineAvatar.isoTotal ? KineAvatar.isoTotal(ex.name, KineProgress.repsLabel(ex), w) : 0); }
       else per = (inf.reps || 12) * 3;
-      tot += d.circuit ? 60 * p.series : p.series * (per + 30);
+      tot += d.circuit ? 60 * tours : tours * (per + 30);
     });
-    tot += (p.series - 1) * 120;
+    tot += (tours - 1) * (d.tourRest || 120);
     return tot;
   }
   function status(id) {

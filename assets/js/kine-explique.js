@@ -7,7 +7,6 @@ var KineExplique = (function () {
   var T = {
     niveau: "Trop facile ou trop dur ? Touche plus ou moins. Plus ajoute du temps ou des répétitions, puis te montre une variante plus difficile : tu choisis de la prendre ou non. Je garde ton choix pour les prochaines séances.",
     camera: "Tu vois le bouton caméra ? Touche-le pour faire la série devant moi : je regarde ton mouvement, je te corrige à voix haute et je compte pour toi.",
-    rouge: "Tu as fini ta rééducation ? Réponds à six questions. Si tout est bon, j'ouvre les exercices difficiles.",
     reactif: "Nouveau : les exercices réactifs avec les couleurs peuvent entrer dans ta séance. Tu les trouves dans le groupe Réactivité."
   };
   function jget(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
@@ -26,7 +25,7 @@ var KineExplique = (function () {
   // anchor : l'élément après lequel la bulle se place ; inside : la bulle se met dans l'élément, au début
   // Allégé : seules restent les bulles qui demandent une décision (exercices difficiles) ;
   // le réglage du niveau, la caméra et les séries réactives s'expliquent par leurs libellés à l'écran
-  var AUTO = { rouge: 1 };
+  var AUTO = {};
   function once(k, anchor, inside) {
     if (!T[k] || !AUTO[k] || seen(k) || !anchor || !anchor.isConnected) return;
     if (window.KineMascotte && KineMascotte.isOff && KineMascotte.isOff()) return;
