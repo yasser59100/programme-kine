@@ -74,7 +74,10 @@ test("cabinet : bulles, histoires, parcours et espace kiné mis en scène", asyn
   await page.waitForTimeout(1200); await page.evaluate(() => { try { KineMonSuivi.consent(0); } catch (e) {} showPage("home"); });
   await expect(page.locator("#page-cab-today #kst-row .kst-b")).toHaveCount(2);
   await expect(page.locator("#page-cab-today #khi-row .khi-c")).toHaveCount(36);
-  await page.waitForTimeout(600); expect(await large()).toBeLessThanOrEqual(1);
+  for (const height of [664, 844]) {   // la marge de page change avec la hauteur : la rangée reste bord à bord
+    await page.setViewportSize({ width: 390, height }); await page.waitForTimeout(700); expect(await large()).toBeLessThanOrEqual(1);
+    expect(await page.evaluate(() => { const t = document.querySelector("#page-cab-today .khi-track").getBoundingClientRect(); return [Math.round(t.left), Math.round(t.right - innerWidth)]; })).toEqual([0, 0]);
+  }
   await page.evaluate(() => document.querySelector("#page-cab-today .kst-b[data-k=ks]").click()); await expect(page.locator("#kst, #khi")).toHaveCount(1); await page.keyboard.press("Escape");
   await page.evaluate(() => showPage("cab-learn")); await expect(page.locator("#page-cab-learn .khi-c")).toHaveCount(36);
   await page.waitForTimeout(600); expect(await large()).toBeLessThanOrEqual(1);

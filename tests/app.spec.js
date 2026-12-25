@@ -431,7 +431,7 @@ test("questionnaires : envoi depuis le bilan, réponse du patient, retour dans l
   // l'onglet Mon kiné montre le même suivi, et le téléphone a envoyé son accusé de réception
   await page.evaluate(() => { KineMonSuivi.close(); showPage("monkine"); });
   await expect(page.locator("#monkine-body .kq-pcard")).toBeVisible();
-  await expect(page.locator("#monkine-body .kmk-step")).toBeVisible();
+  await expect(page.locator("#monkine-body .kd-parcours .kd-chemin")).toBeVisible();   // l'étape en cours, sur le chemin illustré
   // le kiné a été prévenu de l'envoi : un signal attend l'envoi automatique de la notification
   expect(await page.evaluate(() => Object.values(window.__db.patients)[0].doc.ping.k)).toBe("quest");
   expect(await page.evaluate(() => Object.values(window.__db.patients)[0].vu > 0)).toBe(true);

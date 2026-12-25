@@ -267,3 +267,19 @@ body:has(#page-cab-today.active .kc-tete) #kf-me{right:16px}
 :root:root #kcb-sheet #kpro-host:has(.ka2-body>h2:first-child) + .kcb-fab{top:36px;right:32px;background:#fff;color:#1d2c7a;box-shadow:none}
 @media(max-width:340px){.kgq-tile .kd-vig{width:80px;height:80px}.kc-ses .kd-vig{width:38%}}
 @media(max-width:360px){.kc-tete{padding-top:76px}}
+/* ── Hôpital : zone sensible, deux séances au choix ── */
+.kh-adv-p{margin:4px 0 0;font-size:.92rem;color:#4a5578}
+.kh-ch{position:relative;isolation:isolate;overflow:hidden;margin-top:12px;padding:16px;border-radius:20px;color:#fff;background:radial-gradient(circle at 100% 22%,#ffffff24 0 74px,transparent 75px),linear-gradient(130deg,var(--c2),var(--c1))}
+.kh-ch-repos{--c1:#4453de;--c2:#26349c}.kh-ch-doux{--c1:#23877a;--c2:#0f5247}
+.kh-ch>img{position:absolute;z-index:-1;right:-6px;top:4px;width:112px;height:112px;object-fit:contain}
+.kh-ch>b{display:block;max-width:calc(100% - 100px);font:800 1.15rem/1.15 var(--lu-head,inherit)}
+.kh-ch>p{margin:6px 0 0;font-size:.92rem;line-height:1.4;color:#fff}
+.kh-ch>b+p{max-width:calc(100% - 100px);min-height:58px}
+.kh-ch details{margin-top:8px;font-size:.92rem}.kh-ch summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.kh-ch ol{margin:0 0 6px;padding-left:20px;line-height:1.55}
+.kh-ch>.kh-ch-n{font-weight:700;padding:9px 11px;border-radius:12px;background:#00000038}
+.kh-ch-go{display:flex;justify-content:center;gap:10px;align-items:center;width:100%;min-height:48px;margin-top:12px;border:0;border-radius:999px;background:#fff;color:#0f1d2e;font-family:inherit;font-size:1rem;font-weight:700;cursor:pointer}
+@media(max-width:360px){.kh-ch{padding:14px}.kh-ch>img{width:84px;height:84px;right:-4px}.kh-ch>b{max-width:calc(100% - 72px);min-height:62px}.kh-ch>b+p{max-width:none;min-height:0}}
+/* rangée d'histoires du cabinet : bord à bord quelle que soit la marge de la page (16 px sur écran court, 20 px sinon) */
+#page-cab-today .khi-track{margin-inline:calc(var(--kd-bord,16px) * -1);padding-inline:var(--kd-bord,16px);scroll-padding-inline:var(--kd-bord,16px)}
+#page-cab-today .khi-ths{margin-inline:calc(var(--kd-bord,16px) * -1);padding-inline:var(--kd-bord,16px)}

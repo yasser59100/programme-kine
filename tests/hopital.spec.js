@@ -72,7 +72,13 @@ test("espace hôpital : séances prêtes, le savais-tu, vrai ou faux côté pati
   expect(await page.locator("#page-hop-seances .kh-card").count()).toBe(4);
   await page.evaluate(() => showPage("hop-today"));
   await page.locator(".kh-zone[data-z=\"dos\"]").dispatchEvent("click");
-  await expect(page.locator("#kh-advice")).toContainText("mal au dos");
+  // zone sensible : deux séances au choix, avec l'avertissement ; la mobilité ne touche pas aux séances enregistrées
+  await expect(page.locator("#kh-advice .kh-ch")).toHaveCount(2);
+  await expect(page.locator("#kh-advice .kh-ch-doux")).toContainText("Opération récente");
+  await expect(page.locator("#kh-advice .kh-adv-w")).toContainText("préviens ton kiné");
+  expect(await page.evaluate(() => { const avant = localStorage.getItem("kf-custom"), vrai = window.launchSeq, vus = []; window.launchSeq = d => vus.push(d + ":" + SEQ_DAYS[d].exercises.length);
+    try { for (const z of ["dos", "bas", "haut"]) { KineHopital.zone(z); document.querySelector("#kh-advice .kh-ch-doux .kh-ch-go").click(); } } finally { window.launchSeq = vrai; }
+    KineHopital.zone("dos"); return [vus, localStorage.getItem("kf-custom") === avant]; })).toEqual([["hop-dos_mobilite:6", "hop-genou_amplitude:6", "hop-epaule_amplitude:7"], true]);
   expect(await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem("kf-checkin"))).some(c => c.zone === "dos"))).toBe(true);
   await page.waitForTimeout(1500); await page.screenshot({ path: "/tmp/hop-espace.png" }); await page.screenshot({ path: "/tmp/hop-espace2.png" });
   await page.evaluate(() => showPage("hop-learn"));

@@ -36,9 +36,12 @@
   /* Comment va ton corps ? : une phrase et une séance adaptée. Une douleur vive ou inhabituelle renvoie vers le kiné. */
   var ZONES = [
     { id: "bien", t: "Tout va bien", say: "Parfait, profite de ta séance du jour.", go: null },
-    { id: "dos", t: "Le dos", say: "Un peu mal au dos aujourd'hui ? Essaie la séance « Récupération et étirements ».", go: { i: 3 } },
-    { id: "bas", t: "Jambes ou genoux", say: "Jambes ou genoux sensibles ? Essaie plutôt une séance pour le haut du corps.", go: { day: "day1", nom: "Membres supérieurs" } },
-    { id: "haut", t: "Épaules ou bras", say: "Épaule ou bras sensibles ? Essaie plutôt la séance « Membres inférieurs ».", go: { i: 2 } },
+    { id: "dos", t: "Le dos", say: "Un peu mal au dos aujourd'hui ? Essaie la séance « Récupération et étirements ».", mob: "dos_mobilite",
+      dt: "Dos sensible aujourd'hui", douce: "Bouger ton dos en douceur", go: { i: 3 }, autre: "Récupérer et t'étirer", autreP: "Des étirements calmes pour tout le corps, sans insister sur le dos." },
+    { id: "bas", t: "Jambes ou genoux", say: "Jambes ou genoux sensibles ? Essaie plutôt une séance pour le haut du corps.", mob: "genou_amplitude",
+      dt: "Jambes ou genoux sensibles", douce: "Bouger ton genou en douceur", go: { day: "day1", nom: "Membres supérieurs" }, autre: "Travailler le haut du corps", autreP: "Tu restes actif et tu laisses tes jambes au repos." },
+    { id: "haut", t: "Épaules ou bras", say: "Épaule ou bras sensibles ? Essaie plutôt la séance « Membres inférieurs ».", mob: "epaule_amplitude",
+      dt: "Épaule ou bras sensibles", douce: "Bouger ton épaule en douceur", go: { i: 2 }, autre: "Travailler les jambes", autreP: "Tu restes actif et tu laisses tes bras au repos." },
     { id: "fatigue", t: "Fatigué·e", v: "Fatigué aujourd'hui ? Choisis la récupération, ou une marche de 10 minutes : bouger un peu aide souvent à retrouver de l'énergie.", say: "Fatigué·e aujourd'hui ? Choisis la récupération, ou une marche de 10 minutes : bouger un peu aide souvent à retrouver de l'énergie.", go: { i: 3 } }
   ];
 
@@ -172,7 +175,7 @@
       if (id === "bien") burst($("kh-bodycard").querySelector(".kh-figw"));
     }
     haptic(id === "bien" ? [14, 40, 14] : 12);
-    say(Z.v || Z.say);
+    hush(); say(Z.v || Z.say);
     try { var st = jget("kf-cab", null); if (st && st.pid && window.KineMonSuivi && KineMonSuivi.sync) KineMonSuivi.sync(); } catch (e) {}
   }
   /* Le corps du jour : une silhouette que le patient touche là où il a une gêne, ou une liste de choix. */
@@ -210,9 +213,48 @@
       "<g class='kh-blank'><path d='M46 70c6-8 18-8 30-6 14 2 30 0 42 6v20H46z' fill='url(#khbl)'/><path d='M46 76c20 4 50 4 72 0' fill='none' stroke='rgba(255,255,255,.45)' stroke-width='3' stroke-linecap='round'/></g></svg><span class='kh-zz' id='kh-zz' aria-hidden='true'>z<b>z</b><em>z</em></span></div><div class='kh-zones'>" + chips + "</div></div>" +
       "<div id='kh-advice' class='kh-advice'>" + (zc ? adviceHtml(zc) : "") + "</div></section>";
   }
+  // Même fiche pour le conseil et le lecteur. Ne jamais remplacer un exercice
+  // masqué ou manquant par une autre séance, ni écraser les séances personnelles.
+  function mobility(Z) {
+    var m = Z && Z.mob && window.KineMob && KineMob.get(Z.mob);
+    if (!m || !window.KineBiblio || !window.SEQ_DAYS || !window.launchSeq) return null;
+    var visible = KineBiblio.all();
+    var exercises = m.ex.map(function (name) {
+      var e = visible.find(function (item) { return item.name === name; });
+      return e && Object.assign({}, e, { phase: "work", series: 1, restAfter: 60 });
+    });
+    if (!exercises.length || exercises.some(function (e) { return !e; })) return null;
+    return { label: m.nom, color: "var(--blue)", custom: true, tours: 1, exercises: exercises };
+  }
+  function startMobility(id) {
+    var Z = ZONES.find(function (z) { return z.id === id; });
+    var card = $("kh-bodycard");
+    if (!Z || !Z.mob || !card || !card.classList.contains("sel-" + id)) return;
+    var plan = mobility(Z);
+    if (!plan) { $("kh-advice").innerHTML = adviceHtml(id); return; }
+    var key = "hop-" + Z.mob;
+    Object.defineProperty(SEQ_DAYS, key, { value: plan, configurable: true, writable: true });
+    hush();
+    startDay(key);
+  }
+  function choix(genre, titre, texte, geste, clic, plus) {
+    var img = ""; try { img = window.KineAvatar && KineAvatar.supports(geste) ? KineAvatar.snapshot(geste, 220) || "" : ""; } catch (e) {}
+    return "<div class='kh-ch kh-ch-" + genre + "'>" + (img ? "<img src='" + img + "' alt=''>" : "") + "<b>" + esc(titre) + "</b><p>" + esc(texte) + "</p>" + plus +
+      "<button type='button' class='kh-ch-go' onclick=\"" + clic + "\">Choisir cette séance<span aria-hidden='true'>›</span></button></div>";
+  }
   function adviceHtml(id) {
     var Z = ZONES.filter(function (z) { return z.id === id; })[0]; if (!Z) return "";
     var h = "<div class='kh-adv-t'>" + esc(Z.say) + "</div>";
+    if (Z.mob) {
+      // Deux façons de bouger, au choix du patient : laisser la zone au repos (toujours possible), ou la bouger doucement
+      var plan = mobility(Z), go = Z.go.day ? "KineHopital.startDay('" + Z.go.day + "')" : "KineHopital.start(" + Z.go.i + ")";
+      h = "<div class='kh-adv-t'>" + esc(Z.dt) + "</div>" + (plan ? "<p class='kh-adv-p'>Deux façons de bouger. Choisis celle qui te va.</p>" : "") +
+        choix("repos", Z.autre, Z.autreP, Z.go.day ? "Pompes sur genoux" : Z.go.i === 2 ? "Squat bilatéral" : (SEANCES[3].ex.filter(function (n) { return window.KineAvatar && KineAvatar.supports(n); })[1] || ""), go, "") ;
+      if (plan) h += choix("doux", Z.douce, "Des gestes lents et sans charge pour dérouiller la zone. Ça peut tirer un peu, jamais faire mal.", plan.exercises[0].name, "KineHopital.startMobility('" + id + "')",
+        "<details><summary>" + plan.exercises.length + " exercices</summary><ol>" + plan.exercises.map(function (e) { return "<li>" + esc(e.name) + "</li>"; }).join("") + "</ol></details>" +
+        "<p class='kh-ch-n'>Opération récente ou consigne de ne pas bouger cette zone ? Demande d'abord à ton kiné.</p>");
+      return h + "<div class='kh-adv-w'>" + esc(WARN) + "</div>";
+    }
     if (Z.go) h += "<button type='button' class='kh-go kh-adv-go' onclick=\"" + (Z.go.day ? "KineHopital.startDay('" + Z.go.day + "')" : "KineHopital.start(" + Z.go.i + ")") + "\">Essayer cette séance<span aria-hidden='true'>›</span></button>";
     if (id !== "bien") h += "<div class='kh-adv-w'>Douleur vive, qui descend dans la jambe ou avec des fourmillements : arrête et préviens ton kiné.</div>";
     return h;
@@ -548,5 +590,5 @@
   document.addEventListener("DOMContentLoaded", function () { setTimeout(mode, 50); });
   if (document.readyState !== "loading") setTimeout(mode, 50);
 
-  window.KineHopital = { mode: mode, mood: mood, moiHtml: moiHtml, breathe: breathe, breatheGo: breatheGo, breatheListen: breatheListen, listen: listen, vfListen: vfListen, voices: voices, breatheClose: breatheClose,  isHop: isHop, feelHtml: feelHtml, feel: feel, burst: burst, html: html, start: startSeance, startDay: startDay, zone: zone, walk: walk, tipOpen: tipOpen, tipClose: tipClose, vf: vf, vfJour: function () { return day() % VF.length; }, vfRep: vfRep, vfGarde: vfGarde, vfPeint: vfPeint, seances: SEANCES, tips: TIPS, vfs: VF };
+  window.KineHopital = { mode: mode, mood: mood, moiHtml: moiHtml, breathe: breathe, breatheGo: breatheGo, breatheListen: breatheListen, listen: listen, vfListen: vfListen, voices: voices, breatheClose: breatheClose,  isHop: isHop, feelHtml: feelHtml, feel: feel, burst: burst, html: html, start: startSeance, startDay: startDay, startMobility: startMobility, zone: zone, walk: walk, tipOpen: tipOpen, tipClose: tipClose, vf: vf, vfJour: function () { return day() % VF.length; }, vfRep: vfRep, vfGarde: vfGarde, vfPeint: vfPeint, seances: SEANCES, tips: TIPS, vfs: VF };
 })();
