@@ -763,8 +763,8 @@ var KineBiblio = (function () {
     if (typeof openDemoEx === "function") openDemoEx(e);
   }
 
-  return { searchUI: searchUI, setChips: setChips, matches: matches, applyFind: applyFind, isReact: isReact, groupName: gname, norm: norm,
-           groups: GROUPS, colors: COLORS, all: all, find: find, extend: extend, color: color, open: open, close: close, demo: demo, zone: zone, retour: retour,
+  return { searchUI: searchUI, setChips: setChips, matches: matches, applyFind: applyFind, isReact: isReact, groupName: gname, norm: norm, affiche: function (g) { return AFF[g] || ["", ""]; },
+           groups: GROUPS, colors: COLORS, all: all, find: find, extend: extend, color: color, open: open, close: close, demo: demo, zone: zone, retour: retour, chercher: function () { open(""); var i = document.querySelector("#kb-sheet .kf-search input"); if (i) i.focus(); },
            q: function (t) { F.q = t; tout = false; peindre(); }, filtre: function (s, id) { F[s] = F[s] === id ? "" : id; tout = false; peindre(); },
            effacer: function () { F = { q: "", niv: "", kit: "" }; var i = document.querySelector("#kb-sheet .kf-search input"); if (i) i.value = ""; tout = false; peindre(); }, plus: function () { tout = true; peindre(); }, partout: function () { filter = ""; direct = false; dessiner(); }, wire: wire, NEW: NEW,
            reset: function () { FULL = null; }, baseColor: function (n) { var e = find(n); return e ? e.base : 0; } };

@@ -385,7 +385,7 @@
     h += "</div><div class='kh-wk-s'>" + (wk.n === 0 ? "Une première séance cette semaine ? Je suis avec toi." : wk.n >= goal ? "Objectif de la semaine atteint, bravo !" : "Encore " + (goal - wk.n) + " pour atteindre ton objectif.") + "</div></section>"; }
     // 3. mes séances, en cartes à faire défiler
     if (P("seances")) {
-      h += "<button type='button' class='kh-compose kh-in' style='--i:2' onclick=\"showPage('mes');window.KineCompose&&KineCompose.tab()\"><span class='kh-cp-t'><em>Nouveau</em><b>Composer ma séance</b><span>Choisis tes exercices parmi 372, je m'occupe de l'échauffement, des étirements et de l'ordre.</span></span><span class='kh-cp-go' aria-hidden='true'><svg viewBox='0 0 24 24' width='26' height='26' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round'><path d='M12 5v14M5 12h14'/></svg></span></button>";
+      h += "<button type='button' class='kh-compose kh-in' style='--i:2' onclick=\"showPage('mes');window.KineCompose&&KineCompose.tab()\"><span class='kh-cp-t'><em>Nouveau</em><b>Composer ma séance</b><span>Dis-moi ce que tu veux travailler, je choisis les exercices avec toi.</span></span><span class='kh-cp-go' aria-hidden='true'><svg viewBox='0 0 24 24' width='26' height='26' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round'><path d='M12 5v14M5 12h14'/></svg></span></button>";
       h += "<div class='kh-sec kh-in' style='--i:3'>La semaine à l'hôpital</div><div class='kh-rail kh-grid kh-in' style='--i:4'>";
       SEANCES.forEach(function (S, i) {
         h += "<button type='button' class='kh-card c" + i + "'" + (prev ? " disabled" : " onclick='KineHopital.start(" + i + ")'") + "><img class='kh-pic' src='assets/hop/" + S.id + ".webp' alt='' width='96' height='96'>" +

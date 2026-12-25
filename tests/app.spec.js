@@ -54,8 +54,9 @@ test("exercices : recherche et bibliothèque", async ({ page }, info) => {
   await q.blur(); await page.waitForTimeout(400); await navOk(page);
   await shot(page, info, "4-biblio-recherche");
   await page.evaluate(() => KineCompose.open());
+  await page.locator("#kc-sheet .ky-lien", { hasText: "choisir moi-même" }).click();
   await page.locator("#kc-sheet .kf-search input").fill("épaule");
-  await expect(page.locator("#kc-sheet .kc-row:visible").nth(1)).toBeVisible();
+  await expect(page.locator("#kc-sheet .ky-c").nth(1)).toBeVisible();
   await shot(page, info, "5-creer-seance");
   await clean(errs);
 });
