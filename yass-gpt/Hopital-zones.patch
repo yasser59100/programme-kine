@@ -1,0 +1,77 @@
+diff --git a/assets/js/kine-hopital.js b/assets/js/kine-hopital.js
+index b86ebf8..f710076 100644
+--- a/assets/js/kine-hopital.js
++++ b/assets/js/kine-hopital.js
+@@ -36,9 +36,9 @@
+   /* Comment va ton corps ? : une phrase et une séance adaptée. Une douleur vive ou inhabituelle renvoie vers le kiné. */
+   var ZONES = [
+     { id: "bien", t: "Tout va bien", say: "Parfait, profite de ta séance du jour.", go: null },
+-    { id: "dos", t: "Le dos", say: "Un peu mal au dos aujourd'hui ? Essaie la séance « Récupération et étirements ».", go: { i: 3 } },
+-    { id: "bas", t: "Jambes ou genoux", say: "Jambes ou genoux sensibles ? Essaie plutôt une séance pour le haut du corps.", go: { day: "day1", nom: "Membres supérieurs" } },
+-    { id: "haut", t: "Épaules ou bras", say: "Épaule ou bras sensibles ? Essaie plutôt la séance « Membres inférieurs ».", go: { i: 2 } },
++    { id: "dos", t: "Le dos", say: "Dos sensible ? Voici une séance de mobilité du dos.", mob: "dos_mobilite" },
++    { id: "bas", t: "Jambes ou genoux", say: "La gêne se situe au genou ? Voici une séance de mobilité du genou.", mob: "genou_amplitude" },
++    { id: "haut", t: "Épaules ou bras", say: "La gêne se situe à l’épaule ? Voici une séance de mobilité de l’épaule.", mob: "epaule_amplitude" },
+     { id: "fatigue", t: "Fatigué·e", v: "Fatigué aujourd'hui ? Choisis la récupération, ou une marche de 10 minutes : bouger un peu aide souvent à retrouver de l'énergie.", say: "Fatigué·e aujourd'hui ? Choisis la récupération, ou une marche de 10 minutes : bouger un peu aide souvent à retrouver de l'énergie.", go: { i: 3 } }
+   ];
+ 
+@@ -172,7 +172,7 @@
+       if (id === "bien") burst($("kh-bodycard").querySelector(".kh-figw"));
+     }
+     haptic(id === "bien" ? [14, 40, 14] : 12);
+-    say(Z.v || Z.say);
++    hush(); say(Z.v || Z.say);
+     try { var st = jget("kf-cab", null); if (st && st.pid && window.KineMonSuivi && KineMonSuivi.sync) KineMonSuivi.sync(); } catch (e) {}
+   }
+   /* Le corps du jour : une silhouette que le patient touche là où il a une gêne, ou une liste de choix. */
+@@ -210,9 +210,43 @@
+       "<g class='kh-blank'><path d='M46 70c6-8 18-8 30-6 14 2 30 0 42 6v20H46z' fill='url(#khbl)'/><path d='M46 76c20 4 50 4 72 0' fill='none' stroke='rgba(255,255,255,.45)' stroke-width='3' stroke-linecap='round'/></g></svg><span class='kh-zz' id='kh-zz' aria-hidden='true'>z<b>z</b><em>z</em></span></div><div class='kh-zones'>" + chips + "</div></div>" +
+       "<div id='kh-advice' class='kh-advice'>" + (zc ? adviceHtml(zc) : "") + "</div></section>";
+   }
++  // Même fiche pour le conseil et le lecteur. Ne jamais remplacer un exercice
++  // masqué ou manquant par une autre séance, ni écraser les séances personnelles.
++  function mobility(Z) {
++    var m = Z && Z.mob && window.KineMob && KineMob.get(Z.mob);
++    if (!m || !window.KineBiblio || !window.SEQ_DAYS || !window.launchSeq) return null;
++    var visible = KineBiblio.all();
++    var exercises = m.ex.map(function (name) {
++      var e = visible.find(function (item) { return item.name === name; });
++      return e && Object.assign({}, e, { phase: "work", series: 1, restAfter: 60 });
++    });
++    if (!exercises.length || exercises.some(function (e) { return !e; })) return null;
++    return { label: m.nom, color: "var(--blue)", custom: true, tours: 1, exercises: exercises };
++  }
++  function startMobility(id) {
++    var Z = ZONES.find(function (z) { return z.id === id; });
++    var card = $("kh-bodycard");
++    if (!Z || !Z.mob || !card || !card.classList.contains("sel-" + id)) return;
++    var plan = mobility(Z);
++    if (!plan) { $("kh-advice").innerHTML = adviceHtml(id); return; }
++    var key = "hop-" + Z.mob;
++    Object.defineProperty(SEQ_DAYS, key, { value: plan, configurable: true, writable: true });
++    hush();
++    startDay(key);
++  }
+   function adviceHtml(id) {
+     var Z = ZONES.filter(function (z) { return z.id === id; })[0]; if (!Z) return "";
+     var h = "<div class='kh-adv-t'>" + esc(Z.say) + "</div>";
++    if (Z.mob) {
++      var plan = mobility(Z);
++      h += "<div class='kh-adv-w'>" + esc(WARN) + "</div>";
++      if (!plan) return h + "<p>Séance indisponible. Demande conseil à ton kiné.</p>";
++      return h + "<details style='margin-top:14px'><summary style='cursor:pointer;font-weight:700'>" +
++        esc(plan.label) + " · " + plan.exercises.length + " exercices</summary><ol>" +
++        plan.exercises.map(function (e) { return "<li>" + esc(e.name) + "</li>"; }).join("") +
++        "</ol></details><p>Si la zone correspond, suis uniquement les exercices validés par ton kiné.</p>" +
++        "<button type='button' class='kh-go kh-adv-go' onclick='KineHopital.startMobility(" + esc(JSON.stringify(id)) + ")'>Commencer cette séance<span aria-hidden='true'>›</span></button>";
++    }
+     if (Z.go) h += "<button type='button' class='kh-go kh-adv-go' onclick=\"" + (Z.go.day ? "KineHopital.startDay('" + Z.go.day + "')" : "KineHopital.start(" + Z.go.i + ")") + "\">Essayer cette séance<span aria-hidden='true'>›</span></button>";
+     if (id !== "bien") h += "<div class='kh-adv-w'>Douleur vive, qui descend dans la jambe ou avec des fourmillements : arrête et préviens ton kiné.</div>";
+     return h;
+@@ -516,5 +550,5 @@
+   document.addEventListener("DOMContentLoaded", function () { setTimeout(mode, 50); });
+   if (document.readyState !== "loading") setTimeout(mode, 50);
+ 
+-  window.KineHopital = { mode: mode, mood: mood, moiHtml: moiHtml, breathe: breathe, breatheGo: breatheGo, breatheListen: breatheListen, listen: listen, vfListen: vfListen, voices: voices, breatheClose: breatheClose,  isHop: isHop, feelHtml: feelHtml, feel: feel, burst: burst, html: html, start: startSeance, startDay: startDay, zone: zone, walk: walk, tipOpen: tipOpen, tipClose: tipClose, vf: vf, vfJour: function () { return day() % VF.length; }, vfRep: vfRep, vfGarde: vfGarde, vfPeint: vfPeint, seances: SEANCES, tips: TIPS, vfs: VF };
++  window.KineHopital = { mode: mode, mood: mood, moiHtml: moiHtml, breathe: breathe, breatheGo: breatheGo, breatheListen: breatheListen, listen: listen, vfListen: vfListen, voices: voices, breatheClose: breatheClose,  isHop: isHop, feelHtml: feelHtml, feel: feel, burst: burst, html: html, start: startSeance, startDay: startDay, startMobility: startMobility, zone: zone, walk: walk, tipOpen: tipOpen, tipClose: tipClose, vf: vf, vfJour: function () { return day() % VF.length; }, vfRep: vfRep, vfGarde: vfGarde, vfPeint: vfPeint, seances: SEANCES, tips: TIPS, vfs: VF };
+ })();
