@@ -74,8 +74,9 @@
       var sound = String(!!state.son);
       if (buttons.sound.getAttribute("aria-pressed") !== sound) buttons.sound.setAttribute("aria-pressed",sound);
       var hideReview = !paused || countdown || state.canReview === false;
-      buttons.skip.hidden = !paused || countdown || !state.canSkip || !actions.skip;
-      buttons.review.parentNode.hidden = hideReview && buttons.skip.hidden;
+      var hideSkip = !paused || countdown || !state.canSkip || !actions.skip, extra = buttons.review.parentNode, hideExtra = hideReview && hideSkip;
+      if (buttons.skip.hidden !== hideSkip) buttons.skip.hidden = hideSkip;
+      if (extra.hidden !== hideExtra) extra.hidden = hideExtra;
       var reviewLabel = state.reviewing ? "Arrêter la démo" : "Revoir le mouvement";
       if (buttons.review.textContent !== reviewLabel) buttons.review.textContent = reviewLabel;
       if (hideReview && document.activeElement === buttons.review) buttons.toggle.focus();
