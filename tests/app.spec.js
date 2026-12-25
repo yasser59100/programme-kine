@@ -88,17 +88,9 @@ test("accueil : stories du savais-tu et du vrai ou faux (bulles, lecteur automat
   await expect(st).toHaveCount(0);
   await expect(row.locator(".kst-b[data-k=ks]")).toBeFocused();
   await expect(row.locator(".kst-b[data-k=ks].seen")).toHaveCount(1);
-  // Vrai ou faux : attend la réponse, puis enchaîne sur l'explication
-  await row.locator(".kst-b[data-k=vf]").click();
-  await expect(st.locator(".kst-ans")).toHaveCount(2);
-  await page.waitForTimeout(5000);
-  expect(await page.evaluate(() => KineStories._state().n)).toBe(0);                   // la question n'avance pas toute seule
-  await page.screenshot({ path: "/tmp/g/kst-vf.png" });
-  await st.locator(".kst-ans.yes").click();
-  await expect(st.locator(".kst-cap")).toContainText(/C'est (vrai|faux)/);
-  await page.waitForTimeout(500); await page.screenshot({ path: "/tmp/g/kst-vf2.png" });
-  expect(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("kf-vf-hist") || "{}")).length)).toBeGreaterThan(0);
-  await page.keyboard.press("Escape");
+  // Vrai ou faux : la bulle ouvre le jeu (testé en détail dans vf.spec.js)
+  await row.locator(".kst-b[data-k=vf]").click(); await expect(page.locator("#kvf .kvf-r")).toHaveCount(2);
+  await page.keyboard.press("Escape"); await expect(page.locator("#kvf")).toHaveCount(0); await expect(row.locator(".kst-b[data-k=vf].seen")).toBeFocused();
   // Voix : une phrase enregistrée pour la story est jouée, et la story attend la fin de la phrase
   await page.evaluate(() => { const S = KineSavoir, t = S.tips[S.today()], e = Object.values(KFV.map)[0]; KFV.map[kfNorm(t.title)] = e; window.__clip = e.f; });
   await row.locator(".kst-b[data-k=ks]").click();
@@ -234,11 +226,9 @@ test("vrai ou faux", async ({ page }, info) => {
   const vfDay = () => page.evaluate(() => { if (window.KineStories) KineStories.off = true; const p = document.getElementById("page-home"); if (p) { p.classList.remove("ka2-edu-ks", "kst-on"); p.classList.add("ka2-edu-vf"); } });
   for (let i = 0; i < 4; i++) { try { await vfDay(); await page.locator("#ki-vf").scrollIntoViewIfNeeded({ timeout: 3000 }); break; } catch (e) { await page.waitForTimeout(500); } }
   await page.waitForTimeout(2500);
-  const card = page.locator(".lq-card");
-  if (await card.count()) {
-    const b = await card.boundingBox(), vw = page.viewportSize().width;
-    expect(b.x + b.width).toBeLessThanOrEqual(vw + 2);   // la carte reste dans l'écran
-  }
+  const card = page.locator("#ki-vf"), b = await card.boundingBox(), vw = page.viewportSize().width;
+  expect(b.x + b.width).toBeLessThanOrEqual(vw + 2);   // la carte reste dans l'écran
+  await card.locator(".ki-vf-b button").first().click(); await expect(page.locator("#kvf.rep .kvf-v")).toBeVisible();   // répondre depuis la carte ouvre le jeu sur la réponse
   await shot(page, info, "6-vrai-faux");
   await clean(errs);
 });

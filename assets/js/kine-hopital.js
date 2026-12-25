@@ -94,29 +94,29 @@
 
   /* Vrai ou faux : une idée reçue, la réponse, l'explication */
   var VF = [
-    { q: "Quand on n'a pas le moral, bouger ne sert à rien.", a: false,
+    { q: "Quand on n'a pas le moral, bouger ne sert à rien.", a: false, n: "moral", h: "moral",
       e: "Au contraire : l'activité physique améliore le moral et diminue l'anxiété. Même une marche tranquille a un effet." },
-    { q: "Il faut avoir envie de bouger avant de commencer.", a: false,
+    { q: "Il faut avoir envie de bouger avant de commencer.", a: false, n: "moral:envie", h: "moral",
       e: "Souvent, l'envie arrive en commençant. Le plus dur, c'est de démarrer : cinq minutes suffisent pour lancer la machine." },
-    { q: "Une marche de 10 minutes, ça compte vraiment.", a: true,
+    { q: "Une marche de 10 minutes, ça compte vraiment.", a: true, n: "marche", h: "tirelire",
       e: "Oui. Les recommandations de l'OMS disent que chaque minute de mouvement compte, quelle que soit la durée." },
-    { q: "Pour que le sport serve, il faut transpirer à grosses gouttes.", a: false,
+    { q: "Pour que le sport serve, il faut transpirer à grosses gouttes.", a: false, n: "marche", h: "pas",
       e: "Non. Une activité modérée, où tu peux encore parler, apporte déjà beaucoup. On monte l'intensité tout doucement." },
-    { q: "Bouger dans la journée aide à mieux dormir.", a: true,
+    { q: "Bouger dans la journée aide à mieux dormir.", a: true, n: "dodo", h: "dodo",
       e: "Oui. L'activité physique régulière aide à s'endormir plus vite et à dormir plus profondément. Évite juste les efforts intenses juste avant de te coucher." },
-    { q: "Fumer calme l'anxiété.", a: false,
+    { q: "Fumer calme l'anxiété.", a: false, n: "clope", h: "clope",
       e: "En réalité, c'est surtout le manque qui crée la tension, et la cigarette la soulage un instant. Après l'arrêt, l'anxiété est plutôt plus basse." },
-    { q: "Être assis toute la journée n'a pas d'importance si on mange bien.", a: false,
+    { q: "Être assis toute la journée n'a pas d'importance si on mange bien.", a: false, n: "assis", h: "chaise",
       e: "Le temps assis a un effet en soi sur la santé. Se lever régulièrement et bouger une heure par jour le compense." },
-    { q: "L'exercice peut aider la mémoire et l'attention.", a: true,
+    { q: "L'exercice peut aider la mémoire et l'attention.", a: true, n: "cerveau", h: "prenom",
       e: "Oui. Des études montrent que l'activité d'endurance, comme la marche rapide ou le vélo, améliore la mémoire et la concentration." },
-    { q: "Il faut faire une heure de sport d'un coup pour que ça serve.", a: false,
+    { q: "Il faut faire une heure de sport d'un coup pour que ça serve.", a: false, n: "semaine", h: "tirelire",
       e: "Non. Plusieurs petites séances dans la journée valent autant. Ce qui compte, c'est la régularité." },
-    { q: "Boire de l'eau plutôt que des boissons sucrées est bon pour le corps comme pour l'énergie.", a: true,
+    { q: "Boire de l'eau plutôt que des boissons sucrées est bon pour le corps comme pour l'énergie.", a: true, n: "eau:soda", h: "assiette",
       e: "Oui. Les boissons sucrées donnent un pic d'énergie bref, suivi d'un coup de fatigue. L'eau hydrate sans cela." },
-    { q: "Se muscler, c'est seulement pour les sportifs.", a: false,
+    { q: "Se muscler, c'est seulement pour les sportifs.", a: false, n: "muscle", h: "agenda",
       e: "Non. Des muscles solides aident à se lever, à marcher, à porter ses courses et à rester autonome. Le renforcement fait partie des recommandations pour tous." },
-    { q: "Quelques minutes d'étirements ou de respiration peuvent apaiser.", a: true,
+    { q: "Quelques minutes d'étirements ou de respiration peuvent apaiser.", a: true, n: "respire",
       e: "Oui. Respirer lentement et étirer le corps détend les muscles et aide à retrouver le calme." }
   ];
 
@@ -251,24 +251,6 @@
   function listen(i) { say(tipVoice(TIPS[i])); }
   function tipClose() { hush(); var sh = $("kh-sheet"); if (sh) sh.classList.remove("open"); try { var pg = $("page-hop-learn"); if (pg && pg.classList.contains("active")) paintHop("hop-learn"); } catch (e) {} }
 
-  /* ── vrai ou faux ── */
-  function vfBlock() {
-    var i = day() % VF.length, v = VF[i], h = jget("kf-hop-vf", {}), r = h[v.q];
-    var dn = r && r.d === day();
-    var body = "<span class='ks-tag'>Vrai ou faux du jour</span><span class='ks-title'>« " + esc(v.q) + " »</span>";
-    if (dn) {
-      var good = r.r === v.a;
-      body += "<span class='ks-title'><b>" + (good ? "Bien vu ! " : "Pas tout à fait. ") + (v.a ? "C'est vrai." : "C'est faux.") + "</b> " + esc(v.e) + "</span>";
-    } else {
-      body += "<span class='kcb-two'><button type='button' class='seq-btn-secondary' onclick='KineHopital.vf(true)'>Vrai</button><button type='button' class='seq-btn-secondary' onclick='KineHopital.vf(false)'>Faux</button></span>";
-    }
-    return "<div class='ks-card kh-vf' id='kh-vf'>" + body + "</div>";
-  }
-  function vf(rep) {
-    var i = day() % VF.length, h = jget("kf-hop-vf", {}); h[VF[i].q] = { r: !!rep, d: day() }; jset("kf-hop-vf", h);
-    var el = $("kh-vf"); if (el) { var w = document.createElement("div"); w.innerHTML = vfBlock(); el.parentNode.replaceChild(w.firstChild, el); }
-  }
-
   /* ── semaine : les séances faites se remplissent ── */
   function iso(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
   function weekDone() {
@@ -399,22 +381,17 @@
     var dn = r && r.d === day(), good = dn && r.r === v.a;
     var b = "<div class='kh-kick vf'>Vrai ou faux du jour</div><div class='kh-q'>« " + esc(v.q) + " »</div>" + (dn ? "" : "<button type='button' class='kh-listen on-dark' onclick='KineHopital.vfListen()' aria-label='Écouter la question'><svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12'/></svg>Écouter</button>");
     if (dn) {
-      b += "<div class='kh-ans " + (good ? "yes" : "no") + "'><b>" + (good ? "Bien vu !" : "Pas tout à fait.") + " " + (v.a ? "C'est vrai." : "C'est faux.") + "</b><span>" + esc(v.e) + "</span></div>";
+      b += "<div class='kh-ans " + (good ? "yes" : "no") + "'><b>" + (good ? "Bien vu !" : "Pas tout à fait.") + " " + (v.a ? "C'est vrai." : "C'est faux.") + "</b><span>" + esc(v.e) + "</span></div><button type='button' class='kh-vb kh-jouer' onclick='KineVF.open(this)'>Jouer encore</button>";
     } else {
-      b += "<div class='kh-two'><button type='button' class='kh-vb' onclick='KineHopital.vf(true,this)'>Vrai</button><button type='button' class='kh-vb' onclick='KineHopital.vf(false,this)'>Faux</button></div>";
+      b += "<div class='kh-two'><button type='button' class='kh-vb' onclick='KineHopital.vf(false,this)'>Faux</button><button type='button' class='kh-vb' onclick='KineHopital.vf(true,this)'>Vrai</button></div>";
     }
     return "<section class='kh-vf' id='kh-vf'>" + b + "</section>";
   }
-  function vf(rep, btn) {
-    var i = day() % VF.length, h = jget("kf-hop-vf", {}); h[VF[i].q] = { r: !!rep, d: day() }; jset("kf-hop-vf", h);
-    var good = (!!rep) === VF[i].a;
-    var el = $("kh-vf"); if (!el) return;
-    var w = document.createElement("div"); w.innerHTML = vfBlock(); var n = w.firstChild; n.className += " kh-in"; n.style.setProperty("--i", "0");
-    el.parentNode.replaceChild(n, el);
-    try { n.scrollIntoView({ block: "center", behavior: reduced() ? "auto" : "smooth" }); } catch (e) {}
-    if (good) { burst(n); haptic([14, 40, 14]); } else haptic(30);
-    say(good ? "Bien vu !" : "Pas tout à fait.", true); say(vfVoice(VF[i]), false);
-  }
+  // répondre ouvre le jeu (kine-vf.js) sur la réponse animée ; les réponses sont rangées par question
+  function vf(rep, btn) { if (window.KineVF) KineVF.open(btn, { rep: !!rep }); }
+  function vfRep(v) { var r = jget("kf-hop-vf", {})[v.q]; return r ? { a: r.r, d: r.d } : null; }
+  function vfGarde(v, a) { var h = jget("kf-hop-vf", {}); h[v.q] = { r: !!a, d: day() }; jset("kf-hop-vf", h); vfPeint(); }
+  function vfPeint() { var el = $("kh-vf"); if (!el) return; var w = document.createElement("div"); w.innerHTML = vfBlock(); el.parentNode.replaceChild(w.firstChild, el); }
   function vfListen() { say(VF[day() % VF.length].q); }
 
 
@@ -539,5 +516,5 @@
   document.addEventListener("DOMContentLoaded", function () { setTimeout(mode, 50); });
   if (document.readyState !== "loading") setTimeout(mode, 50);
 
-  window.KineHopital = { mode: mode, mood: mood, moiHtml: moiHtml, breathe: breathe, breatheGo: breatheGo, breatheListen: breatheListen, listen: listen, vfListen: vfListen, voices: voices, breatheClose: breatheClose,  isHop: isHop, feelHtml: feelHtml, feel: feel, burst: burst, html: html, start: startSeance, startDay: startDay, zone: zone, walk: walk, tipOpen: tipOpen, tipClose: tipClose, vf: vf, seances: SEANCES, tips: TIPS, vfs: VF };
+  window.KineHopital = { mode: mode, mood: mood, moiHtml: moiHtml, breathe: breathe, breatheGo: breatheGo, breatheListen: breatheListen, listen: listen, vfListen: vfListen, voices: voices, breatheClose: breatheClose,  isHop: isHop, feelHtml: feelHtml, feel: feel, burst: burst, html: html, start: startSeance, startDay: startDay, zone: zone, walk: walk, tipOpen: tipOpen, tipClose: tipClose, vf: vf, vfJour: function () { return day() % VF.length; }, vfRep: vfRep, vfGarde: vfGarde, vfPeint: vfPeint, seances: SEANCES, tips: TIPS, vfs: VF };
 })();

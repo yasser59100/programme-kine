@@ -1,4 +1,4 @@
-/* KinéForce — « Stories » de l'accueil : le « Le savais-tu ? » et le vrai ou faux du jour
+/* KinéForce — « Stories » de l'accueil : le « Le savais-tu ? » du jour (et l'entrée du vrai ou faux, voir kine-vf.js)
    présentés en deux bulles rondes en haut de l'accueil (anneau coloré tant que pas vu),
    puis en plein écran, en déroulement automatique avec de gros sous-titres.
    Pause au toucher prolongé ou au bouton, gauche/droite pour reculer/avancer, Échap pour fermer.
@@ -42,19 +42,6 @@
     segs.push({ txt: "Source : " + t.source, end: true, mute: true, more: { label: "Lire la fiche", fn: function () { close(); S.open(i); } } });
     return { key: "ks", label: "Le savais-tu ?", theme: t.theme, media: function () { return window.KineLudique && KineLudique.hero ? KineLudique.hero(t, true, null, i) : ""; }, segs: segs };
   }
-  function vraiFaux() {
-    var I = window.KineIdees; if (!I || !I.vf) return null;
-    var i = I.vfIdx(), v = I.vf[i];
-    var mine = null; (I.answered ? I.answered() : []).forEach(function (a) { if (a.i === i && a.d === iso()) mine = a.a; });
-    var segs = [{ txt: "« " + v.q + " »", hook: true, ask: mine == null }];
-    function after(a) {
-      return [{ txt: (a === v.a ? "Bien vu ! " : "Pas tout à fait. ") + (v.a ? "C'est vrai." : "C'est faux."), good: a === v.a },
-        { txt: v.e }].concat(v.s ? [{ txt: v.s, end: true }] : []);
-    }
-    if (mine != null) segs = segs.concat(after(mine));
-    return { key: "vf", label: "Vrai ou faux", theme: "Vrai ou faux du jour", media: function () { var f = window.KineMascotte && KineMascotte.portrait ? KineMascotte.portrait() : null; return f ? "<img class='kst-face' src='" + f + "' alt=''>" : ""; }, segs: segs, after: after, idx: i };
-  }
-
   /* ── Bulles en haut de l'accueil ── */
   var ICON = {
     ks: "<svg width='26' height='26' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z'/></svg>",
@@ -112,12 +99,13 @@
   /* ── Lecteur plein écran ── */
   var st = null;   // { story, n, t0, left, paused, raf, trigger }
   function open(k, trigger, sansVideo) {
+    if (k === "vf") { if (window.KineVF && KineVF.open(trigger)) markSeen(k); return; }   // le vrai ou faux a son propre jeu
     // la fiche du jour a son histoire en vidéo : on la joue ; sans réseau, retour à la version animée
     if (k === "ks" && !sansVideo && window.KineHistoires && KineHistoires.daily && window.KineSavoir) {
       var hv = KineHistoires.forTip(KineSavoir.today());
       if (hv && KineHistoires.open(hv.id, trigger, function () { open(k, trigger, true); })) { markSeen(k); return; }
     }
-    var story = k === "ks" ? savoir() : vraiFaux(); if (!story) return;
+    var story = savoir(); if (!story) return;
     close(true);
     var el = document.createElement("div"); el.id = "kst"; el.className = "kst kst-" + k;
     el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", story.label);
@@ -133,7 +121,7 @@
     el.querySelector(".kst-pp").onclick = function () { pause(!st.paused); };
     el.querySelector(".kst-snd").onclick = function () {
       var m = !muted(); jset("kf-st-mute", m); this.classList.toggle("off", m); this.setAttribute("aria-label", m ? "Activer la voix" : "Couper la voix");
-      if (m) { if (window.kfvStop) kfvStop(); if (isFinite(st.left) === false && !st.story.segs[st.n].ask) st.left = st.total0; } else go(st.n);
+      if (m) { if (window.kfvStop) kfvStop(); if (isFinite(st.left) === false) st.left = st.total0; } else go(st.n);
     };
     el.querySelector(".kst-prev").onclick = function () { go(st.n - 1); };
     el.querySelector(".kst-next").onclick = function () { go(st.n + 1); };
@@ -163,17 +151,11 @@
     c.className = "kst-cap" + (s.hook ? " hook" : "") + (s.good === true ? " ok" : s.good === false ? " ko" : "") + (reduce() ? "" : " in");
     c.innerHTML = (s.tip ? "<em>" + esc(s.tip) + "</em>" : "") + (s.hook ? esc(s.txt) : cap(s.txt));
     var act = st.el.querySelector(".kst-act"); act.innerHTML = "";
-    if (s.ask) {
-      ["Vrai", "Faux"].forEach(function (lab, j) {
-        var b = document.createElement("button"); b.type = "button"; b.className = "kst-ans" + (j ? " no" : " yes"); b.textContent = lab;
-        b.onclick = function () { answer(j === 0); }; act.appendChild(b);
-      });
-    }
     if (s.more) { var m = document.createElement("button"); m.type = "button"; m.className = "kst-more"; m.textContent = s.more.label; m.onclick = s.more.fn; act.appendChild(m); }
     Array.prototype.forEach.call(st.el.querySelectorAll(".kst-bars i"), function (i, j) { i.style.width = j < n ? "100%" : "0%"; });
     if (window.kfvStop) kfvStop();
-    st.total0 = dur(s.txt); st.left = s.ask ? Infinity : st.total0; st.total = st.total0; st.t0 = performance.now();
-    if (!s.ask && voice(s, n)) st.left = Infinity;   // avec la voix, on passe à la suite quand Yass a fini de parler
+    st.total0 = dur(s.txt); st.left = st.total0; st.total = st.total0; st.t0 = performance.now();
+    if (voice(s, n)) st.left = Infinity;   // avec la voix, on passe à la suite quand Yass a fini de parler
     st.spent = 0; st.el.querySelector(".kst-prev").disabled = n === 0;
     tick();
   }
@@ -182,7 +164,7 @@
     if (!st) return;
     var loop = function (now) {
       if (!st) return;
-      if (!st.paused && !isFinite(st.left) && !st.story.segs[st.n].ask) {
+      if (!st.paused && !isFinite(st.left)) {
         st.el2 = (st.el2 || 0); var bar0 = st.el.querySelectorAll(".kst-bars i")[st.n]; st.spent = (st.spent || 0) + (now - st.t0); st.t0 = now;
         if (bar0) bar0.style.width = Math.min(95, st.spent / st.total0 * 100) + "%";
       } else if (!st.paused && isFinite(st.left)) {
@@ -200,12 +182,6 @@
     st.el.classList.toggle("paused", p);
     if (p && window.kfvStop && !isFinite(st.left)) { kfvStop(); st.revoice = true; }
     else if (!p && st.revoice) { st.revoice = false; if (!voice(st.story.segs[st.n], st.n)) st.left = st.total0; }
-  }
-  function answer(a) {
-    var s = st.story, I = window.KineIdees;
-    if (I && I._vf) { try { I._vf(a); } catch (e) {} }
-    s.segs = s.segs.slice(0, 1).concat(s.after(a)); s.segs[0].ask = false;
-    bars(); go(1);
   }
   function close(quiet) {
     var el = $("kst"); if (!el) { st = null; return; }
@@ -231,7 +207,7 @@
     ["Bien vu ! C'est vrai.", "Bien vu ! C'est faux.", "Pas tout à fait. C'est vrai.", "Pas tout à fait. C'est faux."].forEach(function (x) { out.push(x); });
     return out;
   }
-  window.KineStories = { texts: texts, open: open, close: close, place: place, _state: function () { return st && { n: st.n, paused: st.paused, total: st.story.segs.length }; } };
+  window.KineStories = { dit: spoken, texts: texts, open: open, close: close, place: place, _state: function () { return st && { n: st.n, paused: st.paused, total: st.story.segs.length }; } };
 
   function init() {
     place();

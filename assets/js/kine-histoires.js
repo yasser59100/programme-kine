@@ -101,7 +101,7 @@
      Toucher à droite : séquence suivante (puis l'histoire suivante) ; à gauche : la précédente ; doigt posé : pause ;
      glisser vers le bas : fermer ; glisser de côté : changer d'histoire. Depuis la rangée, les histoires s'enchaînent. */
   var st = null;   // { el, v, h, list, trigger, raf, onfail, ph }
-  function dansFiche(tr) { return !!(tr && tr.closest && tr.closest("#kh-sheet.open,#ks-sheet.open")); }
+  function dansFiche(tr) { return !!(tr && tr.closest && tr.closest("#kh-sheet.open,#ks-sheet.open,#kvf")); }
   function open(id, trigger, onfail) {
     var h = byId(id); if (!h) return false;
     close(true);
@@ -207,7 +207,7 @@
   function close(quiet) {
     var s = st; st = null; var el = $("khi"); if (!el) return;
     if (s) { cancelAnimationFrame(s.raf); try { s.v.pause(); s.v.removeAttribute("src"); s.v.load(); } catch (e) {} }
-    el.remove(); document.body.classList.remove("kf-lock");
+    el.remove(); if (!$("kvf")) document.body.classList.remove("kf-lock");
     if (!quiet && s && s.trigger && s.trigger.isConnected && s.trigger.getClientRects().length) s.trigger.focus({ preventScroll: true });
   }
 

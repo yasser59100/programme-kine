@@ -316,125 +316,125 @@
 
   /* ════════ 2. Vrai ou faux de la semaine ════════ */
   var VF = [
-    { q: "Courir abîme forcément les genoux.", a: false,
+    { q: "Courir abîme forcément les genoux.", a: false, n: "course", h: "mamie",
       e: "Chez les coureurs de loisir, l'arthrose du genou et de la hanche n'est pas plus fréquente que chez les sédentaires. Le cartilage s'adapte aux charges progressives.", s: "Alentorn-Geli et al., JOSPT, 2017" },
-    { q: "Marcher d'un bon pas est un vrai exercice pour la santé.", a: true,
+    { q: "Marcher d'un bon pas est un vrai exercice pour la santé.", a: true, n: "marche", h: "pas",
       e: "La marche fait travailler le cœur, les muscles et les os. Environ 7 000 pas par jour sont déjà associés à une baisse nette de la mortalité.", s: "Paluch et al., Lancet Public Health, 2022" },
-    { q: "Le repos complet est le meilleur traitement d'une tendinite.", a: false,
+    { q: "Le repos complet est le meilleur traitement d'une tendinite.", a: false, n: "tendon",
       e: "Un tendon douloureux guérit mieux avec une charge adaptée et progressive. Le repos total l'affaiblit.", s: "" },
-    { q: "Le système nerveux peut apprendre à moins amplifier la douleur.", a: true,
+    { q: "Le système nerveux peut apprendre à moins amplifier la douleur.", a: true, n: "douleur",
       e: "Avec l'exercice progressif, le sommeil et une meilleure compréhension de la douleur, l'alarme se recalibre. C'est un des buts de ton programme.", s: "" },
-    { q: "Un matelas très dur est meilleur pour le dos.", a: false,
+    { q: "Un matelas très dur est meilleur pour le dos.", a: false, n: "dodo", h: "nuit",
       e: "Un matelas moyennement ferme semble plus confortable pour la plupart des personnes qui ont mal au dos. Le meilleur matelas, c'est surtout celui sur lequel tu dors bien.", s: "Kovacs et al., The Lancet, 2003" },
-    { q: "On peut se muscler sans aucun matériel.", a: true,
+    { q: "On peut se muscler sans aucun matériel.", a: true, n: "muscle", h: "agenda",
       e: "Le poids du corps suffit à renforcer les muscles, à condition d'augmenter peu à peu la difficulté. C'est le principe de ton programme.", s: "" },
-    { q: "Une sciatique se soigne presque toujours par une opération.", a: false,
+    { q: "Une sciatique se soigne presque toujours par une opération.", a: false, n: "dos",
       e: "La plupart des sciatiques s'améliorent sans chirurgie, en quelques semaines à quelques mois. L'opération est réservée à des situations précises.", s: "" },
-    { q: "Bouger dans la journée aide à mieux dormir.", a: true,
+    { q: "Bouger dans la journée aide à mieux dormir.", a: true, n: "dodo", h: "dodo",
       e: "L'activité physique améliore la qualité du sommeil, surtout le sommeil profond. Évite simplement un effort intense juste avant le coucher.", s: "" },
-    { q: "Une douleur chronique, c'est dans la tête, donc imaginaire.", a: false,
+    { q: "Une douleur chronique, c'est dans la tête, donc imaginaire.", a: false, cab: 1, n: "douleur",
       e: "La douleur est toujours réelle, même sans lésion visible. Le système nerveux peut devenir trop sensible, et cela se soigne, notamment par le mouvement.", s: "" },
-    { q: "Le surpoids augmente la charge sur les genoux.", a: true,
+    { q: "Le surpoids augmente la charge sur les genoux.", a: true, n: "genou:poids", h: "kilo",
       e: "À chaque pas, le genou supporte plusieurs fois le poids du corps. Perdre quelques kilos soulage nettement des genoux arthrosiques.", s: "Messier et al., Arthritis Rheum, 2005" },
-    { q: "Porter une ceinture lombaire tous les jours protège le dos.", a: false,
+    { q: "Porter une ceinture lombaire tous les jours protège le dos.", a: false, n: "ceinture", h: "ceinture",
       e: "Porter une ceinture en permanence ne prévient pas le mal de dos. Renforcer ses propres muscles du tronc est plus utile.", s: "van Duijvenbode et al., Cochrane, 2008" },
-    { q: "Le vélo est un sport doux pour les genoux.", a: true,
+    { q: "Le vélo est un sport doux pour les genoux.", a: true, n: "velo",
       e: "Le vélo fait travailler les cuisses sans choc. Il est souvent conseillé en cas d'arthrose du genou, avec une selle bien réglée.", s: "" },
-    { q: "Faire des abdos fait maigrir du ventre.", a: false,
+    { q: "Faire des abdos fait maigrir du ventre.", a: false, n: "muscle", h: "agenda",
       e: "On ne peut pas choisir où le corps perd sa graisse. Les abdominaux renforcent les muscles, mais c'est l'activité générale et l'alimentation qui font maigrir.", s: "Vispute et al., JSCR, 2011" },
-    { q: "Le renforcement musculaire rend aussi les os plus solides.", a: true,
+    { q: "Le renforcement musculaire rend aussi les os plus solides.", a: true, n: "os", h: "os",
       e: "Les os se densifient quand les muscles tirent dessus et qu'on porte son poids. C'est une protection contre l'ostéoporose et les fractures.", s: "" },
-    { q: "Avoir mal le lendemain d'une séance veut dire qu'il faut tout arrêter.", a: false,
+    { q: "Avoir mal le lendemain d'une séance veut dire qu'il faut tout arrêter.", a: false, n: "douleur",
       e: "Une gêne qui revient à son niveau habituel en 24 heures est acceptable. Si elle dure ou augmente, on allège la séance suivante et on en parle au kiné.", s: "" },
-    { q: "Le yoga et le tai-chi peuvent soulager le mal de dos.", a: true,
+    { q: "Le yoga et le tai-chi peuvent soulager le mal de dos.", a: true, n: "equilibre",
       e: "Ces pratiques associent mouvement, respiration et détente. Elles aident la lombalgie chronique, comme les autres formes d'exercice.", s: "" },
-    { q: "Une épaule douloureuse doit rester immobile.", a: false,
+    { q: "Une épaule douloureuse doit rester immobile.", a: false, n: "epaule",
       e: "Immobiliser une épaule trop longtemps la raidit. Des mouvements doux et un renforcement adapté aident à récupérer.", s: "" },
-    { q: "Le moral influence la récupération.", a: true,
+    { q: "Le moral influence la récupération.", a: true, n: "moral", h: "nuage",
       e: "La confiance et l'optimisme sont liés à une meilleure récupération après une blessure. Se fixer de petits objectifs atteignables aide beaucoup.", s: "" },
-    { q: "Les étirements rendent plus fort.", a: false,
+    { q: "Les étirements rendent plus fort.", a: false, n: "muscle",
       e: "Les étirements améliorent la souplesse, mais pas la force. Pour être plus fort, il faut faire travailler le muscle contre une résistance.", s: "" },
-    { q: "Faire ses exercices devant la télé, ça compte aussi.", a: true,
+    { q: "Faire ses exercices devant la télé, ça compte aussi.", a: true, n: "assis", h: "canape",
       e: "Ce qui compte, c'est de les faire, pas l'endroit. Les glisser dans la routine du quotidien aide à tenir sur la durée.", s: "" },
-    { q: "Il faut bloquer sa respiration pendant l'effort.", a: false,
+    { q: "Il faut bloquer sa respiration pendant l'effort.", a: false, n: "respire",
       e: "Bloquer la respiration fait monter la tension artérielle. Expire pendant l'effort et inspire au retour.", s: "" },
-    { q: "Bien s'hydrater compte aussi pour les muscles.", a: true,
+    { q: "Bien s'hydrater compte aussi pour les muscles.", a: true, n: "eau",
       e: "Même une petite déshydratation diminue la force et l'endurance. Bois régulièrement, sans attendre d'avoir soif.", s: "" },
-    { q: "Après 40 ans, les tendons ne peuvent plus se renforcer.", a: false,
+    { q: "Après 40 ans, les tendons ne peuvent plus se renforcer.", a: false, n: "tendon",
       e: "Les tendons s'adaptent à l'entraînement à tout âge, simplement plus lentement. Il suffit d'augmenter la charge progressivement.", s: "" },
-    { q: "Fumer ralentit la cicatrisation des os et des tendons.", a: true,
+    { q: "Fumer ralentit la cicatrisation des os et des tendons.", a: true, n: "os:fume", h: "chantier",
       e: "La nicotine resserre les vaisseaux, donc moins d'oxygène arrive aux tissus. Les fractures consolident plus lentement chez les fumeurs.", s: "" },
-    { q: "Les courbatures sont dues à l'acide lactique.", a: false,
+    { q: "Les courbatures sont dues à l'acide lactique.", a: false, n: "muscle",
       e: "L'acide lactique disparaît environ une heure après l'effort. Les courbatures viennent de petites lésions des fibres musculaires, qui se réparent en quelques jours.", s: "" },
-    { q: "Se lever et bouger toutes les heures fait du bien au dos.", a: true,
+    { q: "Se lever et bouger toutes les heures fait du bien au dos.", a: true, n: "assis", h: "canape",
       e: "Couper les longues périodes assises détend les muscles et nourrit les disques. Une minute de marche toutes les heures, c'est déjà bien.", s: "" },
-    { q: "Un muscle qui tremble pendant l'effort, c'est dangereux.", a: false,
+    { q: "Un muscle qui tremble pendant l'effort, c'est dangereux.", a: false, n: "muscle",
       e: "Les tremblements montrent simplement que le muscle travaille près de sa limite. Sans douleur, c'est normal.", s: "" },
-    { q: "Une articulation qui gonfle après l'effort, ce n'est jamais grave.", a: false,
+    { q: "Une articulation qui gonfle après l'effort, ce n'est jamais grave.", a: false, n: "genou:gonfle",
       e: "Un gonflement qui apparaît ou augmente doit être signalé à ton kiné. Il peut indiquer qu'il faut adapter la charge.", s: "" },
-    { q: "Il faut des semelles orthopédiques pour tous les pieds plats.", a: false,
+    { q: "Il faut des semelles orthopédiques pour tous les pieds plats.", a: false, n: "marche",
       e: "Beaucoup de pieds plats ne posent aucun problème. Les semelles se discutent seulement en cas de douleur.", s: "" },
-    { q: "Se muscler rend forcément très musclé et massif.", a: false,
+    { q: "Se muscler rend forcément très musclé et massif.", a: false, n: "muscle",
       e: "Prendre beaucoup de volume demande des années d'entraînement intensif et une alimentation adaptée. Le renforcement apporte surtout de la force, du tonus et des os plus solides.", s: "" },
-    { q: "Faire craquer son dos ou ses doigts abîme les articulations.", a: false,
+    { q: "Faire craquer son dos ou ses doigts abîme les articulations.", a: false, n: "craque",
       e: "Le bruit vient d'une petite bulle de gaz qui se forme dans le liquide de l'articulation. Les études n'ont pas trouvé plus d'arthrose chez ceux qui font craquer leurs doigts.", s: "deWeber et al., JABFM, 2011" },
-    { q: "S'étirer avant le sport évite les courbatures.", a: false,
+    { q: "S'étirer avant le sport évite les courbatures.", a: false, n: "course", h: "hiver",
       e: "Les études montrent que les étirements ne réduisent presque pas les courbatures. Un échauffement progressif prépare mieux le corps.", s: "Herbert et al., Cochrane, 2011" },
-    { q: "Avoir mal pendant un exercice veut dire qu'on s'abîme.", a: false,
+    { q: "Avoir mal pendant un exercice veut dire qu'on s'abîme.", a: false, n: "douleur",
       e: "La douleur est une alarme, souvent plus sensible que nécessaire. Une gêne jusqu'à 5 sur 10, qui se calme dans les 24 heures, est acceptable pendant la rééducation.", s: "Smith et al., BJSM, 2017" },
-    { q: "Le froid ou le chaud peuvent soulager une douleur.", a: true,
+    { q: "Le froid ou le chaud peuvent soulager une douleur.", a: true, n: "chaud",
       e: "Ils brouillent en partie le signal de douleur envoyé au cerveau. Le froid calme un gonflement récent, le chaud détend les muscles raides.", s: "" },
-    { q: "Plus on a mal, plus la blessure est grave.", a: false,
+    { q: "Plus on a mal, plus la blessure est grave.", a: false, n: "douleur",
       e: "L'intensité de la douleur ne reflète pas la gravité des dégâts. Un petit choc peut faire très mal, et une vraie lésion peut passer presque inaperçue.", s: "" },
-    { q: "Avec un mal de dos, le mieux est de rester au lit.", a: false,
+    { q: "Avec un mal de dos, le mieux est de rester au lit.", a: false, n: "repos", h: "cafe",
       e: "Rester alité ralentit la récupération. Rester actif, même doucement, aide le dos à guérir plus vite.", s: "Dahm et al., Cochrane, 2010" },
-    { q: "Une hernie discale peut se résorber toute seule.", a: true,
+    { q: "Une hernie discale peut se résorber toute seule.", a: true, n: "irm:fond",
       e: "Dans beaucoup de cas, le corps fait régresser la hernie en quelques mois. Les plus grosses sont même celles qui diminuent le plus souvent.", s: "Chiu et al., Clin Rehabil, 2015" },
-    { q: "Le renforcement musculaire est mauvais pour les articulations.", a: false,
+    { q: "Le renforcement musculaire est mauvais pour les articulations.", a: false, n: "genou", h: "grince",
       e: "Des muscles forts absorbent les chocs et soulagent les articulations. Le renforcement fait partie des traitements recommandés de l'arthrose du genou et de la hanche.", s: "OARSI, 2019" },
-    { q: "Avoir des courbatures le lendemain d'une séance, c'est normal.", a: true,
+    { q: "Avoir des courbatures le lendemain d'une séance, c'est normal.", a: true, n: "muscle",
       e: "Elles arrivent un à deux jours après un effort inhabituel et disparaissent en quelques jours. Elles diminuent à mesure que le corps s'habitue.", s: "" },
-    { q: "Il faut attendre de ne plus avoir mal du tout pour reprendre le sport.", a: false,
+    { q: "Il faut attendre de ne plus avoir mal du tout pour reprendre le sport.", a: false, n: "marche",
       e: "Une reprise progressive, avec une gêne légère qui se calme, vaut souvent mieux qu'un repos complet. Ton kiné t'aide à doser l'effort.", s: "" },
-    { q: "Bien dormir aide les muscles à récupérer.", a: true,
+    { q: "Bien dormir aide les muscles à récupérer.", a: true, n: "dodo",
       e: "C'est pendant le sommeil profond que le corps répare les tissus. Sept à neuf heures par nuit, c'est l'idéal pour un adulte.", s: "" },
-    { q: "Il existe une posture parfaite à garder toute la journée.", a: false,
+    { q: "Il existe une posture parfaite à garder toute la journée.", a: false, n: "assis", h: "chaise",
       e: "Aucune posture n'est dangereuse en soi : c'est de rester figé trop longtemps qui fatigue. La meilleure posture, c'est la suivante, alors bouge souvent.", s: "Slater et al., BJSM, 2019" },
-    { q: "Le gainage, ça sert seulement à avoir un ventre plat.", a: false,
+    { q: "Le gainage, ça sert seulement à avoir un ventre plat.", a: false, n: "dos",
       e: "Le gainage apprend aux muscles du tronc à protéger la colonne quand on porte, pousse ou se penche. C'est utile pour le dos, pas seulement pour l'apparence.", s: "" },
-    { q: "Le mal de dos vient presque toujours d'une vertèbre déplacée.", a: false,
+    { q: "Le mal de dos vient presque toujours d'une vertèbre déplacée.", a: false, n: "irm", h: "usure",
       e: "Les vertèbres ne se déplacent pas comme on l'imagine. Dans la grande majorité des cas, aucune lésion grave n'est trouvée, et le dos s'améliore en restant actif.", s: "Maher et al., The Lancet, 2017" },
-    { q: "Soulever une charge le dos rond est forcément dangereux.", a: false,
+    { q: "Soulever une charge le dos rond est forcément dangereux.", a: false, n: "dos", h: "ceinture",
       e: "Le dos est solide et fait pour se plier. Les études ne montrent pas que le dos rond cause plus de douleur ; l'important, c'est d'y aller progressivement.", s: "Saraceni et al., JOSPT, 2020" },
-    { q: "La plupart des lombalgies récentes s'améliorent en quelques semaines.", a: true,
+    { q: "La plupart des lombalgies récentes s'améliorent en quelques semaines.", a: true, n: "dos", h: "meteo",
       e: "La douleur diminue nettement dans les six premières semaines chez la plupart des personnes. Rester actif aide à aller mieux plus vite.", s: "Menezes Costa et al., CMAJ, 2012" },
-    { q: "Bouger quand on a mal peut libérer des antidouleurs naturels.", a: true,
+    { q: "Bouger quand on a mal peut libérer des antidouleurs naturels.", a: true, n: "cerveau",
       e: "L'effort libère des substances, comme les endorphines, qui atténuent la douleur. C'est pour ça qu'on se sent souvent mieux après une séance.", s: "" },
-    { q: "Une IRM qui montre une hernie explique forcément la douleur.", a: false,
+    { q: "Une IRM qui montre une hernie explique forcément la douleur.", a: false, n: "irm", h: "usure",
       e: "Beaucoup de personnes sans aucune douleur ont des hernies ou de l'usure à l'IRM. Ce sont souvent des signes normaux de l'âge, comme les cheveux gris.", s: "Brinjikji et al., AJNR, 2015" },
-    { q: "Respirer lentement peut aider à calmer la douleur.", a: true,
+    { q: "Respirer lentement peut aider à calmer la douleur.", a: true, n: "respire",
       e: "Une respiration lente, environ six respirations par minute, apaise le système nerveux. C'est la cohérence cardiaque de tes étirements.", s: "" },
-    { q: "Un genou qui craque est forcément un genou abîmé.", a: false,
+    { q: "Un genou qui craque est forcément un genou abîmé.", a: false, n: "craque",
       e: "Les craquements sont très fréquents, même chez les personnes en bonne santé. Sans douleur ni gonflement, ils ne sont pas inquiétants.", s: "" },
-    { q: "Après 70 ans, il est trop tard pour se muscler.", a: false,
+    { q: "Après 70 ans, il est trop tard pour se muscler.", a: false, n: "muscle:rene", h: "rene",
       e: "On gagne de la force à tout âge, même après 90 ans. Le renforcement améliore la marche et réduit le risque de chute.", s: "Fiatarone et al., JAMA, 1990" },
-    { q: "Les antidouleurs suffisent pour guérir un mal de dos.", a: false,
+    { q: "Les antidouleurs suffisent pour guérir un mal de dos.", a: false, cab: 1, n: "dos", h: "sport",
       e: "Ils peuvent soulager un moment, mais ils ne réparent rien. Le mouvement et l'exercice restent le traitement le plus efficace sur la durée.", s: "" },
-    { q: "Le stress peut rendre la douleur plus forte.", a: true,
+    { q: "Le stress peut rendre la douleur plus forte.", a: true, n: "douleur",
       e: "Le cerveau règle le volume de la douleur, et le stress le monte. Respirer, bouger et se détendre aident à le baisser.", s: "" },
-    { q: "Avoir des jambes fortes réduit le risque de chute.", a: true,
+    { q: "Avoir des jambes fortes réduit le risque de chute.", a: true, n: "equilibre", h: "flamant",
       e: "Des cuisses et des mollets forts rattrapent mieux un déséquilibre. Avec des exercices d'équilibre, le renforcement réduit nettement les chutes.", s: "Sherrington et al., Cochrane, 2019" },
-    { q: "Si je rate une séance, je dois tout recommencer.", a: false,
+    { q: "Si je rate une séance, je dois tout recommencer.", a: false, n: "semaine",
       e: "Une séance manquée ne fait pas perdre tes progrès. Reprends simplement à la suivante : c'est la régularité sur plusieurs semaines qui compte.", s: "" },
-    { q: "Avoir peur de bouger peut entretenir la douleur.", a: true,
+    { q: "Avoir peur de bouger peut entretenir la douleur.", a: true, n: "repos",
       e: "Quand on évite un geste par peur, les muscles s'affaiblissent et le geste devient plus difficile. Le reprendre petit à petit rassure le corps et le cerveau.", s: "" },
-    { q: "S'échauffer avant l'effort ne sert pas à grand-chose.", a: false,
+    { q: "S'échauffer avant l'effort ne sert pas à grand-chose.", a: false, n: "course", h: "hiver",
       e: "L'échauffement réchauffe les muscles, active la circulation et réveille la coordination. Il réduit le risque de blessure, surtout dans les sports avec des changements de direction.", s: "" },
-    { q: "Mal dormir peut augmenter la douleur.", a: true,
+    { q: "Mal dormir peut augmenter la douleur.", a: true, n: "dodo", h: "nuit",
       e: "Une mauvaise nuit rend le système nerveux plus sensible à la douleur. Prendre soin de son sommeil fait partie du traitement.", s: "Finan et al., J Pain, 2013" },
-    { q: "Marcher régulièrement aide à éviter que le mal de dos revienne.", a: true,
+    { q: "Marcher régulièrement aide à éviter que le mal de dos revienne.", a: true, n: "marche", h: "chien",
       e: "Une grande étude de 2024 montre qu'un programme de marche progressif réduit nettement les rechutes. Environ 30 minutes, 5 fois par semaine, à ton rythme.", s: "Pocovi et al., The Lancet, 2024" },
-    { q: "Avec de l'arthrose, il vaut mieux éviter de bouger.", a: false,
+    { q: "Avec de l'arthrose, il vaut mieux éviter de bouger.", a: false, n: "genou", h: "grince",
       e: "Le mouvement nourrit le cartilage et les muscles protègent l'articulation. L'exercice est le premier traitement recommandé de l'arthrose.", s: "OARSI, 2019" }
   ];
   // Une question par jour ; l'historique garde la dernière réponse à chaque question
@@ -463,40 +463,21 @@
     var good = mine === v.a;
     return "<b class='" + (good ? "ok" : "ko") + "'>" + (good ? "Bien vu ! " : "Pas tout à fait. ") + (v.a ? "C'est vrai." : "C'est faux.") + "</b>";
   }
-  // « Encore une question » : une question jamais répondue, au hasard (jamais celle du jour)
-  var extra = null;
-  function pool() { var h = hist(), t = vfIdx(), out = []; for (var k = 0; k < VF.length; k++) if (k !== t && !h[k]) out.push(k); return out; }
-  function vfMore() {
-    var p = pool(); if (!p.length) return;
-    extra = p[Math.floor(Math.random() * p.length)];
-    var old = $("ki-vf"); if (old) old.replaceWith(vfCard());
-    if (typeof stopSpeech === "function") stopSpeech();
-  }
+  /* La question du jour, sur l'accueil : répondre ouvre le jeu (kine-vf.js) directement sur la réponse animée */
   function vfCard() {
-    var i = extra != null ? extra : vfIdx(), v = VF[i], h = hist()[i], n = answered().length;
-    var mine = h && (extra != null || h.d === iso()) ? h.a : null;
+    var i = vfIdx(), v = VF[i], h = hist()[i], fait = h && h.d === iso(), n = answered().length;
     var c = document.createElement("div");
     c.className = "ki-vf"; c.id = "ki-vf";
-    var face = window.KineMascotte && KineMascotte.portrait && yassOn() ? KineMascotte.portrait() : null;
-    var html = "<span class='ks-tag'>" + VF_ICON + (extra != null ? "Vrai ou faux, encore une" : "Vrai ou faux du jour") + "</span><p class='ki-q'>« " + esc(v.q) + " »</p>";
-    if (mine == null) {
-      html += "<div class='ki-vf-b'><button type='button' onclick='KineIdees._vf(true)'>Vrai</button><button type='button' onclick='KineIdees._vf(false)'>Faux</button></div>";
-    } else {
-      html += "<div class='ki-vf-r'>" + (face ? "<img src='" + face + "' alt=''>" : "") +
-        "<div>" + verdict(v, mine) + "<p>" + esc(v.e) + "</p>" + (v.s ? "<small>" + esc(v.s) + "</small>" : "") +
-        "<button type='button' class='ki-replay' onclick='KineIdees._vfSay(" + i + ")'>Écouter Yass</button></div></div>";
-    }
-    var today = hist()[vfIdx()], todayDone = today && today.d === iso();
-    if (mine != null && todayDone && pool().length) html += "<button type='button' class='ki-more' onclick='KineIdees.vfMore()'>Encore une question</button>";
-    if (n) html += "<button type='button' class='ki-vf-all' onclick='KineIdees.vfList(0)'><span>Mes réponses (" + n + ")</span><span aria-hidden='true'>›</span></button>";
-    c.innerHTML = html;
+    c.innerHTML = "<span class='ks-tag'>" + VF_ICON + "Vrai ou faux du jour</span><p class='ki-q'>« " + esc(v.q) + " »</p>" +
+      (fait ? "<div class='ki-vf-r'><div>" + verdict(v, h.a) + "</div></div><button type='button' class='ki-more' onclick='KineVF.open(this)'>Jouer encore</button>"
+        : "<div class='ki-vf-b'><button type='button' onclick='KineVF.open(this,{rep:false})'>Faux</button><button type='button' onclick='KineVF.open(this,{rep:true})'>Vrai</button></div>") +
+      (n ? "<button type='button' class='ki-vf-all' onclick='KineIdees.vfList(0)'><span>Mes réponses (" + n + ")</span><span aria-hidden='true'>›</span></button>" : "");
     return c;
   }
-  function vfAnswer(a) {
-    var i = extra != null ? extra : vfIdx();
-    var h = hist(); h[i] = { a: a, d: iso() }; saveHist(h);
+  function vfRep(v) { return hist()[VF.indexOf(v)] || null; }
+  function vfGarde(v, a) {
+    var h = hist(); h[VF.indexOf(v)] = { a: a, d: iso() }; saveHist(h);
     var old = $("ki-vf"); if (old) old.replaceWith(vfCard());
-    say(spoken(i));
   }
   // Revoir les questions déjà répondues, comme les fiches « Le saviez-vous ? »
   function vfList(k) {
@@ -593,7 +574,7 @@
     usage: usage, goals: goals, goalCard: goalCard, goalEdit: goalEdit, goalRate: goalRate, summaryLines: summaryLines, due: due,
     vf: VF, vfIdx: vfIdx, spoken: spoken, express: express, defineExpress: defineExpress, decorate: decorate, USAGE: USAGE, usageFull: usageFull,
     _pick: pick, _sugg: sugg, _chk: chk, _saveNew: saveNew, _del: del, _saveRate: saveRate, _close: closeSheet,
-    _vf: vfAnswer, _vfSay: function (i) { say(spoken(i == null ? vfIdx() : i)); }, vfList: vfList, vfClose: vfClose, vfMore: vfMore, answered: answered
+    vfRep: vfRep, vfGarde: vfGarde, _vfSay: function (i) { say(spoken(i == null ? vfIdx() : i)); }, vfList: vfList, vfClose: vfClose, answered: answered
   };
 
   function init() {

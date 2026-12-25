@@ -63,7 +63,7 @@ test("stories : glisser vers le bas ferme, un petit geste revient, doigt posé m
   await glisse(-120, 5, 160); expect((await S()).id).not.toBe("pas");   // de côté : histoire suivante
   await glisse(0, 260, 250); await expect(k).toHaveCount(0);
   // la story animée du jour se ferme pareil
-  await page.evaluate(() => KineStories.open("vf")); await expect(page.locator("#kst")).toBeVisible(); await glisse(0, 260, 250); await expect(page.locator("#kst")).toHaveCount(0);
+  await page.evaluate(() => { KineHistoires.daily = false; KineStories.open("ks"); }); await expect(page.locator("#kst")).toBeVisible(); await glisse(0, 260, 250); await expect(page.locator("#kst")).toHaveCount(0);
   // pas de zoom au double toucher
   expect(await page.evaluate(() => [document.documentElement, document.body, document.querySelector("#page-home h2"), document.querySelector(".bnav-btn")].map(e => getComputedStyle(e).touchAction))).toEqual(Array(4).fill("manipulation"));
 });

@@ -25,6 +25,9 @@ Six histoires pour les fiches de `kine-hopital.js` (champ `hop` de `LIST`) ; « 
 ## Séquences
 `sequences.py` découpe chaque histoire (champ `s` de `LIST`) sur les changements de plan : ce sont les barres en haut du lecteur et les sauts au toucher.
 
+## Scènes du vrai ou faux
+`scenes_vf.js` : une scène par sujet (genou, dos, sommeil…), avec le même dessin que les histoires. `dessin.build.js` en tire `assets/js/kine-dessin.js`. Dans les questions (`kine-idees.js`, `kine-hopital.js`) : `n` = scène (`nom` ou `nom:variante`), `h` = histoire en vidéo liée.
+
 ## Règles
 - Un seul chiffre fort, sa source à l'écran. « Lien observé, pas une garantie » pour les études d'observation.
 - Pas de promesse de guérison. Une chute drôle, et un geste faisable aujourd'hui.

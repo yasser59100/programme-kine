@@ -86,6 +86,9 @@ test("espace hôpital : séances prêtes, le savais-tu, vrai ou faux côté pati
   await expect(page.locator("#kh-sheet.open")).toBeVisible();
   await page.evaluate(() => KineHopital.tipClose());
   await page.locator("#kh-vf .kh-vb").first().dispatchEvent("click");
+  await expect(page.locator("#kvf.rep .kvf-v")).toContainText(/C'est (vrai|faux)/);
+  expect(await page.evaluate(() => KineVF.banque().slice(0, KineHopital.vfs.length).every(x => x.hop) && !KineVF.banque().some(x => x.v.cab))).toBe(true);   // les questions du séjour d'abord
+  await page.keyboard.press("Escape"); await expect(page.locator("#kvf")).toHaveCount(0);
   await expect(page.locator("#kh-vf")).toContainText(/C'est (vrai|faux)/);
   await page.evaluate(() => showPage("hop-seances"));
   await page.locator(".kh-card").nth(3).dispatchEvent("click");
