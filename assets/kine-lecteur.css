@@ -90,3 +90,9 @@
   #rep-guide[data-state="done"] #rg-image-container { animation:ka2Enter .32s ease-out both; }
   #rep-guide[data-state="done"] #rg-rep-num { animation:ka2Done .38s ease-out both; }
 }
+
+.ka2-reader .ka2-extra:not([hidden]) {display:flex;gap:8px}
+.ka2-reader .ka2-extra button {flex:1;padding:8px 4px;font-size:.94rem}
+.ka2-reader .ka2-extra [data-act=skip] {color:#9df6e7;background:#154457}
+.ka2-reader .ka2-extra[hidden],.ka2-extra button[hidden] {display:none}
+.ka2-frozen.ka2-reviewing .ka2-model {opacity:1;pointer-events:auto}

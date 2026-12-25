@@ -13,7 +13,7 @@
       '<div class="ka2-phase"><b data-val="phase"></b><span data-val="temps"></span></div></div>'+
       '<div data-val="consigne"></div>'+
       '<div class="ka2-controls"><button data-act="toggle"></button><button data-act="pain">J’ai mal</button></div>'+
-      '<button data-act="review">Revoir le mouvement</button><div data-val="suite"></div>';
+      '<div class="ka2-extra"><button data-act="review">Revoir le mouvement</button><button data-act="skip" hidden>Exercice suivant →</button></div><div data-val="suite"></div>';
     var fields = {}, buttons = {}, state = {}, bar = root.querySelector("progress"), ring = root.querySelector(".ka2-ring .v");
     root.querySelectorAll("[data-val]").forEach(function (el) { fields[el.dataset.val] = el; });
     root.querySelectorAll("[data-act]").forEach(function (btn) {
@@ -39,12 +39,13 @@
       }
       var paused = !!state.pause, countdown = Number(state.decompte) > 0;
       root.classList.toggle("ka2-frozen",paused || countdown);
+      root.classList.toggle("ka2-reviewing",!!state.reviewing);
       var display = Object.assign({}, state, {
-        statut:countdown ? "Reprise dans " + state.decompte + " s" : paused ? "En pause" : "",
+        statut:countdown ? "Reprise dans " + state.decompte + " s" : paused && !state.reviewing ? "En pause" : "",
         phase:paused || countdown ? "" : state.phase,
         temps:paused || countdown ? "" : state.temps,
         position:String(state.position || "").replace(/^(\d+) *\/ *(\d+)$/,"Exercice $1 sur $2"),
-        consigne:paused && !countdown ? "Reprise après un décompte de 3 s" : state.consigne,
+        consigne:state.reviewing ? "Démonstration · séance en pause" : paused && !countdown ? "Reprise après un décompte de 3 s" : state.consigne,
         suite:paused || countdown ? "" : state.suite
       });
       Object.keys(fields).forEach(function (k) {
@@ -72,7 +73,11 @@
       if (buttons.toggle.textContent !== toggle) buttons.toggle.textContent = toggle;
       var sound = String(!!state.son);
       if (buttons.sound.getAttribute("aria-pressed") !== sound) buttons.sound.setAttribute("aria-pressed",sound);
-      var hideReview = !paused || countdown;
+      var hideReview = !paused || countdown || state.canReview === false;
+      buttons.skip.hidden = !paused || countdown || !state.canSkip || !actions.skip;
+      buttons.review.parentNode.hidden = hideReview && buttons.skip.hidden;
+      var reviewLabel = state.reviewing ? "Arrêter la démo" : "Revoir le mouvement";
+      if (buttons.review.textContent !== reviewLabel) buttons.review.textContent = reviewLabel;
       if (hideReview && document.activeElement === buttons.review) buttons.toggle.focus();
       if (buttons.review.hidden !== hideReview) buttons.review.hidden = hideReview;
     }
@@ -81,7 +86,7 @@
     });
     root.addEventListener("keydown",function(e){
       if (e.key !== "Tab" || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
-      var last = buttons.review.hidden ? buttons.pain : buttons.review;
+      var last = !buttons.skip.hidden ? buttons.skip : buttons.review.hidden ? buttons.pain : buttons.review;
       if (e.target !== (e.shiftKey ? buttons.stop : last)) return;
       e.preventDefault();
       (e.shiftKey ? last : buttons.stop).focus();

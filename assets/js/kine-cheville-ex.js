@@ -40,10 +40,10 @@
     poses: { mid: SHIFT(0), l: SHIFT(1), r: SHIFT(-1) },
     steps: [step("l", 1.2, "Le poids passe sur un pied", "Le poids passe doucement sur un pied", "up"), step("l", 1, "On tient", null, "hold"), step("r", 1.6, "Puis sur l'autre", null, "down"), step("r", 1, "On tient", null, "hold")]
   });
-  var BALL = function (z) { return merge(SEAT, THIGHS, { L: { foot: { at: [0.14, 0.064, z], yaw: 0 } } }); };
+  var BALL = function (z) { return merge(SEAT, THIGHS, { pathKind: "contact", rollZ: 0.5*z+0.045, L: { foot: { at: [0.14, 0.066, z], yaw: 0 } } }); };
   reg("Rouler une balle sous le pied", {
-    sides: "blocks", sideWord: "pied", labelSwap: false, noIso: true, timed: { seconds: 60 }, props: ["chair", "tball"], tball: { x: 0.14, z: 0.15 }, camera: SEAT_CAM, start: "heel", thumb: "mid",
-    poses: { heel: BALL(0.3), mid: BALL(0.21), toes: BALL(0.11) },
+    sides: "blocks", sideWord: "pied", labelSwap: false, noIso: true, timed: { seconds: 60 }, props: ["chair", "tball"], tball: { x: 0.14, z: 0.15 }, camera: { yaw: 1.2, dist: 3.65, ty: 0.61, pitch: 0.22 }, start: "heel", thumb: "mid",
+    poses: { heel: BALL(0.4), mid: BALL(0.21), toes: BALL(0.02) },
     steps: [step("mid", 1.2, "La balle roule sous la voûte", "La balle roule sous la voûte du pied, en appuyant un peu", "up"), step("toes", 1.2, "Jusque sous les orteils", null, "up"), step("mid", 1.2, "La balle roule sous la voûte", null, "down"), step("heel", 1.2, "Jusqu'au talon", null, "down")]
   });
   // Assis, la cheville posée sur l'autre genou, la main tire les orteils vers soi
@@ -112,32 +112,32 @@
   }
 
   /* ════════ NIVEAU 3 : sauter et réagir ════════ */
-  var HOPZ = function (z, y) { return merge(STAND(0.08, 0), { air: y ? 0.065 : 0, pelvis: { p: [0, "auto", z - 0.12], r: [6, 0, 0] }, spine: [4, 0, 0], L: { foot: { at: [0.08, y, z], yaw: 0, lift: y ? 30 : 12 } }, R: { foot: { at: [-0.08, y, z], yaw: 0, lift: y ? 30 : 12 } }, LA: { ang: [25, 12, 0, 70] }, RA: { ang: [25, 12, 0, 70] } }); };
+  var HOPZ = function (z, y) { return merge(STAND(0.08, 0), { pathKind: "hop", apex: !!y, pelvis: { dy: y ? 0 : -0.055, p: [0, "auto", z - 0.12], r: [6, 0, 0] }, spine: [4, 0, 0], L: { foot: { at: [0.08, y, z], yaw: 0, lift: y ? 30 : 12 } }, R: { foot: { at: [-0.08, y, z], yaw: 0, lift: y ? 30 : 12 } }, LA: { ang: [25, 12, 0, 70] }, RA: { ang: [25, 12, 0, 70] } }); };
   reg("Sauts avant-arrière par-dessus une ligne", {
     noIso: true, timed: { seconds: 20 }, camera: { yaw: 1.25, dist: 4.2 }, props: ["floorTowel"], floorTowel: { x: 0, z: 0.16, w: 0.8, l: 0.03 }, start: "b", thumb: "air",
-    poses: { b: HOPZ(0.02, 0), air: HOPZ(0.16, 0.07), f: HOPZ(0.32, 0) },
+    poses: { b: HOPZ(0.02, 0), air: HOPZ(0.16, 0.135), f: HOPZ(0.32, 0) },
     steps: [step("air", 0.22, "Saut par-dessus la ligne", null, "up"), step("f", 0.3, "Réception sur l'avant des pieds", null, "down"), step("air", 0.22, "Saut en arrière", null, "up"), step("b", 0.3, "Réception sur l'avant des pieds", null, "down")]
   });
   // Sur la jambe gauche, de case en case autour de la croix (centre en z = 0.16)
-  var SQ = function (x, z, y) { return merge(A_RUN, { pelvis: { p: [x - 0.08, "auto", z - 0.12], r: [8, 0, 0] }, spine: [8, 0, 0], head: 0, L: { foot: { at: [x, y, z], yaw: 0, lift: y ? 30 : 14 } }, R: { ang: [30, 3, 0, 90, 0] } }); };
+  var SQ = function (x, z, y) { return merge(A_RUN, { pathKind: "hop", apex: !!y, pelvis: { dy: y ? 0 : -0.055, p: [x - 0.08, "auto", z - 0.12], r: [8, 0, 0] }, spine: [8, 0, 0], head: 0, L: { foot: { at: [x, y, z], yaw: 0, lift: y ? 30 : 14 } }, R: { ang: [30, 3, 0, 90, 0] } }); };
   reg("Sauts en croix sur une jambe", {
     sides: "blocks", sideWord: "jambe", noIso: true, timed: { seconds: 20 }, camera: { yaw: 0.75, dist: 4.4, pitch: 0.35, ty: 0.7 }, props: ["floorCross"], floorCross: { x: 0.05, z: 0.16 },
     start: "q1", thumb: "a12",
-    poses: { q1: SQ(0.18, 0.3, 0), a12: SQ(0.05, 0.3, 0.07), q2: SQ(-0.08, 0.3, 0), a23: SQ(-0.08, 0.16, 0.07), q3: SQ(-0.08, 0.02, 0), a34: SQ(0.05, 0.02, 0.07), q4: SQ(0.18, 0.02, 0), a41: SQ(0.18, 0.16, 0.07) },
+    poses: { q1: SQ(0.18, 0.3, 0), a12: SQ(0.05, 0.3, 0.135), q2: SQ(-0.08, 0.3, 0), a23: SQ(-0.08, 0.16, 0.135), q3: SQ(-0.08, 0.02, 0), a34: SQ(0.05, 0.02, 0.135), q4: SQ(0.18, 0.02, 0), a41: SQ(0.18, 0.16, 0.135) },
     steps: [step("a12", 0.2, "Saut sur le côté", null, "up"), step("q2", 0.3, "Case suivante", null, "down"), step("a23", 0.2, "Saut en arrière", null, "up"), step("q3", 0.3, "Case suivante", null, "down"),
             step("a34", 0.2, "Saut sur le côté", null, "up"), step("q4", 0.3, "Case suivante", null, "down"), step("a41", 0.2, "Saut en avant", null, "up"), step("q1", 0.3, "Case suivante", null, "down")]
   });
   reg("Réception sur une jambe depuis la marche", {
     sides: "blocks", sideWord: "jambe", noIso: true, camera: { yaw: 1.25, dist: 4.4, ty: 0.7, tz: 0.15 }, props: ["step"], stepAt: { x: 0, z: -0.25 }, start: "top", thumb: "land",
-    poses: { top: merge(STAND(0.11, 6), { pelvis: { p: [0, "auto", -0.25], r: [0, 0, 0] }, L: { foot: { at: [0.11, 0.18, -0.15], yaw: 6 } }, R: { foot: { at: [-0.11, 0.18, -0.15], yaw: -6 } } }),
-             air: merge(STAND(0.11, 6), { pelvis: { p: [0, "auto", 0.1], r: [0, 0, 0] }, L: { foot: { at: [0.11, 0.14, 0.24], yaw: 6, lift: 30 } }, R: { foot: { at: [-0.11, 0.18, 0.2], yaw: -6, lift: 30 } }, LA: { ang: [40, 12, 0, 30] }, RA: { ang: [40, 12, 0, 30] } }),
-             land: merge(A_RUN, { pelvis: { p: [0.04, 0.8, 0.34], r: [16, 0, 0] }, spine: [14, 0, 0], head: -8, L: { foot: { at: [0.1, 0, 0.53], yaw: 4 } }, R: { ang: [30, 3, 0, 85, 0] }, LA: { ang: [50, 25, 0, 20] }, RA: { ang: [50, 25, 0, 20] } }) },
+    poses: { top: merge(STAND(0.11, 6), { pathKind: "drop", stage: "top", pelvis: { p: [0, "auto", -0.25], r: [0, 0, 0] }, L: { foot: { at: [0.11, 0.18, -0.15], yaw: 6 } }, R: { foot: { at: [-0.11, 0.18, -0.15], yaw: -6 } } }),
+             air: merge(STAND(0.11, 6), { pathKind: "drop", stage: "edge", pelvis: { p: [0, "auto", 0.1], r: [0, 0, 0] }, L: { foot: { at: [0.11, 0.234, 0.225], yaw: 6, lift: 0 } }, R: { foot: { at: [-0.11, 0.234, 0.225], yaw: -6, lift: 0 } }, LA: { ang: [40, 12, 0, 30] }, RA: { ang: [40, 12, 0, 30] } }),
+             land: merge(A_RUN, { pathKind: "drop", stage: "land", pelvis: { p: [0.04, 0.8, 0.34], r: [16, 0, 0] }, spine: [14, 0, 0], head: -8, L: { foot: { at: [0.1, 0, 0.53], yaw: 4 } }, R: { foot: { at: [-0.12, 0.145, 0.20], yaw: -5, lift: 0 } }, LA: { ang: [50, 25, 0, 20] }, RA: { ang: [50, 25, 0, 20] } }) },
     steps: [step("air", 0.35, "On saute de la marche", "On saute", "up"), step("land", 0.35, "Réception sur une jambe", "Réception sur une jambe, genou souple", "down"), step("land", 3, "On tient 3 secondes", "On tient, sans bouger", "hold"), step("top", 1.5, "On remonte sur la marche", null, "up")]
   });
-  var ROPE = function (y, a) { return merge(STAND(0.08, 0), { air: y ? 0.05 : 0, pelvis: { p: [0, "auto", 0], r: [2, 0, 0] }, spine: [2, 0, 0], L: { foot: { at: [0.08, y, 0.12], yaw: 0, lift: 34 } }, R: { foot: { at: [-0.08, y, 0.12], yaw: 0, lift: 34 } }, LA: { ang: [a, 30, 0, 50] }, RA: { ang: [a, 30, 0, 50] } }); };
+  var ROPE = function (y, a) { return merge(STAND(0.08, 0), { pathKind: "hop", apex: !!y, pelvis: { dy: y ? 0 : -0.055, p: [0, "auto", 0], r: [2, 0, 0] }, spine: [2, 0, 0], L: { foot: { at: [0.08, y, 0.12], yaw: 0, lift: 34 } }, R: { foot: { at: [-0.08, y, 0.12], yaw: 0, lift: 34 } }, LA: { ang: [a, 30, 0, 50] }, RA: { ang: [a, 30, 0, 50] } }); };
   reg("Corde à sauter imaginaire", {
     noIso: true, timed: { byWeek: [30, 45, 60, 60] }, camera: { yaw: 0.9, dist: 4.0 }, start: "g", thumb: "air",
-    poses: { g: ROPE(0, 20), air: ROPE(0.06, 38) },
+    poses: { g: ROPE(0, 20), air: ROPE(0.11, 38) },
     steps: [step("air", 0.22, "Petits sauts, les poignets tournent", null, "up"), step("g", 0.22, "Petits sauts, les poignets tournent", null, "down")]
   });
 

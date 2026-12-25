@@ -452,8 +452,8 @@
    "Essuie-glace genoux pliés": {
      sides: "alternate", noIso: true, camera: { yaw: 0.35, pitch: 0.55, dist: 3.3, ty: 0.2, tz: 0.2 }, start: "mid", thumb: "left",
      poses: {
-       mid: merge(BRIDGE_DOWN, { LA: { hand: { at: [0.6, 0.042, -0.2], pole: [0, 1, 0] } }, RA: { hand: { at: [-0.6, 0.042, -0.2], pole: [0, 1, 0] } } }),
-       left: merge(BRIDGE_DOWN, { pelvis: { p: [0, 0.12, 0], r: [-90, 0, 40] }, spine: [0, 0, -40],
+       mid: merge(BRIDGE_DOWN, { pathKind: "contact", LA: { hand: { at: [0.6, 0.042, -0.2], pole: [0, 1, 0] } }, RA: { hand: { at: [-0.6, 0.042, -0.2], pole: [0, 1, 0] } } }),
+       left: merge(BRIDGE_DOWN, { pathKind: "contact", pelvis: { p: [0, 0.12, 0], r: [-90, 0, 40] }, spine: [0, 0, -40],
          L: { foot: { at: [0.25, 0, 0.7], yaw: 30, pole: [1, 0.4, 0] } }, R: { foot: { at: [0.02, 0, 0.74], yaw: 30, pole: [1, 0.4, 0] } },
          LA: { hand: { at: [0.6, 0.07, -0.2], pole: [0, 1, 0] } }, RA: { hand: { at: [-0.6, 0.07, -0.2], pole: [0, 1, 0] } } })
      },
@@ -845,11 +845,11 @@
       isoAfter: 1, // isométrique en haut, en appui sur la jambe posée sur la marche
       sides: "alternate", camera: { yaw: 1.0 }, props: ["step"], start: "floor", thumb: "place",
       poses: {
-        floor: merge(STAND(0.1, 0), { pelvis: { p: [0, "auto", -0.02], r: [0, 0, 0] } }),
-        place: merge(STAND(0.1, 0), { pelvis: { p: [0, "auto", 0.02], r: [4, 0, 0] }, spine: [6, 0, 0],
-          L: { foot: { at: [0.1, 0.18, 0.4], yaw: 0 } } }),
-        top: merge(STAND(0.1, 0), { pelvis: { p: [0, "auto", 0.3], r: [0, 0, 0] },
-          L: { foot: { at: [0.1, 0.18, 0.4], yaw: 0 } }, R: { foot: { at: [-0.1, 0.18, 0.4], yaw: 0 } } })
+        floor: merge(STAND(0.1, 0), { pathKind: "stair", pelvis: { p: [0, "auto", -0.02], r: [0, 0, 0] } }),
+        place: merge(STAND(0.1, 0), { pathKind: "stair", pelvis: { p: [0, "auto", 0.02], r: [4, 0, 0] }, spine: [6, 0, 0],
+          L: { foot: { at: [0.1, 0.18, 0.50], yaw: 0 } } }),
+        top: merge(STAND(0.1, 0), { pathKind: "stair", pelvis: { p: [0, "auto", 0.38], r: [0, 0, 0] },
+          L: { foot: { at: [0.1, 0.18, 0.50], yaw: 0 } }, R: { foot: { at: [-0.1, 0.18, 0.50], yaw: 0 } } })
       },
       steps: [step("place", 1, "Pied sur la marche", "Pied sur la marche", "up"),
               step("top", 2, "On monte", "On pousse sur la jambe", "up"),
@@ -2266,7 +2266,13 @@
       mesh(new T.BoxGeometry(0.46, 0.035, 0.035), M.steel, B).position.set(0, 1.03, 0.52);
       var fly = mesh(new T.CylinderGeometry(0.22, 0.22, 0.05, 28), red, B); fly.position.set(0, 0.3, 0.42); fly.rotation.z = Math.PI / 2;
       var hub = mesh(new T.CylinderGeometry(0.05, 0.05, 0.14, 14), M.steel, B); hub.position.set(0, 0.34, 0.12); hub.rotation.z = Math.PI / 2;
-      [-1, 1].forEach(function (sg) { var cr = mesh(new T.BoxGeometry(0.02, 0.34, 0.03), M.steel, B); cr.position.set(sg * 0.09, 0.34, 0.12); cr.rotation.x = sg > 0 ? 0.6 : 0.6 + Math.PI; });
+      B.userData.pedals = [-1, 1].map(function (sg) {
+        var crank = new T.Group(); crank.position.set(sg * 0.09, 0.34, 0.12); B.add(crank);
+        mesh(new T.BoxGeometry(0.02, 0.17, 0.03), M.steel, crank).position.y = 0.085;
+        var pedal = mesh(new T.BoxGeometry(0.12, 0.02, 0.09), blk, crank);
+        pedal.position.set(sg * 0.045, 0.17, 0);
+        return { crank: crank, pedal: pedal };
+      });
     })();
     // Traîneau : patins, plateau chargé de disques, deux montants pour pousser
     props.sled = new T.Group(); scene.add(props.sled);
@@ -2751,9 +2757,28 @@
     });
     // Hauteur de vol supplémentaire en mètres, interpolée avec la pose.
     // Après résolution des appuis pour déplacer tout le squelette sans étirer les jambes.
+    if (p.pedalDeg != null) {
+      R.props.bike.userData.pedals.forEach(function (part, i) {
+        part.crank.rotation.x = (p.pedalDeg + (i ? 0 : 180)) * D2R;
+        part.pedal.rotation.x = -part.crank.rotation.x;
+      });
+    }
+    if (p.rollZ != null) {
+      var ball = R.props.tball;
+      ball.position.set(bandSide === "R" ? -0.14 : 0.14, 0.033, p.rollZ);
+      ball.rotation.x = (p.rollZ - 0.15) / 0.033;
+    }
     if (p.air) { R.pelvis.position.y += p.air; R.pelvis.updateMatrixWorld(true); }
     hangKB();
     R.clothPose = p;
+    // Serviette mobile centrée sous le pied, après résolution des articulations.
+    var towel = bandDef && bandDef.floorTowel;
+    if (towel && towel.follow && R.props.floorTowel) {
+      var leg = R.legs[bandSide === "R" ? (towel.follow === "L" ? "R" : "L") : towel.follow];
+      var mid = leg.ankle.localToWorld(new R.T.Vector3(0, -0.09, 0.045));
+      R.props.floorTowel.position.set(mid.x, 0.006, mid.z);
+      R.props.floorTowel.scale.set(towel.w, 1, towel.l);
+    }
     slideCloth(p);
     updateBands();
   }
@@ -3373,6 +3398,105 @@
 
 
   /* ── Poses : miroir (côté droit) et interpolation ── */
+  // L'arc de franchissement des pas ordinaires ne convient ni aux appuis guidés
+  // ni aux sauts. Ces trajectoires sont explicitement demandées par les poses.
+  function guidedPath(a, b, p, k) {
+    var kind = a.pathKind;
+    if (!kind || kind !== b.pathKind) return false;
+    if (kind === "contact") return true;
+    // Le moteur applique déjà une accélération cosinus. Retrouver la phase linéaire
+    // évite quatre arrêts par tour et un freinage horizontal au sommet des sauts.
+    var u = Math.acos(Math.max(-1, Math.min(1, 1 - 2*k))) / Math.PI;
+    if (kind === "bike") {
+      var delta = (b.pedalDeg - a.pedalDeg + 540) % 360 - 180;
+      p.pedalDeg = a.pedalDeg + delta*u;
+      var r = p.pedalDeg * D2R;
+      ["L", "R"].forEach(function (side) {
+        var at = p[side].foot.at, radius = side === "L" ? 0.17 : -0.17;
+        at[1] = 0.35 + radius*Math.cos(r);
+        at[2] = 0.12 + radius*Math.sin(r);
+      });
+      return true;
+    }
+    if (kind === "pivot") {
+      ["L", "R"].forEach(function (side) {
+        var f = p[side].foot, start = a[side].foot;
+        if (start.pivot) {
+          var yaw = f.yaw*D2R;
+          f.at[0] = start.pivot[0] + 0.12*Math.sin(yaw);
+          f.at[2] = start.pivot[1] + 0.12*Math.cos(yaw);
+        }
+      });
+      return true;
+    }
+    function ramp(x, lo, hi) { var v = Math.max(0, Math.min(1, (x-lo)/(hi-lo))); return v*v*(3-2*v); }
+    // Franchir le nez de marche après avoir levé le pied. Au retour, un seul
+    // pied à la fois quitte le sol, puis le poids passe au pied déjà posé.
+    if (kind === "stair" || (a.stage === "land" && b.stage === "top")) {
+      var reverse = kind !== "stair";
+      if (reverse) {
+        p.pelvis.p[1] = lerp(a.pelvis.p[1], 0.90, ramp(u,0,0.31)) +
+          (withY(b).pelvis.p[1]-0.90)*ramp(u,0.46,0.91);
+        p.pelvis.p[2] = lerp(a.pelvis.p[2], b.pelvis.p[2], ramp(u,0.17,0.88));
+      }
+      ["L","R"].forEach(function (side) {
+        var fa = a[side].foot, fb = b[side].foot;
+        if (!fa || !fb || Math.abs(fa.at[1]-fb.at[1])<0.001) return;
+        var first = a.L.foot.at[1] > a.R.foot.at[1] ? "L" : "R";
+        var v = reverse ? Math.max(0, Math.min(1, 2*u - (side === first ? 0 : 1))) : u;
+        if (fa.at[1]>fb.at[1]) { var tmp=fa; fa=fb; fb=tmp; v=1-v; }
+        var target = p[side].foot.at = lerp(fa.at,fb.at,ramp(v,0.23,0.82));
+        target[1] = lerp(fa.at[1],0.25,ramp(v,0,0.38)) - 0.07*ramp(v,0.71,1);
+      });
+      return true;
+    }
+    if (kind === "drop" && (a.stage === "edge" || b.stage === "edge")) {
+      var leaving = b.stage === "edge", v = leaving ? u : 1-u;
+      var base = leaving ? a : b, edge = leaving ? b : a;
+      var travel = leaving ? ramp(v,0.25,1.3) / ramp(1,0.25,1.3) : Math.max(0,(v-0.42)/0.58);
+      ["L","R"].forEach(function (side) {
+        var low = base[side].foot, high = edge[side].foot;
+        if (!low || !high) return;
+        var at = p[side].foot.at = lerp(low.at,high.at,travel);
+        at[1] = lerp(low.at[1],high.at[1],leaving ? ramp(v,0,0.44) : 1-(1-travel)*(1-travel));
+      });
+      return true;
+    }
+    var apexA = !!a.apex, apexB = !!b.apex;
+    if (apexA === apexB) {
+      if (kind !== "bound" || !a.L.foot || !a.R.foot) return false;
+      ["L","R"].forEach(function (side) {
+        var v = ramp(u, side === "L" ? 0 : 0.5, side === "L" ? 0.5 : 1);
+        p[side].foot.at = lerp(a[side].foot.at,b[side].foot.at,v);
+        p[side].foot.at[1] += 0.075 * 4*v*(1-v);
+      });
+      return true;
+    }
+    var phase = apexB ? u : 1-u;
+    var large = kind === "bound" || kind === "drop", start = large ? 0.45 : 0.22;
+    var flight = Math.max(0, (phase-start)/(1-start));
+    var height = flight*(2-flight);
+    var ground = apexB ? a : b, peak = apexB ? b : a;
+    ["L", "R"].forEach(function (side) {
+      var low = ground[side].foot, high = peak[side].foot;
+      if (!low || !high) return;
+      var f = p[side].foot;
+      f.at = lerp(low.at, high.at, flight);
+      f.at[1] = lerp(low.at[1], high.at[1], height);
+      if (large) f.lift = lerp(low.lift || 0, high.lift || 0, height);
+    });
+    if (kind === "hop") {
+      p.pelvis.p = lerp(ground.pelvis.p, peak.pelvis.p, flight);
+      p.pelvis.dy = -0.055*(1-ramp(phase,0,0.36));
+    }
+    if (large) {
+      var z = lerp(ground.pelvis.p[2], peak.pelvis.p[2], phase);
+      var hip = withY(ground).pelvis.p[1], max = withY(peak).pelvis.p[1];
+      p.pelvis.p[2] = z;
+      p.pelvis.p[1] = phase < start ? lerp(hip,0.935,Math.pow(phase/start,2)) : lerp(0.935,max,height);
+    }
+    return true;
+  }
   function mirror(p) {
     var m = JSON.parse(JSON.stringify(p));
     var sw = function (a, b) { var t = m[a]; m[a] = m[b]; m[b] = t; };
@@ -3383,7 +3507,7 @@
     ["L", "R", "LA", "RA"].forEach(function (k) {
       var e = m[k]; if (!e) return;
       var t = e.foot || e.hand;
-      if (t) { t.at[0] = -t.at[0]; if (t.pole) t.pole[0] = -t.pole[0]; if (e.foot) t.yaw = -(t.yaw || 0); }
+      if (t) { if (t.pivot) t.pivot[0] *= -1; t.at[0] = -t.at[0]; if (t.pole) t.pole[0] = -t.pole[0]; if (e.foot) t.yaw = -(t.yaw || 0); }
     });
     return m;
   }
@@ -3398,11 +3522,15 @@
     }
     return k < 0.5 ? a : b;
   }
-  function blend(a, b, k) {
+  function blend(a, b, k, exercise, elapsed) {
+    // Une trajectoire continue traverse plusieurs consignes sans arrêt aux frontières.
+    if (exercise && exercise.sampleJump && a.jumpAt != null && b.jumpAt != null && !errPlay)
+      return exercise.sampleJump((b.jumpAt < a.jumpAt ? 0 : a.jumpAt) * (1-elapsed) + b.jumpAt * elapsed);
     var bothAuto = a.pelvis.p[1] === "auto" && b.pelvis.p[1] === "auto";
     // Hauteur du bassin convertie en nombre pour que la descente soit progressive
     // (avant : la hauteur restait « auto » pendant tout le mouvement, donc jambes tendues jusqu'au dernier instant)
     var p = lerp(withY(a), withY(b), k);
+    var guided = guidedPath(a, b, p, k);
     ["L", "R"].forEach(function (s) { // un pied qui se déplace se lève (passe au-dessus de la marche)
       var fa = a[s] && a[s].foot, fb = b[s] && b[s].foot;
       // Démonstration d’erreur : interpoler aussi la direction implicite du genou.
@@ -3413,7 +3541,7 @@
         };
         p[s].foot.pole = lerp(poleOf(fa), poleOf(fb), k);
       }
-      if (!a.glide && fa && fb && Math.hypot(fa.at[0] - fb.at[0], fa.at[1] - fb.at[1], fa.at[2] - fb.at[2]) > 0.05)
+      if (!guided && !a.glide && fa && fb && Math.hypot(fa.at[0] - fb.at[0], fa.at[1] - fb.at[1], fa.at[2] - fb.at[2]) > 0.05)
         p[s].foot.at[1] += 4 * k * (1 - k) * 0.13;
     });
     if (bothAuto) p.pelvis.p[1] = "auto";
@@ -3422,7 +3550,7 @@
 
   /* ── Lecture ── */
   var errPlay = false, frameN = 0;   // « Erreur à éviter » en cours ; compteur d'images (intensité des muscles)
-  var def = null, current = null, tween = null, raf = 0, host = null, paused = false, lastNow = 0, curSide = "L";
+  var def = null, current = null, tween = null, raf = 0, host = null, paused = false, preview = null, frozenAt = 0, curSide = "L";
   function curWeek() { try { return window.KineProgress ? KineProgress.week() : 1; } catch (e) { return 1; } }
   function startPose(d) { return d.easyUntil && curWeek() <= d.easyUntil && d.poses[d.start + "K"] ? d.start + "K" : d.start; }
   function placeProps(d) {
@@ -3612,7 +3740,7 @@
   }
   /* Debout, immobile ou presque : léger transfert du poids d'un pied sur l'autre (les pieds restent plantés au sol) */
   function sway(p, now) {
-    if (!p || !p.pelvis || !p.L || !p.R || !p.L.foot || !p.R.foot) return p;
+    if (!p || p.jumpAt != null || !p.pelvis || !p.L || !p.R || !p.L.foot || !p.R.foot) return p;
     var r = p.pelvis.r, y = p.pelvis.p[1];
     if (Math.abs(r[0]) > 20 || Math.abs(r[2]) > 20 || (y !== "auto" && y < 0.85)) return p;   // seulement debout
     if (tween && tween.to !== tween.from && Math.abs(withY(tween.to).pelvis.p[1] - withY(tween.from).pelvis.p[1]) > 0.02) return p;   // pas pendant une montée ou une descente
@@ -3682,18 +3810,17 @@
     var cw = R.canvas.clientWidth, ch = R.canvas.clientHeight;
     // (on vérifie aussi la taille réelle de l'image : une vignette prise entre-temps ne doit jamais laisser Yass étiré)
     if (cw && ch && (cw !== lastW || ch !== lastH || R.canvas.width !== Math.floor(cw * R.renderer.getPixelRatio()) || R.canvas.height !== Math.floor(ch * R.renderer.getPixelRatio()))) { lastW = cw; lastH = ch; resize(); }
-    if (paused && tween) tween.start += now - lastNow; // figé pendant la pause
-    lastNow = now;
     if (tween) {
-      var k = Math.max(0, Math.min(1, (now - tween.start) / tween.dur)); // borné : pas d'extrapolation au-delà des poses
+      var time = tween.clock ? tween.clock() : paused ? frozenAt : now;
+      var k = Math.max(0, Math.min(1, (time - tween.start) / tween.dur)); // borné : pas d'extrapolation au-delà des poses
       tween.kNow = easeInOut(k);
-      current = blend(tween.from, tween.to, tween.kNow);
+      current = blend(tween.from, tween.to, tween.kNow, def, k);
       if (tween.limbs && tween.limbs.mixed) {
         // la jambe qui change de mode est menée par blendLimbs : elle ne contraint plus le bassin pendant le trajet
         if (tween.limbs.yFrom != null) current.pelvis.p[1] = tween.limbs.yFrom + (tween.limbs.yTo - tween.limbs.yFrom) * tween.kNow;
         tween.limbs.legs.forEach(function (l) { current[l] = { ang: [0, 0, 0, 0, 0] }; });
       }
-      if (!REDUCED && k < 1) overlap(current, tween, k);
+      if (!REDUCED && k < 1 && current.jumpAt == null) overlap(current, tween, k);
       if (k >= 1) { current = tween.to; tween.kNow = 1; if (tween.limbs) { applyPose(current); } tween = null; }
     }
     applyPose(REDUCED ? current : sway(current, now));
@@ -3868,9 +3995,10 @@
             applyPose(b); var end = pts(); applyPose(a); var start = pts();
             var tw = { from: a, to: b, limbs: limbTween(a, b) }, worst = 0;
             [0, 0.0001, 0.9999].forEach(function (k) {
-              var t = easeInOut(k), c = blend(a, b, t);
+              var t = easeInOut(k), c = blend(a, b, t, d, k);
               if (tw.limbs && tw.limbs.mixed) { if (tw.limbs.yFrom != null) c.pelvis.p[1] = tw.limbs.yFrom + (tw.limbs.yTo - tw.limbs.yFrom) * t; tw.limbs.legs.forEach(function (l) { c[l] = { ang: [0, 0, 0, 0, 0] }; }); }
-              overlap(c, tw, k); applyPose(c); if (tw.limbs) blendLimbs(tw.limbs, t);
+              if (c.jumpAt == null) overlap(c, tw, k);
+              applyPose(c); if (tw.limbs) blendLimbs(tw.limbs, t);
               worst = Math.max(worst, dist(pts(), k < 0.5 ? start : end));
             });
             if (worst >= 1) rup.push([name, side, from, to, worst]);
@@ -3912,7 +4040,7 @@
     },
 
     // L'avatar atteint la pose de l'étape en exactement `dur` secondes
-    step: function (s) {
+    step: function (s, clock, origin) {
       if (!def || !raf || !s || !s.pose || !def.poses[s.pose]) return;
       var to = def.poses[s.pose], side = s.side === "R" ? "R" : "L";
       var dur = def.snapSideChange && side !== curSide ? 0.05 : s.dur;
@@ -3920,7 +4048,7 @@
       curSide = side; showLoad(def, side);
       if (errPlay) return;   // « Erreur à éviter » en cours : la démonstration reprend juste après
       var target = side === "R" ? mirror(to) : to;
-      tween = { from: current, to: target, start: performance.now(), dur: Math.max(0.05, dur) * 1000, kNow: 0, limbs: dur > 0.06 ? limbTween(current, target) : null };
+      tween = { from: current, to: target, clock: clock, start: clock ? origin : performance.now(), dur: Math.max(0.05, dur) * 1000, kNow: 0, limbs: dur > 0.06 ? limbTween(current, target) : null };
       // Visage d'effort (GPT) pendant la phase difficile ; intensité des muscles travaillés selon la phase (mode Muscles)
       var hard = (s.kind === "up" || s.kind === "hold") && !/^move:|étirement|respiration|mobilisation|relâchement/i.test(curName || "");
       if (hard && s.dur >= 0.6) faceSet("effort", Math.min(2500, s.dur * 1000));
@@ -3946,7 +4074,41 @@
       return e.label;
     },
 
-    pause: function (on) { paused = !!on; },
+    // Le même canevas rejoue le geste sans modifier la trajectoire suspendue.
+    review: function (steps, done) {
+      if (!paused || !def || !raf || preview || !steps.length ||
+          !steps.every(function (s) { return !!def.poses[s.pose] || s.pose === "hold"; })) return false;
+      preview = { pose: current, tween: tween, side: curSide, yaw: R.view.yawGoal,
+                  light: ANAT.lightGoal, frozen: frozenAt };
+      paused = false;
+      var start = def.poses[startPose(def)], i = 0;
+      current = steps[0].side === "R" ? mirror(start) : start;
+      function play() {
+        if (i === steps.length) { API.endReview(); done(); return; }
+        var st = steps[i++];
+        if (st.pose === "hold" && !def.poses.hold) st = Object.assign({}, st, {pose:startPose(def)});
+        var seconds = Math.min(4, Math.max(.45, st.dur));
+        API.step(Object.assign({}, st, {dur: seconds}));
+        preview.timer = setTimeout(play, seconds * 1000 + (i === steps.length ? 450 : 0));
+      }
+      play();
+      return true;
+    },
+    endReview: function () {
+      if (!preview) return;
+      clearTimeout(preview.timer);
+      paused = true; frozenAt = preview.frozen;
+      current = preview.pose; tween = preview.tween; curSide = preview.side;
+      R.view.yawGoal = preview.yaw; ANAT.lightGoal = preview.light;
+      preview = null; showLoad(def, curSide);
+    },
+    pause: function (on) {
+      API.endReview();
+      if (!!on === paused) return;
+      if (on) frozenAt = performance.now();
+      else if (tween && !tween.clock) tween.start += performance.now() - frozenAt;
+      paused = !!on;
+    },
     host: function () { return host; },
     built: function () { return !!R; },
     // Libère la 3D d'un Yass qui n'est plus affiché (mémoire du téléphone) ; elle se recrée toute seule au prochain affichage
@@ -4012,7 +4174,7 @@
       var size = px || 700, T = R.T;
       for (var k0 in R.props) R.props[k0].visible = (d.props || []).indexOf(k0) >= 0;
       var p = d.poses[poseName]; if (side === "R") p = mirror(p);
-      if (fromPose) { var f0 = d.poses[fromPose]; if (side === "R") f0 = mirror(f0); p = blend(f0, p, k); }
+      if (fromPose) { var f0 = d.poses[fromPose]; if (side === "R") f0 = mirror(f0); p = blend(f0, p, k, d, k); }
       bandDef = d; bandSide = side === "R" ? "R" : "L";
       applyPose(p); R.pelvis.updateMatrixWorld(true);
       R.renderer.setSize(size, size, false); R.camera.aspect = 1; R.camera.updateProjectionMatrix();
@@ -4045,7 +4207,7 @@
       var d = EX[name]; if (!d || !d.poses || !window.THREE) return null;
       if (!R) { R = build(); if (!R) return null; }
       var T = R.T, p = d.poses[poseName];
-      if (progress != null) p = blend(d.poses[d.start], p, progress);
+      if (progress != null) p = blend(d.poses[d.start], p, progress, d, progress);
       if (side === "R") p = mirror(p);
       for (var k0 in R.props) R.props[k0].visible = (d.props || []).indexOf(k0) >= 0;
       var d0 = def; def = d; showLoad(d, side === "R" ? "R" : "L"); applyPose(p); R.pelvis.updateMatrixWorld(true); R.scene.updateMatrixWorld(true);
@@ -4293,6 +4455,7 @@
     hide: function () {
       if (raf) cancelAnimationFrame(raf);
       if (R) R.studio(null);
+      API.endReview();
       raf = 0; host = null; tween = null; paused = false; lastSigns = null;
       if (R && R.signOn) API.signs(null);
       if (R && R.canvas.parentNode) R.canvas.parentNode.removeChild(R.canvas);

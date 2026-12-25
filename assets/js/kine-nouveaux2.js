@@ -52,10 +52,15 @@
   });
   // Variante glissée : le pied glisse sur la serviette, jambe tendue ; on s'assoit sur la jambe d'appui
   reg("Fente latérale glissée", {
-    sides: "blocks", sideWord: "jambe", labelSwap: true, camera: { yaw: 0.25, dist: 4.3 }, props: ["floorTowel"], floorTowel: { x: -0.45, z: 0.14, w: 0.5, l: 0.3 },
+    sides: "blocks", sideWord: "jambe", camera: { yaw: 0.18, pitch: 0.14, dist: 4.25 },
+    props: ["floorTowel"], floorTowel: { follow: "R", w: 0.24, l: 0.39 },
     start: "up", thumb: "down",
-    poses: { up: merge(LAT, { R: { foot: { at: [-0.16, 0, 0.12], yaw: -6 } } }),
-             down: merge(LAT, { pelvis: { p: [0.1, 0.64, -0.12], r: [28, 0, 0] }, spine: [6, 0, 0], L: { foot: { at: [0.16, 0, 0.14], yaw: 10 } }, R: { foot: { at: [-0.68, 0, 0.14], yaw: -20 } } }) },
+    poses: {
+      up: merge(STAND(0.155, 8), { glide: true }),
+      down: merge(STAND(0.155, 8), { glide: true, pelvis: { p: [0.115, 0.855, -0.17], r: [20, 0, 0] },
+        spine: [6, 0, 0], head: -12, R: { foot: { at: [-0.63, 0, 0.119], yaw: -8 } },
+        LA: { ang: [49, 9, 0, 38] }, RA: { ang: [49, 9, 0, 38] } })
+    },
     steps: [step("down", 2.5, "Le pied glisse sur le côté", "Le pied glisse sur la serviette", "down"), step("up", 2, "On ramène en tirant", "On ramène", "up")]
   });
   // Petersen : debout sur la marche, talon levé, le genou avance au-dessus des orteils ; on remonte en tendant le genou
@@ -124,7 +129,15 @@
   })();
   (function () {
     var d = from("Fente arrière"); if (!d) return;
-    d.props = (d.props || []).concat(["floorTowel"]); d.floorTowel = { x: 0.1, z: -0.3, w: 0.3, l: 0.5 };
+    d.props = ["floorTowel"]; d.floorTowel = { follow: "L", w: 0.205, l: 0.345 };
+    d.camera = { yaw: 1.07, dist: 4.25, tz: -0.24, pitch: 0.13 };
+    d.poses.up.glide = true;
+    d.poses.down = merge(d.poses.down, { glide: true,
+      pelvis: { p: [-0.045, 0.534, -0.335], r: [12, 0, 0] }, head: -9,
+      L: { foot: { at: [0.1, 0, -0.70], yaw: 0, lift: 67 } },
+      LA: { ang: [44, 9, 0, 43] }, RA: { ang: [44, 9, 0, 43] } });
+    d.steps = [step("down", 2.4, "Glisse en arrière", "Le pied glisse en arrière", "down"),
+               step("up", 2, "Ramène la serviette", "Pousse sur la jambe avant", "up")];
     reg("Fente arrière glissée", d);
   })();
 
@@ -166,10 +179,10 @@
     poses: { c0: ALPHA(-22, 0), c1: ALPHA(0, 14), c2: ALPHA(22, 0), c3: ALPHA(0, -14) },
     steps: [step("c1", 0.7, "Le pied écrit les lettres", null, "up"), step("c2", 0.7, "Le pied écrit les lettres", null, "up"), step("c3", 0.7, "Le pied écrit les lettres", null, "down"), step("c0", 0.7, "Le pied écrit les lettres", null, "down")]
   });
-  var HOP = function (x, y) { return merge(STAND(0.08, 0), { air: y ? 0.065 : 0, pelvis: { p: [x, "auto", 0], r: [6, 0, 0] }, spine: [4, 0, 0], L: { foot: { at: [x + 0.08, y, 0.12], yaw: 0, lift: y ? 30 : 10 } }, R: { foot: { at: [x - 0.08, y, 0.12], yaw: 0, lift: y ? 30 : 10 } }, LA: { ang: [25, 12, 0, 70] }, RA: { ang: [25, 12, 0, 70] } }); };
+  var HOP = function (x, y) { return merge(STAND(0.08, 0), { pathKind: "hop", apex: !!y, pelvis: { dy: y ? 0 : -0.055, p: [x, "auto", 0], r: [6, 0, 0] }, spine: [4, 0, 0], L: { foot: { at: [x + 0.08, y, 0.12], yaw: 0, lift: y ? 30 : 10 } }, R: { foot: { at: [x - 0.08, y, 0.12], yaw: 0, lift: y ? 30 : 10 } }, LA: { ang: [25, 12, 0, 70] }, RA: { ang: [25, 12, 0, 70] } }); };
   reg("Sauts latéraux par-dessus une ligne", {
     noIso: true, camera: { yaw: 0.25, dist: 4.2 }, props: ["floorTowel"], floorTowel: { x: 0, z: 0.12, w: 0.03, l: 0.8 }, start: "gL", thumb: "air",
-    poses: { gL: HOP(0.16, 0), air: HOP(0, 0.07), gR: HOP(-0.16, 0) },
+    poses: { gL: HOP(0.16, 0), air: HOP(0, 0.135), gR: HOP(-0.16, 0) },
     steps: [step("air", 0.22, "Saut par-dessus la ligne", null, "up"), step("gR", 0.3, "Réception douce", null, "down"), step("air", 0.22, "Saut par-dessus la ligne", null, "up"), step("gL", 0.3, "Réception douce", null, "down")]
   });
 

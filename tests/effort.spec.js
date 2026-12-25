@@ -25,14 +25,21 @@ test("Fin de répétition et de série",async({page},info)=>{
     return document.querySelector(".ka2-reader [data-val=nombre]").getAnimations().some(a=>a.effect.getTiming().duration===220);
   })).toBe(true);
   await expect(root.locator('[data-val=nombre]')).toHaveText("10 / 10");
-  await page.evaluate(()=>{
+  // l'écran « ✓ » se referme tout seul après 1,2 s : tout est lu d'un coup dans la page, dès qu'il apparaît
+  const fin=await page.evaluate(()=>new Promise((ok,ko)=>{
+    const $=id=>document.getElementById(id), t0=performance.now();
+    const lire=()=>{
+      const g=$("rep-guide");
+      if(g.dataset.state==="done" && g.getClientRects().length && $("rg-rep-num").textContent.trim()==="✓")
+        return ok({total:$("rg-rep-total").getClientRects().length===0 || getComputedStyle($("rg-rep-total")).visibility==="hidden", largeur:$("rg-image-container").clientWidth});
+      if(performance.now()-t0>8000) return ko(new Error("écran de fin de série jamais affiché"));
+      requestAnimationFrame(lire);
+    };
     doNextRep(rgState.runId);
     KineLecteurPont.sync();
-  });
-  const done=page.locator('#rep-guide[data-state="done"]');
-  await expect(done).toBeVisible();
-  await expect(done.locator("#rg-rep-total")).toBeHidden();
-  await expect(done.locator("#rg-rep-num")).toHaveText("✓");
-  expect(await done.locator("#rg-image-container").evaluate(el=>el.clientWidth>100)).toBeTruthy();
+    lire();
+  }));
+  expect(fin.total).toBe(true);
+  expect(fin.largeur).toBeGreaterThan(100);
   await page.screenshot({path:info.outputPath("done.png"),scale:"css",animations:"disabled"});
 });

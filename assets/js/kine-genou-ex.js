@@ -50,9 +50,9 @@
   });
   var THIGHS = { LA: { hand: { at: [0.2, 0.6, -0.02], pole: [1, -0.2, -0.4] } }, RA: { hand: { at: [-0.2, 0.6, -0.02], pole: [-1, -0.2, -0.4] } } };
   reg("Flexion assise, le pied recule", {
-    sides: "blocks", sideWord: "jambe", labelSwap: true, noIso: true, camFlip: true, camera: { yaw: 1.35, dist: 3.6, ty: 0.55 }, props: ["chair"], start: "fwd", thumb: "back",
-    poses: { fwd: merge(SEAT, THIGHS, { L: { foot: { at: [0.14, 0, 0.2], yaw: 6 } } }),
-             back: merge(SEAT, THIGHS, { L: { foot: { at: [0.14, 0.02, -0.12], yaw: 6, lift: 45 } } }) },
+    sides: "blocks", sideWord: "jambe", labelSwap: false, noIso: true, camFlip: true, camera: { yaw: 1.35, dist: 3.6, ty: 0.55 }, props: ["chair"], start: "fwd", thumb: "back",
+    poses: { fwd: merge(SEAT, THIGHS, { pathKind: "contact", L: { foot: { at: [0.14, 0, 0.2], yaw: 6 } } }),
+             back: merge(SEAT, THIGHS, { pathKind: "contact", L: { foot: { at: [0.14, 0, -0.12], yaw: 6, lift: 45 } } }) },
     steps: [step("back", 3, "Le pied recule sous la chaise", "Le pied glisse en arrière, sous la chaise", "up"), step("back", 3, "On tient", "On tient", "hold"), step("fwd", 2, "On revient", "On revient", "down")]
   });
   var TABLE_SIT = { pelvis: { p: [0, 0.84, -0.14], r: [0, 0, 0] }, spine: [4, 0, 0], head: 0,
@@ -64,15 +64,15 @@
     steps: [step("fwd", 1, "Les jambes se balancent", null, "up"), step("back", 1, "Les jambes se balancent", null, "down")]
   });
   // Vélo : pédales sur un cercle de 17 cm autour de l'axe du pédalier (z 0.12, y 0.34)
-  var PED = function (a) { var r = a * Math.PI / 180; return [0.34 + 0.17 * Math.cos(r), 0.12 + 0.17 * Math.sin(r)]; };
+  var PED = function (a) { var r = a * Math.PI / 180; return [0.35 + 0.17 * Math.cos(r), 0.12 + 0.17 * Math.sin(r)]; };
   var BIKE = function (aL) {
     var l = PED(aL), r = PED(aL + 180);
-    return { pelvis: { p: [0, 0.97, -0.3], r: [24, 0, 0] }, spine: [14, 0, 0], head: -14,
-      L: { foot: { at: [0.13, l[0], l[1] + 0.08], yaw: 0, lift: 6, pole: [0.1, 0.4, 1] } }, R: { foot: { at: [-0.13, r[0], r[1] + 0.08], yaw: 0, lift: 6, pole: [-0.1, 0.4, 1] } },
+    return { pathKind: "bike", pedalDeg: aL, pelvis: { p: [0, 0.97, -0.3], r: [24, 0, 0] }, spine: [14, 0, 0], head: -14,
+      L: { foot: { at: [0.13, l[0], l[1]], yaw: 0, lift: 0, pole: [0.1, 0.4, 1] } }, R: { foot: { at: [-0.13, r[0], r[1]], yaw: 0, lift: 0, pole: [-0.1, 0.4, 1] } },
       LA: { hand: { at: [0.2, 1.04, 0.52], pole: [0.6, -0.6, -0.3] } }, RA: { hand: { at: [-0.2, 1.04, 0.52], pole: [-0.6, -0.6, -0.3] } } };
   };
   reg("Vélo d'appartement", {
-    noIso: true, timed: { byWeek: [300, 480, 600, 900] }, camera: { yaw: 1.3, dist: 4.0, ty: 0.75 }, props: ["bike"], start: "p0", thumb: "p90",
+    noIso: true, timed: { byWeek: [300, 480, 600, 900] }, camera: { yaw: 1.3, dist: 4.25, ty: 0.82 }, props: ["bike"], start: "p0", thumb: "p90",
     poses: { p0: BIKE(0), p90: BIKE(90), p180: BIKE(180), p270: BIKE(270) },
     steps: [step("p90", 0.3, "On pédale, sans forcer", null, "up"), step("p180", 0.3, "On pédale, sans forcer", null, "up"), step("p270", 0.3, "On pédale, sans forcer", null, "down"), step("p0", 0.3, "On pédale, sans forcer", null, "down")]
   });
@@ -132,26 +132,56 @@
   var CROUCH = merge(A_RUN, { pelvis: { p: [0, 0.74, -0.12], r: [16, 0, 0] }, spine: [14, 0, 0], head: -10 });
   reg("Réception de saut stabilisée", {
     noIso: true, camera: { yaw: 1.25, dist: 4.4, ty: 0.7, tz: 0.15 }, props: ["step"], stepAt: { x: 0, z: -0.25 }, start: "top", thumb: "land",
-    poses: { top: merge(STAND(0.11, 6), { pelvis: { p: [0, "auto", -0.25], r: [0, 0, 0] }, L: { foot: { at: [0.11, 0.18, -0.15], yaw: 6 } }, R: { foot: { at: [-0.11, 0.18, -0.15], yaw: -6 } } }),
-             air: merge(STAND(0.11, 6), { pelvis: { p: [0, "auto", 0.1], r: [0, 0, 0] }, L: { foot: { at: [0.11, 0.14, 0.24], yaw: 6, lift: 30 } }, R: { foot: { at: [-0.11, 0.14, 0.24], yaw: -6, lift: 30 } }, LA: { ang: [40, 12, 0, 30] }, RA: { ang: [40, 12, 0, 30] } }),
-             land: merge(CROUCH, { pelvis: { p: [0, 0.72, 0.28], r: [18, 0, 0] }, L: { foot: { at: [0.13, 0, 0.5], yaw: 8 } }, R: { foot: { at: [-0.13, 0, 0.5], yaw: -8 } }, LA: { ang: [60, 10, 0, 20] }, RA: { ang: [60, 10, 0, 20] } }) },
+    poses: { top: merge(STAND(0.11, 6), { pathKind: "drop", stage: "top", pelvis: { p: [0, "auto", -0.25], r: [0, 0, 0] }, L: { foot: { at: [0.11, 0.18, -0.15], yaw: 6 } }, R: { foot: { at: [-0.11, 0.18, -0.15], yaw: -6 } } }),
+             air: merge(STAND(0.11, 6), { pathKind: "drop", stage: "edge", pelvis: { p: [0, "auto", 0.1], r: [0, 0, 0] }, L: { foot: { at: [0.11, 0.234, 0.225], yaw: 6, lift: 0 } }, R: { foot: { at: [-0.11, 0.234, 0.225], yaw: -6, lift: 0 } }, LA: { ang: [40, 12, 0, 30] }, RA: { ang: [40, 12, 0, 30] } }),
+             land: merge(CROUCH, { pathKind: "drop", stage: "land", pelvis: { p: [0, 0.72, 0.28], r: [18, 0, 0] }, L: { foot: { at: [0.13, 0, 0.5], yaw: 8 } }, R: { foot: { at: [-0.13, 0, 0.5], yaw: -8 } }, LA: { ang: [60, 10, 0, 20] }, RA: { ang: [60, 10, 0, 20] } }) },
     steps: [step("air", 0.35, "On saute de la marche", "On saute", "up"), step("land", 0.35, "Réception, genoux souples", "Réception, genoux dans l'axe", "down"), step("land", 2, "On tient 2 secondes", "On tient, sans bruit", "hold"), step("top", 1.5, "On remonte sur la marche", null, "up")]
   });
+  // Temps de référence en secondes. Les cibles des pieds sont les avant-pieds.
+  function jumpStep(t) {
+    function ramp(a, b) { return Math.min(1, Math.max(0, (t-a)/(b-a))); }
+    function smooth(a, b) { var u = ramp(a,b); return u*u*(3-2*u); }
+    var bend = smooth(0,0.72), push = ramp(0.72,0.98), air = ramp(0.98,1.38);
+    var absorb = ramp(1.38,1.68), stand = smooth(1.73,2.24);
+    var back = smooth(2.42,3.83), lower = smooth(2.60,3.16), finish = smooth(3.21,3.95);
+    // Le bassin accélère jusqu’au décollage, décrit une parabole puis amortit.
+    var h = 0.94 - 0.25*bend + 0.25*push*push + 0.14*air + 0.76*air*(1-air)
+          - 0.20*absorb*(2-absorb) + 0.24*stand - 0.25*lower + 0.07*finish;
+    var z = -0.14*bend + 0.19*push*push + 0.345*air - 0.105*absorb*(2-absorb)
+          + 0.105*stand - 0.395*back;
+    var lean = 22*bend - 20*smooth(0.72,1.04) + 17*smooth(1.24,1.68) - 19*stand
+             + 10*(lower-finish);
+    var swing = 4 - 40*bend + 123*smooth(0.72,1.14) - 27*smooth(1.16,1.65) - 56*stand;
+    function foot(sign, delay) {
+      var up = smooth(0.98,1.225), down = ramp(1.225,1.38);
+      var lift = smooth(2.28+delay,2.49+delay), drop = smooth(2.80+delay,3.14+delay);
+      return { foot: { at: [sign*0.12, 0.317*up - 0.137*down*down + 0.082*lift - 0.262*drop,
+        0.12 + 0.389*smooth(1.076,1.37) - 0.389*smooth(2.41+delay,2.89+delay)], yaw: sign*5,
+        lift: 16*(smooth(0.86,0.98)-smooth(0.98,1.13)) } };
+    }
+    var shift = 0.065*(smooth(2.09,2.45)-2*smooth(2.84,3.31)+smooth(3.58,3.95));
+    return { jumpAt:t, glide:true, pelvis:{ p:[shift,h,z], r:[lean,0,0] }, spine:[lean*0.23,0,0],
+      head:-lean*0.65, L:foot(1,0.81), R:foot(-1,0),
+      LA:{ ang:[swing,11,18*shift,18] }, RA:{ ang:[swing,11,-18*shift,18] } };
+  }
   reg("Saut sur la marche", {
-    noIso: true, camera: { yaw: 1.2, dist: 4.4, ty: 0.7, tz: 0.15 }, props: ["step"], start: "floor", thumb: "air",
-    poses: { floor: merge(STAND(0.11, 6), { pelvis: { p: [0, "auto", -0.05], r: [0, 0, 0] } }),
-             crouch: merge(CROUCH, { pelvis: { p: [0, 0.72, -0.2], r: [18, 0, 0] }, L: { foot: { at: [0.13, 0, 0.1], yaw: 8 } }, R: { foot: { at: [-0.13, 0, 0.1], yaw: -8 } }, LA: { ang: [-30, 10, 0, 20] }, RA: { ang: [-30, 10, 0, 20] } }),
-             air: merge(STAND(0.11, 6), { pelvis: { p: [0, 1.16, 0.15], r: [0, 0, 0] }, L: { foot: { at: [0.11, 0.3, 0.32], yaw: 6, lift: 10 } }, R: { foot: { at: [-0.11, 0.3, 0.32], yaw: -6, lift: 10 } }, LA: { ang: [70, 12, 0, 20] }, RA: { ang: [70, 12, 0, 20] } }),
-             land: merge(CROUCH, { pelvis: { p: [0, 0.88, 0.18], r: [16, 0, 0] }, L: { foot: { at: [0.13, 0.18, 0.46], yaw: 8 } }, R: { foot: { at: [-0.13, 0.18, 0.46], yaw: -8 } } }) },
-    steps: [step("crouch", 0.8, "On prend de l'élan", "Bras en arrière", "down"), step("air", 0.35, "On saute sur la marche", "On saute", "up"), step("land", 1, "Réception douce", "Réception douce, genoux dans l'axe", "hold"), step("floor", 1.5, "On redescend en marchant", null, "down")]
+    noIso: true, camera: { yaw: 1.1, dist: 4.85, ty: 0.98, tz: 0.19 }, props: ["step"],
+    start: "floor", thumb: "air", sampleJump: jumpStep,
+    poses: { floor: jumpStep(0), crouch: jumpStep(0.72), air: jumpStep(1.18),
+             land: jumpStep(1.68), top: jumpStep(2.24), back: jumpStep(3.95) },
+    steps: [step("crouch", 0.72, "On prend de l'élan", "Bras en arrière", "down"),
+            step("air", 0.46, "On saute sur la marche", "On saute", "up"),
+            step("land", 0.5, "Réception douce", "Réception douce, genoux dans l'axe", "hold"),
+            step("top", 0.56, "On se redresse", null, "up"),
+            step("back", 1.71, "On redescend en marchant", null, "down")]
   });
   var HOP = function (z, y, air) {
-    return merge(A_RUN, { air: air ? 0.08 : 0, pelvis: { p: [0, air ? 1.0 : 0.82, z - (air ? 0 : 0.1)], r: [air ? 6 : 16, 0, 0] }, spine: [air ? 6 : 14, 0, 0], head: 0,
-      L: air ? { ang: [20, 3, 0, 30, -20] } : { foot: { at: [0.08, 0, z + 0.12], yaw: 0 } }, R: { ang: [30, 3, 0, 90, 0] } });
+    return merge(A_RUN, { pathKind: "bound", apex: air, pelvis: { p: [0, air ? 1.0 : 0.82, z - (air ? 0 : 0.1)], r: [air ? 6 : 16, 0, 0] }, spine: [air ? 6 : 14, 0, 0], head: 0,
+      L: { foot: { at: [0.08, y, z + 0.12], yaw: 0, lift: air ? 15 : 0 } }, R: { ang: [30, 3, 0, 90, 0] } });
   };
   reg("Saut sur une jambe, réception tenue", {
-    sides: "blocks", sideWord: "jambe", labelSwap: true, noIso: true, camera: { yaw: 1.2, dist: 4.4, ty: 0.7, tz: 0.25 }, start: "start", thumb: "air",
-    poses: { start: HOP(0, 0, false), air: HOP(0.25, 0.1, true), land: HOP(0.5, 0, false) },
+    sides: "blocks", sideWord: "jambe", labelSwap: false, noIso: true, camera: { yaw: 1.2, dist: 4.85, ty: 1.0, tz: 0.25 }, start: "start", thumb: "air",
+    poses: { start: HOP(0, 0, false), air: HOP(0.25, 0.13, true), land: HOP(0.5, 0, false) },
     steps: [step("air", 0.35, "On saute vers l'avant", "On saute", "up"), step("land", 0.35, "Réception sur la même jambe", null, "down"), step("land", 2, "On tient 2 secondes", "On tient, genou dans l'axe", "hold"), step("start", 1.2, "On revient", null, "up")]
   });
   var SKATE = function (x) {
@@ -203,10 +233,10 @@
     steps: [step("a", 0.7, "On avance accroupi", "Coin coin", "up"), step("b", 0.7, "On avance accroupi", null, "down")]
   });
   reg("Le kangourou", {
-    noIso: true, camera: { yaw: 1.2, dist: 4.4, ty: 0.65, tz: 0.2 }, start: "ground", thumb: "air",
-    poses: { ground: merge(CROUCH, { pelvis: { p: [0, 0.74, -0.1], r: [18, 0, 0] }, L: { foot: { at: [0.13, 0, 0.12], yaw: 8 } }, R: { foot: { at: [-0.13, 0, 0.12], yaw: -8 } }, LA: { ang: [-25, 10, 0, 20] }, RA: { ang: [-25, 10, 0, 20] } }),
-             air: merge(STAND(0.11, 6), { pelvis: { p: [0, 1.08, 0.2], r: [-2, 0, 0] }, L: { foot: { at: [0.11, 0.2, 0.32], yaw: 6, lift: 30 } }, R: { foot: { at: [-0.11, 0.2, 0.32], yaw: -6, lift: 30 } }, LA: { ang: [100, 14, 0, 20] }, RA: { ang: [100, 14, 0, 20] } }),
-             land: merge(CROUCH, { pelvis: { p: [0, 0.74, 0.32], r: [18, 0, 0] }, L: { foot: { at: [0.13, 0, 0.54], yaw: 8 } }, R: { foot: { at: [-0.13, 0, 0.54], yaw: -8 } } }) },
+    noIso: true, camera: { yaw: 1.2, dist: 4.85, ty: 1.0, tz: 0.2 }, start: "ground", thumb: "air",
+    poses: { ground: merge(CROUCH, { pathKind: "bound", pelvis: { p: [0, 0.74, -0.1], r: [18, 0, 0] }, L: { foot: { at: [0.13, 0, 0.12], yaw: 8 } }, R: { foot: { at: [-0.13, 0, 0.12], yaw: -8 } }, LA: { ang: [-25, 10, 0, 20] }, RA: { ang: [-25, 10, 0, 20] } }),
+             air: merge(STAND(0.11, 6), { pathKind: "bound", apex: true, pelvis: { p: [0, 1.08, 0.2], r: [-2, 0, 0] }, L: { foot: { at: [0.11, 0.2, 0.32], yaw: 6, lift: 30 } }, R: { foot: { at: [-0.11, 0.2, 0.32], yaw: -6, lift: 30 } }, LA: { ang: [100, 14, 0, 20] }, RA: { ang: [100, 14, 0, 20] } }),
+             land: merge(CROUCH, { pathKind: "bound", pelvis: { p: [0, 0.74, 0.32], r: [18, 0, 0] }, L: { foot: { at: [0.13, 0, 0.54], yaw: 8 } }, R: { foot: { at: [-0.13, 0, 0.54], yaw: -8 } } }) },
     steps: [step("air", 0.4, "Hop ! Bond en avant, pieds joints", "Hop", "up"), step("land", 0.4, "Réception amortie", null, "down"), step("land", 1, "On se stabilise", null, "hold"), step("ground", 1, "On se replace", null, "up")]
   });
   var wall = KineAvatar._def("Chaise contre le mur");

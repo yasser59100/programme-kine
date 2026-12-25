@@ -13,7 +13,7 @@
   /* ════════ BAS DU CORPS ════════ */
   // Presse à cuisses inclinée : dos sur le dossier, pieds sur le plateau
   var PRESS = function (k) {   // k : 0 jambes presque tendues, 1 genoux à 90°
-    return { pelvis: { p: [0, 0.47, -0.32], r: [-62, 0, 0] }, spine: [0, 0, 0], head: 20,
+    return { pathKind: "contact", pelvis: { p: [0, 0.47, -0.32], r: [-62, 0, 0] }, spine: [0, 0, 0], head: 20,
       L: { foot: { at: [0.13, 0.98 - 0.26 * k, 0.48 - 0.26 * k], yaw: 4, lift: -70, pole: [0.2, 1, 0.3] } },
       R: { foot: { at: [-0.13, 0.98 - 0.26 * k, 0.48 - 0.26 * k], yaw: -4, lift: -70, pole: [-0.2, 1, 0.3] } },
       LA: { hand: { at: [0.32, 0.45, -0.25], pole: [1, 0, 0] } }, RA: { hand: { at: [-0.32, 0.45, -0.25], pole: [-1, 0, 0] } } };
@@ -161,7 +161,7 @@
   /* ════════ LOT 2 : mouvements propres à la salle ════════ */
   // Mollets à la presse : jambes tendues, seul l'avant du pied pousse le plateau
   var CALF = function (lift) {
-    var b = PRESS(0);
+    var b = PRESS(0); delete b.pathKind;
     ["L", "R"].forEach(function (k) {
       var side = k === "L" ? 1 : -1;
       // Cible fixe de cheville, genou déverrouillé. La semelle pivote sous les métatarses.

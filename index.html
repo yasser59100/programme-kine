@@ -1522,7 +1522,7 @@ function playTickBeep()   { playBeep(880, 0.05, 0.15, "square"); }
 function playDoneBeep()   { playBeep(523, 0.1, 0.3); setTimeout(function(){ playBeep(659, 0.1, 0.3); },100); setTimeout(function(){ playBeep(784, 0.1, 0.3); },200); setTimeout(function(){ playBeep(1047, 0.4, 0.4); },300); }
 
 // ── SPEECH SYNTHESIS ──
-var speechQueue = [];
+var speechQueue = [], speechEpoch = 0;
 var isSpeaking = false;
 
 // ── VOIX ENREGISTRÉE (voix du kiné) ──
@@ -1734,8 +1734,8 @@ function processSpeechQueue() {
   }
   if (!item) { isSpeaking = false; return; }
   isSpeaking = true; kfCurPrio = item.prio || 0;
-  var text = item.text, finished = false;
-  var next = function (delay) { if (finished) return; finished = true; clearTimeout(kfSpeechWatch); setTimeout(processSpeechQueue, delay); };
+  var text = item.text, finished = false, epoch = speechEpoch;
+  var next = function (delay) { if (finished || epoch !== speechEpoch) return; finished = true; clearTimeout(kfSpeechWatch); kfSpeechWatch = setTimeout(processSpeechQueue, delay); };
   var ents = kfvResolve(text);
   // Le fichier n'est pas encore chargé : on lui laisse un court instant plutôt que de changer de voix
   // (une longue réponse de la mascotte peut attendre un peu plus : plusieurs fichiers à charger)
@@ -1765,6 +1765,7 @@ function processSpeechQueue() {
 }
 
 function stopSpeech() {
+  var stopped = ++speechEpoch;
   speechQueue = [];
   isSpeaking = false;
   clearTimeout(kfSpeechWatch);
@@ -1773,7 +1774,7 @@ function stopSpeech() {
     window.speechSynthesis.cancel();
     // iOS sometimes needs a double cancel
     setTimeout(function() {
-      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      if (speechEpoch === stopped && !isSpeaking && window.speechSynthesis) window.speechSynthesis.cancel();
     }, 50);
   }
 }
@@ -2401,16 +2402,17 @@ function setPhaseLabel(text, type) {
   el.className = "rg-phase-label " + (type || "hold");
 }
 
-function startTimingBar(durationSec, colorClass, onDone) {
+function startTimingBar(durationSec, colorClass, onDone, origin) {
   var fill = document.getElementById("rg-timing-fill");
   if (!fill) return;
   fill.className = "rg-timing-fill " + colorClass;
   fill.style.width = "0%";
   if (rgState.timingInterval) { clearInterval(rgState.timingInterval); rgState.timingInterval = null; }
-  var startTime = rgNow();
+  var startTime = origin == null ? rgNow() : origin;
   var ms = durationSec * 1000;
   rgState.timingInterval = setInterval(function() {
     if (!rgState.active) { clearInterval(rgState.timingInterval); return; }
+    if (rgState.paused) return;
     var pct = Math.min(100, ((rgNow() - startTime) / ms) * 100);
     fill.style.width = pct + "%";
     if (rgNow() - startTime >= ms) {
@@ -2455,7 +2457,7 @@ function rgPlan(rep) {
 function rgAlive(id) { return rgState.active && rgState.runId === id; }
 // Horloge du guide : elle ne compte pas le temps passé en pause
 function rgNow() {
-  return Date.now() - (rgState.pausedTotal || 0) - (rgState.paused ? Date.now() - rgState.pauseStart : 0);
+  return (rgState.paused ? rgState.pauseStart : performance.now()) - (rgState.pausedTotal || 0);
 }
 
 // ── PAUSE ──
@@ -2465,7 +2467,7 @@ function rgTogglePause(forceOn) {
   if (!rgState.paused || forceOn === true) {
     if (rgState.paused) return;
     rgState.paused = true;
-    rgState.pauseStart = Date.now();
+    rgState.pauseStart = performance.now();
     stopSpeech();
     if (window.KineAvatar && KineAvatar.pause) KineAvatar.pause(true);
     var el = document.getElementById("rg-phase-label");
@@ -2473,7 +2475,7 @@ function rgTogglePause(forceOn) {
     setPhaseLabel("En pause", "hold");
     if (btn) btn.innerHTML = "Reprendre";
   } else {
-    rgState.pausedTotal = (rgState.pausedTotal || 0) + Date.now() - rgState.pauseStart;
+    rgState.pausedTotal = (rgState.pausedTotal || 0) + performance.now() - rgState.pauseStart;
     rgState.paused = false;
     if (window.KineAvatar && KineAvatar.pause) KineAvatar.pause(false);
     if (rgState.labelBeforePause) setPhaseLabel(rgState.labelBeforePause[0], rgState.labelBeforePause[1]);
@@ -2604,6 +2606,7 @@ function launchRepGuide(exName, repsLabel, currentSerie, totalSeries, onComplete
   rgState.totalSeries = totalSeries;
   rgState.phase = "ready";
   rgState.paused = false; rgState.pausedTotal = 0;
+  rgState.motion = rgState.block = null;
   rgState.onSerieComplete = onComplete;
   var pb = document.getElementById("rg-pause-btn");
   if (pb) { pb.disabled = true; pb.innerHTML = RG_PAUSE_ICON + " Pause"; }
@@ -2653,8 +2656,9 @@ function repGuideStart() {
   var pb = document.getElementById("rg-pause-btn");
   if (pb) pb.disabled = false;
   var id = rgState.runId;
-  setTimeout(function() {
+  setTimeout(function beginBlock() {
     if (!rgAlive(id)) return;
+    if (rgState.paused) { setTimeout(beginBlock, 100); return; }
     if (rgState.info.mode === "timed") runTimed(id); else doNextRep(id);
   }, (seqSoundOn && seqVoiceOn) ? Math.max(600, kfSpeechDur(go) * 1000 + 150) : 600);
 }
@@ -2669,7 +2673,9 @@ function runSteps(steps, i, ok, rep, done) {
   var st = steps[i];
   setPhaseLabel(st.label, st.kind);
   updateRepImage(st.kind);
-  if (window.KineAvatar) KineAvatar.step(st);
+  var origin = rgNow();
+  rgState.motion = { st: st, origin: origin, steps: steps };
+  if (window.KineAvatar) KineAvatar.step(st, rgNow, origin);
   var say = st.say;
   if (i === 0 && rep > 1) {
     // Le numéro, puis la consigne si le temps le permet ; un encouragement remplace la consigne
@@ -2690,10 +2696,11 @@ function runSteps(steps, i, ok, rep, done) {
   var isoTick = null;
   if (st.iso) {
     // Phase isométrique : compte à rebours affiché, 3-2-1 à la voix
-    var t0 = rgNow(), base = st.label, lastSaid = null;
+    var t0 = origin, base = st.label, lastSaid = null;
     setPhaseLabel(base + " " + st.iso + " s", "hold");
     isoTick = setInterval(function() {
       if (!ok()) { clearInterval(isoTick); return; }
+      if (rgState.paused) return;
       var left = Math.max(0, Math.ceil(st.iso - (rgNow() - t0) / 1000));
       setPhaseLabel(base + " " + left + " s", "hold");
       if (left <= 3 && left >= 1 && left !== lastSaid && st.iso >= 5) { lastSaid = left; speak(String(left), { prio: 2, ttl: 700 }); }
@@ -2703,7 +2710,7 @@ function runSteps(steps, i, ok, rep, done) {
   startTimingBar(st.dur, st.kind === "up" ? "up-color" : "down-color", function() {
     if (isoTick) { clearInterval(isoTick); playBeep(660, 0.08, 0.2); }
     runSteps(steps, i + 1, ok, rep, done);
-  });
+  }, origin);
 }
 
 // ── MODE RÉPÉTITIONS ──
@@ -2765,10 +2772,12 @@ function timedBlock(id, side, seconds, done) {
   var t0 = rgNow(), live = true, cues = (rgState.info.cues || []).slice();
   var talk = !cues.length && seconds >= 30, saidMid = false, saidEnd = false;
   var ok = function() { return live && rgAlive(id); };
+  rgState.block = { origin: t0, seconds: seconds, side: side };
   numEl.textContent = seconds;
 
   var tick = setInterval(function() {
     if (!rgAlive(id)) { clearInterval(tick); live = false; return; }
+    if (rgState.paused) return;
     var el = (rgNow() - t0) / 1000;
     numEl.textContent = Math.max(0, Math.ceil(seconds - el));
     while (cues.length && el >= cues[0].at) {
@@ -2779,6 +2788,7 @@ function timedBlock(id, side, seconds, done) {
     if (talk && !saidMid && el >= seconds / 2) { saidMid = true; speak(kfSay("holdMid"), { prio: 0 }); }
     if (talk && !saidEnd && seconds - el <= 10.5 && seconds - el > 4) { saidEnd = true; speak(kfSay("holdEnd"), { prio: 0 }); }
     if (el >= seconds) {
+      rgState.block = rgState.motion = null;
       clearInterval(tick); live = false;
       playBeep(660, 0.08, 0.2);
       done();

@@ -132,7 +132,7 @@
     why3: "Pose une main sur le ventre. Inspire par le nez : ta main avance, les épaules restent basses. Souffle lentement par la bouche, comme à travers une paille. Si tu as la tête qui tourne, reprends ton rythme normal."
   };
   function say(t, now) { try { if (typeof speak === "function" && t) speak(t, { prio: 1, now: now !== false, ttl: 60000 }); } catch (e) {} }
-  function hush() { try { if (typeof kfvStop === "function") kfvStop(); if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
+  function hush() { try { if (typeof stopSpeech === "function") return stopSpeech(); if (typeof kfvStop === "function") kfvStop(); if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
   function tipVoice(T) { return T.title + " " + T.body + " " + T.action; }
   function vfVoice(v) { return (v.a ? "C'est vrai. " : "C'est faux. ") + v.e; }
   /* toutes les phrases que Yass dit dans l'espace hôpital : alimente le fichier de voix (tools/voix_textes.json) */
@@ -229,6 +229,7 @@
   function reads() { return jget("kf-hop-read", {}); }
   function markRead(i) { var r = reads(); if (!r[i]) { r[i] = 1; jset("kf-hop-read", r); } }
   function tipOpen(i, slide) {
+    hush();
     var n = TIPS.length; cur = (i + n) % n; sl = Math.max(0, Math.min(2, slide || 0));
     var t = TIPS[cur], th = TH[t.theme] || TH.def, sh = $("kh-sheet");
     if (!sh) { sh = document.createElement("div"); sh.id = "kh-sheet"; sh.setAttribute("role", "dialog"); sh.setAttribute("aria-label", "Le savais-tu ?"); document.body.appendChild(sh);
@@ -248,7 +249,7 @@
     var sb = sh.querySelector(".kh-sbody"); sh.style.touchAction = sb.scrollHeight > sb.clientHeight + 2 ? "pan-y" : "none";   // texte long : il défile normalement
   }
   function pas(d) { if (d > 0) { if (sl < 2) tipOpen(cur, sl + 1); else tipOpen(cur + 1, 0); } else if (sl > 0) tipOpen(cur, sl - 1); else if (cur > 0) tipOpen(cur - 1, 2); }
-  function listen(i) { say(tipVoice(TIPS[i])); }
+  function listen(i) { hush(); say(tipVoice(TIPS[i])); }
   function tipClose() { hush(); var sh = $("kh-sheet"); if (sh) sh.classList.remove("open"); try { var pg = $("page-hop-learn"); if (pg && pg.classList.contains("active")) paintHop("hop-learn"); } catch (e) {} }
 
   /* ── semaine : les séances faites se remplissent ── */
@@ -397,15 +398,39 @@
 
   /* ── Respirer : explication du diaphragme, puis 3 minutes guidées (5 s d'inspiration, 5 s d'expiration) ── */
   var BT = null;
-  var DIA = "<svg class='kh-dia' viewBox='0 0 220 240' aria-hidden='true'><defs><linearGradient id='khdl' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#bcd0ff'/><stop offset='1' stop-color='#5b6cff'/></linearGradient><linearGradient id='khdb' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ffd58a'/><stop offset='1' stop-color='#ff9f5a'/></linearGradient></defs>" +
-    "<path d='M64 26Q110 10 156 26Q176 34 178 66L182 130Q186 190 164 226L56 226Q34 190 38 130L42 66Q44 34 64 26Z' fill='rgba(255,255,255,.05)' stroke='rgba(255,255,255,.3)' stroke-width='2'/>" +
-    "<path d='M110 26v90' stroke='rgba(255,255,255,.18)' stroke-width='3' stroke-linecap='round'/>" +
-    "<ellipse cx='80' rx='26' fill='url(#khdl)' opacity='.92'><animate attributeName='ry' values='42;52;42' calcMode='spline' keyTimes='0;.5;1' keySplines='.45 0 .55 1;.45 0 .55 1' dur='10s' repeatCount='indefinite'/><animate attributeName='cy' values='80;90;80' calcMode='spline' keyTimes='0;.5;1' keySplines='.45 0 .55 1;.45 0 .55 1' dur='10s' repeatCount='indefinite'/><animate attributeName='cx' values='80;76;80' calcMode='spline' keyTimes='0;.5;1' keySplines='.45 0 .55 1;.45 0 .55 1' dur='10s' repeatCount='indefinite'/></ellipse>" +
-    "<ellipse cx='140' rx='26' fill='url(#khdl)' opacity='.92'><animate attributeName='ry' values='42;52;42' calcMode='spline' keyTimes='0;.5;1' keySplines='.45 0 .55 1;.45 0 .55 1' dur='10s' repeatCount='indefinite'/><animate attributeName='cy' values='80;90;80' calcMode='spline' keyTimes='0;.5;1' keySplines='.45 0 .55 1;.45 0 .55 1' dur='10s' repeatCount='indefinite'/><animate attributeName='cx' values='140;144;140' calcMode='spline' keyTimes='0;.5;1' keySplines='.45 0 .55 1;.45 0 .55 1' dur='10s' repeatCount='indefinite'/></ellipse>" +
-    "<path fill='none' stroke='#3cf2b0' stroke-width='6' stroke-linecap='round'><animate attributeName='d' values='M48 140Q110 100 172 140;M48 158Q110 152 172 158;M48 140Q110 100 172 140' calcMode='spline' keyTimes='0;.5;1' keySplines='.45 0 .55 1;.45 0 .55 1' dur='10s' repeatCount='indefinite'/></path>" +
-    "<ellipse cx='110' cy='190' fill='url(#khdb)' opacity='.9'><animate attributeName='rx' values='34;48;34' calcMode='spline' keyTimes='0;.5;1' keySplines='.45 0 .55 1;.45 0 .55 1' dur='10s' repeatCount='indefinite'/><animate attributeName='ry' values='22;30;22' calcMode='spline' keyTimes='0;.5;1' keySplines='.45 0 .55 1;.45 0 .55 1' dur='10s' repeatCount='indefinite'/></ellipse>" +
-    "</svg><div class='kh-leg'><span><i style='background:#7f93ff'></i>Poumons</span><span><i style='background:#3cf2b0'></i>Diaphragme</span><span><i style='background:#ffb55e'></i>Ventre</span></div>";
+  // Même cycle que les légendes : 5 s d'inspiration puis 5 s d'expiration.
+  function morph(a, b) {
+    return "<path d='" + a + "'><animate attributeName='d' values='" + a + ";" + b + ";" + a +
+      "' dur='10s' repeatCount='indefinite' calcMode='spline' keyTimes='0;.5;1' keySplines='.42 0 .58 1;.42 0 .58 1'/></path>";
+  }
+  function bronchi(sign) {
+    return "<g transform='translate(110 79) scale(" + sign + " 1)' fill='none' stroke='#edfaff' stroke-linecap='round' stroke-linejoin='round'>" +
+      "<path stroke-width='7' d='M0 0 Q10 12 23 17 T43 42'/><path stroke-width='4' d='M21 16Q32 8 34 -13 M33 26L56 15 M37 34L29 49 M41 39L55 47'/>" +
+      "<path stroke-width='2' d='M31 3L48 -7 M32 0L26 -10 M44 21L58 26 M48 19L50 9 M32 44L21 48 M49 44L58 39 M42 41L44 54'/>" +
+      "<path stroke='#6eceff' stroke-width='2.5' stroke-dasharray='3 10' d='M0 -52V0 Q10 12 23 17 T43 42'><animate attributeName='stroke-dashoffset' values='0;-130;0' dur='10s' repeatCount='indefinite'/></path></g>";
+  }
+  var DIA = "<svg class='kh-dia' viewBox='0 0 220 240' aria-hidden='true'><defs>" +
+    "<radialGradient id='khL' cx='.38' cy='.28' r='.83'><stop stop-color='#bedbff'/><stop offset='.55' stop-color='#789afa'/><stop offset='1' stop-color='#484eb5'/></radialGradient>" +
+    "<linearGradient id='khD' x2='0' y2='1'><stop stop-color='#9bffdf'/><stop offset='1' stop-color='#10ba91'/></linearGradient>" +
+    "<radialGradient id='khB'><stop stop-color='#ffb55e' stop-opacity='.52'/><stop offset='1' stop-color='#ffb55e' stop-opacity='0'/></radialGradient></defs>" +
+    "<path fill='#ffffff09' stroke='#bcd9ff70' stroke-width='1.6' d='M87 7Q88 25 72 29L33 41Q9 47 15 90L25 83Q40 144 32 220Q110 236 188 220Q180 144 195 83L205 90Q211 47 187 41L148 29Q132 25 133 7'/>" +
+    "<path d='M35 44Q61 38 101 54M185 44Q159 38 119 54' stroke='#bad9ff55' stroke-width='4' fill='none' stroke-linecap='round'/>" +
+    "<ellipse cx='110' cy='195' rx='64' ry='34' fill='url(#khB)'><animate attributeName='ry' values='26;44;26' dur='10s' repeatCount='indefinite'/></ellipse>" +
+    "<g fill='url(#khL)' stroke='#c4ddff' stroke-width='1.4'>" +
+    morph("M101 69C100 33 73 47 58 76C45 100 42 129 46 150Q69 127 103 141C97 118 105 93 101 69Z",
+          "M101 66C100 28 68 43 51 76C38 100 34 145 38 174Q69 161 103 169C97 133 105 93 101 66Z") +
+    morph("M119 69C120 32 149 49 162 76C176 103 178 130 174 154Q154 135 121 144C152 118 114 108 119 69Z",
+          "M119 66C120 28 152 43 169 76C182 103 186 145 182 175Q154 163 121 169C152 136 114 108 119 66Z") +
+    "</g><g stroke='#354897' opacity='.55' fill='none'>" +
+    morph("M48 109Q68 116 96 99M63 111L88 136M170 100Q162 123 135 133","M40 118Q68 126 96 99M63 121L92 165M178 108Q162 136 135 152") +
+    "</g><path stroke='#d4ecff' stroke-width='12' stroke-linecap='round' d='M110 24V79'/><path stroke='#8cb5d2' stroke-width='11' stroke-dasharray='1 5' d='M110 25V75'/>" +
+    bronchi(-1) + bronchi(1) + "<g fill='url(#khD)' stroke='#a2ffe4' stroke-width='1'>" +
+    morph("M41 160Q65 128 110 147Q151 135 179 164L177 175Q149 148 110 159Q66 140 43 171Z",
+          "M34 180Q64 163 110 173Q155 165 186 181L184 191Q155 176 110 184Q64 174 36 190Z") +
+    "</g><path d='M110 188v20m-6 -6l6 6 6 -6' fill='none' stroke='#ffc580' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><animateTransform attributeName='transform' type='rotate' values='0 110 198;180 110 198' calcMode='discrete' keyTimes='0;.5' dur='10s' repeatCount='indefinite'/></path></svg>" +
+    "<div class='kh-leg'><span><i style='background:#7f93ff'></i>Poumons</span><span><i style='background:#3cf2b0'></i>Diaphragme</span><span><i style='background:#ffb55e'></i>Ventre</span></div>";
   function breathe(go) {
+    hush();
     var sh = $("kh-breath");
     if (!sh) { sh = document.createElement("div"); sh.id = "kh-breath"; sh.setAttribute("role", "dialog"); sh.setAttribute("aria-label", "Respirer"); document.body.appendChild(sh); }
     if (BT) clearInterval(BT); BT = null;
@@ -423,22 +448,29 @@
     sh.querySelector(".kh-bi").scrollTop = 0;
   }
   function calmLoad() { try { if (window.KFV && KFV.map) Object.keys(KFV.map).forEach(function (k) { var e = KFV.map[k]; if (e.g === "calme" && typeof kfvLoad === "function") kfvLoad(e); }); } catch (e) {} }
-  function breatheListen() { say(BR.why1); say(BR.why2, false); say(BR.why3, false); }
+  function breatheListen() { hush(); say(BR.why1); say(BR.why2, false); say(BR.why3, false); }
   function breatheGo() {
     var sh = $("kh-breath"); if (!sh) return; sh.className = "kh-bro open"; hush(); calmLoad(); say(BR.intro); var lastPh = -1, nIn = 0, nOut = 0;
     sh.innerHTML = "<button class='kh-bx' onclick='KineHopital.breathe()' aria-label='Retour'>‹</button><div class='kh-bs'>" +
       "<div class='kh-bk'>3 minutes</div><div class='kh-orb2'><svg viewBox='0 0 260 260' class='kh-ring2' aria-hidden='true'><circle cx='130' cy='130' r='122' fill='none' stroke='rgba(255,255,255,.12)' stroke-width='4'/><circle id='kh-prog' cx='130' cy='130' r='122' fill='none' stroke='#3cf2b0' stroke-width='4' stroke-linecap='round' stroke-dasharray='766' stroke-dashoffset='766' transform='rotate(-90 130 130)'/></svg>" +
       "<i class='o3'></i><i class='o2'></i><i class='o1'></i><b id='kh-bw'>Prépare-toi</b></div>" +
       "<div class='kh-bt' id='kh-bt'>3:00</div><p>Une main sur le ventre. Suis le cercle.</p></div><div class='kh-bf'><button type='button' class='ghost' onclick='KineHopital.breatheClose()'>Terminer</button></div>";
-    var t0 = Date.now() + 2500, pr = $("kh-prog"), orb = sh.querySelector(".kh-orb2"); if (BT) clearInterval(BT);
-    if (!reduced()) setTimeout(function () { orb.classList.add("go"); if (pr) { pr.style.transition = "stroke-dashoffset 180s linear"; pr.style.strokeDashoffset = "0"; } }, 2500);
+    var t0 = null, deadline = performance.now() + 8500, pr = $("kh-prog"), orb = sh.querySelector(".kh-orb2");
+    if (BT) clearInterval(BT);
     BT = setInterval(function () {
-      var e = Date.now() - t0, w = $("kh-bw"), c = $("kh-bt"); if (!w) { clearInterval(BT); return; }
-      if (e < 0) { w.textContent = "Prépare-toi"; return; }
+      var now = performance.now(), w = $("kh-bw"), c = $("kh-bt");
+      if (!w) { clearInterval(BT); return; }
+      if (t0 === null) {
+        if (typeof isSpeaking !== "undefined" && isSpeaking && now < deadline) return;
+        t0 = now;
+        if (!reduced()) orb.classList.add("go");
+      }
+      var e = now - t0;
+      if (pr) pr.style.strokeDashoffset = String(766 * Math.max(0, 1 - e / 180000));
       var left = Math.max(0, 180 - Math.floor(e / 1000)); c.textContent = Math.floor(left / 60) + ":" + ("0" + (left % 60)).slice(-2);
-      var k5 = Math.floor(e / 5000), ph = k5 % 2 === 0; if (k5 !== lastPh && left > 0) { lastPh = k5; w.textContent = ph ? "Inspire" : "Souffle"; haptic(10); if (k5 < 4 || k5 % 6 === 0) say(ph ? BR.in[nIn++ % 2] : BR.out[nOut++ % 2]); }
-      if (left === 0) { w.textContent = "Bravo"; orb.classList.remove("go"); clearInterval(BT); haptic([14, 40, 14]); say(BR.end); }
-    }, 250);
+      var k5 = Math.floor(e / 5000), ph = k5 % 2 === 0; if (k5 !== lastPh && left > 0) { lastPh = k5; w.textContent = ph ? "Inspire" : "Souffle"; haptic(10); hush(); say(ph ? BR.in[nIn++ % 2] : BR.out[nOut++ % 2]); }
+      if (left === 0) { w.textContent = "Bravo"; orb.classList.remove("go"); clearInterval(BT); haptic([14, 40, 14]); hush(); say(BR.end); }
+    }, 100);
   }
   function breatheClose() { hush(); if (BT) clearInterval(BT); BT = null; var sh = $("kh-breath"); if (sh) sh.className = "kh-bro"; }
 

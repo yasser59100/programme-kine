@@ -42,7 +42,7 @@ test("décor : programme, progrès, mon kiné et bilan mis en scène sans débor
   await page.evaluate(() => showPage("guide"));
   await expect(page.locator("#prog-v2 .kd-chemin")).toHaveCount(1);
   await expect(page.locator("#prog-v2 .lu-ses").nth(3)).toHaveAttribute("data-sc", "fessiers");
-  expect(await large()).toBeLessThanOrEqual(1);
+  await page.waitForTimeout(700); expect(await large()).toBeLessThanOrEqual(1);
   await page.evaluate(() => showPage("suivi"));
   await expect(page.locator("#suivi-v2 .kd-tete .kd-gros")).toHaveText("5 séances");
   await expect(page.locator("#suivi-v2 h1:visible")).toHaveCount(1);

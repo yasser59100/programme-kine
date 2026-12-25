@@ -3,7 +3,7 @@
    Ce pont affiche par-dessus le lecteur sombre de GPT (KineLecteur) et lui relaie l'état toutes les 150 ms. */
 (function () {
   "use strict";
-  var ui = null, host = null, loop = null, cd = null, step = { dur: 0, t0: 0 }, cur = "";
+  var ui = null, host = null, loop = null, cd = null, reviewing = false, cur = "";
 
   function $(id) { return document.getElementById(id); }
   function txt(id) { var e = $(id); return e ? e.textContent.trim() : ""; }
@@ -11,15 +11,20 @@
   function exNow() { var d = day(); return d && typeof seqExIdx !== "undefined" ? d.exercises[seqExIdx] : null; }
   function g() { return typeof rgState !== "undefined" ? rgState : {}; }
 
-  // Durée de l'étape en cours (descente, montée, maintien) pour afficher le temps qui reste
+  function canSkip() {
+    var overlay = $("seq-overlay");
+    return !!(overlay && overlay.classList.contains("open") && exNow() && window.seqSkipExercise);
+  }
+  function endReview() {
+    if (reviewing && window.KineAvatar) KineAvatar.endReview();
+    reviewing = false;
+  }
   function hookStep() {
-    if (!window.KineAvatar || !KineAvatar.step || KineAvatar.step.__pont) return;
-    var base = KineAvatar.step;
-    KineAvatar.step = function (st) { step = { dur: st && st.dur || 0, t0: Date.now(), paused: 0, kind: st && st.kind || "hold" }; return base.apply(this, arguments); };
-    KineAvatar.step.__pont = true;
+    if (!window.KineAvatar || !KineAvatar.show || KineAvatar.show.__pont) return;
     // Le moteur redessine Yass dans son ancien cadre, caché, à chaque étape : sans ce renvoi il disparaissait un quart de seconde
     var montre = KineAvatar.show;
     KineAvatar.show = function (c, name) { return montre.call(this, ui && c && c.id === "rg-image-container" ? ui.stage : c, name); };
+    KineAvatar.show.__pont = true;
   }
 
   function cancelCountdown() { if (cd) { clearInterval(cd); cd = null; } if (ui) ui.update({ decompte: 0 }); }
@@ -34,7 +39,7 @@
   }
 
   var actions = {
-    stop: function () { cancelCountdown(); if (window.closeRepGuide) closeRepGuide(); },
+    stop: function () { endReview(); cancelCountdown(); if (window.closeRepGuide) closeRepGuide(); },
     sound: function () { if (window.toggleSeqSound) toggleSeqSound(); if (window.rgSyncSound) rgSyncSound(); sync(); },
     pause: function () {
       if (cd) { cancelCountdown(); return; }
@@ -43,15 +48,28 @@
       sync();
     },
     resume: function () {
+      endReview(); sync();
       countdown(function () {
         var s = g();
         if (s.phase === "ready" && window.repGuideStart) repGuideStart();
-        else if (s.paused && window.rgTogglePause) { if (step.t0) step.t0 += Date.now() - (step.pausedAt || Date.now()); rgTogglePause(); }
+        else if (s.paused && window.rgTogglePause) { rgTogglePause(); }
         sync();
       });
     },
-    pain: function () { cancelCountdown(); if (window.rgOpenPain) rgOpenPain(); sync(); },
-    review: function () { var n = g().exName; if (n && window.KineBiblio && KineBiblio.demo) KineBiblio.demo(n); }
+    pain: function () { endReview(); cancelCountdown(); if (window.rgOpenPain) rgOpenPain(); sync(); },
+    skip: function () {
+      if (!g().paused || !g().active || cd || !canSkip()) return;
+      endReview(); closeRepGuide(); seqSkipExercise();
+    },
+    review: function () {
+      var s = g();
+      if (!s.paused || cd || !window.KineAvatar || !KineAvatar.review) return;
+      if (reviewing) { endReview(); sync(); return; }
+      var steps = s.motion ? s.motion.steps : rgPlan(s.currentRep || 1).steps;
+      if (!rgHasSteps(s.exName)) steps = [{pose:"hold", side:s.block && s.block.side, dur:3}];
+      reviewing = KineAvatar.review(steps, function () { reviewing = false; sync(); });
+      sync();
+    }
   };
 
   // Une seule phrase à la fois, lisible à 2 m : les consignes tournent toutes les deux répétitions (ou 10 s)
@@ -69,15 +87,19 @@
     if (m) { cote = m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase() + " " + m[2].toLowerCase(); label = label.slice(0, m.index).trim(); }
     if (/^en pause$/i.test(label)) label = "";
     var timed = info.mode === "timed", reste = "", anneau = 1, secs = timed ? parseInt(txt("rg-rep-num"), 10) || 0 : 0;
+    var motion = s.motion, step = motion && motion.st || {};
+    var clock = typeof rgNow === "function" ? rgNow() : 0;
     if (!timed && step.dur && s.phase === "running") {
-      if (s.paused) { if (!step.pausedAt) step.pausedAt = Date.now(); }
-      else if (step.pausedAt) { step.t0 += Date.now() - step.pausedAt; step.pausedAt = 0; }
-      var left = Math.max(0, step.dur - ((step.pausedAt || Date.now()) - step.t0) / 1000);
+      var left = Math.max(0, step.dur - (clock - motion.origin) / 1000);
       reste = left > 0.05 ? Math.ceil(left) + " s" : ""; anneau = left / step.dur;
+    }
+    if (timed && s.block) {
+      var remaining = Math.max(0, s.block.seconds - (clock - s.block.origin) / 1000);
+      secs = Math.ceil(remaining); anneau = remaining / s.block.seconds;
     }
     var total = d ? d.exercises.length : 0, idx = typeof seqExIdx !== "undefined" ? seqExIdx : 0;
     var done = s.totalReps ? Math.min(1, (s.currentRep || 0) / s.totalReps) : 0;
-    if (timed && info.seconds) anneau = secs / info.seconds;
+    if (timed && info.seconds && !s.block) anneau = secs / info.seconds;
     var next = d && d.exercises[idx + 1];
     var fin = timed ? secs <= 10 : (s.totalReps || 0) - (s.currentRep || 0) <= 1;   // la suite ne s'annonce qu'à la fin
     ui.update({
@@ -89,16 +111,22 @@
       cote: cote,
       son: typeof seqSoundOn !== "undefined" ? !!seqSoundOn : true,
       unite: timed ? "Secondes" : "Répétition",
-      nombre: timed ? txt("rg-rep-num") : (s.currentRep || 0) + " / " + (s.totalReps || ""),
+      nombre: timed ? String(secs) : (s.currentRep || 0) + " / " + (s.totalReps || ""),
       phase: s.phase === "ready" ? "Prêt ?" : label,
       temps: reste,
       consigne: cue(ex, timed ? (info.seconds - secs) / 5 : (s.currentRep || 1) - 1),
       suite: next && fin ? "Ensuite · " + next.name : "",
       progression: total ? (idx + done) / total : 0,
+      reviewing: reviewing, canSkip: canSkip(),
+      canReview: !!(window.KineAvatar && KineAvatar.review && ui.stage.querySelector("canvas")),
       pause: !!s.paused
     });
     // le moteur redessine Yass dans son ancien cadre à chaque étape : on le ramène dans le lecteur
-    try { if (s.exName && window.KineAvatar && KineAvatar.show && !ui.stage.querySelector("canvas")) KineAvatar.show(ui.stage, s.exName); } catch (e) {}
+    try { if (s.exName && window.KineAvatar && KineAvatar.show && !ui.stage.querySelector("canvas") && KineAvatar.show(ui.stage, s.exName)) {
+      if (motion) KineAvatar.step(step, rgNow, motion.origin);
+      else if (s.block) KineAvatar.step({pose:"hold", side:s.block.side, dur:1}, rgNow, s.block.origin);
+      KineAvatar.pause(!!s.paused);
+    } } catch (e) {}
   }
 
   function mount() {
@@ -110,13 +138,13 @@
     ui = KineLecteur.mount(host, actions);
     cur = g().exName || "";
     try { if (window.KineAvatar && KineAvatar.show && cur) KineAvatar.show(ui.stage, cur); } catch (e) {}
-    loop = setInterval(sync, 150); sync();
+    loop = setInterval(sync, 80); sync();
   }
   function unmount() {
     if (!ui) return;
-    cancelCountdown(); clearInterval(loop); loop = null;
+    endReview(); cancelCountdown(); clearInterval(loop); loop = null;
     var name = cur; ui.destroy(); ui = null; if (host) host.remove(); host = null;
-    try { var back = $("rg-image-container"); if (back && window.KineAvatar && KineAvatar.show && name) KineAvatar.show(back, name); } catch (e) {}
+    try { var back = $("rg-image-container"); if (g().active && back && window.KineAvatar && KineAvatar.show && name) KineAvatar.show(back, name); } catch (e) {}
   }
   function watch() {
     var rg = $("rep-guide"); if (!rg) return;
@@ -126,7 +154,7 @@
       if (open && st === "running") {
         // le moteur remplit rgState juste après avoir changé l'état : on attend un instant
         setTimeout(function () {
-          if (!rg.classList.contains("open")) return;
+          if (!rg.classList.contains("open") || rg.getAttribute("data-state") !== "running") return;
           if (ui && g().exName && g().exName !== cur) unmount();   // exercice suivant : on remonte proprement
           mount();
         }, 60);

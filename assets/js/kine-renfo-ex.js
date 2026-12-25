@@ -48,11 +48,13 @@
   V("Reverse Nordic, descente en 5 secondes", "Reverse Nordic", { tempo: { down: 5 } });
   V("Fente avant lestée, descente en 4 secondes", "Fente avec charge", { def: DB, tempo: { down: 4 } });
   V("Squat sauté", "Squat bilatéral", {
-    poses: function (p) { var a = copy(p.up); a.pelvis = { p: [0, "auto", 0], r: [0, 0, 0], dy: 0.12 }; a.LA = { ang: [120, 14, 0, 20] }; a.RA = { ang: [120, 14, 0, 20] }; ["L", "R"].forEach(function (s) { if (a[s] && a[s].foot) { a[s].foot.at[1] = 0.14; a[s].foot.lift = 30; } }); return { air: a }; },
-    steps: [step("down", 1, "On descend", "On descend", "down"), step("air", 0.35, "On saute le plus haut possible", "On saute", "up"), step("down", 0.6, "Réception souple, on enchaîne", null, "down")] });
+    def: { camera: { yaw: 0.65, dist: 5.15, ty: 1.08 } },
+    poses: function (p) { var a = copy(p.up); p.down.pathKind = a.pathKind = "bound"; a.apex = true; a.pelvis = { p: [0, "auto", 0], r: [0, 0, 0] }; a.LA = { ang: [120, 14, 0, 20] }; a.RA = { ang: [120, 14, 0, 20] }; ["L", "R"].forEach(function (s) { if (a[s] && a[s].foot) { a[s].foot.at[1] = 0.14; a[s].foot.lift = 30; } }); return { air: a }; },
+    steps: [step("down", 1, "On descend", "On descend", "down"), step("air", 0.35, "On saute le plus haut possible", "On saute", "up"), step("down", 0.4, "Réception souple", null, "down"), step("up", 0.65, "On se redresse", null, "up")] });
   V("Saut en contrebas puis rebond (drop jump)", "Réception de saut stabilisée", {
-    poses: function (p) { var j = copy(p.air); j.pelvis = { p: [0, "auto", 0.32], r: [0, 0, 0] }; ["L", "R"].forEach(function (s) { if (j[s] && j[s].foot) { j[s].foot.at[1] = 0.26; j[s].foot.at[2] = 0.5; j[s].foot.lift = 20; } }); j.LA = { ang: [150, 12, 0, 20] }; j.RA = { ang: [150, 12, 0, 20] }; return { jump: j }; },
-    steps: [step("air", 0.35, "On se laisse tomber de la marche", null, "up"), step("land", 0.25, "Contact bref au sol", "Contact bref", "down"), step("jump", 0.4, "Et on rebondit le plus haut possible", "Hop, on rebondit", "up"), step("land", 1.5, "Réception tenue", null, "hold"), step("top", 1.5, "On remonte sur la marche", null, "up")] });
+    def: { camera: { yaw: 1.25, dist: 5.35, ty: 1.12, tz: 0.12 } },
+    poses: function (p) { var j = copy(p.air); j.stage = "jump"; j.apex = true; j.pelvis = { p: [0, "auto", 0.32], r: [0, 0, 0] }; ["L", "R"].forEach(function (s) { if (j[s] && j[s].foot) { j[s].foot.at[1] = 0.26; j[s].foot.at[2] = 0.5; j[s].foot.lift = 20; } }); j.LA = { ang: [150, 12, 0, 20] }; j.RA = { ang: [150, 12, 0, 20] }; return { jump: j }; },
+    steps: [step("air", 0.35, "On se laisse tomber de la marche", null, "up"), step("land", 0.25, "Contact bref au sol", "Contact bref", "down"), step("jump", 0.4, "Et on rebondit le plus haut possible", "Hop, on rebondit", "up"), step("land", 0.4, "Réception souple", null, "down"), step("land", 1.1, "Réception tenue", null, "hold"), step("top", 1.5, "On remonte sur la marche", null, "up")] });
   V("Chaise contre le mur lestée", "Chaise contre le mur", { def: { load: "both", loadKind: "kettlebell" } });
   V("Leg extension à une jambe, descente en 4 secondes", "Leg extension", { tempo: { down: 4 } });
   V("Presse à une jambe, descente en 4 secondes", "Presse à une jambe", { tempo: { down: 4 } });
@@ -94,7 +96,7 @@
     poses: { down: merge(SIDE, { R: { ang: [62, 0, 0, 90, 0] }, L: { ang: [0, 0, 0, 0, 0] } }), up: merge(SIDE, { R: { ang: [62, 0, 0, 90, 0] }, L: { ang: [0, -24, 0, 0, 0] } }) },
     steps: [step("up", 1.2, "La jambe du dessous monte", "La jambe du dessous monte, pointe du pied vers l'avant", "up"), step("up", 1, "On tient", null, "hold"), step("down", 3, "Descente en 3 secondes", "On redescend lentement", "down")]
   });
-  var HROT = function (x) { return merge(SEAT, { spine: [6, 0, 0], LA: { hand: { at: [0.25, 0.5, -0.34], pole: [1, 0.2, 0] } }, RA: { hand: { at: [-0.25, 0.5, -0.34], pole: [-1, 0.2, 0] } }, L: { foot: { at: [x, 0.05, 0.16], yaw: 0, pole: [0, 0.3, 1] } } }); };
+  var HROT = function (x) { return merge(SEAT, { pathKind: "contact", spine: [6, 0, 0], LA: { hand: { at: [0.25, 0.5, -0.34], pole: [1, 0.2, 0] } }, RA: { hand: { at: [-0.25, 0.5, -0.34], pole: [-1, 0.2, 0] } }, L: { foot: { at: [x, 0.05, 0.16], yaw: 0, pole: [0, 0.3, 1] } } }); };
   N("Rotation de hanche vers l'extérieur à l'élastique, assis", {
     sides: "blocks", sideWord: "jambe", props: ["chair"], camera: { yaw: 0.25, dist: 3.4, ty: 0.55, pitch: 0.3 }, start: "out", thumb: "in",
     poses: { out: HROT(0.3), "in": HROT(-0.02) },
