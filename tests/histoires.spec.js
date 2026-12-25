@@ -6,11 +6,19 @@ async function go(page) {
   await page.goto("index.html"); await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 12000 });
   await expect(page.locator("#khi-row")).toBeVisible({ timeout: 8000 });
 }
-test("carrousel : une vignette par histoire, fichiers présents, pas de débordement", async ({ page, request }) => {
+test("carrousel : une vignette par histoire, thèmes, fichiers présents, pas de débordement", async ({ page, request }) => {
   await go(page);
-  const list = await page.evaluate(() => KineHistoires.list.map(h => ({ id: h.id, tip: h.tip, ok: !!KineSavoir.tips[h.tip] })));
+  const list = await page.evaluate(() => KineHistoires.list.map(h => ({ id: h.id, tip: h.tip, hop: h.hop, ok: (h.tip == null || !!KineSavoir.tips[h.tip]) && (h.hop == null || !!KineHopital.tips[h.hop]) && KineHistoires.themes.some(t => t[0] === h.th) })));
   await expect(page.locator(".khi-c")).toHaveCount(list.length);
-  expect(new Set(list.map(h => h.tip)).size).toBe(list.length);
+  // chaque fiche, au cabinet comme à l'hôpital, a sa vidéo, et une seule
+  const N = await page.evaluate(() => [KineSavoir.tips.length, KineHopital.tips.length]);
+  for (const [k, n] of [["tip", N[0]], ["hop", N[1]]]) expect(list.filter(h => h[k] != null).map(h => h[k]).sort((a, b) => a - b)).toEqual([...Array(n).keys()]);
+  // un thème ne montre que ses histoires, « Toutes » les remontre
+  const th = page.locator("#khi-row .khi-th"); expect(await th.count()).toBeGreaterThan(3);
+  await th.nth(2).scrollIntoViewIfNeeded(); await th.nth(2).click(); await expect(th.nth(2)).toHaveAttribute("aria-pressed", "true");
+  const vus = await page.locator("#khi-row .khi-track > div:visible").evaluateAll(e => e.map(x => x.dataset.th)); expect(new Set(vus).size).toBe(1); expect(vus.length).toBeLessThan(list.length);
+  await page.screenshot({ path: "/tmp/acc-theme.png" });
+  await th.first().scrollIntoViewIfNeeded(); await th.first().click(); await expect(page.locator("#khi-row .khi-track > div:visible")).toHaveCount(list.length);
   for (const h of list) {
     expect(h.ok).toBe(true);
     for (const x of ["mp4", "webp"]) expect((await request.head(`assets/histoires/${h.id}.${x}`)).status(), h.id + "." + x).toBe(200);
@@ -22,7 +30,7 @@ test("lecteur : ouverture, fin, histoire suivante, fiche, fermeture qui rend le 
   await go(page);
   // le navigateur de test ne lit pas toujours le H.264 : on neutralise l'erreur de décodage pour tester l'écran
   await page.evaluate(() => { document.addEventListener("error", e => { if (e.target.matches && e.target.matches(".khi-v")) e.stopImmediatePropagation(); }, true); });
-  const c = page.locator(".khi-c").first(), k = page.locator("#khi");
+  const c = page.locator(".khi-c[data-h=pas]"), k = page.locator("#khi");
   await c.scrollIntoViewIfNeeded(); await c.click(); await expect(k).toBeVisible();
   await expect(k.locator(".kst-x")).toBeFocused();
   await k.locator(".kst-snd").click(); await expect(k.locator(".kst-snd")).toHaveAttribute("aria-label", "Activer le son");
@@ -37,7 +45,7 @@ test("lecteur : ouverture, fin, histoire suivante, fiche, fermeture qui rend le 
 test("bulle du jour : vidéo si la fiche en a une, version animée si la vidéo ne se charge pas", async ({ page }) => {
   await go(page);
   await page.route(/histoires\/.*\.mp4/, r => r.abort());
-  await page.evaluate(() => { const t = KineHistoires.list[0].tip; KineSavoir.today = () => t; });
+  await page.evaluate(() => { const t = KineHistoires.list.find(h => h.tip != null).tip; KineSavoir.today = () => t; });
   await page.locator(".kst-b[data-k=ks]").click();
   await expect(page.locator("#kst")).toBeVisible({ timeout: 8000 }); await expect(page.locator("#khi")).toHaveCount(0);
   await page.keyboard.press("Escape");
@@ -55,7 +63,7 @@ test("espace hôpital : la fiche ouvre sa vidéo, la fin ramène à la bonne fic
   await go(page);
   await page.evaluate(() => window.kfNeed && kfNeed("suivi")); await page.waitForFunction(() => window.KineHopital && KineHopital.tips);
   await page.evaluate(() => { document.addEventListener("error", e => { if (e.target.matches && e.target.matches(".khi-v")) e.stopImmediatePropagation(); }, true); });
-  const hop = await page.evaluate(() => KineHistoires.hop.map(h => ({ id: h.id, tip: h.tip, ok: !!KineHopital.tips[h.tip] })));
+  const hop = await page.evaluate(() => KineHistoires.list.filter(h => h.hop != null).map(h => ({ id: h.id, tip: h.hop, ok: !!KineHopital.tips[h.hop] })));
   for (const h of hop) { expect(h.ok).toBe(true); for (const x of ["mp4", "webp"]) expect((await request.head(`assets/histoires/${h.id}.${x}`)).status()).toBe(200); }
   expect(hop.map(h => h.tip).sort()).toEqual(await page.evaluate(() => KineHopital.tips.map((t, i) => i)));   // toutes les fiches ont leur vidéo
   await page.evaluate(() => KineHopital.tipOpen(0)); await expect(page.locator("#kh-sheet .khi-f")).toHaveCount(1);

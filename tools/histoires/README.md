@@ -9,7 +9,7 @@ Vidéos animées dessinées par le code (canvas 2D), une par fiche « Le savais-
 4. **Scène** : `id.js` et `id.html`. `T.p0`, `T.p1`… donnent le début de chaque phrase.
 5. **Contrôle** : `python3 shot.py 8123 id s 0 5 10` sort des images à ces secondes.
 6. **Rendu** : `rendu.sh id 8123` (image, bruitages de `son.py`), puis `app.sh` pour la version de l'appli.
-7. **Appli** : ajouter une ligne à `LIST` dans `kine-histoires.js`.
+7. **Appli** : ajouter une ligne à `LIST` dans `kine-histoires.js` (thème `th`, fiche du cabinet `tip` et/ou de l’hôpital `hop`).
 
 La police est `brand.ttf` (Bricolage Grotesque), à copier dans ce dossier avant le rendu.
 
@@ -20,7 +20,7 @@ La police est `brand.ttf` (Bricolage Grotesque), à copier dans ce dossier avant
 `outils4.js` : canapé, vélo, squelette, cerveau, chat, clés… Textes dans `textes4.py`, bruitages dans `son4.py`. Les 30 fiches ont leur histoire.
 
 ## Lot hôpital
-Six histoires pour les fiches de `kine-hopital.js` (liste `HOP` de `kine-histoires.js`) ; « La chaise collante » sert aux deux espaces. `outils5.js`, `chambre.js`, `textes5.py`, `son5.py`. Ton plus doux, rappel de l'équipe soignante quand un traitement est en jeu.
+Six histoires pour les fiches de `kine-hopital.js` (champ `hop` de `LIST`) ; « La chaise collante » sert aux deux espaces. `outils5.js`, `chambre.js`, `textes5.py`, `son5.py`. Ton plus doux, rappel de l'équipe soignante quand un traitement est en jeu.
 
 ## Règles
 - Un seul chiffre fort, sa source à l'écran. « Lien observé, pas une garantie » pour les études d'observation.

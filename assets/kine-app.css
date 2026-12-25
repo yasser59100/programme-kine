@@ -4817,7 +4817,13 @@ body:has(#page-home.active .ka2-welcome) .kf-snd { display:none!important; }
 .khi-h { margin: 0; font-size: 1.25rem; line-height: 1.2; letter-spacing: -.01em; color: var(--text); }
 .khi-sub { margin: 4px 0 12px; font-size: .95rem; color: var(--text2); }
 .khi-track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin: 0 -20px; padding: 2px 20px 10px; scroll-padding: 0 20px; -webkit-overflow-scrolling: touch; }
-.khi-track::-webkit-scrollbar { display: none; }
+.khi-track::-webkit-scrollbar, .khi-ths::-webkit-scrollbar { display: none; }
+.khi-track > [hidden] { display: none; }
+.khi-ths { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px 12px; padding: 2px 20px; }
+:root .khi-th { flex: 0 0 auto; width: auto; min-height: 44px; margin: 0; padding: 0 16px; border: 0; border-radius: 999px; background: var(--surface2); color: var(--text); font: inherit; font-size: .98rem; font-weight: 700; white-space: nowrap; box-shadow: none; cursor: pointer; }
+:root .khi-th[aria-pressed="true"] { background: #141a48; color: #fff; }
+.khi-th:focus-visible { outline: 3px solid #4b5bff; outline-offset: 2px; }
+.khi-hop .khi-ths { margin: 0 -16px 12px; padding: 2px 16px; }
 .khi-hop .khi-track { margin: 0 -16px; padding: 2px 16px 10px; scroll-padding: 0 16px; }   /* marges de page plus étroites côté hôpital */
 .khi-track > div { flex: 0 0 auto; scroll-snap-align: start; }
 :root .khi-c { position: relative; display: block; width: 132px; height: 226px; margin: 0; padding: 0; border: 0; border-radius: 22px; overflow: hidden; background: #141a48; color: #fff; cursor: pointer; text-align: left; box-shadow: 0 8px 20px rgba(20, 26, 72, .16); }
