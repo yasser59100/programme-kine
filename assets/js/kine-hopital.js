@@ -231,7 +231,10 @@
   function tipOpen(i, slide) {
     var n = TIPS.length; cur = (i + n) % n; sl = Math.max(0, Math.min(2, slide || 0));
     var t = TIPS[cur], th = TH[t.theme] || TH.def, sh = $("kh-sheet");
-    if (!sh) { sh = document.createElement("div"); sh.id = "kh-sheet"; sh.setAttribute("role", "dialog"); sh.setAttribute("aria-label", "Le savais-tu ?"); document.body.appendChild(sh); }
+    if (!sh) { sh = document.createElement("div"); sh.id = "kh-sheet"; sh.setAttribute("role", "dialog"); sh.setAttribute("aria-label", "Le savais-tu ?"); document.body.appendChild(sh);
+      // comme une story : toucher à droite avance, à gauche recule, glisser vers le bas ferme
+      if (window.KineGestes && KineGestes.story) KineGestes.story(sh, { close: tipClose, side: pas });
+      sh.addEventListener("click", function (e) { if (!e.target.closest("button,a")) pas(e.clientX < innerWidth * .3 ? -1 : 1); }); }
     sh.className = "kh-story open"; sh.style.setProperty("--g1", th.a); sh.style.setProperty("--g2", th.b);
     var bars = ""; for (var k = 0; k < 3; k++) bars += "<i class='" + (k < sl ? "d" : k === sl ? "c" : "") + "'></i>";
     var body = "";
@@ -239,10 +242,12 @@
     else if (sl === 1) body = "<div class='kh-sk'>Ce que montrent les études</div><p class='kh-sp'>" + esc(t.body) + "</p><div class='kh-sref'><span>Source</span><strong>" + esc(t.source) + "</strong><a href='" + esc(t.url) + "' target='_blank' rel='noopener'>Voir l'étude</a></div>";
     else { markRead(cur); body = "<div class='kh-sk'>Pour toi</div><p class='kh-sp big'>" + esc(t.action) + "</p><button type='button' class='kh-listen on-dark' onclick='KineHopital.listen(" + cur + ")'><svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12'/></svg>Écouter toute la fiche</button><p class='kh-snote'>Ces informations générales ne remplacent pas l'avis de ton équipe soignante.</p>"; }
     sh.innerHTML = "<div class='kh-sbars'>" + bars + "</div><button class='kh-bx' onclick='KineHopital.tipClose()' aria-label='Fermer'>×</button>" +
-      "<div class='kh-sbody' key='" + cur + sl + "'>" + body + "</div>" +
+      "<div class='kh-sbody' data-defile key='" + cur + sl + "'>" + body + "</div>" +
       "<div class='kh-bf kh-sf'>" + (sl > 0 ? "<button type='button' class='ghost sm' onclick='KineHopital.tipOpen(" + cur + "," + (sl - 1) + ")' aria-label='Précédent'>‹</button>" : "") +
       (sl < 2 ? "<button type='button' onclick='KineHopital.tipOpen(" + cur + "," + (sl + 1) + ")'>Suivant</button>" : "<button type='button' onclick='KineHopital.tipOpen(" + (cur + 1) + ",0)'>Info suivante · " + ((cur + 1) % n + 1) + " sur " + n + "</button>") + "</div>";
+    var sb = sh.querySelector(".kh-sbody"); sh.style.touchAction = sb.scrollHeight > sb.clientHeight + 2 ? "pan-y" : "none";   // texte long : il défile normalement
   }
+  function pas(d) { if (d > 0) { if (sl < 2) tipOpen(cur, sl + 1); else tipOpen(cur + 1, 0); } else if (sl > 0) tipOpen(cur, sl - 1); else if (cur > 0) tipOpen(cur - 1, 2); }
   function listen(i) { say(tipVoice(TIPS[i])); }
   function tipClose() { hush(); var sh = $("kh-sheet"); if (sh) sh.classList.remove("open"); try { var pg = $("page-hop-learn"); if (pg && pg.classList.contains("active")) paintHop("hop-learn"); } catch (e) {} }
 

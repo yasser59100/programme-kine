@@ -1,7 +1,8 @@
 /* ═══════════ KinéForce — gestes et robustesse ═══════════
    1. Glisser vers la droite ferme la fenêtre ouverte (fiche, aperçu, bibliothèque…), comme le bouton retour.
    2. Si une fenêtre fermée a laissé la page bloquée (défilement figé), on la débloque.
-   3. Après un long moment en veille, l'appli se recharge toute seule (hors séance en cours). */
+   3. Stories : glisser vers le bas, doigt posé, glisser de côté (KineGestes.story).
+   4. Après un long moment en veille, l'appli se recharge toute seule (hors séance en cours). */
 (function () {
   "use strict";
   var SHEETS = ".kf-sheet.open, #kg-sheet.open, #kx-pop.open";
@@ -96,5 +97,42 @@
   });
   window.addEventListener("pageshow", function (e) { if (e.persisted) { unlock(); syncLock(); } });
 
-  window.KineGestes = { close: function () { return closeSheet(topSheet()); }, unlock: unlock };
+  /* ── Stories : glisser vers le bas ferme, doigt posé met en pause, glisser de côté change d'histoire ──
+     Les zones [data-zone] gardent leur simple toucher (avancer, reculer) ; un geste n'est jamais pris pour un toucher. */
+  function story(el, o) {
+    var p = null, skip = false;
+    function lache(ferme) {
+      el.style.transition = "transform .22s cubic-bezier(.32,.72,0,1), opacity .22s"; el.style.transform = ferme ? "translateY(100%)" : ""; if (ferme) el.style.opacity = ".4";
+      setTimeout(function () { el.style.transition = ""; el.style.transform = ""; el.style.opacity = ""; el.style.borderRadius = ""; if (ferme) o.close(); }, 230);
+    }
+    el.addEventListener("touchstart", function (e) { e.stopPropagation(); }, { passive: true });   // la fenêtre en dessous ne bouge pas
+    el.addEventListener("pointerdown", function (e) {
+      skip = false; if (!e.isPrimary || e.button) return;
+      var b = e.target.closest("button,a,input"), libre = !b || b.hasAttribute("data-zone"), sc = e.target.closest("[data-defile]");
+      p = { x: e.clientX, y: e.clientY, t: Date.now(), hold: false, drag: false, mort: !!(sc && sc.scrollTop > 0) };
+      if (libre && o.hold) p.tm = setTimeout(function () { if (p) { p.hold = true; o.hold(true); } }, 260);
+    });
+    el.addEventListener("pointermove", function (e) {
+      if (!p || p.mort || !e.isPrimary) return; var dx = e.clientX - p.x, dy = e.clientY - p.y;
+      if (!p.drag) {
+        if (Math.abs(dx) > 12 || Math.abs(dy) > 12) clearTimeout(p.tm);
+        if (dy > 12 && dy > Math.abs(dx) * 1.2) { p.drag = true; if (!p.hold && o.hold) { p.hold = true; o.hold(true); } el.style.transition = "none"; }
+        else return;
+      }
+      var y = Math.max(0, dy); el.style.transform = "translateY(" + y + "px) scale(" + (1 - Math.min(.12, y / 2500)).toFixed(3) + ")"; el.style.borderRadius = "26px";
+    });
+    function fin(e, annule) {
+      var s = p; p = null; if (!s) return; clearTimeout(s.tm);
+      var dx = e.clientX - s.x, dy = e.clientY - s.y, v = dy / Math.max(1, Date.now() - s.t);
+      if (s.drag) { skip = true; var f = !annule && (dy > 120 || (dy > 40 && v > .5)); lache(f); if (!f && o.hold) o.hold(false); return; }
+      if (s.hold) { skip = true; o.hold(false); return; }
+      if (!annule && !s.mort && o.side && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) { skip = true; o.side(dx < 0 ? 1 : -1); }
+      else if (Math.abs(dx) > 12 || Math.abs(dy) > 12) skip = true;
+    }
+    el.addEventListener("pointerup", function (e) { fin(e, false); }); el.addEventListener("pointercancel", function (e) { fin(e, true); });
+    el.addEventListener("click", function (e) { if (skip) { skip = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+    el.addEventListener("contextmenu", function (e) { if (e.target.closest("[data-zone]")) e.preventDefault(); });
+  }
+
+  window.KineGestes = { story: story, close: function () { return closeSheet(topSheet()); }, unlock: unlock };
 })();

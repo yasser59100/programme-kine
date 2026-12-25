@@ -22,6 +22,9 @@ La police est `brand.ttf` (Bricolage Grotesque), à copier dans ce dossier avant
 ## Lot hôpital
 Six histoires pour les fiches de `kine-hopital.js` (champ `hop` de `LIST`) ; « La chaise collante » sert aux deux espaces. `outils5.js`, `chambre.js`, `textes5.py`, `son5.py`. Ton plus doux, rappel de l'équipe soignante quand un traitement est en jeu.
 
+## Séquences
+`sequences.py` découpe chaque histoire (champ `s` de `LIST`) sur les changements de plan : ce sont les barres en haut du lecteur et les sauts au toucher.
+
 ## Règles
 - Un seul chiffre fort, sa source à l'écran. « Lien observé, pas une garantie » pour les études d'observation.
 - Pas de promesse de guérison. Une chute drôle, et un geste faisable aujourd'hui.

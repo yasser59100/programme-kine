@@ -26,21 +26,46 @@ test("carrousel : une vignette par histoire, thèmes, fichiers présents, pas de
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   const c = await page.locator(".khi-c").first().boundingBox(); expect(c.width).toBeGreaterThan(100);
 });
-test("lecteur : ouverture, fin, histoire suivante, fiche, fermeture qui rend le focus", async ({ page }) => {
-  await go(page);
-  // le navigateur de test ne lit pas toujours le H.264 : on neutralise l'erreur de décodage pour tester l'écran
-  await page.evaluate(() => { document.addEventListener("error", e => { if (e.target.matches && e.target.matches(".khi-v")) e.stopImmediatePropagation(); }, true); });
-  const c = page.locator(".khi-c[data-h=pas]"), k = page.locator("#khi");
+// le navigateur de test ne lit pas toujours le H.264 : on remplace le décodage par une horloge simple
+const sansDecodage = page => page.evaluate(() => {
+  document.addEventListener("error", e => { if (e.target.matches && e.target.matches(".khi-v")) e.stopImmediatePropagation(); }, true);
+  const P = HTMLMediaElement.prototype, def = (k, d) => Object.defineProperty(P, k, { configurable: true, ...d });
+  def("currentTime", { get() { return this._t || 0; }, set(t) { this._t = t; } }); def("readyState", { get() { return 4; } }); def("paused", { get() { return this._p !== false; } }); def("duration", { get() { return NaN; } });
+  def("src", { get() { return this.getAttribute("src"); }, set(u) { this._t = 0; this.setAttribute("src", u); } });
+  P.play = function () { this._p = false; this.dispatchEvent(new Event("play")); this.dispatchEvent(new Event("playing")); return Promise.resolve(); };
+  P.pause = function () { this._p = true; this.dispatchEvent(new Event("pause")); };
+});
+test("lecteur : séquences au toucher, histoire suivante, fiche, fermeture qui rend le focus", async ({ page }) => {
+  await go(page); await sansDecodage(page);
+  const c = page.locator(".khi-c[data-h=pas]"), k = page.locator("#khi"), S = () => page.evaluate(() => KineHistoires._state());
   await c.scrollIntoViewIfNeeded(); await c.click(); await expect(k).toBeVisible();
   await expect(k.locator(".kst-x")).toBeFocused();
+  const n = (await S()).n; expect(n).toBeGreaterThan(3); await expect(k.locator(".khi-bars span")).toHaveCount(n);
   await k.locator(".kst-snd").click(); await expect(k.locator(".kst-snd")).toHaveAttribute("aria-label", "Activer le son");
-  await k.locator("video").dispatchEvent("ended");
-  await expect(k.locator(".khi-end")).toBeVisible(); await expect(c).toHaveClass(/seen/);
-  const id = await page.evaluate(() => KineHistoires._state().id);
-  await k.locator(".khi-n").click(); expect(await page.evaluate(() => KineHistoires._state().id)).not.toBe(id);
-  await page.keyboard.press("Escape"); await expect(k).toHaveCount(0); await expect(c).toBeFocused();
-  await c.click(); await k.locator("video").dispatchEvent("ended"); await k.getByText("Lire la fiche").click();
+  await k.locator(".khi-next").click(); expect((await S()).seq).toBe(1);
+  await page.keyboard.press("ArrowRight"); expect((await S()).seq).toBe(2);
+  await k.locator(".khi-prev").click(); expect((await S()).seq).toBe(1);
+  await page.screenshot({ path: "/tmp/story.png" });
+  for (let i = 1; i < n; i++) await k.locator(".khi-next").click();
+  const s2 = await S(); expect(s2.id).not.toBe("pas"); expect(s2.seq).toBe(0); await expect(c).toHaveClass(/seen/);   // après la dernière séquence, l'histoire suivante
+  await k.locator("video").dispatchEvent("ended"); const s3 = await S(); expect(s3.id).not.toBe(s2.id);               // et elles s'enchaînent toutes seules
+  await page.keyboard.press("Escape"); await expect(k).toHaveCount(0); await expect(page.locator(`#khi-row .khi-c[data-h=${s3.id}]`)).toBeFocused();
+  await c.scrollIntoViewIfNeeded(); await c.click(); await k.getByText("Lire la fiche").click();
   await expect(page.locator("#ks-sheet.open .khi-f")).toHaveCount(1);
+});
+test("stories : glisser vers le bas ferme, un petit geste revient, doigt posé met en pause", async ({ page }) => {
+  await go(page); await sansDecodage(page);
+  const k = page.locator("#khi"), w = page.viewportSize().width, S = () => page.evaluate(() => KineHistoires._state());
+  const glisse = async (dx, dy, ms) => { const x = w * .5, y = 300; await page.mouse.move(x, y); await page.mouse.down(); for (let i = 1; i <= 8; i++) { await page.mouse.move(x + dx * i / 8, y + dy * i / 8); await page.waitForTimeout(ms / 8); } await page.mouse.up(); };
+  await page.locator(".khi-c[data-h=pas]").click(); await expect(k).toBeVisible();
+  await glisse(0, 45, 400); await page.waitForTimeout(350); await expect(k).toHaveCount(1); expect((await S()).seq).toBe(0);   // trop court : ni fermé, ni avancé
+  await page.mouse.move(w * .6, 300); await page.mouse.down(); await page.waitForTimeout(400); await expect(k).toHaveClass(/paused/); await page.mouse.up(); await page.waitForTimeout(80); expect((await S()).seq).toBe(0);
+  await glisse(-120, 5, 160); expect((await S()).id).not.toBe("pas");   // de côté : histoire suivante
+  await glisse(0, 260, 250); await expect(k).toHaveCount(0);
+  // la story animée du jour se ferme pareil
+  await page.evaluate(() => KineStories.open("vf")); await expect(page.locator("#kst")).toBeVisible(); await glisse(0, 260, 250); await expect(page.locator("#kst")).toHaveCount(0);
+  // pas de zoom au double toucher
+  expect(await page.evaluate(() => [document.documentElement, document.body, document.querySelector("#page-home h2"), document.querySelector(".bnav-btn")].map(e => getComputedStyle(e).touchAction))).toEqual(Array(4).fill("manipulation"));
 });
 test("bulle du jour : vidéo si la fiche en a une, version animée si la vidéo ne se charge pas", async ({ page }) => {
   await go(page);
@@ -69,10 +94,14 @@ test("espace hôpital : la fiche ouvre sa vidéo, la fin ramène à la bonne fic
   await page.evaluate(() => KineHopital.tipOpen(0)); await expect(page.locator("#kh-sheet .khi-f")).toHaveCount(1);
   const h = hop[hop.length - 1]; await page.evaluate(i => KineHopital.tipOpen(i), h.tip);
   await page.locator("#kh-sheet .khi-f").click(); expect(await page.evaluate(() => KineHistoires._state().id)).toBe(h.id);
-  await page.locator("#khi video").dispatchEvent("ended"); await expect(page.locator("#khi .khi-src")).toBeVisible();
-  await page.screenshot({ path: "/tmp/hop-fin.png" });
+  await expect(page.locator("#khi .khi-lire")).toBeHidden();
+  await page.locator("#khi video").dispatchEvent("ended"); await expect(page.locator("#khi")).toHaveCount(0); await expect(page.locator("#kh-sheet.open")).toHaveCount(1);   // ouverte depuis la fiche : on y revient
+  await page.evaluate(() => KineHopital.tipClose()); await page.evaluate(id => KineHistoires.open(id), h.id);
   await page.locator("#khi").getByText("Lire la fiche").click();
   await expect(page.locator("#khi")).toHaveCount(0); await expect(page.locator("#kh-sheet.open")).toContainText("Ce que montrent les études"); await expect(page.locator("#ks-sheet.open")).toHaveCount(0);
+  // la fiche aussi avance au toucher et se ferme en glissant vers le bas
+  const w = page.viewportSize().width; await page.mouse.click(w * .8, 60); await expect(page.locator("#kh-sheet")).toContainText("Pour toi"); await page.mouse.click(w * .1, 60); await expect(page.locator("#kh-sheet")).toContainText("Ce que montrent");
+  await page.mouse.move(w * .5, 80); await page.mouse.down(); await page.mouse.move(w * .5, 180); await page.mouse.move(w * .5, 330); await page.mouse.up(); await expect(page.locator("#kh-sheet.open")).toHaveCount(0);
   await page.evaluate(i => KineHopital.tipOpen(i), h.tip); await page.locator("#kh-sheet .khi-f").click(); await page.keyboard.press("Escape");
   await expect(page.locator("#kh-sheet .khi-f")).toBeFocused();
   const [f, s] = await page.evaluate(() => [".khi-f", ".kh-sf"].map(q => document.querySelector("#kh-sheet " + q).getBoundingClientRect()).map(r => ({ t: r.top, b: r.bottom }))); expect(f.b).toBeLessThanOrEqual(s.t);

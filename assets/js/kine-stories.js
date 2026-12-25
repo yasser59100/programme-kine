@@ -125,7 +125,7 @@
       "<div class='kst-top'><span class='kst-t'>" + ICON[k] + "<b>" + esc(story.label) + "</b><small>" + esc(story.theme || "") + "</small></span>" +
       "<button type='button' class='kst-snd" + (muted() ? " off" : "") + "' aria-label='" + (muted() ? "Activer la voix" : "Couper la voix") + "'></button><button type='button' class='kst-pp' aria-label='Pause'></button><button type='button' class='kst-x' aria-label='Fermer'>×</button></div>" +
       "<div class='kst-media'>" + story.media() + "</div>" +
-      "<button type='button' class='kst-zone kst-prev' aria-label='Précédent'></button><button type='button' class='kst-zone kst-next' aria-label='Suivant'></button>" +
+      "<button type='button' data-zone class='kst-zone kst-prev' aria-label='Précédent'></button><button type='button' data-zone class='kst-zone kst-next' aria-label='Suivant'></button>" +
       "<div class='kst-foot'><p class='kst-cap' aria-live='polite'></p><div class='kst-act'></div></div>";
     document.body.appendChild(el); document.body.classList.add("kf-lock");
     st = { story: story, n: 0, paused: false, trigger: trigger || document.activeElement, el: el };
@@ -137,11 +137,8 @@
     };
     el.querySelector(".kst-prev").onclick = function () { go(st.n - 1); };
     el.querySelector(".kst-next").onclick = function () { go(st.n + 1); };
-    // toucher prolongé : pause tant que le doigt reste posé
-    var hold = null;
-    el.addEventListener("pointerdown", function (e) { if (e.target.closest("button:not(.kst-zone),a")) return; hold = setTimeout(function () { hold = "on"; pause(true, true); }, 260); });
-    el.addEventListener("pointerup", function (e) { if (hold === "on") { e.preventDefault(); pause(false, true); var z = e.target.closest(".kst-zone"); if (z) z.dataset.skip = "1"; } else clearTimeout(hold); hold = null; });
-    el.addEventListener("click", function (e) { var z = e.target.closest(".kst-zone"); if (z && z.dataset.skip) { e.stopImmediatePropagation(); delete z.dataset.skip; } }, true);
+    // comme une story : doigt posé = pause, glisser vers le bas = fermer
+    if (window.KineGestes && KineGestes.story) KineGestes.story(el, { hold: function (p) { if (st) pause(p, true); }, close: function () { close(); } });
     el.addEventListener("keydown", function (e) {
       if (e.key === "Escape") { e.preventDefault(); close(); }
       else if (e.key === "ArrowRight") { e.preventDefault(); go(st.n + 1); }
