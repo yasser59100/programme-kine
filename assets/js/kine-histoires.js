@@ -87,7 +87,7 @@
     });
   }
   function place() {
-    var home = document.querySelector("#page-home .ka2-home"); if (!home) return;
+    var home = document.querySelector(document.body.classList.contains("kf-cabp") ? "#page-cab-today .ka2-home" : "#page-home .ka2-home"); if (!home) return;
     var r = $("khi-row");
     if (r && r.previousElementSibling === home) return;
     if (!r) {
@@ -229,6 +229,6 @@
     var pg = $("page-home"); if (pg) new MutationObserver(place).observe(pg, { childList: true, subtree: true });
     var seenSheet = null; new MutationObserver(function () { var sh = $("ks-sheet"); if (sh && sh !== seenSheet) { seenSheet = sh; new MutationObserver(onFiche).observe(sh, { childList: true }); onFiche(); } }).observe(document.body, { childList: true });
   }
-  window.KineHistoires = { list: LIST, open: open, close: close, forTip: byTip, themes: THEMES, theme: theme, forHop: hopTip, hopHtml: hopHtml, hopRow: hopRow, daily: true, _state: function () { return st && { id: st.h.id, paused: st.v.paused, t: pos(), seq: seq(), n: (st.h.s || []).length + 1 }; } };
+  window.KineHistoires = { list: LIST, open: open, close: close, forTip: byTip, themes: THEMES, theme: theme, forHop: hopTip, hopHtml: hopHtml, hopRow: hopRow, place: place, daily: true, _state: function () { return st && { id: st.h.id, paused: st.v.paused, t: pos(), seq: seq(), n: (st.h.s || []).length + 1 }; } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(watch, 80); }); else setTimeout(watch, 80);
 })();

@@ -170,7 +170,13 @@ body.kf-hosp #kf-cele :is(.cele-pluie,.cele-rays){display:none}
 
 /* Accueil du patient suivi au cabinet : la même scène que l'accueil général */
 #page-cab-today .kh-wrap{position:relative;isolation:isolate}
-:root:root:root #page-cab-today:has(.ka2-hero) :is(.kc-date,.kh-wrap>.lx-title){color:#fff!important;position:relative;z-index:1}
+:root:root:root #page-cab-today:has(.ka2-hero) .kc-tete :is(.kc-date,.lx-title,.kst-l){color:#fff!important}
+.kc-tete{position:relative;z-index:1;padding-top:34px}
+:root:root:root .kc-tete .lx-title{font-size:clamp(1.4rem,7.2vw,1.9rem)!important;white-space:nowrap}
+.kc-tete .kst-in{background:#fff}
+.kc-tete #kst-row{position:absolute;right:0;bottom:0;margin:0;gap:8px}
+body:has(#page-cab-today.active .kc-tete) .kf-snd{display:none!important}
+body:has(#page-cab-today.active .kc-tete) #kf-me{right:16px}
 #page-cab-today .ka2-home{margin-inline:calc(var(--kd-bord,20px) * -1)}
 #page-cab-today .ka2-card{background:none;box-shadow:none;border-radius:0;overflow:visible}
 #page-cab-today .ka2-hero{background:none!important;min-height:232px;padding:20px calc(41% + 12px) 30px var(--kd-bord,20px)}
@@ -191,3 +197,72 @@ body.kf-hosp #kf-cele :is(.cele-pluie,.cele-rays){display:none}
     linear-gradient(#1f6f8b,#2f879a 55%,#5fb0a8);box-shadow:0 18px 36px -20px rgba(24,92,110,.7)}
 .kh-hero .kh-go{color:#14576b}
 @media(min-width:760px){.kd-tete{margin-inline:0;padding-inline:24px;border-radius:0 0 28px 28px;min-height:430px}.kd-chemin{height:260px}.lu-pslab:has(.kd-chemin){padding-bottom:276px}#page-cab-today .ka2-home,#page-cab-today .ka2-week{margin-inline:0}}
+
+/* ══════ Patient suivi au cabinet ══════ */
+/* La séance envoyée par le kiné */
+.kc-ses{background:radial-gradient(circle at 82% 34%,#ffffff24 0 78px,transparent 79px),radial-gradient(circle at 82% 34%,#ffffff14 0 122px,transparent 123px),linear-gradient(150deg,#3f4fdc,#6f5bea);box-shadow:0 18px 34px -20px rgba(63,79,220,.75);min-height:236px}
+.kc-ses:before{display:none}
+.kc-ses-k,.kc-ses-l li,.kc-ses-l li.more{color:#fff}
+.kc-ses-l li{max-width:62%}
+.kc-ses-l li:before{background:#ffffff2e}
+.kc-ses-go{background:#fff;color:#3040c4}
+.kc-ses .kd-vig{position:absolute;right:-6px;top:14px;width:46%;max-width:200px;aspect-ratio:1;object-fit:contain;pointer-events:none}
+/* Zones d'exercices */
+.mx-grid:has([data-sc]){gap:10px}
+:root:root:root .mx-grp[data-sc]{padding:0 0 12px;border:0!important;overflow:hidden;color:#fff;box-shadow:none!important;background:radial-gradient(circle at 50% 40px,#ffffff30 0 36px,transparent 37px),linear-gradient(var(--sc1),var(--sc2))}
+.mx-grp[data-sc] .mx-im,.mx-grp[data-sc] .mx-im.lu-live{width:100%;height:84px;background:none;border-radius:0;display:grid;place-items:center}
+.mx-grp[data-sc] img{width:84px;height:84px;background:none;object-fit:contain}
+.mx-grp[data-sc] .mx-im canvas{width:84px!important;height:84px!important}
+.mx-grp[data-sc] b{padding:0 6px}
+.mx-grp[data-sc] small{color:#fff}
+/* Apprendre */
+.kc-hero{background:radial-gradient(circle at 92% 18%,#ffffff24 0 60px,transparent 61px),radial-gradient(circle at 92% 18%,#ffffff14 0 104px,transparent 105px),linear-gradient(150deg,#23877a,#115c51);box-shadow:0 18px 34px -20px rgba(17,92,81,.75)}
+.kc-hero .kh-go{color:#115c51}
+.kc-ed{counter-reset:lec}
+.kc-rd{counter-increment:lec}
+.kc-rd:before{content:counter(lec);flex:none;width:38px;height:38px;border-radius:13px;display:grid;place-items:center;font:800 1rem var(--lu-head,inherit);background:var(--t,#e4e9ff);color:var(--u,#3040c4)}
+.kc-rd span{flex:1;min-width:0}
+.kc-rd:nth-of-type(4n+2){--t:#ffe4d6;--u:#8a3317}.kc-rd:nth-of-type(4n+3){--t:#d6f3ea;--u:#0d5a4e}.kc-rd:nth-of-type(4n){--t:#ecdfff;--u:#472ea0}
+.kc-rd.seen:before{content:"✓"}
+/* Mon parcours */
+.kd-parcours{background:linear-gradient(#3a49d2,#5866ea 52%,#8f9cf6);padding-bottom:176px}
+.kd-parcours .kd-kick{margin:12px 0 0;font-size:.86rem;font-weight:600;color:#fff}
+.kd-parcours .kd-gros{margin-top:4px;max-width:100%;font-size:clamp(1.5rem,7vw,1.95rem)}
+.kd-parcours .kd-dit{max-width:94%;font-size:.94rem;font-weight:500}
+.kd-tete>svg.kd-chemin{position:absolute;z-index:0}
+#monkine-body:has(.kd-parcours) .kmk-step{display:none}
+.kms-et.now{background:linear-gradient(150deg,#3f4fdc,#6f5bea)}
+
+/* ══════ Espace kiné : même famille, plus sobre ══════ */
+#kcb-sheet .kcb-head{margin:calc(-1 * var(--kd-haut,16px)) calc(-1 * var(--kd-bord,18px)) 0;padding:calc(var(--kd-haut,16px) + 8px) var(--kd-bord,18px) 24px;border-radius:0 0 28px 28px;background:radial-gradient(circle at 86% 30%,#ffffff1a 0 64px,transparent 65px),radial-gradient(circle at 86% 30%,#ffffff12 0 110px,transparent 111px),linear-gradient(120deg,#1d2c7a,#4453de)}
+:root:root:root #kcb-sheet .kcb-head :is(.kf-sub,.kcb-h1){color:#fff!important}
+#kcb-sheet .kcb-head:has(~.kcb-stats){padding-bottom:66px}
+#kcb-sheet .kcb-stats{order:0}
+#kcb-sheet .kcb-try{order:9}
+#kcb-sheet .kcb-tee{order:10}
+#kcb-sheet .kcb-head~.kcb-stats{margin-top:-62px;position:relative;z-index:1}
+#kcb-sheet .kcb-stats div{border:0;box-shadow:0 12px 24px -12px rgba(20,32,96,.35)}
+#kcb-sheet .kcb-stats b{font-size:1.75rem;line-height:1.1}
+#kcb-sheet .kcb-stats span{color:var(--text2);line-height:1.25;display:block}
+.kcb-pat{box-shadow:0 10px 22px -18px rgba(20,32,96,.5)}
+.kcb-pat[data-sc]:not(.warn)>i{width:46px;height:46px;border-radius:16px;background:linear-gradient(140deg,var(--sc1),var(--sc2));color:#fff}
+.kcb-tee,.kcb-try{gap:12px;padding:12px 16px;border-radius:18px}
+:is(.kcb-tee,.kcb-try) b{white-space:nowrap}
+.kcb-tee{padding-right:16px}
+.kcb-tee span{text-align:right;font-size:.88rem}
+.kcb-slab-b:has(.kd-chemin){position:relative;overflow:hidden;padding-bottom:166px;background:linear-gradient(#3445cc,#5866ea 50%,#8f9cf6)}
+.kcb-slab-b:has(.kd-chemin) .kcb-bars{display:none}
+.kcb-slab-b .kd-chemin{left:0}
+.kcb-tile>i{color:#fff;background:linear-gradient(140deg,#6f7dff,#3f4fdc)}
+.kcb-tile:nth-child(5n+2)>i{background:linear-gradient(140deg,#d9693c,#9a3a1a)}
+.kcb-tile:nth-child(5n+3)>i{background:linear-gradient(140deg,#2b9a8b,#115c51)}
+.kcb-tile:nth-child(5n+4)>i{background:linear-gradient(140deg,#8064e6,#472ea0)}
+.kcb-tile:nth-child(5n)>i{background:linear-gradient(140deg,#c2508e,#7c2757)}
+/* Guide : chaque zone a sa couleur et son image */
+.kgq-tile[data-sc]{position:relative;overflow:hidden;min-height:128px;border:0;color:#fff;font-size:1.02rem;background:radial-gradient(circle at 76% 40%,#ffffff2b 0 46px,transparent 47px),linear-gradient(140deg,var(--sc1),var(--sc2));text-shadow:0 1px 3px #0005}
+.kgq-tile[data-sc].on{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--sc1)}
+.kgq-tile .kd-vig{position:absolute;right:-4px;top:2px;width:104px;height:104px;object-fit:contain}
+.kgq-tile[data-sc]{padding-right:30%}
+#kpro-host .ka2-body>h2:first-child{margin:0 0 14px;padding:22px 72px 22px 18px;border-radius:24px;color:#fff;font:800 1.9rem/1.05 var(--lu-head,inherit);letter-spacing:-.03em;background:radial-gradient(circle at 86% 30%,#ffffff1a 0 64px,transparent 65px),linear-gradient(120deg,#1d2c7a,#4453de)}
+@media(max-width:340px){.kgq-tile .kd-vig{width:80px;height:80px}.kc-ses .kd-vig{width:38%}}
+@media(max-width:360px){.kc-tete{padding-top:56px}}

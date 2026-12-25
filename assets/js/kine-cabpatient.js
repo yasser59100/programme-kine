@@ -122,7 +122,7 @@
     var d = new Date();
     // Nouvel accueil (maquette M1 validée) : la même carte que le patient libre, avec la séance envoyée par le kiné
     if (window.KineAccueil && window.KineEtat) {
-      var head = "<div class='kh-wrap'><div class='kc-date'>" + JOURS[d.getDay()] + " " + d.getDate() + " " + MOIS[d.getMonth()] + "</div><h1 class='lx-title'>Aujourd'hui</h1>";
+      var head = "<div class='kh-wrap'><header class='kc-tete'><div class='kc-date'>" + cap(JOURS[d.getDay()]) + " " + d.getDate() + " " + MOIS[d.getMonth()] + "</div><h1 class='lx-title'>Aujourd'hui</h1></header>";
       return head + KineAccueil.render(cabEtat()) + "<div class='kc-adv' id='kc-adv' hidden></div>" + themesHtml() + repriseHtml() + rdvHtml() + links() + "</div>";
     }
     return "<div class='kh-wrap'><div class='kc-date'>" + JOURS[d.getDay()] + " " + d.getDate() + " " + MOIS[d.getMonth()] + "</div><h1 class='lx-title'>Aujourd'hui</h1>" + heroHtml() + themesHtml() + repriseHtml() + painHtml() + weekHtml() + rdvHtml() + links() + "</div>";
@@ -145,7 +145,7 @@
     var h = "<div class='kh-wrap'><h1 class='lx-title'>Apprendre</h1><p class='lx-lede'>De courtes lectures pour comprendre ta rééducation.</p>" +
       "<section class='kc-hero kh-in' style='--i:0'><div class='kh-kick'>À lire aujourd'hui</div><div class='kh-big'>" + esc(f.t) + "</div><div class='kh-say'>" + esc(f.s) + "</div>" +
       "<button type='button' class='kh-go' onclick='KineCabPatient.read(" + di + ")'>" + (R[di] ? "Déjà lu" : "J'ai lu") + "</button></section>" +
-      "<div class='kh-sec'>À lire ensuite</div><div class='kc-prog'><b>" + nr + " sur " + READS.length + "</b> lues<i style='--p:" + Math.round(nr * 100 / READS.length) + "%'></i></div><div class='kc-ed'>";
+      (window.KineHistoires ? KineHistoires.hopRow() : "") + "<div class='kh-sec'>À lire ensuite</div><div class='kc-prog'><b>" + nr + " sur " + READS.length + "</b> lues<i style='--p:" + Math.round(nr * 100 / READS.length) + "%'></i></div><div class='kc-ed'>";
     READS.forEach(function (r, i) {
       h += "<button type='button' class='kc-rd" + (R[i] ? " seen" : "") + "' onclick='KineCabPatient.open(" + i + ")'><span><b>" + esc(r.t) + "</b><em>" + r.min + " min</em></span><i aria-hidden='true'>" + (R[i] ? "✓" : "›") + "</i></button>" +
         "<div class='kc-rd-b' id='kc-rd-" + i + "' hidden><p>" + esc(r.s) + "</p></div>";
@@ -158,7 +158,9 @@
   function mark(i) { var R = reads(); if (!R[i]) { R[i] = 1; jset("kf-cab-read", R); } }
   function read(i) { mark(i); paint("cab-learn"); }
 
-  function paint(id) { var el = $("page-" + id), part = PAGES[id]; if (!el) return; el.innerHTML = "<div class='content'>" + (part === "today" ? todayHtml() : learnHtml()) + "</div>"; try { if (window.KineLayout && KineLayout.arm) setTimeout(KineLayout.arm, 80); setTimeout(KineLayout.arm, 500); } catch (e) {} }
+  function paint(id) { var el = $("page-" + id), part = PAGES[id]; if (!el) return; el.innerHTML = "<div class='content'>" + (part === "today" ? todayHtml() : learnHtml()) + "</div>"; try { if (window.KineLayout && KineLayout.arm) setTimeout(KineLayout.arm, 80); setTimeout(KineLayout.arm, 500); } catch (e) {}
+    // mêmes bulles et mêmes histoires que sur l'accueil général
+    if (part === "today") { try { if (window.KineStories) KineStories.place(); if (window.KineHistoires) KineHistoires.place(); } catch (e) {} } }
   function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
 
   /* ── Barre du bas : Aujourd'hui, Séances, Apprendre, Moi ── */

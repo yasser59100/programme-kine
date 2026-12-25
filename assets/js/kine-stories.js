@@ -63,7 +63,7 @@
     });
   }
   function place() {
-    var pg = $("page-home"), head = pg && pg.querySelector(".ka2-welcome");
+    var cab = document.body.classList.contains("kf-cabp"), pg = $(cab ? "page-cab-today" : "page-home"), head = pg && pg.querySelector(cab ? ".kc-tete" : ".ka2-welcome");
     if (!head || !window.KineSavoir || !window.KineIdees) return;
     if (!$("kst-row") || $("kst-row").parentNode !== head) {
       var old = $("kst-row"); if (old) old.remove();

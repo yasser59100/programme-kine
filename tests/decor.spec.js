@@ -55,3 +55,30 @@ test("décor : programme, progrès, mon kiné et bilan mis en scène sans débor
   await expect(page.locator("#seq-bilan")).toHaveAttribute("data-sc", "fessiers");
   expect(errs.filter(e => !/firebase|gstatic|fetch|NetworkError|Load failed|play\(\)|NotAllowed|Abort/i.test(e))).toEqual([]);
 });
+test("cabinet : bulles, histoires, parcours et espace kiné mis en scène", async ({ page }) => {
+  const errs = []; page.on("pageerror", e => errs.push(String(e.message || e)));
+  await page.addInitScript(() => { localStorage.setItem("kf-install-never", "1"); localStorage.setItem("kf-masc-off", "1"); sessionStorage.setItem("kf-ressenti-later", "1"); });
+  await page.route(/firebase|gstatic|googleapis/, r => r.abort());
+  await page.goto("index.html"); await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 12000 }); await page.evaluate(() => window.kfNeed && kfNeed("suivi"));
+  await page.addScriptTag({ path: require("path").join(__dirname, "cabinet-mock.js") });
+  await page.evaluate(() => KineRole.pick("patient")); await expect(page.getByText("Ton kiné utilise KinéForce ?")).toBeVisible({ timeout: 15000 }); await page.evaluate(() => KineRole.demande());
+  await page.fill("#krl-prenom", "Léa"); await page.fill("#krl-nom", "Martin"); await page.locator("#krl-ok").evaluate(el => { el.checked = true; }); await page.evaluate(() => KineRole.send());
+  await page.evaluate(() => { window.fbUser = { uid: "k1", isAdmin: true }; KineCabinet.open(); });
+  await page.evaluate(() => KineCabinet.demandes()); await page.locator("#kcb-sheet .kcb-hopq").dispatchEvent("click"); await expect(page.locator("#kcb-sheet .kcb-slab")).toBeVisible({ timeout: 8000 });
+  // espace kiné : guide en couleurs, fiche avec le chemin des étapes
+  await page.evaluate(() => { const k = Object.keys(window.__db.patients)[0], d = window.__db.patients[k].doc; d.parcours = "genou"; d.etape = 1; d.cote = "D"; d.date0 = "2026-09-20"; KineCabinet.guide(null); });
+  await expect(page.locator("#kcb-sheet .kgq-tile").nth(3)).toHaveAttribute("data-sc", "fessiers");
+  const large = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  // côté patient
+  await page.evaluate(() => { KineCabinet.close(true); localStorage.setItem("kf-role", "patient"); document.body.classList.remove("kf-kine"); window.fbUser = null; return KineMonSuivi.refresh(true); });
+  await page.waitForTimeout(1200); await page.evaluate(() => { try { KineMonSuivi.consent(0); } catch (e) {} showPage("home"); });
+  await expect(page.locator("#page-cab-today #kst-row .kst-b")).toHaveCount(2);
+  await expect(page.locator("#page-cab-today #khi-row .khi-c")).toHaveCount(36);
+  await page.waitForTimeout(600); expect(await large()).toBeLessThanOrEqual(1);
+  await page.evaluate(() => document.querySelector("#page-cab-today .kst-b[data-k=ks]").click()); await expect(page.locator("#kst, #khi")).toHaveCount(1); await page.keyboard.press("Escape");
+  await page.evaluate(() => showPage("cab-learn")); await expect(page.locator("#page-cab-learn .khi-c")).toHaveCount(36);
+  await page.waitForTimeout(600); expect(await large()).toBeLessThanOrEqual(1);
+  await page.evaluate(() => showPage("monkine")); await expect(page.locator("#monkine-body .kd-parcours .kd-chemin")).toHaveCount(1); await expect(page.locator("#monkine-body h1:visible")).toHaveCount(1);
+  await page.waitForTimeout(600); expect(await large()).toBeLessThanOrEqual(1);
+  expect(errs.filter(e => !/firebase|gstatic|fetch|NetworkError|Load failed|play\(\)|NotAllowed|Abort/i.test(e))).toEqual([]);
+});
