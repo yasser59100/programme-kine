@@ -27,3 +27,31 @@ test("décor : couleur de la séance, scène d'accueil bord à bord, fin de séa
   await expect(page.locator(".cele-pluie i").first()).toHaveCSS("opacity", "0");
   expect(errs.filter(e => !/firebase|gstatic|fetch|NetworkError|Load failed|play\(\)|NotAllowed|Abort/i.test(e))).toEqual([]);
 });
+test("décor : programme, progrès, mon kiné et bilan mis en scène sans débordement", async ({ page }) => {
+  const errs = []; page.on("pageerror", e => errs.push(String(e.message || e)));
+  await page.addInitScript(() => {
+    for (const k of ["kf-masc-off", "kf-install-never", "kf-onboarded", "kf-tour-v2"]) localStorage.setItem(k, "1"); sessionStorage.setItem("kf-ressenti-later", "1");
+    const S = [], f = d => d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+    for (let i = 9; i >= 1; i -= 2) { const d = new Date(); d.setDate(d.getDate() - i); S.push({ date: f(d), seance: "J1 — Membres inférieurs", duree: 30 }); }
+    localStorage.setItem("kf-sessions", JSON.stringify(S)); const s = new Date(); s.setDate(s.getDate() - 9); localStorage.setItem("kf-start", f(s));
+  });
+  await page.route(/firebase|gstatic|googleapis/, r => r.abort());
+  await page.goto("index.html"); await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 12000 });
+  await page.evaluate(() => window.kfNeed && kfNeed("suivi"));
+  const large = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  await page.evaluate(() => showPage("guide"));
+  await expect(page.locator("#prog-v2 .kd-chemin")).toHaveCount(1);
+  await expect(page.locator("#prog-v2 .lu-ses").nth(3)).toHaveAttribute("data-sc", "fessiers");
+  expect(await large()).toBeLessThanOrEqual(1);
+  await page.evaluate(() => showPage("suivi"));
+  await expect(page.locator("#suivi-v2 .kd-tete .kd-gros")).toHaveText("5 séances");
+  await expect(page.locator("#suivi-v2 h1:visible")).toHaveCount(1);
+  await page.waitForTimeout(700); expect(await large()).toBeLessThanOrEqual(1);
+  await page.evaluate(() => showPage("monkine"));
+  await expect(page.locator("#monkine-body .kd-tete")).toHaveCount(1);
+  await expect(page.locator("#monkine-body h1:visible")).toHaveCount(1);
+  await page.waitForTimeout(700); expect(await large()).toBeLessThanOrEqual(1);
+  await page.evaluate(() => { seqCurrentDay = "day3"; seqStartTime = Date.now(); renderSeqBilan(20); document.getElementById("cele-go").click(); });
+  await expect(page.locator("#seq-bilan")).toHaveAttribute("data-sc", "fessiers");
+  expect(errs.filter(e => !/firebase|gstatic|fetch|NetworkError|Load failed|play\(\)|NotAllowed|Abort/i.test(e))).toEqual([]);
+});

@@ -116,3 +116,78 @@ body.kf-hosp #kf-cele :is(.cele-pluie,.cele-rays){display:none}
   #kf-cele .cele-stage{height:90%;margin:0}
   .cele-panel{border-radius:28px 0 0 28px;min-height:100dvh}
 }
+
+/* ══════ Deuxième partie : programme, progrès, mon kiné, bilan, accueils du cabinet et de l'hôpital ══════ */
+/* Programme : la semaine est un chemin à quatre drapeaux, chaque séance a son affiche */
+.lu-pslab:has(.kd-chemin){position:relative;overflow:hidden;padding-bottom:172px;background:linear-gradient(#3f4fdc,#5866ea 45%,#8f9cf6)!important;box-shadow:0 18px 32px -20px rgba(51,65,224,.6)}
+.lu-pslab:has(.kd-chemin)::after{display:none!important}
+.lu-pslab:has(.kd-chemin) .lu-ptrack{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.kd-chemin{position:absolute;left:0;right:0;bottom:0;height:150px;width:100%;display:block;pointer-events:none;overflow:visible}
+.lu-sess:has([data-sc]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lu-ses[data-sc]{position:relative;flex-direction:column;align-items:stretch;gap:0;padding:0;border:0;overflow:hidden;min-height:206px;color:#fff;background:radial-gradient(circle at 50% 38%,#ffffff2b 0 62px,transparent 63px),radial-gradient(circle at 50% 38%,#ffffff14 0 96px,transparent 97px),linear-gradient(var(--sc1),var(--sc2))}
+.lu-ses[data-sc]:last-child:nth-child(odd){grid-column:1/-1;min-height:150px;flex-direction:row;align-items:center}
+.lu-ses[data-sc] .lu-ses-im{width:100%;height:118px;background:none;border-radius:0}
+.lu-ses[data-sc]:last-child:nth-child(odd) .lu-ses-im{width:42%;height:150px}
+.lu-ses[data-sc]:last-child:nth-child(odd){background:radial-gradient(circle at 21% 50%,#ffffff2b 0 62px,transparent 63px),linear-gradient(100deg,var(--sc1),var(--sc2))}
+.lu-ses[data-sc] .lu-ses-im i{left:12px;top:12px;background:#00000040}
+.lu-ses[data-sc] .lu-ses-t{padding:4px 14px 14px}
+.lu-ses[data-sc] .lu-ses-t small{color:#fff}
+.lu-ses[data-sc] .lu-ses-t em{background:#ffffff2e;color:#fff}
+.lu-ses[data-sc].done .lu-ses-t em{background:#d7f8ec;color:#07594a}
+.lu-ses[data-sc].late .lu-ses-t em{background:#ffe7da;color:#8a3510}
+.lu-ses[data-sc].today{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--sc1)}
+.lu-ses[data-sc].today .lu-ses-t em{background:#fff;color:var(--sc2)}
+.lu-ses[data-sc] .lu-chev{display:none}
+@media(max-width:340px){.lu-ses-t b{font-size:.94rem}}
+
+/* Scène en haut d'une page : le titre et l'image, puis le contenu remonte dessus */
+.kd-tete{position:relative;isolation:isolate;margin:calc(var(--kd-haut,20px) * -1 - 8px) calc(var(--kd-bord,20px) * -1) 0;padding:calc(var(--kd-haut,20px) + 8px) var(--kd-bord,20px) 46px;min-height:306px;color:#fff;overflow:hidden;border-radius:0 0 28px 28px;box-sizing:border-box}
+.kd-tete>svg.kd-fond{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block}
+.kd-tete>.kd-yass{position:absolute;z-index:0;object-fit:contain;pointer-events:none}
+:root:root:root .kd-tete :is(h1,.lx-title,.lx-lede){color:#fff!important}
+.kd-tete>*:not(svg):not(.kd-yass){position:relative;z-index:1}
+.kd-gros{font:800 clamp(1.9rem,9vw,2.4rem)/1.02 var(--lu-head,inherit);letter-spacing:-.035em;margin:14px 0 0;max-width:62%;color:#fff}
+.kd-dit{margin:8px 0 0;font-size:1rem;font-weight:600;line-height:1.35;max-width:60%;color:#fff}
+.kd-tete+*{margin-top:16px!important}
+#suivi-v2:has(.kd-tete) .lu-ph{display:none}
+#suivi-v2:has(.kd-tete) .lu-kpi{display:none}
+.lu-bars-in .hi i{background:linear-gradient(#6f7dff,#3f4fdc)}
+#monkine-body:has(.kd-tete) .kmk-head,#monkine-body:has(.kd-tete) .kmk-head+.lx-lede{display:none}
+
+/* Bilan : le haut a la couleur de la séance, les deux échelles se lisent d'un coup d'œil */
+#seq-bilan[data-sc] .kf-sheet-body>div:first-child{margin:calc(-1 * var(--kd-haut,16px)) calc(-1 * var(--kd-bord,18px)) 0;padding:calc(var(--kd-haut,16px) + 4px) var(--kd-bord,18px) 58px;background:radial-gradient(circle at 88% 40%,#ffffff1f 0 70px,transparent 71px),radial-gradient(circle at 88% 40%,#ffffff14 0 112px,transparent 113px),linear-gradient(120deg,var(--sc2),var(--sc1));border-radius:0 0 28px 28px;color:#fff}
+:root:root:root #seq-bilan[data-sc] .kf-sheet-body>div:first-child :is(.kf-h1,.kf-sub){color:#fff!important}
+#seq-bilan .kf-h1:focus{outline:none!important}
+#seq-bilan[data-sc] .kf-stats{margin-top:-52px;position:relative}
+#seq-bilan[data-sc] .kf-stat{box-shadow:0 10px 22px #21308418}
+:root:root #seq-bilan :is(.kf-scale) button:not(.sel){background:var(--t,#eef1f8)!important;border-color:transparent!important;color:#14233c!important}
+:root:root #seq-bilan .kf-scale.borg button:not(.sel) small{color:#33435c!important}
+#seq-bilan :is([data-borg="1"],[data-pain="0"],[data-pain="1"]){--t:#d3f3e7}
+#seq-bilan :is([data-borg="2"],[data-pain="2"],[data-pain="3"]){--t:#e4f4d2}
+#seq-bilan :is([data-borg="3"],[data-pain="4"],[data-pain="5"]){--t:#fdf0c4}
+#seq-bilan :is([data-borg="4"],[data-pain="6"],[data-pain="7"]){--t:#ffe0c2}
+#seq-bilan :is([data-borg="5"],[data-pain="8"],[data-pain="9"],[data-pain="10"]){--t:#fbd0cc}
+
+/* Accueil du patient suivi au cabinet : la même scène que l'accueil général */
+#page-cab-today .kh-wrap{position:relative;isolation:isolate}
+:root:root:root #page-cab-today:has(.ka2-hero) :is(.kc-date,.kh-wrap>.lx-title){color:#fff!important;position:relative;z-index:1}
+#page-cab-today .ka2-home{margin-inline:calc(var(--kd-bord,20px) * -1)}
+#page-cab-today .ka2-card{background:none;box-shadow:none;border-radius:0;overflow:visible}
+#page-cab-today .ka2-hero{background:none!important;min-height:232px;padding:20px calc(41% + 12px) 30px var(--kd-bord,20px)}
+#page-cab-today .ka2-hero::before{content:"";position:absolute;z-index:-1;inset:-900px 0 -40px;pointer-events:none;background:
+    linear-gradient(to top,transparent 47px,#7be0c3 47px 53px,#4fbf9f 53px 55px,transparent 55px) right bottom/68% 60px no-repeat,
+    linear-gradient(to top,#7f8bea,#a9b4f6 58px,transparent 58px),
+    radial-gradient(circle at 78% calc(100% - 168px),#ffffff1f 0 92px,transparent 93px),radial-gradient(circle at 78% calc(100% - 168px),#ffffff17 0 140px,transparent 141px),
+    linear-gradient(to top,#98a3f8 56px,#5866ea 128px,#4a59e4 260px,#4050da 430px)}
+#page-cab-today .ka2-hero .ka2-gesture{inset:auto 8px 0 auto;width:41%;height:226px}
+#page-cab-today .ka2-gesture::before{display:none}
+#page-cab-today .ka2-body{position:relative;background:#fff;border-radius:28px;padding:22px var(--kd-bord,20px) 20px;box-shadow:0 10px 24px #21308412}
+#page-cab-today .ka2-week{margin:14px var(--kd-bord,20px) 0}
+
+/* Hôpital : dehors, au calme */
+.kh-hero{background:
+    radial-gradient(120% 70px at 15% 100%,#5aa983 0 60%,transparent 61%),radial-gradient(90% 120px at 95% 100%,#7cc09b 0 60%,transparent 61%),
+    radial-gradient(circle at 80% 38%,#fff3c4 0 30px,#ffe9a53d 31px 78px,#ffe9a51f 79px 118px,transparent 119px),
+    linear-gradient(#1f6f8b,#2f879a 55%,#5fb0a8);box-shadow:0 18px 36px -20px rgba(24,92,110,.7)}
+.kh-hero .kh-go{color:#14576b}
+@media(min-width:760px){.kd-tete{margin-inline:0;padding-inline:24px;border-radius:0 0 28px 28px;min-height:430px}.kd-chemin{height:260px}.lu-pslab:has(.kd-chemin){padding-bottom:276px}#page-cab-today .ka2-home,#page-cab-today .ka2-week{margin-inline:0}}
