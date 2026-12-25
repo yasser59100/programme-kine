@@ -4818,6 +4818,7 @@ body:has(#page-home.active .ka2-welcome) .kf-snd { display:none!important; }
 .khi-sub { margin: 4px 0 12px; font-size: .95rem; color: var(--text2); }
 .khi-track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin: 0 -20px; padding: 2px 20px 10px; scroll-padding: 0 20px; -webkit-overflow-scrolling: touch; }
 .khi-track::-webkit-scrollbar { display: none; }
+.khi-hop .khi-track { margin: 0 -16px; padding: 2px 16px 10px; scroll-padding: 0 16px; }   /* marges de page plus étroites côté hôpital */
 .khi-track > div { flex: 0 0 auto; scroll-snap-align: start; }
 :root .khi-c { position: relative; display: block; width: 132px; height: 226px; margin: 0; padding: 0; border: 0; border-radius: 22px; overflow: hidden; background: #141a48; color: #fff; cursor: pointer; text-align: left; box-shadow: 0 8px 20px rgba(20, 26, 72, .16); }
 .khi-c img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

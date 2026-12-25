@@ -77,6 +77,8 @@ test("espace hôpital : séances prêtes, le savais-tu, vrai ou faux côté pati
   await page.waitForTimeout(1500); await page.screenshot({ path: "/tmp/hop-espace.png" }); await page.screenshot({ path: "/tmp/hop-espace2.png" });
   await page.evaluate(() => showPage("hop-learn"));
   await expect(page.locator("#page-hop-learn .khi-hop .khi-c")).toHaveCount(7);
+  await page.waitForTimeout(900);   // fin du glissement de la page
+  expect(await page.evaluate(() => { const t = document.querySelector(".khi-hop .khi-track").getBoundingClientRect(); return [t.left, t.right - document.documentElement.clientWidth].map(Math.round); })).toEqual([0, 0]);   // la rangée va d'un bord à l'autre, sans dépasser
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   await page.evaluate(() => document.querySelector(".khi-hop").scrollIntoView({ block: "center" })); await page.waitForTimeout(900); await page.screenshot({ path: "/tmp/hop-learn.png" });
   await page.locator(".khi-hop .khi-c").first().click(); await expect(page.locator("#khi, #khi .khi-msg").first()).toBeVisible(); await page.evaluate(() => KineHistoires.close());
