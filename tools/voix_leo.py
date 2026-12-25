@@ -4,7 +4,7 @@ Ne régénère pas ce qui existe déjà. La clé vient du secret GitHub ELEVENLA
 # lot 3 : 17 fiches restantes
 # lot 2 : hiver, rene, usure, ceinture, mamie
 import os
-if os.path.exists("tools/voix_histoires.json"):   # branche voix-leo : voix des histoires en vidéo seulement
+if os.path.exists("tools/voix_histoires.json") and not os.path.exists("tools/voix_lot.json"):   # branche voix-leo : voix des histoires en vidéo seulement
     import runpy; runpy.run_path("tools/voix_histoires.py"); raise SystemExit
 import hashlib, json, os, re, subprocess, sys, time, traceback, unicodedata, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
@@ -41,7 +41,7 @@ def call(method, path, body=None, raw=False):
         return 0, str(e)
 def main():
     global clips
-    texts = json.load(open("tools/voix_textes.json", encoding="utf-8"))
+    texts = json.load(open("tools/voix_lot.json" if os.path.exists("tools/voix_lot.json") else "tools/voix_textes.json", encoding="utf-8"))
     try: man = json.load(open(DIR + "manifest.json", encoding="utf-8"))
     except Exception: man = {}
     if man.get("voix") != VOICE: man = {"voix": VOICE, "clips": {}}
