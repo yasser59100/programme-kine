@@ -690,7 +690,7 @@ var KineParcours = (function () {
         obj: [
           { id: "hop90", t: "Saut sur une jambe : au moins 90 % du côté sain", p: "Tes sauts atteignent 90 % de l'autre jambe", a: { m: "hop1", lsi: 90 } },
           { id: "cait", t: "CAIT au-dessus de 23 (cheville stable, seuil CAIT-F)", p: "Ta cheville te paraît stable", a: { m: "cait", min: 24 } },
-          { id: "anklego", t: "Ankle-GO au-dessus de 11 sur 25 (adulte, HAS 2025)", p: "Tes tests de reprise du sport sont réussis", a: { m: "anklego", min: 12 } },
+          { id: "anklego", t: "Ankle-GO : au moins 12 points sur 25 (adulte, HAS 2025)", p: "Tes tests de reprise du sport sont réussis", a: { m: "anklego", min: 12 } },
           { id: "entr", t: "Entraînement complet sans appréhension", p: "Tu as repris l'entraînement complet" },
           { id: "prev", t: "Programme d'équilibre en prévention, à garder un an", p: "Tu as ton programme de prévention" }],
         exos: ["Sauts latéraux sur une jambe réactifs", "Bonds du patineur", "Sauts en croix sur une jambe", "Fentes sautées", "Équilibre réactif sur une jambe", "Unipodal sur coussin"] }
