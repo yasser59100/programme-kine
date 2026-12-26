@@ -111,7 +111,7 @@
     poses: { bent: SCIA(false), ext: SCIA(true) },
     steps: [step("ext", 1.5, "La jambe se tend, la tête se relève", "On tend la jambe en relevant la tête, sans forcer", "up"), step("bent", 1.5, "La jambe se plie, la tête descend", "On plie la jambe et on baisse la tête", "down")]
   });
-  var MED = function (ext) { return merge(STAND(0.11, 6), { headZ: ext ? 20 : -20, LA: { ang: [6, 88, 0, ext ? 6 : 85] }, RA: { ang: [4, 7, 0, 10] } }); };
+  var MED = function (ext) { return merge(STAND(0.11, 6), { headZ: ext ? -20 : 20, LA: { ang: [6, 88, 0, ext ? 6 : 85] }, RA: { ang: [4, 7, 0, 10] } }); };
   reg("Glissement du nerf du bras", {
     sides: "blocks", sideWord: "bras", noIso: true, camera: { yaw: 0.05, dist: 3.6, ty: 1.15 }, start: "bent", thumb: "ext",
     poses: { bent: MED(false), ext: MED(true) },
