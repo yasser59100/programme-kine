@@ -2984,6 +2984,7 @@
       ball.position.set(bandSide === "R" ? -0.14 : 0.14, 0.033, p.rollZ);
       ball.rotation.x = (p.rollZ - 0.15) / 0.033;
     }
+    if (p.balle) R.props.tball.position.set(p.balle[0] * (bandSide === "R" ? -1 : 1), p.balle[1], p.balle[2]);   // balle libre, placée par la pose (dribble au mur)
     if (p.air) { R.pelvis.position.y += p.air; R.pelvis.updateMatrixWorld(true); }
     hangKB();
     R.clothPose = p;

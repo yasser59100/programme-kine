@@ -134,11 +134,15 @@
   }
 
   // 17. Dribbler contre le mur, bras levé
-  function dribble(z) { return deb({ pelvis: { p: [0, "auto", 0.1], r: [0, 0, 0], dy: -0.006 }, L: { foot: { at: [0.13, 0, 0.1], yaw: 4 } }, R: { foot: { at: [-0.13, 0, 0.26], yaw: -4 } }, LA: H([0.27, 1.72, z], [0.6, -1, -0.2]), RA: REPOS }); }
+  // La balle quitte la paume, touche le mur (face à z 0,559), puis revient : p = paume, b = centre de la balle
+  function dribble(p, b) {
+    return deb({ pelvis: { p: [0, "auto", 0.06], r: [0, 0, 0], dy: -0.006 }, L: { foot: { at: [0.13, 0, 0.06], yaw: 4 } }, R: { foot: { at: [-0.13, 0, 0.22], yaw: -4 } }, balle: [0.29, 1.76, b],
+      LA: { hand: { at: [0.29, 1.7, p - 0.03], pole: [0.8, -1, 0.1] }, touche: { at: [0.29, 1.76, p], n: [0, 0, 1], f: [0, 1, 0.12] }, fing: [18, 22, 14, -30, 14, 4, 0] }, RA: REPOS });
+  }
   reg("Dribbler contre le mur, bras levé", UN({
-    timed: { seconds: 20 }, load: "L", loadKind: "ball", props: ["wall"], camera: { yaw: 1.3, pitch: 0.08, dist: 4.4, ty: 1.15, tz: 0.1 }, start: "pret", thumb: "mur", rythme: "petits rebonds rapides",
-    poses: { pret: dribble(0.3), mur: dribble(0.375) },
-    steps: [step("mur", 0.25, "Petits rebonds rapides", null, "up"), step("pret", 0.25, "Petits rebonds rapides", null, "down")]
+    timed: { seconds: 20 }, props: ["wall", "tball"], camera: { yaw: 1.95, pitch: 0.1, dist: 3.3, ty: 1.35, tz: 0.2 }, start: "pret", thumb: "mur", rythme: "petits rebonds rapides",
+    poses: { pret: dribble(0.36, 0.393), pousse: dribble(0.41, 0.443), mur: dribble(0.375, 0.526) },
+    steps: [step("pousse", 0.2, "Petits rebonds rapides", null, "up"), step("mur", 0.2, "Petits rebonds rapides", null, "up"), step("pret", 0.2, "Petits rebonds rapides", null, "down")]
   }));
 
   // 18. Pompe explosive contre le mur
