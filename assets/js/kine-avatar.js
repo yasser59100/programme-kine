@@ -46,6 +46,8 @@
       RA: { ang: [2, 7, 0, flex], roll: roll }
     });
   }
+  // Main à plat sur une table (dessus à 0,76 m, bord à z = 0,73)
+  function SUR_TABLE(x) { return { hand: { at: [x, 0.8, 0.76], pole: [x > 0 ? 0.8 : -0.8, 0.15, -0.7] }, touche: { at: [x, 0.761, 0.81], n: [0, -1, 0], f: [-x * 0.6, 0, 1], box: [0, 0.74, 1.13, 0.55, 0.02, 0.4] } }; }
   function STAND(fx, yaw) { return merge({ pelvis: { p: [0, "auto", 0], r: [0, 0, 0] }, spine: [2, 0, 0], head: 0 }, feet(fx, 0, yaw), ARMS_RELAXED); }
 
   // Décubitus dorsal : tête vers -z, pieds vers +z
@@ -315,15 +317,14 @@
      },
      steps: [step("down", 2, "On descend", "On descend vers le mur", "down"), step("up", 1, "On pousse", "On pousse", "up")]
    },
+   // Mains à plat sur le bord d'une table, corps droit des chevilles à la tête
    "Pompes inclinées": {
-     camera: { yaw: 1.3, pitch: 0.2, dist: 4.4, ty: 0.5, tz: 0.3 }, props: ["chair"], chair: { z: 0.62, turn: true }, start: "up", thumb: "down",
+     camera: { yaw: 1.3, pitch: 0.16, dist: 4.7, ty: 0.72, tz: 0.4 }, props: ["table"], tablePos: { z: 0.75, turn: true }, start: "up", thumb: "down",
      poses: {
-       up: { pelvis: { p: [0, 0.49, 0.2], r: [59, 0, 0] }, spine: [0, 0, 0], head: 0,
-         L: { foot: { at: [0.12, 0, -0.55], yaw: 0, lift: 60 } }, R: { foot: { at: [-0.12, 0, -0.55], yaw: 0, lift: 60 } },
-         LA: { hand: { at: [0.25, 0.47, 0.82], pole: [0.6, 0.3, -0.7] } }, RA: { hand: { at: [-0.25, 0.47, 0.82], pole: [-0.6, 0.3, -0.7] } } },
-       down: { pelvis: { p: [0, 0.37, 0.27], r: [69, 0, 0] }, spine: [0, 0, 0], head: 0,
-         L: { foot: { at: [0.12, 0, -0.55], yaw: 0, lift: 70 } }, R: { foot: { at: [-0.12, 0, -0.55], yaw: 0, lift: 70 } },
-         LA: { hand: { at: [0.25, 0.47, 0.82], pole: [0.6, 0.3, -0.7] } }, RA: { hand: { at: [-0.25, 0.47, 0.82], pole: [-0.6, 0.3, -0.7] } } }
+       up: { pelvis: { p: [0, 0.79, 0.085], r: [41, 0, 0] }, spine: [0, 0, 0], head: -6,
+         L: { foot: { at: [0.11, 0, -0.49], yaw: 0, lift: 48 } }, R: { foot: { at: [-0.11, 0, -0.49], yaw: 0, lift: 48 } }, LA: SUR_TABLE(0.25), RA: SUR_TABLE(-0.25) },
+       down: { pelvis: { p: [0, 0.655, 0.215], r: [54, 0, 0] }, spine: [0, 0, 0], head: -8,
+         L: { foot: { at: [0.11, 0, -0.49], yaw: 0, lift: 58 } }, R: { foot: { at: [-0.11, 0, -0.49], yaw: 0, lift: 58 } }, LA: SUR_TABLE(0.25), RA: SUR_TABLE(-0.25) }
      },
      steps: [step("down", 2, "Descente lente", "On descend", "down"), step("up", 1, "On pousse", "On pousse", "up")]
    },
@@ -348,12 +349,12 @@
    "Rowing un bras appui chaise": {
      sides: "blocks", load: "R", labelSwap: true, sideWord: "bras", camera: { yaw: 1.5, dist: 4.0, ty: 0.7, tz: 0.3 }, props: ["chair"], chair: { z: 0.45, turn: true }, start: "down", thumb: "up",
      poses: {
-       down: merge(STAND(0.14, 4), { pelvis: { p: [0, 0.86, -0.05], r: [60, 0, 0] }, spine: [0, 0, 0], head: -15,
+       down: merge(STAND(0.14, 4), { pelvis: { p: [0, 0.8, -0.02], r: [73, 0, 0] }, spine: [0, 0, 0], head: -22,
          L: { foot: { at: [0.16, 0, 0.3], yaw: 4 } }, R: { foot: { at: [-0.16, 0, -0.15], yaw: -4 } },
-         LA: { hand: { at: [0.18, 0.47, 0.72], pole: [0.5, 0, -1] } }, RA: { hand: { at: [-0.2, 0.42, 0.42], pole: [-0.3, -0.2, -1] } } }),
-       up: merge(STAND(0.14, 4), { pelvis: { p: [0, 0.86, -0.05], r: [60, 0, 0] }, spine: [0, 0, 0], head: -15,
+         LA: { hand: { at: [0.16, 0.49, 0.64], pole: [0.5, 0, -1] }, touche: { at: [0.16, 0.451, 0.69], n: [0, -1, 0], f: [0, 0, 1], box: [0, 0.425, 0.81, 0.25, 0.025, 0.21] } }, RA: { hand: { at: [-0.2, 0.42, 0.42], pole: [-0.3, -0.2, -1] } } }),
+       up: merge(STAND(0.14, 4), { pelvis: { p: [0, 0.8, -0.02], r: [73, 0, 0] }, spine: [0, 0, 0], head: -22,
          L: { foot: { at: [0.16, 0, 0.3], yaw: 4 } }, R: { foot: { at: [-0.16, 0, -0.15], yaw: -4 } },
-         LA: { hand: { at: [0.18, 0.47, 0.72], pole: [0.5, 0, -1] } }, RA: { hand: { at: [-0.22, 0.86, 0.2], pole: [-0.3, 1, -0.6] } } })
+         LA: { hand: { at: [0.16, 0.49, 0.64], pole: [0.5, 0, -1] }, touche: { at: [0.16, 0.451, 0.69], n: [0, -1, 0], f: [0, 0, 1], box: [0, 0.425, 0.81, 0.25, 0.025, 0.21] } }, RA: { hand: { at: [-0.22, 0.86, 0.2], pole: [-0.3, 1, -0.6] } } })
      },
      steps: [step("up", 1.5, "On tire", "Coude vers le plafond", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 2.5, "Descente lente", "On redescend", "down")]
    },

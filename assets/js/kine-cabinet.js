@@ -1651,7 +1651,7 @@ var KineCabinet = (function () {
     var GZ = KP.GUIDES[gZone], G = GZ.g, r = KP.guide(gAns, gZone), Q = {}; G.q.forEach(function (x) { Q[x.id] = x; });
     var nAl = gAns.alertes.length, sugT = (r.suggest || []).map(function (x) { return x.t; });
     var html = top(forWho === "new" ? "KineCabinet.nouveau()" : forWho ? "KineCabinet.fiche(" + q(forWho) + ")" : "KineCabinet.open()", "Guide d'orientation") +
-      "<div class='kc-seg kgd-zone' role='group' aria-label='Zone'>" + KP.ZONES.map(function (z) { return "<button type='button' class='" + (gZone === z[0] ? "on" : "") + "' aria-pressed='" + (gZone === z[0]) + "' onclick='KineCabinet.gZ(" + q(z[0]) + ")'>" + esc(z[1]) + "</button>"; }).join("") + "</div>" +
+      "<div class='kc-seg kgd-zone' role='group' aria-label='Zone'>" + KP.ZONES.filter(function (z) { return KP.GUIDES[z[0]]; }).map(function (z) { return "<button type='button' class='" + (gZone === z[0] ? "on" : "") + "' aria-pressed='" + (gZone === z[0]) + "' onclick='KineCabinet.gZ(" + q(z[0]) + ")'>" + esc(z[1]) + "</button>"; }).join("") + "</div>" +
       "<div><div class='kf-h1 kcb-h1'>" + esc(GZ.titre) + "</div><div class='kf-sub'>Coche ce que tu observes : le guide classe les pistes et explique pourquoi. Une aide au raisonnement, pas un diagnostic.</div></div>" +
       "<button class='kgq-modeb' onclick='KineCabinet.gMode(\"rapide\")'>Mode rapide : une question par écran ›</button>";
     // 1. alertes
@@ -1716,7 +1716,7 @@ var KineCabinet = (function () {
     var tiles = function (ch, isOn, fn) { return "<div class='kgq-tiles'>" + ch.map(function (c) { var on = isOn(c[0]); return "<button class='kgq-tile" + (on ? " on" : "") + "' aria-pressed='" + on + "' onclick='" + fn(c[0]) + "'>" + esc(c[1]) + "</button>"; }).join("") + "</div>"; };
     var skip = "<button class='kgq-skip' onclick='KineCabinet.gqNext()'>Passer</button>";
     if (st.k === "zone") {
-      body = "<div class='kgq-k'>Zone</div><div class='kgq-q'>Où est le problème ?</div>" + tiles(KP.ZONES, function (z) { return z === gZone; }, function (z) { return "KineCabinet.gqZone(" + q(z) + ")"; });
+      body = "<div class='kgq-k'>Zone</div><div class='kgq-q'>Où est le problème ?</div>" + tiles(KP.ZONES.filter(function (z) { return KP.GUIDES[z[0]]; }), function (z) { return z === gZone; }, function (z) { return "KineCabinet.gqZone(" + q(z) + ")"; });
       foot = "<button class='seq-btn-main' onclick='KineCabinet.gqNext()'>Continuer avec « " + esc((KP.ZONES.filter(function (z) { return z[0] === gZone; })[0] || ["", ""])[1]) + " »</button>";
     } else if (st.k === "alertes") {
       var nA = gAns.alertes.length;

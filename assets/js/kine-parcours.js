@@ -61,6 +61,9 @@ var KineParcours = (function () {
     fElev:  { l: "Force en élévation (bras à 90°)", u: "kg", s: 1, n: 3, g: "Force", c: "Force en élévation", how: "Debout, bras à 90° dans le plan de l'omoplate (30° en avant), pouce vers le haut, dynamomètre au poignet, 3 essais de 5 s." },
     ckc:    { l: "CKCUEST (appui sur les mains)", u: "touches", g: "Fonction", c: "CKCUEST", how: "En position de pompe (sur les genoux si besoin), mains écartées de 91 cm : toucher la main d'appui avec l'autre main, en alternant, le plus de fois possible en 15 s. Meilleur de 3 essais." },
     dnu:    { l: "Douleur la nuit", u: "/10", lo: 1, g: "Douleur", c: "Nuit", how: "Douleur la plus forte la nuit cette semaine, de 0 à 10." },
+    /* coude */
+    pfgs:   { l: "Force de préhension sans douleur", u: "kg", s: 1, n: 3, g: "Force", c: "Préhension", how: "Assis, coude tendu, paume vers le sol, poignet légèrement relevé. Le patient serre le dynamomètre peu à peu et s'arrête dès que la douleur apparaît. Moyenne de 3 essais, toujours la même position de poignée." },
+    prtee:  { l: "Score PRTEE", u: "/100", lo: 1, g: "Questionnaire", c: "PRTEE", how: "Questionnaire du tennis elbow (douleur et fonction) : 0 = aucune gêne, 100 = gêne maximale." },
     /* hanche (incl 3, iref h : angle avec l'horizontale) */
     hflex:  { l: "Flexion de hanche", u: "°", s: 1, incl: 3, iref: "h", g: "Amplitude", c: "Flexion de hanche", how: "Couché sur le dos, genou plié, la cuisse remonte vers la poitrine. Au téléphone : posé dans la longueur de la cuisse, le haut vers le genou.", ph: "Couché sur le dos. Pose le téléphone dans la longueur de la <b>cuisse</b>, <b>le haut vers le genou</b>, puis le patient ramène le genou vers la poitrine." },
     hri:    { l: "Rotation interne de hanche", u: "°", s: 1, incl: 3, iref: "down", g: "Amplitude", c: "Rotation interne", how: "Assis au bord de la table, genou à 90° : le pied part vers l'extérieur. Moins de 15 à 24° oriente vers l'arthrose. Au téléphone : contre le tibia, le haut vers le pied.", ph: "Assis au bord de la table, genou à 90°. Pose le téléphone contre le <b>tibia</b>, dans sa longueur, <b>le haut vers le pied</b>, puis le pied part vers l'extérieur (rotation interne)." },
@@ -185,6 +188,7 @@ var KineParcours = (function () {
     weir15: "Weir A et al. Doha agreement meeting on terminology and definitions in groin pain in athletes. Br J Sports Med 2015.",
     holmich: "Hölmich P et al. Effectiveness of active physical training as treatment for long-standing adductor-related groin pain in athletes: randomised trial. Lancet 1999.",
     askling13: "Askling CM et al. Acute hamstring injuries in Swedish elite football: a prospective randomised controlled clinical trial comparing two rehabilitation protocols. Br J Sports Med 2013.",
+    lucado22: "Lucado AM et al. Lateral elbow pain and muscle function impairments: clinical practice guidelines. J Orthop Sports Phys Ther 2022.",
     schmitt12: "Schmitt B et al. Hamstring injury rehabilitation and prevention of reinjury using lengthened state eccentric training: a new concept. Int J Sports Phys Ther 2012.",
     hickey22: "Hickey JT et al. Hamstring strain injury rehabilitation. J Athl Train 2022.",
     martinIschio: "Martin RL et al. Hamstring strain injury in athletes: clinical practice guidelines. J Orthop Sports Phys Ther 2022.",
@@ -1190,6 +1194,44 @@ var KineParcours = (function () {
     alertes: ALERTES_HANCHE,
     src: ["oarsi", "nice", "glad", "fransenH", "dobson"]
   };
+  // Tennis elbow : exercices de kine-coude-ex.js et kine-elastique-nerf.js, ordre statique puis dynamique puis freinage (Lucado 2022)
+  P.tennis_elbow = {
+    nom: "Tennis elbow (épicondylite)", long: "Tendinopathie latérale du coude", zone: "coude", sansRenfo: 1,
+    key: { m: "pfgs", lsi: 1, l: "Symétrie de la force de préhension sans douleur" },
+    mes: ["dou", "pfgs", "prtee", "sane", "psfs"],
+    ref: "Excentrique du poignet avec une bouteille",
+    notes: ["Renforcement résisté des extenseurs du poignet (statique, concentrique ou excentrique) recommandé en phase subaiguë ou chronique, grade B (Lucado 2022).",
+            "Dosage suggéré par la recommandation : 3 séries de 15 répétitions pendant 6 à 12 semaines, sans aggraver les symptômes. Aucune étude ne dit comment régler précisément la charge.",
+            "Renforcer l'épaule et l'omoplate en complément si un déficit est trouvé (grade C).",
+            "Force de préhension sans douleur : un gain de 7 kg est cliniquement important.",
+            "Coude très irritable : bracelet ou bande pour soulager pendant l'activité, à court terme.",
+            "Les seuils de symétrie à 70 % et 90 % sont des repères à adapter au patient."],
+    etapes: [
+      { nom: "Calmer et réveiller", but: "Contractions statiques et gestes doux. Adapter ce qui déclenche la douleur : serrer, soulever paume vers le bas.",
+        obj: [
+          { id: "dou5", t: "Douleur à l'effort de 5/10 au maximum", p: "La douleur à l'effort a baissé", a: { m: "dou", max: 5 } },
+          { id: "iso", t: "Contraction statique des extenseurs du poignet bien supportée", p: "Tu pousses le poignet vers le haut sans que la douleur monte" },
+          { id: "matin", t: "Pas d'aggravation le lendemain des exercices", p: "Ton coude n'est pas plus douloureux le lendemain" }],
+        exos: ["Poignet relevé contre l'autre main", "Maintien à l'élastique, bras tendu devant", "Serrer une balle", "Glissements des tendons des doigts", "Étirement des extenseurs du poignet", "Glissement du nerf radial", "Serrage des omoplates"] },
+      { nom: "Renforcer le poignet", but: "Travail lent des muscles qui relèvent le poignet, à la montée et surtout au freinage. On ajoute l'épaule.",
+        obj: [
+          { id: "dou3", t: "Douleur à l'effort de 3/10 au maximum", p: "Peu ou pas de douleur à l'effort", a: { m: "dou", max: 3 } },
+          { id: "grip70", t: "Préhension sans douleur : au moins 70 % du côté sain", p: "Ta main serre à 70 % de l'autre sans douleur", a: { m: "pfgs", lsi: 70 } }],
+        exos: ["Extension du poignet avec élastique", "Excentrique du poignet avec une bouteille", "Torsion de serviette", "Rotation de l'avant-bras avec un marteau", "Rotation de l'avant-bras avec élastique", "Ouverture des doigts contre un élastique", "Main dans le riz", "Bras levés avec élastique, dos appuyé", "Tirage horizontal à l'élastique"] },
+      { nom: "Endurance et retour aux gestes", but: "Tenir longtemps, serrer fort, retrouver le travail manuel ou le sport.",
+        obj: [
+          { id: "grip90", t: "Préhension sans douleur : au moins 90 % du côté sain", p: "Ta main a presque retrouvé sa force", a: { m: "pfgs", lsi: 90 } },
+          { id: "gestes", t: "Gestes du travail ou du sport repris sans douleur le lendemain", p: "Tu as repris tes gestes sans douleur le lendemain" }],
+        exos: ["Enrouleur de poignet", "Pouces vers le ciel avec une kettlebell", "Curl marteau avec élastique sur le côté", "Marche du fermier sur place", "Pompes inclinées", "Rowing un bras appui chaise", "Face pull à l'élastique"] }
+    ],
+    alertes: ["Fourmillements, perte de force dans la main ou douleur qui part du cou : examiner le rachis cervical.",
+              "Difficulté à tendre les doigts ou le pouce, sans douleur au tendon : penser à une atteinte du nerf radial.",
+              "Coude chaud, rouge, gonflé, avec fièvre : avis médical le jour même.",
+              "Chute ou choc récent avec impossibilité de tendre le coude : radiographie (fracture).",
+              "Blocage du coude ou sensation d'instabilité : autre diagnostic à rechercher.",
+              "Douleur la nuit sans lien avec les mouvements, perte de poids inexpliquée, antécédent de cancer : avis médical."],
+    src: ["lucado22"]
+  };
   P.pth = {
     nom: "Prothèse de hanche", long: "Prothèse totale de hanche", zone: "hanche", op: 1,
     key: { m: "abdh", lsi: 1, l: "Symétrie de la force des abducteurs" },
@@ -1473,7 +1515,7 @@ var KineParcours = (function () {
 
   var ORDER = ["genou", "lca_op", "lca_cons", "menisectomie", "suture_men", "sfp", "tendino_rot", "gonarthrose", "ptg", "lcm",
                "cheville", "entorse", "instab", "achille", "rupt_achille", "aponev", "fract_cheville",
-               "epaule", "coiffe", "coiffe_op", "capsulite", "instab_ep", "stab_op", "pte", "fx_humerus",
+               "epaule", "coiffe", "coiffe_op", "capsulite", "instab_ep", "stab_op", "pte", "fx_humerus", "tennis_elbow",
                "hanche", "coxarthrose", "pth", "tendino_fess", "cfa", "pubalgie", "lesion_ischio",
                "dos", "sciatique", "cervicalgie", "nevralgie_cb", "hopital"];
   // Les questionnaires remplis par le patient (note globale, activités choisies) sont proposés dans tous les parcours
@@ -1518,7 +1560,7 @@ var KineParcours = (function () {
   });
   // Tendinopathie rotulienne : contractions statiques lourdes dès la première étape
   if (P.tendino_rot.etapes[0].exos.indexOf("Spanish squat tenu lourd") < 0) P.tendino_rot.etapes[0].exos.unshift("Spanish squat tenu lourd");
-  var ZONES = [["genou", "Genou"], ["cheville", "Cheville et pied"], ["epaule", "Épaule"], ["hanche", "Hanche"], ["rachis", "Dos et cou"], ["hopital", "Hôpital"]];
+  var ZONES = [["genou", "Genou"], ["cheville", "Cheville et pied"], ["epaule", "Épaule"], ["coude", "Coude"], ["hanche", "Hanche"], ["rachis", "Dos et cou"], ["hopital", "Hôpital"]];
 
   /* ════════ Calculs ════════ */
   function num(v) { if (v == null || v === "") return null; var n = +String(v).replace(",", "."); return isFinite(n) ? n : null; }

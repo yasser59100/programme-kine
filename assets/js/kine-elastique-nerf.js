@@ -47,7 +47,7 @@
   if (window.KineBiblio && KineBiblio.extend) KineBiblio.extend([
     E("Extension du poignet avec élastique", ["une chaise", "une table", "un élastique"], "10 répétitions par poignet",
       "Assis, avant-bras posé sur la table, paume vers le sol, la main dépasse du bord. Tiens l'élastique, l'autre bout coincé sous le pied opposé. Relève le poignet, tiens 1 seconde, puis redescends en 3 secondes.",
-      "Seul le poignet bouge.", "L'avant-bras ne décolle pas de la table.", "Plus facile : élastique plus souple.", COUDE, "main", 2),
+      "Seul le poignet bouge.", "L'avant-bras ne décolle pas de la table.", "Plus facile : élastique plus souple.", COUDE, "main", 1),
     E("Rotation de l'avant-bras avec élastique", ["une chaise", "une table", "un élastique"], "10 répétitions par bras",
       "Assis, avant-bras posé sur la table, la main dépasse du bord. L'élastique part du côté du pouce et se coince sous le pied opposé. Tourne la paume vers le plafond, tiens 1 seconde, puis reviens lentement.",
       "Tu tournes l'avant-bras, pas l'épaule.", "Le coude ne s'écarte pas.", "Plus facile : élastique plus souple.", COUDE, "main", 2),

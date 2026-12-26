@@ -261,7 +261,7 @@
       desc: "Couché sur le côté, hanches et genoux pliés à 90°, bras tendus devant toi, mains l'une sur l'autre. Ouvre le bras du dessus vers l'arrière comme on ouvre un livre, en tournant le haut du dos, le regard suit la main. Respire, puis referme.",
       cue: "Les genoux restent collés au sol, c'est le haut du dos qui tourne.", err: "Les genoux ne se soulèvent pas, on ne force pas en bout de mouvement.",
       tip: "Un coussin sous la tête rend la position plus confortable.", stop: "Arrêt si douleur dans l'épaule ou fourmillements dans le bras." },
-    { name: "Excentrique du poignet avec une bouteille", group: "main", color: 1, kit: ["une bouteille d'eau", "une chaise", "une table"], repsLabel: "15 répétitions par poignet",
+    { name: "Excentrique du poignet avec une bouteille", group: "main", color: 2, kit: ["une bouteille d'eau", "une chaise", "une table"], repsLabel: "15 répétitions par poignet",
       desc: "Assis, avant-bras posé sur une table, paume vers le sol, la main dépasse du bord avec une bouteille. Remonte le poignet en t'aidant de l'autre main, puis lâche l'aide et laisse redescendre lentement, en 4 secondes, avec le poignet seul.",
       cue: "On monte avec l'aide, on descend seul et lentement.", err: "L'avant-bras reste posé, seul le poignet bouge.",
       tip: "Classique du « tennis elbow » : une petite gêne est acceptable si elle redescend avant le lendemain. Plus dur : bouteille plus lourde.", stop: "Arrêt si la douleur au coude dépasse 4 sur 10 ou reste plus forte le lendemain." },
