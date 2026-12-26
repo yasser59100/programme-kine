@@ -41,7 +41,7 @@
   /* 4. Saut sur un pied, réception tenue, puis l'autre pied touche devant */
   var BRAS = { LA: { ang: [22, 26, 0, 45] }, RA: { ang: [22, 26, 0, 45] } };
   function saut(z, y, air) { return merge(BRAS, { pathKind: "bound", apex: air, pelvis: { p: [0, air ? 1.0 : 0.82, z - (air ? 0 : 0.1)], r: [air ? 6 : 16, 0, 0] }, spine: [air ? 6 : 12, 0, 0], head: 0, L: { foot: { at: [0.08, y, z + 0.12], yaw: 0, lift: air ? 15 : 0 } }, R: { ang: [24, 3, 0, 82, 0] } }); }
-  var TOUCHE = merge(BRAS, { pelvis: { p: [0, 0.76, 0.31], r: [14, 0, 0] }, spine: [8, 0, 0], head: 0, L: { foot: { at: [0.08, 0, 0.52], yaw: 0, lift: 0 } }, R: { foot: { at: [-0.02, 0, 0.98], yaw: 0, lift: 8 } } });
+  var TOUCHE = merge(BRAS, { pelvis: { p: [0, 0.76, 0.31], r: [14, 0, 0] }, spine: [8, 0, 0], head: 0, L: { foot: { at: [0.08, 0, 0.52], yaw: 0, lift: 0 } }, R: { ang: [50, -5, 0, 4, -30] } });   // jambe en angles, comme les poses voisines : pas de saut à la transition
   var STABLE = saut(0.4, 0, false); delete STABLE.pathKind; delete STABLE.apex;
   reg("Saut sur un pied, stabilise puis touche devant", {
     sides: "blocks", sideWord: "jambe", labelSwap: false, noIso: true, camera: { yaw: 1.2, dist: 4.9, ty: 0.95, tz: 0.35 }, start: "debut", thumb: "touche",
