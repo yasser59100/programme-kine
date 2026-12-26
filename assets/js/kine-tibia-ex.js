@@ -23,7 +23,7 @@
   var C = KineAvatar._def("Chaise contre le mur");
   function assis(p) { p = merge(copy(p), { LA: cuisse(1), RA: cuisse(-1) }); p.pelvis.p[2] += 0.025; return p; } // dos au contact du mur, sans y entrer
   if (C) reg("Chaise contre le mur, talons levés", {
-    props: ["wallBack"], camera: { yaw: 1.35 }, start: "bas", thumb: "haut",
+    props: ["wallBack"], camera: { yaw: 1.2, pitch: 0.12, dist: 4, ty: 0.42, keep: true }, start: "bas", thumb: "haut",
     poses: { bas: assis(C.poses.hold), haut: assis(lifted(C.poses.hold, 26)) },
     steps: [step("haut", 1, "Monte les talons", null, "up"), step("haut", 0.8, "Tiens", null, "hold"), step("bas", 2, "Redescends lentement", null, "down")]
   });
@@ -39,7 +39,7 @@
   /* 4. Fente, pied avant sur une marche */
   function fente(y, z, r, l) { return { pelvis: { p: [0, y, z], r: [r, 0, 0] }, spine: [2, 0, 0], head: 0, L: { foot: { at: [0.1, 0.18, 0.44], yaw: 0 } }, R: { foot: { at: [-0.1, 0, -0.42], yaw: 0, lift: l } }, LA: hanche(1), RA: hanche(-1) }; }
   reg("Fente, pied avant sur une marche", {
-    sides: "blocks", sideWord: "jambe", props: ["step"], stepAt: { x: 0, z: 0.41 }, camera: { yaw: 1.25, dist: 4.4, ty: 0.8, tz: 0.05 }, start: "haut", thumb: "bas",
+    sides: "blocks", sideWord: "jambe", props: ["step"], stepAt: { x: 0, z: 0.41 }, camera: { yaw: 1.25, pitch: 0.12, dist: 5, ty: 0.62, tz: 0.05, keep: true }, start: "haut", thumb: "bas",
     poses: { haut: fente(0.93, 0.04, 3, 38), bas: fente(0.57, 0.08, 8, 46) },
     steps: [step("bas", 2.5, "Descends droit", null, "down"), step("haut", 1.5, "Pousse sur le pied avant", null, "up")]
   });
