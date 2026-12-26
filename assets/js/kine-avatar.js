@@ -74,7 +74,7 @@
   // ── Bibliothèque, lot 2 : ischios et mollets ──
   // Bras croisés : chaque main se pose à plat sur le haut de la poitrine, du côté opposé (repère du buste)
   var CROSS = { LA: { hand: { at: [-0.05, 0.4, 0.25], sp: true, pole: [1, -1, 0.5] }, touche: { sp: true, at: [-0.085, 0.4, 0.142], n: [0.1, 0, -1], f: [-1, 0.55, -0.1], k: 0 }, fing: [6, 8, 6, -6, 6, 4, 0] },
-                RA: { hand: { at: [0.05, 0.36, 0.28], sp: true, pole: [-1, -1, 0.5] }, touche: { sp: true, at: [0.085, 0.4, 0.142], n: [-0.1, 0, -1], f: [1, 0.55, -0.1], k: 0 }, fing: [6, 8, 6, -6, 6, 4, 0] } };
+                RA: { hand: { at: [0.05, 0.36, 0.28], sp: true, pole: [-1, -1, 0.5] }, touche: { sp: true, at: [0.085, 0.37, 0.172], n: [-0.1, 0, -1], f: [1, 0.55, -0.1], k: 0 }, fing: [6, 8, 6, -6, 6, 4, 0] } };
   // Mains à plat sur le mur (face avant à z = 0.56)
   function surMur(x) { return { hand: { at: [x, 1.27, 0.48], pole: [x > 0 ? 0.5 : -0.5, -1, -0.3] }, touche: { at: [x, 1.32, 0.559], n: [0, 0, 1], f: [0, 1, 0], box: [0, 1.05, 0.585, 0.6, 1.05, 0.025] } }; }
   var WALL_HANDS = { LA: surMur(0.2), RA: surMur(-0.2) };
@@ -269,10 +269,10 @@
    "Planche latérale complète": {
      sides: "blocks", snapSideChange: true, timed: { byWeek: [20, 20, 30, 30] }, noIso: true, camera: { yaw: 0.05, pitch: 0.25, dist: 3.6, ty: 0.32 }, start: "rest", thumb: "hold",
      poses: {
-       rest: { pelvis: { p: [0, 0.2, 0], r: [0, 0, -87] }, spine: [0, 0, 0], head: 0, L: { ang: [0, 0, 0, 0, 0] }, R: { ang: [0, 0, 0, 0, 0] },
-               LA: { hand: { at: [0.514, 0.047, 0.26], pole: [0.2, -1, -0.3] } }, RA: { ang: [0, 8, 0, 30] } },
-       hold: { pelvis: { p: [0, 0.415, 0], r: [0, 0, -70] }, spine: [0, 0, 0], head: 0, L: { ang: [0, 0, 0, 0, 0] }, R: { ang: [0, 0, 0, 0, 0] },
-               LA: { hand: { at: [0.528, 0.047, 0.26], pole: [0.2, -1, -0.3] } }, RA: { ang: [0, 8, 0, 30] } }
+       rest: { pelvis: { p: [0, 0.225, 0], r: [0, 0, -84] }, spine: [0, 0, 0], head: 0, L: { ang: [0, 0, 0, 0, 0] }, R: { ang: [0, 0, 0, 0, 0] },
+               LA: { hand: { at: [0.56, 0.047, 0.28], pole: [5, 2.5, 0.4] } }, RA: { ang: [0, 15, 0, 22] } },
+       hold: { pelvis: { p: [0, 0.37, 0], r: [0, 0, -74] }, spine: [0, 0, 0], head: 0, L: { ang: [0, 0, 0, 0, 0] }, R: { ang: [0, 0, 0, 0, 0] },
+               LA: { hand: { at: [0.535, 0.047, 0.262], pole: [0.2, -1, -0.3] } }, RA: { ang: [0, 15, 0, 22] } }
      }
    },
    "Mountain climber lent": {
@@ -454,16 +454,15 @@
      },
      steps: [step("fwd", 2, "Bassin vers l'avant", "On avance le bassin", "up"), step("fwd", 2, "On tient", "On tient", "hold"), step("back", 2, "On revient", "On revient", "down")]
    },
-   "Essuie-glace genoux pliés": {
-     sides: "alternate", noIso: true, camera: { yaw: 0.35, pitch: 0.55, dist: 3.3, ty: 0.2, tz: 0.2 }, start: "mid", thumb: "left",
-     poses: {
-       mid: merge(BRIDGE_DOWN, { pathKind: "contact", LA: { hand: { at: [0.6, 0.042, -0.2], pole: [0, 1, 0] } }, RA: { hand: { at: [-0.6, 0.042, -0.2], pole: [0, 1, 0] } } }),
-       left: merge(BRIDGE_DOWN, { pathKind: "contact", pelvis: { p: [0, 0.12, 0], r: [-90, 0, 40] }, spine: [0, 0, -40],
-         L: { foot: { at: [0.25, 0, 0.7], yaw: 30, pole: [1, 0.4, 0] } }, R: { foot: { at: [0.02, 0, 0.74], yaw: 30, pole: [1, 0.4, 0] } },
-         LA: { hand: { at: [0.6, 0.07, -0.2], pole: [0, 1, 0] } }, RA: { hand: { at: [-0.6, 0.07, -0.2], pole: [0, 1, 0] } } })
-     },
-     steps: [step("left", 2.5, "Les genoux tombent sur le côté", "Les genoux tombent doucement", "down"), step("mid", 2, "Retour au centre", "On revient", "up")]
-   },
+   // Le bassin roule autour de l'axe du corps (x : -90 à plat, -50 à gauche, -130 à droite), le buste reste à plat
+   "Essuie-glace genoux pliés": (function () {
+     var P = function (d) { return merge(BRIDGE_DOWN, { pathKind: "contact", pelvis: { p: [0, 0.135 + Math.abs(d) * 0.045, 0], r: [-90 + 40 * d, 90, -90] }, spine: [0, 0, -40 * d],
+       L: { foot: { at: [0.13 + 0.06 * d, 0, 0.72], yaw: 25 * d, pole: [0.15 + d, 1 - 0.55 * Math.abs(d), 0] } }, R: { foot: { at: [-0.13 + 0.06 * d, 0, 0.72], yaw: 25 * d, pole: [-0.15 + d, 1 - 0.55 * Math.abs(d), 0] } },
+       LA: { hand: { at: [0.62, 0.042, -0.2], pole: [0.3, 0.2, -1] } }, RA: { hand: { at: [-0.62, 0.042, -0.2], pole: [-0.3, 0.2, -1] } } }); };
+     return { noIso: true, camera: { yaw: 0.35, pitch: 0.55, dist: 3.3, ty: 0.2, tz: 0.2 }, start: "mid", thumb: "left", poses: { mid: P(0), left: P(1), right: P(-1) },
+       steps: [step("left", 2, "Les genoux tombent d'un côté", "Les genoux tombent d'un côté, épaules au sol", "up"), step("mid", 1.5, "Retour au milieu", "Retour au milieu", "down"), step("right", 2, "Puis de l'autre côté", null, "up"), step("mid", 1.5, "Retour au milieu", null, "down")] };
+   })(),
+
    "Montées de genoux": {
      timed: { seconds: 30 }, noIso: true, camera: { yaw: 1.2 }, start: "up", thumb: "kL",
      poses: { up: STAND(0.1, 4),
@@ -526,9 +525,9 @@
      steps: [step("in", 1.5, "On ramène", "Coude collé, on ramène vers le ventre", "up"), step("in", 1, "On tient", "On tient", "hold"), step("out", 2.5, "Retour lent", "On revient lentement", "down")]
    },
    "Pallof press": {
-     sides: "blocks", camera: { yaw: 0.9, dist: 4.0, ty: 1.0 }, start: "in", thumb: "out", bands: [["LH", [0.85, 1.12, 0.12]]],
+     sides: "blocks", camera: { yaw: 0.9, dist: 4.0, ty: 1.0 }, start: "in", thumb: "out", bands: [["LH", [0.85, 1.12, 0.42]]],
      poses: {
-       in: merge(STAND(0.15, 8), { pelvis: { p: [0, 0.88, 0], r: [4, 0, 0] }, LA: { hand: { at: [0.03, 1.13, 0.16], pole: [1, -0.5, 0] } }, RA: { hand: { at: [-0.03, 1.13, 0.16], pole: [-1, -0.5, 0] } } }),
+       in: merge(STAND(0.15, 8), { pelvis: { p: [0, 0.88, 0], r: [4, 0, 0] }, LA: { hand: { at: [0.03, 1.14, 0.31], pole: [1, -0.8, 0] } }, RA: { hand: { at: [-0.03, 1.14, 0.31], pole: [-1, -0.8, 0] } } }),
        out: merge(STAND(0.15, 8), { pelvis: { p: [0, 0.88, 0], r: [4, 0, 0] }, LA: { hand: { at: [0.03, 1.13, 0.6], pole: [1, -0.5, 0] } }, RA: { hand: { at: [-0.03, 1.13, 0.6], pole: [-1, -0.5, 0] } } })
      },
      steps: [step("out", 1.5, "On pousse devant", "On pousse, le buste ne tourne pas", "up"), step("out", 2, "On résiste", "On résiste", "hold"), step("in", 1.5, "On ramène", "On ramène", "down")]
@@ -557,7 +556,7 @@
    },
    "Goblet squat": {
      load: "L", camera: { yaw: 0.65, dist: 4.0 }, start: "up", thumb: "down",
-     poses: { up: merge(STAND(0.15, 14), L5_GOB), down: merge(STAND(0.15, 14), L5_SQ_DOWN, { spine: [8, 0, 0] }, { LA: { hand: { at: [0.05, 0.98, 0.12], pole: [1, -0.6, 0] } }, RA: { hand: { at: [-0.05, 0.98, 0.12], pole: [-1, -0.6, 0] } } }) },
+     poses: { up: merge(STAND(0.15, 14), L5_GOB), down: merge(STAND(0.15, 14), L5_SQ_DOWN, { spine: [8, 0, 0] }, { LA: { hand: { at: [0.05, 0.99, 0.21], pole: [1, -0.6, 0] } }, RA: { hand: { at: [-0.05, 0.99, 0.21], pole: [-1, -0.6, 0] } } }) },
      steps: [step("down", 2, "On descend", "On descend, buste droit", "down"), step("up", 1, "On monte", "On pousse dans les talons", "up")]
    },
    "Soulevé de terre roumain avec charge": {
@@ -653,9 +652,9 @@
    },
    "Marche du fermier sur place": {
      load: "both", timed: { seconds: 40 }, noIso: true, camera: { yaw: 1.1, dist: 4.1 }, start: "up", thumb: "kL",
-     poses: { up: merge(STAND(0.11, 4), { LA: { ang: [2, 9, 0, 4] }, RA: { ang: [2, 9, 0, 4] } }),
-       kL: merge(STAND(0.11, 4), { L: { ang: [40, 3, 0, 50, 0] }, LA: { ang: [2, 9, 0, 4] }, RA: { ang: [2, 9, 0, 4] } }),
-       kR: merge(STAND(0.11, 4), { R: { ang: [40, 3, 0, 50, 0] }, LA: { ang: [2, 9, 0, 4] }, RA: { ang: [2, 9, 0, 4] } }) },
+     poses: { up: merge(STAND(0.11, 4), { LA: { ang: [2, 15, 0, 4] }, RA: { ang: [2, 15, 0, 4] } }),
+       kL: merge(STAND(0.11, 4), { L: { ang: [40, 3, 0, 50, 0] }, LA: { ang: [2, 15, 0, 4] }, RA: { ang: [2, 15, 0, 4] } }),
+       kR: merge(STAND(0.11, 4), { R: { ang: [40, 3, 0, 50, 0] }, LA: { ang: [2, 15, 0, 4] }, RA: { ang: [2, 15, 0, 4] } }) },
      steps: [step("kL", 0.6, "On marche, buste droit", null, "up"), step("up", 0.4, "On marche, buste droit", null, "down"), step("kR", 0.6, "On marche, buste droit", null, "up"), step("up", 0.4, "On marche, buste droit", null, "down")]
    },
    "Relevé de jambe tendue couché": {
@@ -1011,12 +1010,12 @@
       sides: "blocks", snapSideChange: true, timed: { byWeek: [20, 20, 30, 30] },
       camera: { yaw: 0.05, pitch: 0.25, dist: 3.4, ty: 0.3 }, start: "rest", thumb: "hold",
       poses: {
-        rest: { pelvis: { p: [0, 0.221, 0], r: [0, 0, -82] }, spine: [0, 0, 0], head: 0,
+        rest: { pelvis: { p: [0, 0.225, 0], r: [0, 0, -82] }, spine: [0, 0, 0], head: 0,
                 L: { ang: [0, 0, 0, 90, 0] }, R: { ang: [0, 0, 0, 90, 0] },
-                LA: { hand: { at: [0.514, 0.047, 0.26], pole: [0.2, -1, -0.3] } }, RA: { ang: [0, 8, 0, 30] } },
+                LA: { hand: { at: [0.56, 0.047, 0.28], pole: [5, 2.5, 0.4] } }, RA: { ang: [0, 15, 0, 22] } },
         hold: { pelvis: { p: [0, 0.324, 0], r: [0, 0, -67.2] }, spine: [0, 0, 0], head: 0,
                 L: { ang: [0, 0, 0, 90, 0] }, R: { ang: [0, 0, 0, 90, 0] },
-                LA: { hand: { at: [0.528, 0.047, 0.26], pole: [0.2, -1, -0.3] } }, RA: { ang: [0, 8, 0, 30] } }
+                LA: { hand: { at: [0.528, 0.047, 0.26], pole: [0.2, -1, -0.3] } }, RA: { ang: [0, 15, 0, 22] } }
       }
     },
 
@@ -2816,7 +2815,7 @@
       R.hem.rotation.set(Math.PI / 2, 0, tw);
       if (R.trunk) {   // la peau du tronc suit le dos rond (cyphose) ou creux (lordose) ; la rotation, elle, passe par les os
         var tp = R.trunk.geometry.attributes.position, tb = R.trunk.userData.base;
-        for (var ti = 0; ti < tp.count; ti++) { var ty = tb[ti * 3 + 1], tu = (ty - 0.245) / 0.275; tp.setZ(ti, tb[ti * 3 + 2] - (Math.abs(tu) < 1 ? cv * 0.095 * (1 - tu * tu) : 0) + (vn && tb[ti * 3 + 2] > 0 ? vn * 0.028 * Math.exp(-Math.pow((ty - 0.15) / 0.11, 2)) * sstepA(0.01, 0.09, tb[ti * 3 + 2]) : 0)); }
+        for (var ti = 0; ti < tp.count; ti++) { var ty = tb[ti * 3 + 1], tu = (ty - 0.245) / 0.275; tp.setZ(ti, tb[ti * 3 + 2] - (Math.abs(tu) < 1 ? cv * 0.095 * (1 - tu * tu) * (cv > 0 && tb[ti * 3 + 2] > 0 ? sstepA(0.0, 0.16, ty) : 1) : 0) + (vn && tb[ti * 3 + 2] > 0 ? vn * 0.028 * Math.exp(-Math.pow((ty - 0.15) / 0.11, 2)) * sstepA(0.01, 0.09, tb[ti * 3 + 2]) : 0)); }
         tp.needsUpdate = true; R.trunk.geometry.computeVertexNormals();
       }
     }
@@ -2951,8 +2950,9 @@
         var tm = new T.Vector3(); dist = function (w) { tm.copy(w).sub(a); var h = tm.dot(ax), hh = Math.max(0, Math.min(len, h)); return (tm.addScaledVector(ax, -hh).length() - rad(hh)) * 1000; };
       } else {
         var vm = function (v) { return new T.Vector3(v[0] * mi, v[1], v[2]); };
-        c = vm(H.at); n = vm(H.n).normalize(); fd = vm(H.f).normalize();
-        if (H.sp) { var qs = R.spine.getWorldQuaternion(new T.Quaternion()); R.spine.localToWorld(c); n.applyQuaternion(qs); fd.applyQuaternion(qs); }   // repère du buste : la main suit la poitrine
+        c = vm(H.at || [0, 0, 0]); n = vm(H.n || [0, 1, 0]).normalize(); fd = vm(H.f).normalize();
+        if (H.peau) { var pt = surPeau(H.peau, mi); c = pt.p.addScaledVector(pt.n, H.h || 0); n = pt.n.clone().negate(); fd.applyQuaternion((H.peau.j ? R.pelvis : R.spine).getWorldQuaternion(new T.Quaternion())); if (H.monde) fd = vm(H.f).normalize(); }   // posée sur la vraie peau : elle suit le dos qui bouge, le ventre, la cuisse
+        else if (H.sp) { var qs = R.spine.getWorldQuaternion(new T.Quaternion()); R.spine.localToWorld(c); n.applyQuaternion(qs); fd.applyQuaternion(qs); }   // repère du buste : la main suit la poitrine
         var B = H.box, q3 = new T.Vector3(), rr = H.r || 0.012; dist = !B ? null : function (w) {
           q3.set(Math.abs(w.x - B[0] * mi) - B[3] + rr, Math.abs(w.y - B[1]) - B[4] + rr, Math.abs(w.z - B[2]) - B[5] + rr);
           return (Math.hypot(Math.max(0, q3.x), Math.max(0, q3.y), Math.max(0, q3.z)) + Math.min(0, Math.max(q3.x, q3.y, q3.z)) - rr) * 1000; };
@@ -2961,7 +2961,7 @@
       var qh = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3().crossVectors(y, n), y, n));
       var c0 = H.c || [0, -0.05, 0.0165], goal = c.clone().sub(new T.Vector3(c0[0] * g.side, c0[1], c0[2]).multiplyScalar(SC).applyQuaternion(qh));
       var tk = H.tk != null ? H.tk : 1;   // 0 : main libre, 1 : main posée ; entre les deux, elle arrive par-dessus
-      if (tk < 1) { var hw0 = g.hand.getWorldPosition(new T.Vector3()), hq0 = g.hand.getWorldQuaternion(new T.Quaternion()); goal.lerpVectors(hw0, goal, tk).addScaledVector(n, -0.07 * Math.sin(Math.PI * tk)); qh = hq0.slerp(qh, tk); }
+      if (tk < 1) { var hw0 = g.hand.getWorldPosition(new T.Vector3()), hq0 = g.hand.getWorldQuaternion(new T.Quaternion()); goal.lerpVectors(hw0, goal, tk).addScaledVector(n, -(H.saut || 0.07) * Math.sin(Math.PI * tk)); qh = hq0.slerp(qh, tk); }
       var pl = V((A.hand && A.hand.pole) || [g.side, -1, -0.5]); if (H.sp) pl.applyQuaternion(R.spine.getWorldQuaternion(new T.Quaternion()));
       ik2(g.sh, g.el, goal, LEN.upper, LEN.fore, pl, true); localize(g.hand, qh); g.hand.updateMatrixWorld(true);
       g.fing = A.fing || [10, 14, 10, -40, 16, 3, 0]; g.doigts.regler(g.fing); g.grip = "reglee"; g.hand.updateMatrixWorld(true);
@@ -3912,6 +3912,28 @@
       }
       c.needsUpdate = true;
     });
+  }
+  // Point de la peau (position et direction vers l'extérieur) après déformation. Tronc : { x, y, z } dans le repère debout ; jambe : { j: "L", u: 0 hanche, 1 genou, 2 cheville, a: angle, 0 devant, 90 dehors }
+  function surPeau(k, mi) {
+    var T = R.T, m, i, j, nc, nr, sg = 1;
+    if (k.j) {
+      var c = mi < 0 ? (k.j === "L" ? "R" : "L") : k.j; m = R.legsk[c].mesh; nc = 29; nr = m.geometry.attributes.position.count / nc; sg = c === "L" ? 1 : -1;
+      var d = 0.035 + (k.u < 1 ? k.u * LEN.thigh : LEN.thigh + (k.u - 1) * LEN.shank); j = d / (LEN.thigh + LEN.shank + 0.015) * (nr - 1); i = (((k.a || 0) * sg / 360 * (nc - 1)) % (nc - 1) + nc - 1) % (nc - 1);
+    } else {
+      m = R.trunk; var b = m.userData.base, best = 9, q = 0, n = b.length / 3; nr = 97; nc = n / nr;
+      for (var v = 0; v < n; v++) { var e = Math.hypot(b[v * 3] - k.x * mi, b[v * 3 + 1] - k.y, b[v * 3 + 2] - k.z); if (e < best) { best = e; q = v; } }
+      i = q % nc; j = Math.floor(q / nc);
+    }
+    if (!m.parent) return { p: new T.Vector3(), n: new T.Vector3(0, 0, 1) };
+    m.updateMatrixWorld(true); m.skeleton.bones.forEach(function (o) { o.updateWorldMatrix(true, false); });
+    var P = function (x, y) {   // interpolation entre quatre sommets : pas de saut d'un sommet à l'autre
+      x = (x % (nc - 1) + nc - 1) % (nc - 1); y = Math.max(0, Math.min(nr - 1.001, y)); var x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0, r = new T.Vector3(), w = new T.Vector3();
+      [[x0, y0, (1 - fx) * (1 - fy)], [x0 + 1, y0, fx * (1 - fy)], [x0, y0 + 1, (1 - fx) * fy], [x0 + 1, y0 + 1, fx * fy]].forEach(function (z) { var id = z[1] * nc + z[0]; w.fromBufferAttribute(m.geometry.attributes.position, id); m.boneTransform(id, w); w.applyMatrix4(m.matrixWorld); r.addScaledVector(w, z[2]); });
+      return r;
+    };
+    var o = P(i, j), nn = P(i + 1.5, j).sub(P(i - 1.5, j)).cross(P(i, j + 2).sub(P(i, j - 2))).normalize(), ce = new T.Vector3();
+    for (var a = 0; a < 8; a++) ce.add(P(a / 8 * (nc - 1), j)); ce.divideScalar(8); if (nn.dot(o.clone().sub(ce)) < 0) nn.negate();
+    return { p: o, n: nn };
   }
   // Bas du dos, en couleur sur le t-shirt (zone: { dos: true })
   function dosPaint(d) {

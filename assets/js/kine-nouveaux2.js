@@ -188,7 +188,9 @@
 
   /* ════════ DOS ET TRONC ════════ */
   var HANDS_LOW = { LA: { hand: { at: [0.06, 0.03, 0.02], pole: [1, 0.4, 0] } }, RA: { hand: { at: [-0.06, 0.03, 0.02], pole: [-1, 0.4, 0] } } };
-  var MCG = merge(BR, { R: { ang: [0, 4, 0, 0, -10] } }, HANDS_LOW);
+  // Mains à plat sous le creux du dos : le bas du dos reste légèrement creusé au-dessus d'elles
+  var SOUS = function (s) { return { hand: { at: [s * 0.1, 0.03, -0.12], pole: [s, 0.1, 0] }, touche: { peau: { x: s * 0.06, y: 0.16, z: -0.12 }, h: 0.006, f: [-s, -0.35, 0], k: 0 }, fing: [2, 3, 2, -10, 4, 3, 0] }; };
+  var MCG = merge(BR, { pelvis: { p: [0, 0.135, 0], r: [-90, 0, 0] }, curve: -0.45, R: { ang: [0, 4, 0, 0, -10] }, LA: SOUS(1), RA: SOUS(-1) });
   reg("Curl-up de McGill", {
     camera: SUP_CAM, start: "down", thumb: "up",
     poses: { down: MCG, up: merge(MCG, { spine: [15, 0, 0], head: 6 }) },
@@ -196,7 +198,7 @@
   });
   reg("Bascule du bassin couché", {
     camera: SUP_CAM, start: "neutral", thumb: "flat",
-    poses: { neutral: BR, flat: merge(BR, { pelvis: { p: [0, 0.12, 0], r: [-97, 0, 0] } }) },
+    poses: { neutral: BR, flat: merge(BR, { pelvis: { p: [0, 0.145, 0], r: [-97, 0, 0] } }) },
     steps: [step("flat", 2, "Le bas du dos s'écrase au sol", "Le bas du dos s'écrase doucement au sol", "up"), step("flat", 2, "On tient", "On tient", "hold"), step("neutral", 2, "On relâche", "On relâche", "down")]
   });
   var BANANA = function (bent) {

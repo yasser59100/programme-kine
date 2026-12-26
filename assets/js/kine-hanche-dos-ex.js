@@ -12,7 +12,7 @@
   var TOP_CAM = { yaw: 0.35, pitch: 0.9, dist: 3.4, ty: 0.2, tz: 0.15 };
   var PRONE = { pelvis: { p: [0, 0.12, 0], r: [90, 0, 0] }, spine: [0, 0, 0], head: -12, L: { ang: [0, 4, 0, 0, -60] }, R: { ang: [0, 4, 0, 0, -60] } };
   var HIPS = { LA: { hand: { at: [0.2, 0.98, -0.02], pole: [1, -0.3, -0.6] } }, RA: { hand: { at: [-0.2, 0.98, -0.02], pole: [-1, -0.3, -0.6] } } };
-  var SEAT_HANDS = { LA: { hand: { at: [0.25, 0.5, -0.34], pole: [1, 0.2, 0] } }, RA: { hand: { at: [-0.25, 0.5, -0.34], pole: [-1, 0.2, 0] } } };
+  var SEAT_HANDS = { LA: { hand: { at: [0.25, 0.53, -0.34], pole: [1, 0.2, 0] } }, RA: { hand: { at: [-0.25, 0.53, -0.34], pole: [-1, 0.2, 0] } } };
   var THIGHS = { LA: { hand: { at: [0.2, 0.6, -0.02], pole: [1, -0.2, -0.4] } }, RA: { hand: { at: [-0.2, 0.6, -0.02], pole: [-1, -0.2, -0.4] } } };
   var SEAT_CAM = { yaw: 1.2, dist: 3.6, ty: 0.65, pitch: 0.2 };
   // Sur un pied : le pied droit porte, la jambe gauche travaille
@@ -79,8 +79,8 @@
   /* ════════════════ DOS ════════════════ */
   // Mains posées sur le ventre et le bas des côtes : elles suivent le ventre qui se gonfle (g : 0 à 1)
   var BELLY = function (g) {
-    var m = function (s, y, z) { return { hand: { at: [s * 0.08, y + 0.02, 0.24], sp: true, pole: [s, -0.6, 0.1] }, touche: { sp: true, at: [s * 0.03, y, 0.142 + z * g], n: [0, 0, -1], f: [-s, 0.1, 0], k: 0 }, fing: [6, 8, 6, -10, 6, 4, 0] }; };
-    return { ventre: g, LA: m(1, 0.15, 0.026), RA: m(-1, 0.27, 0.01) };
+    var m = function (s, y) { return { hand: { at: [s * 0.08, 0.3, -0.2], pole: [s, 0.3, 0.1] }, touche: { peau: { x: s * 0.03, y: y, z: 0.14 }, h: 0.004, f: [-s, 0.1, 0], k: 0 }, fing: [6, 8, 6, -10, 6, 4, 0] }; };
+    return { pelvis: { p: [0, 0.135, 0], r: [-90, 0, 0] }, ventre: g, LA: m(1, 0.15), RA: m(-1, 0.27) };
   };
   reg("Respiration abdominale couché", {
     noIso: true, timed: { seconds: 60 }, camera: SUP_CAM, start: "out", thumb: "in",
@@ -88,16 +88,19 @@
     steps: [step("in", 4, "On inspire, le ventre se gonfle", "On inspire par le nez, le ventre monte sous la main", "up"), step("out", 5, "On souffle lentement", "On souffle lentement par la bouche", "down")]
   });
   // Mains posées sur les tibias, juste sous les genoux
-  var TIBIA = function (s, k) { return { hand: { at: k ? [s * 0.2, 0.52, -0.12] : [s * 0.29, 0.05, -0.05], pole: k ? [s, -0.4, -0.3] : [s, 0.4, 0] }, touche: { tk: k, at: [s * 0.13, 0.545, -0.1], n: [0, -1, 0], f: [-s * 0.6, 0, 0.8], k: 0 }, fing: [16, 20, 14, -20, 12, 4, 0] }; };
+  var TIBIA = function (s, k) { return { hand: { at: k ? [s * 0.2, 0.52, -0.12] : [s * 0.29, 0.05, -0.05], pole: k ? [s, 0.3, 0.2] : [s, 0.4, 0] }, touche: { tk: k, saut: 0.17, peau: { j: s > 0 ? "L" : "R", u: 1.12, a: 25 }, h: 0.004, monde: 1, f: [-s, 0, 0.35], k: 0 }, fing: [16, 20, 14, -20, 12, 4, 0] }; };
+  var AIR = function (s) { return merge(TIBIA(s, 0), { hand: { at: [s * 0.31, 0.36, -0.07], pole: [s, 0.3, 0.2] } }); };   // les mains passent à côté des genoux avant de les prendre
   reg("Genoux vers la poitrine couché", {
     noIso: true, camera: merge(SUP_CAM, { tz: -0.12, dist: 3.6 }), start: "down", thumb: "up",
-    poses: { down: merge(LIE, { L: { ang: [39.7, 8, 0, 87, -43] }, R: { ang: [39.7, 8, 0, 87, -43] }, LA: TIBIA(1, 0), RA: TIBIA(-1, 0) }), up: merge(LIE, { L: { ang: [118, 6, 0, 120, -10] }, R: { ang: [118, 6, 0, 120, -10] }, LA: TIBIA(1, 1), RA: TIBIA(-1, 1) }) },
-    steps: [step("up", 2, "Les genoux viennent vers la poitrine", "On ramène doucement les genoux vers la poitrine", "up"), step("up", 10, "On tient en respirant", "On tient, en respirant", "hold"), step("down", 2, "On repose les pieds", null, "down")]
+    poses: { down: merge(LIE, { L: { ang: [39.7, 8, 0, 87, -43] }, R: { ang: [39.7, 8, 0, 87, -43] }, LA: TIBIA(1, 0), RA: TIBIA(-1, 0), pelvis: { p: [0, 0.135, 0], r: [-90, 0, 0] } }), mi: merge(LIE, { pelvis: { p: [0, 0.135, 0], r: [-90, 0, 0] }, L: { ang: [82, 8, 0, 108, -20] }, R: { ang: [82, 8, 0, 108, -20] }, LA: AIR(1), RA: AIR(-1) }), up: merge(LIE, { L: { ang: [118, 6, 0, 120, -10] }, R: { ang: [118, 6, 0, 120, -10] }, LA: TIBIA(1, 1), RA: TIBIA(-1, 1), pelvis: { p: [0, 0.135, 0], r: [-90, 0, 0] } }) },
+    steps: [step("mi", 1, "Les genoux montent", "On ramène doucement les genoux vers la poitrine", "up"), step("up", 1.2, "Les genoux viennent vers la poitrine", null, "up"), step("up", 10, "On tient en respirant", "On tient, en respirant", "hold"), step("mi", 1, "On relâche les genoux", null, "down"), step("down", 1.2, "On repose les pieds", null, "down")]
   });
-  var SPHINX = function (ext) { return merge(PRONE, { spine: [-ext, 0, 0], head: -ext * 0.4, LA: { hand: { at: [0.17, 0.03, 0.72], pole: [0.4, -1, -0.3] } }, RA: { hand: { at: [-0.17, 0.03, 0.72], pole: [-0.4, -1, -0.3] } } }); };
+  // Avant-bras posés au sol : coudes sur le côté en bas, sous les épaules en haut
+  var SPHINX = function (h) { var m = function (s) { return { hand: { at: h ? [s * 0.2, 0.042, 0.745] : [s * 0.24, 0.042, 0.8], pole: h ? [s * 0.6, -0.6, -0.6] : [s, 0.35, 0] } }; };
+    return merge(PRONE, { pelvis: { p: [0, 0.125, 0], r: [h ? 84 : 90, 0, 0] }, L: { ang: [h ? -6 : 0, 4, 0, 0, -60] }, R: { ang: [h ? -6 : 0, 4, 0, 0, -60] }, spine: [h ? -30 : -8, 0, 0], curve: h ? -0.4 : 0, head: h ? -12 : -3, LA: m(1), RA: m(-1) }); };
   reg("Extension couché sur les coudes", {
     noIso: true, timed: { seconds: 60 }, camera: { yaw: 1.35, pitch: 0.25, dist: 3.6, ty: 0.3, tz: 0.3 }, start: "down", thumb: "up",
-    poses: { down: SPHINX(8), up: SPHINX(30) },
+    poses: { down: SPHINX(0), up: SPHINX(1) },
     steps: [step("up", 2, "On se redresse sur les coudes", "On se met sur les coudes, le ventre reste au sol", "up"), step("up", 20, "On tient, le dos détendu", "On tient, en respirant", "hold"), step("down", 2, "On redescend", null, "down")]
   });
   var NECK = function (hy, hz) { return merge(SEAT, THIGHS, { head: 0, headY: hy, headZ: hz }); };
@@ -111,7 +114,9 @@
     poses: { mid: NECK(0, 0), l: NECK(0, 30), r: NECK(0, -30) },
     steps: [step("l", 1.5, "L'oreille descend vers l'épaule", "L'oreille descend vers l'épaule, l'épaule reste basse", "up"), step("l", 1, "On tient", null, "hold"), step("mid", 1, "Retour au centre", null, "down"), step("r", 1.5, "De l'autre côté", null, "up"), step("r", 1, "On tient", null, "hold"), step("mid", 1, "Retour au centre", null, "down")]
   });
-  var SCIA = function (ext) { return merge(SEAT, SEAT_HANDS, { spine: [16, 0, 0], head: ext ? -22 : 24, L: { ang: [88, 4, 0, ext ? 12 : 90, ext ? 15 : 0] } }); };
+  // Mains posées sur les cuisses
+  var ASSISE = function (s) { return { hand: { at: [s * 0.17, 0.7, -0.06], pole: [s, -0.1, -0.3] }, touche: { peau: { j: s > 0 ? "L" : "R", u: 0.55, a: 0 }, h: 0.004, monde: 1, f: [0, 0, 1], k: 0 }, fing: [10, 12, 8, -20, 8, 4, 0] }; };
+  var SCIA = function (ext) { return merge(SEAT, { LA: ASSISE(1), RA: ASSISE(-1) }, { pelvis: { p: [0, 0.546, -0.36], r: [0, 0, 0] }, spine: [16, 0, 0], head: ext ? -22 : 24, L: { ang: [88, 4, 0, ext ? 12 : 90, ext ? 15 : 0] } }); };
   reg("Glissement du nerf sciatique assis", {
     sides: "blocks", sideWord: "jambe", noIso: true, props: ["chair"], camera: SEAT_CAM, start: "bent", thumb: "ext",
     poses: { bent: SCIA(false), ext: SCIA(true) },
@@ -124,14 +129,16 @@
     steps: [step("ext", 1.5, "Le coude se tend, la tête penche vers le bras", "Bras sur le côté : le coude se tend et la tête penche vers lui", "up"), step("bent", 1.5, "Le coude plie, la tête part de l'autre côté", null, "down")]
   });
   var HINGE = merge({ pelvis: { p: [0, 0.8, -0.16], r: [55, 0, 0] }, spine: [8, 0, 0], head: -20, L: { foot: { at: [0.12, 0, 0.12], yaw: 6 } }, R: { foot: { at: [-0.12, 0, 0.12], yaw: -6 } } });
+  // L'autre main prend appui sur la cuisse
+  var APPUI = function (k) { return { hand: { at: k ? [-0.24, 0.68, 0.1] : [-0.3, 0.915, 0.05], pole: k ? [-1, 0.2, -0.4] : [-0.6, 0, -1] }, touche: { tk: k, peau: { j: "R", u: 0.6, a: 10 }, h: 0.004, monde: 1, f: [0.2, -0.5, 0.8], k: 0 }, fing: [10, 12, 8, -20, 8, 4, 0] }; };
   reg("Ramasser un objet en charnière de hanche", {
     load: "L", noIso: true, camera: { yaw: 1.2, dist: 4.0, ty: 0.7 }, start: "up", thumb: "down",
-    poses: { up: merge(STAND(0.12, 6), { LA: { ang: [6, 8, 0, 14] } }), down: merge(HINGE, { LA: { hand: { at: [0.14, 0.14, 0.32], pole: [0.6, 0, -1] } }, RA: { hand: { at: [-0.18, 0.62, 0.08], pole: [-1, -0.3, -0.4] } } }) },
+    poses: { up: merge(STAND(0.12, 6), { LA: { hand: { at: [0.32, 0.915, 0.1], pole: [0.6, 0, -1] } }, RA: APPUI(0) }), down: merge(HINGE, { LA: { hand: { at: [0.23, 0.52, 0.34], pole: [0.6, 0, -1] } }, RA: APPUI(1) }) },
     steps: [step("down", 2, "Les fesses reculent, le dos reste droit", "On recule les fesses, le dos droit, pour attraper l'objet", "down"), step("up", 2, "On se relève en poussant les hanches", "On se relève en poussant les hanches vers l'avant", "up")]
   });
   reg("Soulevé de terre avec deux sacs", {
     load: "both", loadKind: "kettlebell", camera: { yaw: 1.2, dist: 4.0, ty: 0.7 }, start: "up", thumb: "down",
-    poses: { up: merge(STAND(0.13, 6), { LA: { ang: [4, 10, 0, 0] }, RA: { ang: [4, 10, 0, 0] } }), down: merge(HINGE, { pelvis: { p: [0, 0.76, -0.18], r: [50, 0, 0] }, LA: { hand: { at: [0.2, 0.42, 0.16], pole: [0.6, 0, -1] } }, RA: { hand: { at: [-0.2, 0.42, 0.16], pole: [-0.6, 0, -1] } } }) },
+    poses: { up: merge(STAND(0.13, 6), { LA: { hand: { at: [0.34, 0.915, 0.05], pole: [0.6, 0, -1] } }, RA: { hand: { at: [-0.34, 0.915, 0.05], pole: [-0.6, 0, -1] } } }), down: merge(HINGE, { pelvis: { p: [0, 0.76, -0.18], r: [50, 0, 0] }, LA: { hand: { at: [0.33, 0.53, 0.19], pole: [0.6, 0, -1] } }, RA: { hand: { at: [-0.33, 0.53, 0.19], pole: [-0.6, 0, -1] } } }) },
     steps: [step("down", 2.5, "Descente : fesses en arrière, dos droit", "On descend les sacs le long des jambes, dos droit", "down"), step("up", 2, "On se relève, hanches en avant", "On se relève en poussant les hanches", "up")]
   });
   /* ── les loufoques ── */

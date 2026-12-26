@@ -1418,12 +1418,12 @@ var KineParcours = (function () {
         obj: [
           { id: "dou3", t: "Douleur à l'effort de 3/10 au maximum", p: "Peu de douleur à l'effort", a: { m: "dou", max: 3 } },
           { id: "sor", t: "Test de Sorensen en hausse d'au moins 20 s", p: "Ton dos tient bien plus longtemps", a: { m: "sorensen", gain: 20 } }],
-        exos: ["Superman quadrupédique en gainage", "Dead bug", "Curl-up de McGill", "Side plank sur genoux", "Charnière de hanche, fesses au mur", "Ramasser un objet en charnière de hanche", "Squat bilatéral", "Le métronome", "Extension debout, mains sur les reins", "Enroulement du dos, debout"] },
+        exos: ["Superman quadrupédique en gainage", "Dead bug", "Curl-up de McGill", "Side plank sur genoux", "Charnière de hanche, fesses au mur", "Ramasser un objet en charnière de hanche", "Squat bilatéral", "Le métronome", "Extension debout, mains sur les reins", "Enroulement du dos, debout", "Enroulement du dos avec une charge"] },
       { nom: "Autonomie et charges", but: "Porter, soulever, sport et travail, programme à garder.",
         obj: [
           { id: "activ", t: "Activités et travail repris", p: "Tu as repris tes activités" },
           { id: "auto", t: "Programme d'exercices fait seul chaque semaine", p: "Tu fais ton programme seul" }],
-        exos: ["Soulevé de terre avec deux sacs", "Marche du fermier sur place", "Pallof press", "Planche latérale complète", "Goblet squat", "Le bûcheron avec ballon", "Soulever une valise d'une main", "Enroulement du dos avec une charge"] }
+        exos: ["Soulevé de terre avec deux sacs", "Marche du fermier sur place", "Pallof press", "Planche latérale complète", "Goblet squat", "Le bûcheron avec ballon", "Soulever une valise d'une main"] }
     ],
     alertes: ALERTES_RACHIS,
     src: ["has19", "nice59", "foster18", "hayden21"]
@@ -1446,12 +1446,12 @@ var KineParcours = (function () {
         obj: [
           { id: "dj2", t: "Douleur dans la jambe de 2/10 au maximum", p: "La jambe ne fait presque plus mal", a: { m: "djambe", max: 2 } },
           { id: "slr", t: "Jambe tendue levée en hausse d'au moins 20°", p: "Tu lèves ta jambe tendue bien plus haut", a: { m: "slr", gain: 20 } }],
-        exos: ["Superman quadrupédique en gainage", "Dead bug", "Pont de hanche", "Chat-vache", "Charnière de hanche, fesses au mur", "Le métronome", "S'affaisser puis se redresser, assis", "Se pencher en avant, assis"] },
+        exos: ["Superman quadrupédique en gainage", "Dead bug", "Pont de hanche", "Chat-vache", "Charnière de hanche, fesses au mur", "Le métronome", "S'affaisser puis se redresser, assis", "Se pencher en avant, assis", "Enroulement du dos, debout", "Enroulement du dos avec une charge"] },
       { nom: "Reprendre les activités", but: "Porter, sport, travail.",
         obj: [
           { id: "neuro3", t: "Examen neurologique stable (force, sensibilité, réflexes)", p: "Ta force et ta sensibilité sont stables" },
           { id: "activ", t: "Activités et travail repris", p: "Tu as repris tes activités" }],
-        exos: ["Ramasser un objet en charnière de hanche", "Soulevé de terre avec deux sacs", "Side plank sur genoux", "Squat bilatéral", "Pallof press", "Enroulement du dos, debout", "Soulever une valise d'une main"] }
+        exos: ["Ramasser un objet en charnière de hanche", "Soulevé de terre avec deux sacs", "Side plank sur genoux", "Squat bilatéral", "Pallof press", "Soulever une valise d'une main"] }
     ],
     alertes: ALERTES_RACHIS,
     src: ["nice59", "has19", "deville", "long04"]

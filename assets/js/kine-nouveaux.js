@@ -76,19 +76,19 @@
     steps: [step("up", 2, "On monte, pouces vers le haut", "On monte en diagonale, pouces vers le haut", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 3, "Descente lente", "On redescend lentement", "down")]
   });
   // Livre ouvert : couché sur le côté, genoux pliés ; le bras du dessus s'ouvre vers l'arrière, le regard suit la main
-  var BOOK = function (tour, tete, zb, pose, ra) { return { pelvis: { p: [0, 0.2, 0], r: [0, 0, -90] }, spine: [0, 0, tour], head: 0, headY: tete, headZ: 12,
+  var BOOK = function (tour, tete, zb, pose, ra) { return { pelvis: { p: [0, 0.222, 0], r: [0, 0, -90] }, spine: [0, 0, tour], head: 0, headY: tete, headZ: 12,
     L: { ang: [70, 0, 0, 90, 0] }, R: { ang: [70, 0, 0, 90, 0] },
     LA: { hand: { at: [0.44, 0.035, zb], pole: [1, 0.25, 0] }, touche: { at: [0.44, 0.055, zb], n: [0, 1, 0], f: [0, 0, 1], k: 0 }, fing: [10, 14, 10, -10, 8, 4, 0] },   // paume vers le plafond
     RA: { hand: ra, touche: { tk: pose, at: [0.44, 0.058, zb], n: [0, -1, 0], f: [0, 0, 1], k: 0 }, fing: [8, 12, 8, -10, 8, 4, 0] } }; };
   reg("Livre ouvert couché sur le côté", {
     sides: "blocks", noIso: true, camera: { yaw: 0.6, pitch: 0.6, dist: 3.4, ty: 0.2, tx: 0.2 }, start: "closed", thumb: "open",
     poses: {
-      closed: BOOK(0, 0, 0.55, 1, { at: [0.44, 0.12, 0.5], pole: [-1, 0.2, -0.3] }),
+      closed: BOOK(3, 0, 0.55, 1, { at: [0.44, 0.12, 0.5], pole: [-1, 0.2, -0.3] }),
       devant: BOOK(-10, -6, 0.55, 0, { at: [0.43, 0.7, 0.42], pole: [-1, 0.1, -0.35] }),
       haut: BOOK(-28, -16, 0.57, 0, { at: [0.44, 0.83, 0.04], pole: [-1, 0, -0.4] }),
       open: BOOK(-58, -34, 0.6, 0, { at: [0.5, 0.16, -0.66], pole: [-1, -0.2, 0] })
     },
-    steps: [step("devant", 0.7, "Le bras monte", null, "up"), step("haut", 0.8, "Le bras monte", "Le bras monte vers le plafond, le regard suit la main", "up"), step("open", 1.5, "On ouvre le livre", "Le bras s'ouvre, le regard suit la main", "up"), step("open", 2, "On respire", "On respire", "hold"), step("haut", 1.2, "On referme", "On referme", "down"), step("devant", 0.7, "On referme", null, "down"), step("closed", 0.8, "Les mains se rejoignent", null, "down")]
+    steps: [step("devant", 1, "Le bras monte", null, "up"), step("haut", 0.8, "Le bras monte", "Le bras monte vers le plafond, le regard suit la main", "up"), step("open", 1.5, "On ouvre le livre", "Le bras s'ouvre, le regard suit la main", "up"), step("open", 2, "On respire", "On respire", "hold"), step("haut", 1.2, "On referme", "On referme", "down"), step("devant", 0.9, "On referme", null, "down"), step("closed", 1.1, "Les mains se rejoignent", null, "down")]
   });
   /* ════════ 3. COUDE, POIGNET, MAIN ════════ */
   // Assis, avant-bras posé sur la cuisse, la main dépasse du genou
@@ -211,7 +211,7 @@
     },
     steps: [step("up", 2, "Les bras poussent, le bassin reste au sol", "Les bras poussent, le bassin reste au sol", "up"), step("up", 1.5, "On tient, on souffle", "On souffle", "hold"), step("down", 2, "On redescend", "On redescend", "down")]
   });
-  var CARRY = function (k) { return merge(STAND(0.11, 4), k ? (k === "L" ? { L: { ang: [40, 3, 0, 50, 0] } } : { R: { ang: [40, 3, 0, 50, 0] } }) : {}, { LA: { ang: [2, 12, 0, 4] }, RA: { ang: [8, 8, 0, 20] } }); };
+  var CARRY = function (k) { return merge(STAND(0.11, 4), k ? (k === "L" ? { L: { ang: [40, 3, 0, 50, 0] } } : { R: { ang: [40, 3, 0, 50, 0] } }) : {}, { LA: { ang: [2, 16, 0, 4] }, RA: { ang: [8, 15, 0, 14] } }); };
   reg("Marche avec une charge d'un seul côté", {
     sides: "blocks", sideWord: "main", load: "L", loadKind: "kettlebell", timed: { seconds: 30 }, noIso: true, camera: { yaw: 0.35, dist: 4.1 }, start: "up", thumb: "kL",
     poses: { up: CARRY(), kL: CARRY("L"), kR: CARRY("R") },
