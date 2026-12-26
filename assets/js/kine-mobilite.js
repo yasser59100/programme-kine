@@ -55,6 +55,9 @@ var KineMob = (function () {
     { id: "pubalgie_etirements", zone: "hanche", nom: "Aine du sportif : souplesse de la hanche", pour: ["pubalgie"],
       ex: ["Fente basse, étirement du psoas", "Étirement des quadriceps debout", "Étirement des ischio-jambiers assis", "Écart assis, étirement des adducteurs", "Rotation de hanche couché, genou plié", "Chat-vache"],
       note: "Adducteurs : étirement doux et progressif, jamais jusqu'à la douleur à l'aine, sans rebond. S'il réveille la douleur, on le retire et on garde le psoas et les quadriceps." },
+    { id: "ischio_mobilite", zone: "hanche", nom: "Arrière de la cuisse : retrouver l'amplitude", pour: ["lesion_ischio"],
+      ex: ["Extension du genou, cuisse tenue", "Balancé de jambe, main sur une chaise", "Jambe au mur, l'autre descend tendue", "Rotation de hanche couché, genou plié", "Fente basse, étirement du psoas", "Étirement des quadriceps debout"],
+      note: "Lésion des ischio-jambiers : on regagne l'amplitude avec des mouvements actifs, toujours arrêtés avant la douleur. Pas d'étirement forcé ni de balancé en force au début." },
     /* ── Dos et cou ── */
     { id: "dos_mobilite", zone: "rachis", nom: "Dos : mobilité et détente", pour: ["dos"],
       ex: ["Respiration abdominale couché", "Bascule du bassin couché", "Genoux vers la poitrine couché", "Essuie-glace genoux pliés", "Chat-vache", "Position de l'enfant"],

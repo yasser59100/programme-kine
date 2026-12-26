@@ -108,7 +108,7 @@
 
   /* 11. Pont sur une jambe, talon surélevé, montée rapide */
   // Les deux ponts déjà présents avec les talons sur une chaise : les coudes passaient sous le sol, les bras sont maintenant posés à plat
-  ["Pont ischio-jambiers talons sur chaise", "Pont des ischios sur une jambe, talon sur la chaise"].forEach(function (n) { var d = KineAvatar._def(n); if (d) for (var k in d.poses) d.poses[k] = merge(d.poses[k], BRAS); });
+  ["Pont ischio-jambiers talons sur chaise", "Pont des ischios sur une jambe, talon sur la chaise", "Leg curl serviette au sol", "Leg curl serviette sur une jambe", "Leg curl serviette, retour en 5 secondes"].forEach(function (n) { var d = KineAvatar._def(n); if (d) for (var k in d.poses) d.poses[k] = merge(d.poses[k], BRAS); });
   var P1 = KineAvatar._def("Pont ischio-jambiers talons sur chaise");
   if (P1) reg("Pont sur une jambe, talon sur la chaise, montée rapide", {
     camFlip: "dos", camera: P1.camera, props: P1.props, chair: P1.chair, start: "down", thumb: "up", rythme: "monte vite, redescends en 3 s",

@@ -65,11 +65,13 @@
   });
   // Vélo : pédales sur un cercle de 17 cm autour de l'axe du pédalier (z 0.12, y 0.34)
   var PED = function (a) { var r = a * Math.PI / 180; return [0.35 + 0.17 * Math.cos(r), 0.12 + 0.17 * Math.sin(r)]; };
+  // Mains refermées sur le guidon (barre de 46 cm, y 1.03, z 0.52)
+  var GUIDON = function (x) { return { hand: { at: [x, 1.03, 0.52], pole: [x > 0 ? 0.6 : -0.6, -0.6, -0.3], grip: 1 }, barre: 1, out: 0.001, roll: -180, ext: 12, fing: [56, 88, 74, -12, 46, 0, 1], tient: 15.5 }; };
   var BIKE = function (aL) {
     var l = PED(aL), r = PED(aL + 180);
     return { pathKind: "bike", pedalDeg: aL, pelvis: { p: [0, 0.97, -0.3], r: [24, 0, 0] }, spine: [14, 0, 0], head: -14,
       L: { foot: { at: [0.13, l[0], l[1]], yaw: 0, lift: 0, pole: [0.1, 0.4, 1] } }, R: { foot: { at: [-0.13, r[0], r[1]], yaw: 0, lift: 0, pole: [-0.1, 0.4, 1] } },
-      LA: { hand: { at: [0.2, 1.04, 0.52], pole: [0.6, -0.6, -0.3] } }, RA: { hand: { at: [-0.2, 1.04, 0.52], pole: [-0.6, -0.6, -0.3] } } };
+      LA: GUIDON(0.17), RA: GUIDON(-0.17) };
   };
   reg("Vélo d'appartement", {
     noIso: true, timed: { byWeek: [300, 480, 600, 900] }, camera: { yaw: 1.3, dist: 4.25, ty: 0.82 }, props: ["bike"], start: "p0", thumb: "p90",
@@ -104,7 +106,7 @@
     },
     steps: [step("down", 2.5, "Le talon descend sur le côté", "On descend lentement, genou au-dessus du pied", "down"), step("down", 0.5, "Le talon effleure le sol", null, "hold"), step("up", 1.5, "On remonte", "On remonte", "up")]
   });
-  var FAR = { L: { foot: { at: [0.13, 0, 0.975], yaw: 0, lift: -20, pole: [0.15, 1, 0] } }, R: { foot: { at: [-0.13, 0, 0.975], yaw: 0, lift: -20, pole: [-0.15, 1, 0] } } };
+  var FAR = { L: { foot: { at: [0.13, 0, 0.955], yaw: 0, lift: -20, pole: [0.15, 1, 0] } }, R: { foot: { at: [-0.13, 0, 0.955], yaw: 0, lift: -20, pole: [-0.15, 1, 0] } } };
   reg("Pont des ischios, talons loin", {
     camera: SUP_CAM, start: "down", thumb: "up",
     poses: { down: merge(LIE, SUPINE_HANDS, FAR),
