@@ -10618,5 +10618,165 @@
  {
   "t": "Passer de 2000 à 4000 pas par jour apporte déjà un gain. Ajoute une marche de 10 minutes après un repas.",
   "g": "story"
+ },
+ {
+  "t": "On pousse dans le talon avant",
+  "g": "seance"
+ },
+ {
+  "t": "On lève un pied",
+  "g": "seance"
+ },
+ {
+  "t": "Le pied glisse en arrière",
+  "g": "seance"
+ },
+ {
+  "t": "Pousse sur la jambe avant",
+  "g": "seance"
+ },
+ {
+  "t": "On récite l'alphabet, A, B, C… sans bouger",
+  "g": "seance"
+ },
+ {
+  "t": "On récite l'alphabet, sans bouger",
+  "g": "seance"
+ },
+ {
+  "t": "On reste sur la pointe des pieds, sans bouger",
+  "g": "seance"
+ },
+ {
+  "t": "On reste sur la pointe des pieds",
+  "g": "seance"
+ },
+ {
+  "t": "On reste sur la pointe d'un pied, bien haut",
+  "g": "seance"
+ },
+ {
+  "t": "On reste sur la pointe d'un pied",
+  "g": "seance"
+ },
+ {
+  "t": "Poignet relevé contre l'autre main",
+  "g": "seance"
+ },
+ {
+  "t": "Étirement des extenseurs du poignet",
+  "g": "seance"
+ },
+ {
+  "t": "Pouces vers le ciel avec une kettlebell",
+  "g": "seance"
+ },
+ {
+  "t": "Enrouleur de poignet",
+  "g": "seance"
+ },
+ {
+  "t": "Main dans le riz",
+  "g": "seance"
+ },
+ {
+  "t": "Curl marteau avec élastique sur le côté",
+  "g": "seance"
+ },
+ {
+  "t": "Bras levés avec élastique, dos appuyé",
+  "g": "seance"
+ },
+ {
+  "t": "Extension du poignet avec élastique",
+  "g": "seance"
+ },
+ {
+  "t": "Rotation de l'avant-bras avec élastique",
+  "g": "seance"
+ },
+ {
+  "t": "Maintien à l'élastique, bras tendu devant",
+  "g": "seance"
+ },
+ {
+  "t": "Glissement du nerf radial",
+  "g": "seance"
+ },
+ {
+  "t": "On tient, genoux à 70 degrés, le plus fort possible",
+  "g": "seance"
+ },
+ {
+  "t": "Extension du genou, cuisse tenue",
+  "g": "seance"
+ },
+ {
+  "t": "Balancé de jambe, main sur une chaise",
+  "g": "seance"
+ },
+ {
+  "t": "Jambe au mur, l'autre descend tendue",
+  "g": "seance"
+ },
+ {
+  "t": "Pont, les talons s'éloignent pas à pas",
+  "g": "seance"
+ },
+ {
+  "t": "Descente de jambe tendue à l'élastique",
+  "g": "seance"
+ },
+ {
+  "t": "Glissé arrière, poids sur le talon avant",
+  "g": "seance"
+ },
+ {
+  "t": "Leg curl couché à l'élastique, jambes alternées",
+  "g": "seance"
+ },
+ {
+  "t": "Leg curl sur gros ballon, une jambe",
+  "g": "seance"
+ },
+ {
+  "t": "Pont, appuis alternés rapides",
+  "g": "seance"
+ },
+ {
+  "t": "Plongeon sur une jambe",
+  "g": "seance"
+ },
+ {
+  "t": "Pont sur une jambe, talon sur la chaise, montée rapide",
+  "g": "seance"
+ },
+ {
+  "t": "Nordic curl avec repoussée sur un banc",
+  "g": "seance"
+ },
+ {
+  "t": "Talon qui pousse contre l'autre pied, à plat ventre",
+  "g": "seance"
+ },
+ {
+  "t": "Jambe levée à plat ventre, au bord d'une table",
+  "g": "seance"
+ },
+ {
+  "t": "Jambe lâchée puis rattrapée",
+  "g": "seance"
+ },
+ {
+  "t": "Pas croisés sur le côté",
+  "g": "seance"
+ },
+ {
+  "t": "Petits pas de boxeur",
+  "g": "seance"
+ },
+ {
+  "t": "Jambe lancée puis freinée, dos au mur",
+  "g": "seance"
  }
 ]
