@@ -33,7 +33,7 @@
 
   function step(pose, dur, label, say, kind) { return { pose: pose, dur: dur, label: label, say: say, kind: kind }; }
   function merge() { var o = {}; for (var i = 0; i < arguments.length; i++) for (var k in arguments[i]) o[k] = arguments[i][k]; return o; }
-  var ARMS_RELAXED = { LA: { ang: [4, 7, 0, 10] }, RA: { ang: [4, 7, 0, 10] } };
+  var ARMS_RELAXED = { LA: { ang: [4, 11, 0, 10] }, RA: { ang: [4, 11, 0, 10] } };
   function feet(x, z, yaw, y) { // pieds symétriques ; x, z = position de la cheville
     var r = yaw * Math.PI / 180, bx = 0.12 * Math.sin(r), bz = 0.12 * Math.cos(r);
     return { L: { foot: { at: [x + bx, y || 0, z + bz], yaw: yaw } }, R: { foot: { at: [-x - bx, y || 0, z + bz], yaw: -yaw } } };
@@ -76,13 +76,16 @@
   var CROSS = { LA: { hand: { at: [-0.05, 0.4, 0.25], sp: true, pole: [1, -1, 0.5] }, touche: { sp: true, at: [-0.085, 0.4, 0.142], n: [0.1, 0, -1], f: [-1, 0.55, -0.1], k: 0 }, fing: [6, 8, 6, -6, 6, 4, 0] },
                 RA: { hand: { at: [0.05, 0.36, 0.28], sp: true, pole: [-1, -1, 0.5] }, touche: { sp: true, at: [0.085, 0.37, 0.172], n: [-0.1, 0, -1], f: [1, 0.55, -0.1], k: 0 }, fing: [6, 8, 6, -6, 6, 4, 0] } };
   // Mains à plat sur le mur (face avant à z = 0.56)
-  function surMur(x) { return { hand: { at: [x, 1.27, 0.48], pole: [x > 0 ? 0.5 : -0.5, -1, -0.3] }, touche: { at: [x, 1.32, 0.559], n: [0, 0, 1], f: [0, 1, 0], box: [0, 1.05, 0.585, 0.6, 1.05, 0.025] } }; }
+  function surMur(x, y, pole, tk) { var h = y || 1.32; return { hand: { at: [x, h - 0.05, 0.48], pole: pole || [x > 0 ? 0.5 : -0.5, -1, -0.3] }, touche: { tk: tk == null ? 1 : tk, at: [x, h, 0.559], n: [0, 0, 1], f: [0, 1, 0], box: [0, 1.05, 0.585, 0.6, 1.05, 0.025] } }; }
+  // Main droite à plat sur le mur de côté
+  function surMurCote(y, z, pole) { return { hand: { at: [-0.5, y - 0.05, z], pole: pole || [-0.3, -1, -0.5] }, touche: { at: [-0.594, y, z], n: [-1, 0, 0], f: [0, 1, 0.15], box: [-0.62, 1.05, 0.05, 0.025, 1.05, 0.6] } }; }
+  var POMPE_MUR = { LA: surMur(0.27, 1.34, [0.7, -0.6, -0.5]), RA: surMur(-0.27, 1.34, [-0.7, -0.6, -0.5]) };
   var WALL_HANDS = { LA: surMur(0.2), RA: surMur(-0.2) };
   function lifted(p, lift) { var q = JSON.parse(JSON.stringify(p)); ["L","R"].forEach(function(s){ if (q[s] && q[s].foot) q[s].foot.lift = lift; }); return q; }
   var SOL_DOWN = merge(STAND(0.09, 0), { pelvis: { p: [0, 0.8, -0.06], r: [6, 0, 0] }, spine: [4, 0, 0] }, WALL_HANDS);
   var ONE = merge(STAND(0.09, 0), WALL_HANDS, { L: { ang: [10, 3, 0, 75, 0] } });
   var STEP_FEET = function (lift) { return { L: { foot: { at: [0.1, 0.18, 0.34], yaw: 0, lift: lift, stepToe: 0 } }, R: { foot: { at: [-0.1, 0.18, 0.34], yaw: 0, lift: lift, stepToe: 0 } } }; };
-  var STEP_HANDS = { LA: { hand: { at: [0.2, 1.42, 0.55], pole: [0.5, -1, -0.3] } }, RA: { hand: { at: [-0.2, 1.42, 0.55], pole: [-0.5, -1, -0.3] } } };
+  var STEP_HANDS = { LA: surMur(0.2, 1.46), RA: surMur(-0.2, 1.46) };
 
   // ── Bibliothèque, lot 3 : dos, gainage, haut du corps ──
   var L3_PRONE = { pelvis: { p: [0, 0.12, 0], r: [90, 0, 0] }, spine: [0, 0, 0], head: -12, L: { ang: [0, 4, 0, 0, -60] }, R: { ang: [0, 4, 0, 0, -60] } };
@@ -263,7 +266,7 @@
    },
    "Bear plank": {
      timed: { seconds: 30 }, noIso: true, camera: { yaw: 1.25, pitch: 0.25, dist: 3.8, ty: 0.45, tz: 0.15 }, start: "rest", thumb: "hold",
-     poses: { rest: QUAD, hold: merge(QUAD, { pelvis: { p: [0, 0.6, -0.02], r: [80, 0, 0] },
+     poses: { rest: QUAD, hold: merge(QUAD, { pelvis: { p: [0, 0.545, -0.02], r: [84, 0, 0] },
        L: { foot: { at: [0.13, 0, -0.4], yaw: 0, lift: 75, pole: [0.1, 0, 1] } }, R: { foot: { at: [-0.13, 0, -0.4], yaw: 0, lift: 75, pole: [-0.1, 0, 1] } } }) }
    },
    "Planche latérale complète": {
@@ -282,7 +285,7 @@
    },
    "Rotation externe couché sur le côté": {
      sides: "blocks", snapSideChange: true, load: "R", labelSwap: true, sideWord: "épaule", camera: { yaw: 0.05, pitch: 0.3, dist: 3.1, ty: 0.28 }, start: "down", thumb: "up",
-     poses: { down: merge(L3_SIDE, { RA: { ang: [0, 10, -70, 90] } }), up: merge(L3_SIDE, { RA: { ang: [0, 10, 30, 90] } }) },
+     poses: { down: merge(L3_SIDE, { RA: { ang: [0, 14, -48, 90] } }), up: merge(L3_SIDE, { RA: { ang: [0, 10, 30, 90] } }) },
      steps: [step("up", 1.5, "On ouvre", "Coude collé, on ouvre", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 2.5, "Retour lent", "On revient lentement", "down")]
    },
    "Élévation latérale": {
@@ -310,10 +313,10 @@
      poses: {
        up: merge(STAND(0.12, 4), { pelvis: { p: [0, 0.88, -0.15], r: [14, 0, 0] }, spine: [0, 0, 0], head: 0,
          L: { foot: { at: [0.12, 0, -0.32], yaw: 4, lift: 10 } }, R: { foot: { at: [-0.12, 0, -0.32], yaw: -4, lift: 10 } },
-         LA: { hand: { at: [0.27, 1.28, 0.555], pole: [0.7, -0.3, -0.7] } }, RA: { hand: { at: [-0.27, 1.28, 0.555], pole: [-0.7, -0.3, -0.7] } } }),
+         LA: POMPE_MUR.LA, RA: POMPE_MUR.RA }),
        down: merge(STAND(0.12, 4), { pelvis: { p: [0, 0.84, -0.03], r: [24, 0, 0] }, spine: [0, 0, 0], head: 0,
          L: { foot: { at: [0.12, 0, -0.32], yaw: 4, lift: 30 } }, R: { foot: { at: [-0.12, 0, -0.32], yaw: -4, lift: 30 } },
-         LA: { hand: { at: [0.27, 1.28, 0.555], pole: [0.7, -0.3, -0.7] } }, RA: { hand: { at: [-0.27, 1.28, 0.555], pole: [-0.7, -0.3, -0.7] } } })
+         LA: POMPE_MUR.LA, RA: POMPE_MUR.RA })
      },
      steps: [step("down", 2, "On descend", "On descend vers le mur", "down"), step("up", 1, "On pousse", "On pousse", "up")]
    },
@@ -893,10 +896,10 @@
       poses: {
         down: { pelvis: { p: [0, 0.2, 0], r: [0, 0, -90] }, spine: [0, 0, 0], head: 0,
                 L: { ang: [30, 0, 0, 60, 0] }, R: { ang: [30, 0, 0, 60, 0] },
-                LA: { ang: [168, -3, 0, 20] }, RA: { ang: [0, 4, -50, 90] } },
+                LA: { ang: [168, -3, 0, 20] }, RA: { ang: [0, 14, -48, 90] } },
         up:   { pelvis: { p: [0, 0.2, 0], r: [0, 0, -90] }, spine: [0, 0, 0], head: 0,
                 L: { ang: [30, 0, 0, 60, 0] }, R: { ang: [30, 0, 0, 60, 0] },
-                LA: { ang: [168, -3, 0, 20] }, RA: { ang: [0, 4, 75, 90] } }
+                LA: { ang: [168, -3, 0, 20] }, RA: { ang: [0, 10, 60, 90] } }
       },
       steps: [step("up", 1.5, "On ouvre", "On ouvre", "up"), step("down", 3, "Descente lente", "On redescend lentement", "down")]
     },
@@ -937,13 +940,13 @@
         upK:   { pelvis: { p: [0, 0.506, -0.1], r: [105, 0, 0] }, spine: [0, 0, 0], head: 0,
                  L: { ang: [105, 3, 0, 90, -60] }, R: { ang: [105, 3, 0, 90, -60] },
                  LA: { hand: { at: [0.24, 0.047, 0.8], pole: [0.6, 0.4, -0.7] } }, RA: { hand: { at: [-0.24, 0.047, 0.8], pole: [-0.6, 0.4, -0.7] } } },
-        downK: { pelvis: { p: [0, 0.447, 0.12], r: [120, 0, 0] }, spine: [0, 0, 0], head: 0,
+        downK: { pelvis: { p: [0, 0.46, 0.1], r: [116, 0, 0] }, spine: [0, 0, 0], head: 0,
                  L: { ang: [90, 3, 0, 60, -60] }, R: { ang: [90, 3, 0, 60, -60] },
                  LA: { hand: { at: [0.24, 0.047, 0.8], pole: [0.6, 0.4, -0.7] } }, RA: { hand: { at: [-0.24, 0.047, 0.8], pole: [-0.6, 0.4, -0.7] } } },
         up:   { pelvis: { p: [0, 0.86, -0.03], r: [140, 0, 0] }, spine: [0, 0, 0], head: 0,
                 L: { foot: { at: [0.12, 0, -0.46], yaw: 0, lift: 35 } }, R: { foot: { at: [-0.12, 0, -0.46], yaw: 0, lift: 35 } },
                 LA: { hand: { at: [0.24, 0.047, 0.6], pole: [0.6, 0.4, -0.7] } }, RA: { hand: { at: [-0.24, 0.047, 0.6], pole: [-0.6, 0.4, -0.7] } } },
-        down: { pelvis: { p: [0, 0.78, 0.06], r: [152, 0, 0] }, spine: [0, 0, 0], head: 0,
+        down: { pelvis: { p: [0, 0.81, 0.04], r: [147, 0, 0] }, spine: [0, 0, 0], head: 0,
                 L: { foot: { at: [0.12, 0, -0.46], yaw: 0, lift: 35 } }, R: { foot: { at: [-0.12, 0, -0.46], yaw: 0, lift: 35 } },
                 LA: { hand: { at: [0.24, 0.047, 0.6], pole: [0.6, 0.4, -0.7] } }, RA: { hand: { at: [-0.24, 0.047, 0.6], pole: [-0.6, 0.4, -0.7] } } }
       },
@@ -1114,10 +1117,10 @@
       poses: {
         down: { pelvis: { p: [0, "auto", 0], r: [0, 0, 0] }, spine: [0, 0, 0], head: 0,
                 R: { foot: { at: [-0.1, 0, 0.12], yaw: 0 } }, L: { ang: [0, 3, 0, 0, 0] },
-                RA: { hand: { at: [-0.52, 1.1, 0.05], pole: [-0.3, -1, -0.4] } }, LA: { ang: [4, 7, 0, 10] } },
+                RA: surMurCote(1.18, 0.1), LA: { ang: [4, 7, 0, 10] } },
         up:   { pelvis: { p: [0, "auto", 0], r: [0, 0, 0] }, spine: [0, 0, 0], head: 0,
                 R: { foot: { at: [-0.1, 0, 0.12], yaw: 0 } }, L: { ang: [0, 35, 0, 0, 0] },
-                RA: { hand: { at: [-0.52, 1.1, 0.05], pole: [-0.3, -1, -0.4] } }, LA: { ang: [4, 7, 0, 10] } }
+                RA: surMurCote(1.18, 0.1), LA: { ang: [4, 7, 0, 10] } }
       },
       steps: [step("up", 1.5, "On monte", "On monte", "up"), step("down", 3, "Descente lente", "On redescend", "down")]
     },
@@ -1169,9 +1172,9 @@
       timed: { seconds: 40 }, sides: "alternate", sideWord: "jambe", camera: { yaw: 0.2, pitch: 0.15, dist: 4.4, ty: 0.7 }, start: "up", thumb: "down",
       poses: {
         up:   merge(STAND(0.1, 0), { RA: { hand: { at: [-0.23, 0.9, 0.03], pole: [-0.3, 0, -1] } }, LA: { ang: [4, 7, 0, 10] } }),
-        down: merge(STAND(0.1, 0), { pelvis: { p: [0.42, 0.6, -0.05], r: [30, 0, 0] }, spine: [35, 0, 12], head: -10,
+        down: merge(STAND(0.1, 0), { pelvis: { p: [0.46, 0.48, -0.15], r: [54, 0, 0] }, spine: [40, 0, 12], head: -10,
                 L: { foot: { at: [0.85, 0, 0.14], yaw: 15 } }, R: { foot: { at: [-0.1, 0, 0.12], yaw: 0 } },
-                RA: { hand: { at: [0.55, 0.06, 0.42], pole: [-0.3, 0.4, -1] } }, LA: { ang: [30, 25, 0, 20] } })
+                RA: { hand: { at: [0.58, 0.06, 0.4], pole: [-0.3, 0.4, -1] } }, LA: { ang: [30, 25, 0, 20] } })
       },
       steps: [step("down", 2, "On descend", "On descend", "down"), step("up", 1.5, "On revient", "On revient", "up")]
     },
@@ -1181,7 +1184,7 @@
       timed: { seconds: 40 }, camera: { yaw: 1.35, pitch: 0.2, dist: 4.6, ty: 0.55, tz: -0.15 }, start: "stand", thumb: "plank",
       poses: {
         stand: merge(STAND(0.13, 8), { LA: { hand: { at: [0.23, 0.9, 0.03], pole: [0.3, 0, -1] } }, RA: { hand: { at: [-0.23, 0.9, 0.03], pole: [-0.3, 0, -1] } } }),
-        squat: merge(STAND(0.13, 8), { pelvis: { p: [0, 0.45, -0.15], r: [35, 0, 0] }, spine: [30, 0, 0], head: -20,
+        squat: merge(STAND(0.13, 8), { pelvis: { p: [0, 0.44, -0.12], r: [50, 0, 0] }, spine: [36, 0, 0], head: -26,
                  LA: { hand: { at: [0.22, 0.047, 0.42], pole: [0.3, 0.3, -1] } }, RA: { hand: { at: [-0.22, 0.047, 0.42], pole: [-0.3, 0.3, -1] } } }),
         plank: { pelvis: { p: [0, 0.426, -0.043], r: [70.8, 0, 0] }, spine: [0, 0, 0], head: 0,
                  L: { foot: { at: [0.12, 0, -0.9], yaw: 0, lift: 70 } }, R: { foot: { at: [-0.12, 0, -0.9], yaw: 0, lift: 70 } },
@@ -2870,7 +2873,7 @@
       // Bras par rapport au thorax (ceinture au repos) → part de la ceinture : la clavicule monte, l'épaule avance quand le bras
       // part devant (recule quand il part derrière), l'omoplate bascule en arrière. Le bras garde son orientation dans l'espace.
       var th = shoulderISB(g, sg), el0 = Math.max(0, th.elevation - SHR.start), pr = th.plan * D2R;
-      var clav = Math.min(SHR.clavMax, SHR.clav * el0), prot = SHR.prot * th.elevation * Math.sin(pr), tilt = Math.min(SHR.tiltMax, SHR.tilt * el0);
+      var clav = Math.min(SHR.clavMax, SHR.clav * el0) - (A.dep || 0), prot = SHR.prot * th.elevation * Math.sin(pr), tilt = Math.min(SHR.tiltMax, SHR.tilt * el0);
       var setGird = function (extraTilt) {
         g.gird.quaternion.setFromEuler(new R.T.Euler(-(tilt + extraTilt) * D2R, -sg * prot * D2R, sg * clav * D2R, "YZX"));
         g.gird.updateMatrixWorld(true);
@@ -2939,7 +2942,7 @@
     // Main posée sur la cuisse (prise) ou sur un objet du décor (touche) : la paume touche la surface, les doigts s'enroulent sans entrer
     ["L", "R"].forEach(function (s) {
       var A = p[s + "A"], H = A && (A.prise || A.touche); if (!H) return;
-      var T = R.T, g = R.arms[s], SC = g.hand.scale.x, c, n, fd, dist, mi = bandDef && bandDef.sides && bandSide === "R" ? -1 : 1;
+      var T = R.T, g = R.arms[s], SC = g.hand.scale.x, c, n, fd, dist, mi = bandDef && (bandDef.sides || bandDef.miroir) && bandSide === "R" ? -1 : 1;
       g.gird.updateMatrixWorld(true);
       if (A.prise) {
         var leg = R.legs[bandSide === "R" ? "R" : "L"], qh0 = new T.Quaternion(); leg.hip.updateMatrixWorld(true); leg.hip.getWorldQuaternion(qh0);
@@ -3467,7 +3470,7 @@
     var w = function (g) { var v = new T.Vector3(); g.getWorldPosition(v); return v; };
     if (tool === "ballBack" || tool === "book") {
       var q = new T.Quaternion(), m0 = tool === "book" ? R.tools.book : R.tools.ball;
-      if (tool === "book") { R.head.getWorldQuaternion(q); var hp = w(R.head).add(new T.Vector3(0, 0.27, 0.0).applyQuaternion(q)); m0.position.copy(hp); m0.quaternion.copy(q); }
+      if (tool === "book") { R.head.getWorldQuaternion(q); var hp = w(R.head).add(new T.Vector3(0, 0.243, 0.0).applyQuaternion(q)); m0.position.copy(hp); m0.quaternion.copy(q); }
       else { R.spine.getWorldQuaternion(q); var sp = w(R.spine).add(new T.Vector3(0, 0.1, -0.2).applyQuaternion(q)); m0.position.copy(sp); m0.scale.set(1, 1, 1); }
       m0.visible = true; return;
     }
@@ -4325,13 +4328,43 @@
     angleSvg.style.display = anglesOn ? "" : "none";
   }
   function clampZ(z) { return Math.max(0.7, Math.min(2.6, z)); }   // zoom : de un peu plus loin à 2,6 × plus près
-  function placeCamera(d0, yaw, zoom) {
+  // Cadrage automatique : sur toutes les poses de l'exercice, la tête reste sous les onglets, les pieds au-dessus
+  // de l'étiquette et les mains dans l'image. On décale ou recule la caméra juste ce qu'il faut (les vues rapprochées ne changent pas).
+  function cadrer(d) {
+    if (!R || d.cadre) return;
+    var c = d.camera || {}; d.cadre = { y: 0, k: 1 };
+    if (c.keep || (c.dist || 4.1) < 2.9) return;
+    var T = R.T, cam = new T.PerspectiveCamera(32, 1.05, 0.1, 50), noms = {}, pts = [], yaw = c.yaw != null ? c.yaw : 0.6;
+    noms[startPose(d)] = 1; if (d.thumb) noms[d.thumb] = 1; (d.steps || []).forEach(function (s) { if (s.pose) noms[s.pose] = 1; });
+    for (var n in noms) {
+      if (!d.poses[n]) continue;
+      applyPose(d.poses[n]); R.pelvis.updateMatrixWorld(true);
+      var pt = function (g, y, z, dy, tete) { var v = g.localToWorld(new T.Vector3(0, y, z)); v.y += dy; pts.push({ v: v, t: tete }); };
+      pt(R.head, 0.12, 0, d.tool === "book" ? 0.2 : 0.13, true);
+      ["L", "R"].forEach(function (s) { pt(R.legs[s].ankle, -0.09, -0.06, 0); pt(R.legs[s].toe, -0.012, 0.075, 0); pt(R.arms[s].hand, -0.08, 0, 0.03); });
+    }
+    var pieds = null;
+    for (var i = 0; i < 40; i++) {
+      placeCamera(d, yaw, 1, cam); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
+      var haut = -9, bas = 9, large = 0;   // haut : dépassement en haut ; bas : le point le plus bas
+      pts.forEach(function (q) { var w = q.v.clone().project(cam); haut = Math.max(haut, w.y - (q.t ? 0.74 : 0.95)); bas = Math.min(bas, w.y); large = Math.max(large, Math.abs(w.x)); });
+      if (pieds == null) pieds = bas > -0.95;   // vue du haut du corps : on ne cherche pas les pieds
+      var sous = pieds ? Math.max(0, -0.73 - bas) : 0, trop = Math.max(0, haut), place = pieds ? bas + 0.73 : 0.3, f = 0.2867 * (c.dist || 4.1) * d.cadre.k;
+      if (trop > 0.01 && place >= trop) d.cadre.y += trop * f;
+      else if (sous > 0.01 && -haut >= sous) d.cadre.y -= sous * f;
+      else if ((trop > 0.01 || sous > 0.01 || (large > 0.98 && large < 1.3)) && d.cadre.k < 1.25) d.cadre.k *= 1.02;
+      else break;
+    }
+  }
+  function placeCamera(d0, yaw, zoom, cam) {
     var c = d0.camera || {};
     var d = (c.dist || 4.1) / (zoom || 1), pitch = c.pitch || 0.15, ty = c.ty != null ? c.ty : 0.88, tz = c.tz || 0, tx = (c.tx || 0) * (curSideSign || 1);
     // Debout sur une marche, Yass est 20 cm plus haut : on remonte et on recule un peu la caméra pour garder la tête sous les onglets
     if (d0.props && d0.props.indexOf("step") >= 0 && !c.keep) { ty = Math.max(ty, 0.98); d = Math.max(c.dist || 4.1, 4.4) / (zoom || 1); }
-    R.camera.position.set(tx + d * Math.sin(yaw) * Math.cos(pitch), ty + d * Math.sin(pitch), tz + d * Math.cos(yaw) * Math.cos(pitch));
-    R.camera.lookAt(tx, ty, tz);
+    if (d0.cadre) { ty += d0.cadre.y; d *= d0.cadre.k; }
+    cam = cam || R.camera;
+    cam.position.set(tx + d * Math.sin(yaw) * Math.cos(pitch), ty + d * Math.sin(pitch), tz + d * Math.cos(yaw) * Math.cos(pitch));
+    cam.lookAt(tx, ty, tz);
   }
   /* ── Accessoires de la main : serviette tordue, enrouleur, kettlebell à deux mains, seau de riz, élastique autour des doigts ── */
   var HT = null;
@@ -4422,7 +4455,18 @@
       var gg = HT.tm.geometry; if (!gg.index) gg.setIndex(ix); gg.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); gg.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); gg.setAttribute("color", new T.Float32BufferAttribute(col, 3)); gg.computeVertexNormals(); gg.computeBoundingSphere();
     }
   }
-  function draw() { if (R.arms.L.cuff) { wristSkin(); handTools(); } R.renderer.render(R.scene, R.camera); }
+  /* Nerf radial en mode Squelette (def.nerf) : tracé schématique, du cou au pouce, qui suit les os.
+     Points : racines du cou, sous la clavicule, arrière du bras, dehors du coude, dessus de l'avant-bras, base du pouce. */
+  function nerfTrace() {
+    var on = !!(def && def.nerf && ANAT.mode === "os"), m = R.nerf;
+    if (!on) { if (m) m.visible = false; return; }
+    var T = R.T, sg = curSide === "R" ? -1 : 1, a = R.arms[curSide === "R" ? "R" : "L"], P = function (g, x, y, z) { return g.localToWorld(new T.Vector3(x * sg, y, z)); };
+    var pts = [P(R.spine, 0.025, LEN.shY + 0.05, -0.035), P(R.spine, 0.09, LEN.shY - 0.005, -0.06), P(a.sh, -0.02, -0.03, -0.045), P(a.sh, 0.01, -LEN.upper * 0.45, -0.045), P(a.sh, 0.045, -LEN.upper * 0.78, -0.012),
+      P(a.el, 0.038, 0, 0.012), P(a.el, 0.026, -LEN.fore * 0.45, 0.004), P(a.el, 0.012, -LEN.fore * 0.85, 0.012), P(a.doigts.pouce[0], 0, 0, 0), P(a.doigts.pouce[2], 0, 0, 0)];
+    if (!m) { m = R.nerf = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: 0xFFB000, depthTest: false, transparent: true })); m.renderOrder = 60; m.frustumCulled = false; R.scene.add(m); }
+    m.geometry.dispose(); m.geometry = new T.TubeGeometry(new T.CatmullRomCurve3(pts), 60, 0.009, 8); m.visible = true;
+  }
+  function draw() { if (R.arms.L.cuff) { wristSkin(); handTools(); } nerfTrace(); R.renderer.render(R.scene, R.camera); }
   // Gros plan : la vue d'ensemble reste visible dans un médaillon en haut à gauche (même rendu, autre caméra)
   // Des boutons posés sur l'image (Yass, Muscles, Squelette) : le médaillon descend juste dessous
   var insetN = 0, insetY = 0;
@@ -4506,7 +4550,7 @@
     },
     lib: { merge: merge, STAND: STAND, feet: feet, step: step, QUAD: QUAD, FOREARMS: FOREARMS,
            SUPINE_FEET: SUPINE_FEET, SUPINE_HANDS: SUPINE_HANDS, BRIDGE_DOWN: BRIDGE_DOWN,
-           SEAT: SEAT, SIDE: SIDE, CROSS: CROSS, WALL_HANDS: WALL_HANDS, lifted: lifted, L3_PRONE: L3_PRONE, L3_PRONE_W: L3_PRONE_W, ARMS_RELAXED: ARMS_RELAXED },
+           SEAT: SEAT, SIDE: SIDE, CROSS: CROSS, WALL_HANDS: WALL_HANDS, surMur: surMur, surMurCote: surMurCote, POMPE_MUR: POMPE_MUR, lifted: lifted, L3_PRONE: L3_PRONE, L3_PRONE_W: L3_PRONE_W, ARMS_RELAXED: ARMS_RELAXED },
     startOf: function (name) { var d = EX[name]; return d && d.poses ? startPose(d) : null; },
 
     show: function (container, name) {
@@ -4526,6 +4570,7 @@
       }
       showLoad(d, curSide);
       for (var k in R.props) R.props[k].visible = (d.props || []).indexOf(k) >= 0;
+      if (!d.cadre) { cadrer(d); applyPose(current); }
       R.view.yaw = R.view.yawGoal = d.camera && d.camera.yaw != null ? d.camera.yaw : 0.6;
       R.view.zoom = R.view.zoomGoal = 1;   // chaque exercice commence au cadrage normal
       if (R.insetEl && R.insetEl.parentNode) R.insetEl.parentNode.removeChild(R.insetEl);

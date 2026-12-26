@@ -50,7 +50,7 @@
   var CROSS = function (pull) {
     return merge(SEAT, { spine: [14, 0, 0], head: -18,
       L: { foot: { at: [-0.08, 0.6, 0.04], yaw: -78, lift: pull ? -30 : 0, pole: [1, 0.4, 0.4] } },
-      LA: { hand: { at: [-0.27, 0.66, 0.06 + (pull ? 0.03 : 0)], pole: [0.6, -1, 0.2] } }, RA: { hand: { at: [-0.02, 0.62, 0.0], pole: [-0.6, -1, 0] } } });
+      LA: { hand: { at: [0.06, 0.66, 0.02], pole: [0.6, -1, 0.2] } }, RA: { hand: { at: [-0.2, 0.7, 0.03], pole: [-1, -0.4, 0] }, touche: { at: pull ? [-0.128, 0.645, 0.052] : [-0.132, 0.615, 0.052], n: [1, -0.1, 0], f: [0.1, -1, 0.25] }, fing: [26, 40, 28, -30, 20, 2, 0] } });
   };
   reg("Étirement de la voûte plantaire", {
     sides: "blocks", sideWord: "pied", labelSwap: false, noIso: true, timed: { seconds: 30 }, props: ["chair"], camera: { yaw: 0.55, dist: 3.4, ty: 0.55, pitch: 0.2 }, start: "rest", thumb: "pull",
@@ -78,7 +78,7 @@
 
   /* ════════ NIVEAU 2 : renforcer ════════ */
   var STEP_FEET = function (lift) { return { L: { foot: { at: [0.1, 0.18, 0.34], yaw: 0, lift: lift, stepToe: 0 } }, R: { foot: { at: [-0.1, 0.18, 0.34], yaw: 0, lift: lift, stepToe: 0 } } }; };
-  var STEP_HANDS = { LA: { hand: { at: [0.2, 1.42, 0.55], pole: [0.5, -1, -0.3] } }, RA: { hand: { at: [-0.2, 1.42, 0.55], pole: [-0.5, -1, -0.3] } } };
+  var STEP_HANDS = { LA: lib.surMur(0.2, 1.46), RA: lib.surMur(-0.2, 1.46) };
   var ON_STEP = merge(STAND(0.1, 0), { pelvis: { p: [0, "auto", 0.24], r: [0, 0, 0] } }, STEP_HANDS);
   reg("Élévation des talons sur une marche", {
     stepAt: { z: 0.51 }, camera: { yaw: 1.5, dist: 4.5, ty: 0.98 }, props: ["step", "wall"], start: "low", thumb: "top",

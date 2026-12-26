@@ -4265,7 +4265,7 @@ body:has(#seq-overlay.open, #kcam-run.open, #kr-run.open, #kf-cele.open) #kfd-ta
 .v2-stage.ka-studio:not(.kf-anat-on) {
   background: radial-gradient(ellipse at 50% 32%, #e9f6ff, #c7e1f1 54%, #96b6d0) !important;
 }
-#kf-demo .ka-studio .rg-phase-label, #kf-routine .ka-studio .rg-phase-label {
+#kf-demo .ka-studio .rg-phase-label, #kf-pas .ka-studio .rg-phase-label, #kf-routine .ka-studio .rg-phase-label {
   color:#12365c !important; background:#f8fcff !important; border-color:#b3cde2 !important; text-shadow:none;
 }
 
@@ -4725,3 +4725,19 @@ body:has(#page-home.active .ka2-welcome) .kf-snd { display:none!important; }
 @media (max-height: 640px) { .kvf-rq { display: none; } .kvf-tampon { right: 5%; bottom: 36px; padding: 0 12px 2px; border-width: 4px; font-size: 1.6rem; } .kvf-scene { min-height: 150px; } .kvf-bas { max-height: 72%; padding-top: 16px; } .kvf-e { font-size: 1rem; line-height: 1.42; } .kvf-choix { margin-top: 12px; } :root .kvf-r { min-height: 62px; } }
 @media (min-width: 700px) { .kvf-bas { align-self: center; width: min(620px, 100%); } }
 @media (prefers-reduced-motion: reduce) { .kvf-tampon { animation: none; } }
+/* Apprendre un geste étape par étape (kine-pas.js) */
+.kf-pas-btn { width: 100%; }
+#kf-pas { z-index: 3620; }
+#kf-pas .v2-stage { flex: none; min-height: 0; }
+#kf-pas #kf-pas-stage { padding-top: 0 !important; width: 100%; }
+#kf-pas-stage canvas { width: 100% !important; max-width: 400px; }
+#kf-pas .v2-stage .rg-phase-label { top: auto; bottom: 12px; white-space: nowrap; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; font-size: .8rem; padding: 6px 12px; z-index: 2; }
+.kf-pas-bar { display: flex; gap: 6px; margin-top: 10px; }
+.kf-pas-bar i { flex: 1; height: 5px; border-radius: 3px; background: var(--border); }
+.kf-pas-bar i.on { background: var(--blue); }
+.kf-pas-foot { flex-direction: row; }
+.kf-pas-foot .seq-btn-secondary { flex: 0 0 32%; }
+.kf-pas-foot .seq-btn-main { flex: 1; }
+.kf-pas-foot .seq-btn-secondary:disabled { opacity: .4; }
+.ka-nerf-note { display: none; }
+.v2-stage[data-ex*="nerf radial"] .ka-nerf-note { display: inline; }

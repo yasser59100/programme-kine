@@ -22,16 +22,17 @@
     poses: { down: AIDE(22), mid: AIDE(90), up: AIDE(158) },
     steps: [step("mid", 1.5, "La bonne main aide l'autre à monter", "La bonne main tient le poignet et aide le bras à monter", "up"), step("up", 1.5, "Jusqu'au-dessus de la tête, sans forcer", null, "up"), step("up", 2, "On tient", null, "hold"), step("down", 2.5, "On redescend lentement", "On redescend lentement", "down")]
   });
-  var CLIMB = function (y) { return ST({ hand: { at: [0.2, y, 0.52], pole: [0.6, -1, -0.2] } }, null, { pelvis: { p: [0, "auto", 0.06], r: [0, 0, 0] } }); };
+  var CLIMB = function (y) { return ST(lib.surMur(0.2, y, [0.6, -1, -0.2]), null, { pelvis: { p: [0, "auto", 0.12], r: [0, 0, 0] } }); };
   reg("Marche des doigts sur le mur", {
     sides: "blocks", sideWord: "bras", noIso: true, props: ["wall"], camera: { yaw: 1.4, dist: 3.8, ty: 1.2 }, start: "a", thumb: "c",
-    poses: { a: CLIMB(1.25), b: CLIMB(1.5), c: CLIMB(1.78), d: CLIMB(1.95) },
+    poses: { a: CLIMB(1.28), b: CLIMB(1.5), c: CLIMB(1.75), d: CLIMB(1.9) },
     steps: [step("b", 1, "Les doigts montent le long du mur", "Les doigts marchent vers le haut, comme une araignée", "up"), step("c", 1, "Encore un peu", null, "up"), step("d", 1, "Le plus haut possible, sans forcer", null, "up"), step("d", 2, "On tient", null, "hold"), step("a", 2, "Les doigts redescendent", null, "down")]
   });
-  var SLIDE = function (z, lean) { return merge(SEAT, { spine: [6 + lean, 0, 0], head: -lean * 0.3, LA: { hand: { at: [0.2, 0.79, z], pole: [0.6, -1, -0.2] } }, RA: { hand: { at: [-0.24, 0.79, 0.12], pole: [-0.6, -1, -0.2] } } }); };
+  var TAB = function (x, z) { return { hand: { at: [x, 0.8, z - 0.06], pole: [x > 0 ? 0.6 : -0.6, -1, -0.2] }, touche: { at: [x, 0.761, z], n: [0, -1, 0], f: [-x * 0.4, 0, 1], box: [0, 0.74, 0.26, 0.55, 0.02, 0.4] } }; };
+  var SLIDE = function (z, lean) { return merge(SEAT, { spine: [6 + lean, 0, 0], head: -lean * 0.3, LA: TAB(0.2, z), RA: TAB(-0.24, 0.18) }); };
   reg("Glissement de la main sur la table", {
     sides: "blocks", sideWord: "bras", noIso: true, props: ["chair", "table"], tablePos: { z: -0.12, turn: true }, camera: { yaw: 1.2, dist: 3.8, ty: 0.75, pitch: 0.3 }, start: "near", thumb: "far",
-    poses: { near: SLIDE(0.1, 4), far: SLIDE(0.5, 26) },
+    poses: { near: SLIDE(0.16, 4), far: SLIDE(0.5, 32) },
     steps: [step("far", 2.5, "La main glisse en avant sur la table", "La main glisse en avant, on se penche avec", "up"), step("far", 2, "On tient", null, "hold"), step("near", 2, "La main revient", null, "down")]
   });
   reg("Haussement et enroulement des épaules", {
@@ -73,7 +74,8 @@
   var wp = KineAvatar._def("Pompes contre le mur");
   if (wp) {
     var cd = copy(wp); cd.noIso = true;
-    cd.poses.off = merge(cd.poses.up, { pelvis: { p: [0, 0.9, -0.26], r: [6, 0, 0] }, LA: { ang: [84, 10, 0, 12] }, RA: { ang: [84, 10, 0, 12] } });
+    cd.poses.off = merge(cd.poses.up, { pelvis: { p: [0, 0.9, -0.26], r: [6, 0, 0] }, LA: lib.surMur(0.25, 1.4, null, 0), RA: lib.surMur(-0.25, 1.4, null, 0) });
+    ["LA", "RA"].forEach(function (s, i) { cd.poses.off[s].hand.at = [i ? -0.23 : 0.23, 1.3, 0.24]; });
     cd.start = "off"; cd.thumb = "down";
     cd.steps = [step("down", 0.5, "On tombe vers le mur, on se rattrape", "On se laisse tomber vers le mur, on se rattrape sur les mains", "down"), step("off", 0.5, "On repousse le mur vivement", "On repousse vivement", "up"), step("off", 0.6, "Mains en l'air, prêt", null, "hold")];
     reg("Chute contrôlée sur les mains contre le mur", cd);
@@ -88,7 +90,7 @@
   }
 
   /* ════════ LES LOUFOQUES (mais utiles) ════════ */
-  var MIME = function (a, b) { return merge(STAND(0.11, 6), { pelvis: { p: [0, "auto", 0.08], r: [0, 0, 0] }, LA: { hand: { at: [0.24 + a[0], 1.38 + a[1], 0.52], pole: [0.6, -1, -0.3] } }, RA: { hand: { at: [-0.24 + b[0], 1.38 + b[1], 0.52], pole: [-0.6, -1, -0.3] } } }); };
+  var MIME = function (a, b) { return merge(STAND(0.11, 6), { pelvis: { p: [0, "auto", 0.08], r: [0, 0, 0] }, LA: lib.surMur(0.24 + a[0], 1.42 + a[1], [0.6, -1, -0.3]), RA: lib.surMur(-0.24 + b[0], 1.42 + b[1], [-0.6, -1, -0.3]) }); };
   reg("Le mime contre la vitre", {
     noIso: true, timed: { seconds: 40 }, props: ["wall"], camera: { yaw: 1.35, dist: 3.8, ty: 1.2 }, start: "a", thumb: "b",
     poses: { a: MIME([0, 0.12], [0, -0.12]), b: MIME([0.12, 0], [-0.12, 0]), c: MIME([0, -0.12], [0, 0.12]), d: MIME([-0.1, 0], [0.1, 0]) },

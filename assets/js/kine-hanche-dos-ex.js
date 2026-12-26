@@ -11,7 +11,7 @@
   var SUP_CAM = { yaw: 1.25, pitch: 0.4, dist: 3.4, ty: 0.25, tz: 0.1 };
   var TOP_CAM = { yaw: 0.35, pitch: 0.9, dist: 3.4, ty: 0.2, tz: 0.15 };
   var PRONE = { pelvis: { p: [0, 0.12, 0], r: [90, 0, 0] }, spine: [0, 0, 0], head: -12, L: { ang: [0, 4, 0, 0, -60] }, R: { ang: [0, 4, 0, 0, -60] } };
-  var HIPS = { LA: { hand: { at: [0.2, 0.98, -0.02], pole: [1, -0.3, -0.6] } }, RA: { hand: { at: [-0.2, 0.98, -0.02], pole: [-1, -0.3, -0.6] } } };
+  var HIPS = { LA: { hand: { at: [0.2, 0.06, -0.06], pole: [1, -0.3, -0.6], pv: true } }, RA: { hand: { at: [-0.2, 0.06, -0.06], pole: [-1, -0.3, -0.6], pv: true } } };
   var SEAT_HANDS = { LA: { hand: { at: [0.25, 0.53, -0.34], pole: [1, 0.2, 0] } }, RA: { hand: { at: [-0.25, 0.53, -0.34], pole: [-1, 0.2, 0] } } };
   var THIGHS = { LA: { hand: { at: [0.2, 0.6, -0.02], pole: [1, -0.2, -0.4] } }, RA: { hand: { at: [-0.2, 0.6, -0.02], pole: [-1, -0.2, -0.4] } } };
   var SEAT_CAM = { yaw: 1.2, dist: 3.6, ty: 0.65, pitch: 0.2 };

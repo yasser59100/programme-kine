@@ -1,7 +1,7 @@
 // KinéForce — Service Worker v2
 // Réseau d'abord pour l'appli (les mises à jour s'affichent dès la première ouverture),
 // cache en secours hors connexion. Bibliothèques et polices : cache d'abord.
-const VERSION = 'kineforce-v193';
+const VERSION = 'kineforce-v195';
 const VOIX = 'kineforce-voix';   // jamais vidé à chaque mise à jour
 const POSE = 'kineforce-pose-0.10.35';   // outil d'analyse caméra : téléchargé une fois, gardé entre les versions
 const ANATOMIE = 'kineforce-anatomie-1';   // os et muscles de Yass : téléchargés la première fois qu'on les affiche, gardés entre les versions
@@ -55,6 +55,7 @@ const APP_FILES = [
   'assets/js/kine-hanche-dos-ex.js',
   'assets/js/kine-etirements-ex.js',
   'assets/js/kine-coude-ex.js',
+  'assets/js/kine-pas.js',
   'assets/js/kine-elastique-nerf.js',
   'assets/js/kine-mobilite.js',
   'assets/js/kine-renfo-ex.js',

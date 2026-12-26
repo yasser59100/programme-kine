@@ -48,17 +48,18 @@
     poses: { c0: cod(-18, 6), c1: cod(0, 24), c2: cod(18, 6), c3: cod(0, -10) },
     steps: [step("c1", 0.8, "Le bras pend, petits cercles", null, "up"), step("c2", 0.8, "Le bras pend, petits cercles", null, "up"), step("c3", 0.8, "Le bras pend, petits cercles", null, "down"), step("c0", 0.8, "Le bras pend, petits cercles", null, "down")]
   });
+  var POING = function (z) { return { hand: { at: [0.21, 1.12, z - 0.05], pole: [0.2, -1, -0.6] }, touche: { at: [0.195, 1.12, z], n: [-1, 0, 0], f: [0, 0, 1] }, fing: [84, 101, 68, -7, 46, 0] }; };   // poing fermé, face au mur
   var WALL_ISO = merge(STAND(0.12, 0), { pelvis: { p: [0, "auto", 0.245], r: [0, 0, 0] }, RA: { ang: [4, 7, 0, 10] } });
   reg("Contraction de l'épaule contre le mur", {
     sides: "blocks", sideWord: "bras", noIso: true, camFlip: true, camera: { yaw: 1.2, dist: 3.4, ty: 1.0 }, props: ["wall"], start: "rest", thumb: "push",
     poses: {
-      rest: merge(WALL_ISO, { LA: { hand: { at: [0.21, 1.12, 0.5], pole: [0.2, -1, -0.6] } } }),
-      push: merge(WALL_ISO, { LA: { hand: { at: [0.21, 1.12, 0.555], pole: [0.2, -1, -0.6] } } })
+      rest: merge(WALL_ISO, { LA: POING(0.46) }),
+      push: merge(WALL_ISO, { LA: POING(0.512) })
     },
     steps: [step("push", 1, "Poing contre le mur", null, "up"), step("push", 5, "On pousse, le bras ne bouge pas", "On pousse contre le mur, le bras ne bouge pas", "hold"), step("rest", 2, "On relâche", "On relâche", "down")]
   });
   var WP_FEET = function (lift) { return { L: { foot: { at: [0.12, 0, -0.32], yaw: 4, lift: lift } }, R: { foot: { at: [-0.12, 0, -0.32], yaw: -4, lift: lift } } }; };
-  var WP_HANDS = { LA: { hand: { at: [0.27, 1.28, 0.555], pole: [0.7, -0.3, -0.7] } }, RA: { hand: { at: [-0.27, 1.28, 0.555], pole: [-0.7, -0.3, -0.7] } } };
+  var WP_HANDS = lib.POMPE_MUR;
   reg("Pompe au mur avec poussée des omoplates", {
     camera: { yaw: 1.3, dist: 4.2, ty: 0.95, tz: 0.1 }, props: ["wall"], start: "up", thumb: "plus",
     poses: {
@@ -177,6 +178,7 @@
   // par la malléole interne (version longue) ou par l'intérieur du genou (version courte, plus facile).
   // Version dynamique : la hanche descend toucher le sol, puis remonte à l'horizontale.
   var COP_ARM = { LA: { hand: { at: [0.55, 0.047, 0.28], pole: [0.2, -1, -0.3] } }, RA: { ang: [0, 8, 0, 30] } };
+  var COP_BAS = { LA: { hand: { at: [0.55, 0.047, 0.28], pole: [1, 0.1, -0.2] } } };   // hanche au sol : le coude s'écarte au lieu de passer sous le tapis
   var cop = function (py, rz, abd, kneeL, abdL, kneeR) { return merge({ pelvis: { p: [0, py, 0], r: [0, 0, rz] }, spine: [0, 0, 0], head: 0, L: { ang: [0, abdL || 0, 0, kneeL, 0] }, R: { ang: [0, abd, 0, kneeR || 0, 0] } }, COP_ARM); };
   var COP_CAM = { yaw: 0.05, pitch: 0.25, dist: 3.9, ty: 0.35, tx: -0.3 };
   var copDef = function (benchX, up, down, dyn) {
@@ -186,11 +188,11 @@
     else { d.poses.hold = up; d.poses.rest = down; d.start = "rest"; d.thumb = "hold"; }
     return d;
   };
-  var COP_FOOT_UP = cop(0.418, -72, 18, 90, -12), COP_FOOT_DN = cop(0.189, -61.5, 48, 90, -48);   // tronc plus à plat : le pied du dessus reste posé sur le banc quand la hanche descend
-  var COP_KNEE_UP = cop(0.49, -69, 14, 90, -4, 90), COP_KNEE_DN = cop(0.304, -70, 46, 90, -18, 90);
+  var COP_FOOT_UP = cop(0.418, -72, 18, 90, -12), COP_FOOT_DN = merge(cop(0.189, -61.5, 48, 90, -48), COP_BAS);   // tronc plus à plat : le pied du dessus reste posé sur le banc quand la hanche descend
+  var COP_KNEE_UP = cop(0.49, -69, 14, 90, -4, 90), COP_KNEE_DN = merge(cop(0.304, -70, 46, 90, -18, 90), COP_BAS);
   // Copenhague inversée (abducteurs) : la malléole externe du pied du dessous est posée sur la chaise, l'autre jambe repose dessus
   var abdP = function (py, rz, aL) { return merge({ pelvis: { p: [0, py, 0], r: [0, 0, rz] }, spine: [0, 0, 0], head: 0, L: { ang: [0, aL, 0, 0, 0] }, R: { ang: [0, -aL, 0, 0, 0] } }, COP_ARM); };
-  var ABD_UP = abdP(0.479, -70, -30), ABD_DN = abdP(0.301, -82, -34);
+  var ABD_UP = abdP(0.479, -70, -30), ABD_DN = merge(abdP(0.301, -82, -34), COP_BAS);
   reg("Copenhague inversée (abducteurs)", merge(copDef(-0.79, ABD_UP, ABD_DN, false), { timed: { byWeek: [15, 20, 20, 25] } }));
   reg("Copenhague inversée dynamique", copDef(-0.79, ABD_UP, ABD_DN, true));
   reg("Planche Copenhague", merge(copDef(-0.885, COP_FOOT_UP, COP_FOOT_DN, false), { timed: { byWeek: [15, 20, 20, 25] } }));
