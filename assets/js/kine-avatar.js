@@ -2041,6 +2041,12 @@
       construireHaltere(kinds.dumbbell);
       construireKettlebell(kinds.kettlebell);
       kinds.ball = group(load); mesh(new T.SphereGeometry(0.034, 18, 12), new T.MeshStandardMaterial({ color: 0xD8E64A, roughness: 0.7 }), kinds.ball).position.set(0, -0.03, 0.03);   // balle de tennis tenue dans la main
+      kinds.softball = group(load); mesh(new T.SphereGeometry(0.034, 28, 20), new T.MeshStandardMaterial({ color: new T.Color("#F2784B").convertSRGBToLinear(), roughness: 0.75 }), kinds.softball);   // balle souple qui s'écrase
+      // marteau : le manche dans la paume, la tête du côté du pouce
+      kinds.hammer = group(load); var hm = group(kinds.hammer); hm.rotation.z = -side * Math.PI / 2;
+      mesh(new T.CylinderGeometry(0.0125, 0.0145, 0.24, 14), new T.MeshStandardMaterial({ color: 0xC98F4E, roughness: 0.6 }), hm).position.y = 0.055;
+      var hd = mesh(new T.CylinderGeometry(0.017, 0.017, 0.085, 16), M.steel, hm); hd.rotation.x = Math.PI / 2; hd.position.y = 0.175;
+      var hc = mesh(new T.CylinderGeometry(0.021, 0.021, 0.018, 16), M.steel, hm); hc.rotation.x = Math.PI / 2; hc.position.set(0, 0.175, 0.045);
       load.userData.kinds = kinds;
       // pancarte (vrai/faux) : un manche tenu dans la main, le panneau au-dessus ; cachée par défaut
       var sign = new T.Group(); sign.position.y = -0.03; hand.add(sign); sign.visible = false;
@@ -2470,7 +2476,6 @@
     var T = R.T, SC = o.hand.scale.x, inv = new T.Matrix4(), caps = [], tmp = new T.Vector3();
     o.hand.updateMatrixWorld(true); inv.copy(o.hand.matrixWorld).invert();
     var loc = function (obj, y) { return obj.localToWorld(tmp.set(0, y, 0)).applyMatrix4(inv).clone().multiplyScalar(1000); };
-    var LG = [[31, 20, 16], [34, 22, 17], [31, 21, 16], [25, 16, 14]], RD = [9.2, 9.4, 8.9, 7.8], PL = [31, 22, 18];
     var add = function (js, lens, r) { js.forEach(function (j, i) { var d = r * (1 - 0.09 * i); caps.push([loc(j, 0), loc(j, -(i === 2 ? lens[i] - d * 0.3 : lens[i]) / 1000), d]); }); };
     o.doigts.doigts.forEach(function (f, i) { add(f, LG[i], RD[i]); }); add(o.doigts.pouce, PL, 13);
     o.el.updateMatrixWorld(true);
@@ -2488,6 +2493,26 @@
       if (bar) { var l = w.clone().applyMatrix4(bar.inv), ax = Math.abs(l.x) * bar.s.x * SC * 1000, ra = Math.hypot(l.y, l.z) * bar.s.y * SC * 1000; best = Math.min(best, Math.hypot(Math.max(0, Math.max(72 - ax, ax - 134)), Math.max(0, ra - 55 * bar.s.y * SC))); }
       return best;
     };
+    closeOn(g, dist, SC, k);
+  }
+  // Une balle dans la main : elle s'écrase un peu, les doigts la suivent sans y entrer
+  function ballContact(g, sq) {
+    var T = R.T, SC = g.hand.scale.x, r = 34 * SC, b = g.load.userData.kinds.softball; g.load.scale.setScalar(1);
+    var m = b.children[0];
+    m.scale.set(1.02 + 0.04 * sq, 1.02 - 0.10 * sq, 1.02 - 0.22 * sq); g.load.position.set(0, -0.066, 0.017 + 0.034 * m.scale.z);
+    g.load.updateMatrixWorld(true);
+    var inv = new T.Matrix4().copy(m.matrixWorld).invert(), p = new T.Vector3(), mn = m.scale.z;
+    closeOn(g, function (w) { p.copy(w).applyMatrix4(inv); var L = p.length() * 1000; var n = p.clone().multiply(m.scale).length() * 1000 * SC; return n * (1 - 34 / Math.max(L, 1)); }, SC, 0.5 + 0.5 * sq);
+  }
+  // Un manche dans la main (rayon en mm) : les doigts l'entourent et s'arrêtent à sa surface, le pouce garde l'angle de la pose
+  function barContact(g, r) {
+    var SC = g.hand.scale.x, p = new R.T.Vector3(), c = g.load.position;
+    closeOn(g, function (w) { p.copy(w); g.hand.worldToLocal(p); return (Math.hypot(p.y - c.y, p.z - c.z) * 1000 - r) * SC; }, SC, 1, true);
+  }
+  var LG = [[31, 20, 16], [34, 22, 17], [31, 21, 16], [25, 16, 14]], RD = [9.2, 9.4, 8.9, 7.8], PL = [31, 22, 18];
+  // Referme chaque doigt, articulation après articulation, jusqu'au contact mesuré par dist
+  function closeOn(g, dist, SC, k, pouceFixe) {
+    var tmp = new R.T.Vector3();
     var free = function (joints, lens, r, from, gap) {   // les segments, à partir de `from`, touchent-ils ?
       for (var i = from; i < 3; i++) { var d = r * (1 - 0.09 * i), L = i === 2 ? lens[i] - d * 0.3 : lens[i];
         for (var m = i === 0 ? 2 : 1; m <= 4; m++) if (dist(joints[i].localToWorld(tmp.set(0, -L * m / 4000, 0))) < d * SC + gap) return false; }
@@ -2500,6 +2525,7 @@
       for (var i = 0; i < 3; i++) { while (a[i] < max[i]) { a[i] += 3; set(); if (!free(f, LG[n], RD[n], i, 0.4)) { a[i] -= 3; break; } } set(); }
       for (i = 0; i < 3; i++) a[i] = a0[i] + (a[i] - a0[i]) * k; set(); f[0].rotation.z = z;
     });
+    if (pouceFixe) return;
     // pouce : couché le long de la main et de l'avant-bras ; chaque articulation se pose à son tour
     var P = g.doigts.pouce, p0 = P.map(function (j) { return j.rotation.x; }), t3 = [-34, -14, -14], tm = [30, 40, 40];
     var tset = function () { P.forEach(function (j, i) { j.rotation.x = -t3[i] * D2R; }); P[0].updateMatrixWorld(true); };
@@ -2834,7 +2860,16 @@
       // Poignet précis : ext = extension (+) ou flexion (−), dev = inclinaison côté pouce (+), dans l'axe de la main quelle que soit la rotation de l'avant-bras
       if (A.ext != null || A.dev != null) g.hand.quaternion.setFromEuler(new R.T.Euler((A.ext || 0) * D2R, (A.roll != null ? A.roll : -90) * D2R * sg, (A.dev || 0) * D2R * sg, "YXZ"));
       g.fing = A.fing || null;
-      if (g.fing) { g.doigts.regler(g.fing); g.grip = "reglee"; }
+      if (g.fing) { g.doigts.regler(g.fing); g.grip = "reglee"; g.load.position.set(0, g.doigts.prise.y, g.doigts.prise.z + (A.out || 0)); g.load.updateMatrix(); }
+      if (A.hand && A.hand.grip) {   // `at` = centre de l'objet tenu : le poignet se recale pour que l'objet ne bouge pas quand le poignet se plie
+        var Tg = new R.T.Vector3().fromArray(A.hand.at), hw = new R.T.Vector3(), lw = new R.T.Vector3();
+        for (var it = 0; it < 6; it++) {
+          g.sh.updateWorldMatrix(true, true); g.load.getWorldPosition(lw); g.hand.getWorldPosition(hw);
+          ik2(g.sh, g.el, hw.add(Tg).sub(lw), LEN.upper, LEN.fore, V(A.hand.pole || [g.side, -1, -0.5]), true);
+        }
+      }
+      if (A.squeeze != null) ballContact(g, A.squeeze);
+      if (A.tient && g.fing) barContact(g, A.tient);
     });
     // Une main qui tient ou appuie sur l'autre : elle est placée dans le repère de la main qui travaille et la suit exactement
     ["L", "R"].forEach(function (s) {
@@ -3732,9 +3767,9 @@
       for (var j = 0; j < rows; j++) for (var i = 0; i < n; i++) {
         var q = j * n + i, u = (L * j / (rows - 1) - 0.035 - LEN.upper) / LEN.fore, w = 0;   // u : 0 au coude, 1 au poignet
         if (on && u > -0.1 && u < 0.97) {
-          var mid = 108 - 108 * sstepA(0.05, 0.95, u), ph = i / (n - 1) * 360 * sx, df = Math.abs(((ph - mid) % 360 + 540) % 360 - 180);
-          var half = 20 + 24 * Math.exp(-Math.pow((u - 0.3) / 0.25, 2));
-          w = (1 - sstepA(half * 0.55, half * 1.25, df)) * sstepA(-0.1, 0.03, u) * (1 - sstepA(0.45, 0.8, u));
+          var Z = d.zone, z0 = Z.from != null ? Z.from : 108, z1 = Z.to != null ? Z.to : 0, mid = z0 + (z1 - z0) * sstepA(0.05, 0.95, u), ph = i / (n - 1) * 360 * sx, df = Math.abs(((ph - mid) % 360 + 540) % 360 - 180);
+          var half = 20 + 24 * Math.exp(-Math.pow((u - 0.3) / 0.25, 2)); half *= Z.w || 1;
+          w = (1 - sstepA(half * 0.55, half * 1.25, df)) * sstepA(-0.1, 0.03, u) * (1 - sstepA(Z.end ? Z.end - 0.3 : 0.45, Z.end || 0.8, u));
         }
         for (var m = 0; m < 3; m++) c.array[q * 3 + m] = K.base[q * 3 + m] * (1 - 0.72 * w) + [hot.r, hot.g, hot.b][m] * 0.72 * w;
       }
@@ -3752,7 +3787,16 @@
       var s = (c.arm === "other") !== (side === "R") ? "R" : "L", a = R.arms[s], sg = a.side, g = new T.Group();
       var mt = new T.MeshBasicMaterial({ color: new T.Color(c.color || "#2FD08A").convertSRGBToLinear(), transparent: true, opacity: 0.95, depthTest: false, toneMapped: false });
       var add = function (geo) { var o = new T.Mesh(geo, mt); o.renderOrder = 50; g.add(o); return o; }, up = new T.Vector3(0, 1, 0);
-      if (c.type === "arc") {
+      if (c.type === "spin") {   // tour de l'avant-bras, en angles de rotation (roll)
+        a.el.add(g); g.position.y = -LEN.fore - (c.y || 0.16);
+        var rs = c.r || 0.1, Q = function (t) { t *= D2R * sg; return new T.Vector3(Math.sin(t + (c.off || 0) * D2R * sg) * rs, 0, Math.cos(t + (c.off || 0) * D2R * sg) * rs); }, ps = [], sn = c.to > c.from ? 1 : -1, en = c.to - sn * 14;
+        for (var i1 = 0; i1 <= 24; i1++) ps.push(Q(c.from + (en - c.from) * i1 / 24));
+        add(new T.TubeGeometry(new T.CatmullRomCurve3(ps), 40, 0.005, 10, false));
+        var cs = add(new T.ConeGeometry(0.015, 0.032, 20)); cs.position.copy(Q(c.to - sn * 6)); cs.quaternion.setFromUnitVectors(up, Q(c.to).sub(Q(en)).normalize());
+      } else if (c.type === "world") {
+        R.scene.add(g); g.position.set(c.p[0] * (side === "R" ? -1 : 1), c.p[1], c.p[2]); g.quaternion.setFromUnitVectors(up, new T.Vector3(c.dir[0] * (side === "R" ? -1 : 1), c.dir[1], c.dir[2]).normalize());
+        var wl = c.len || 0.1; add(new T.CylinderGeometry(0.0055, 0.0055, wl, 12)).position.y = wl / 2; add(new T.ConeGeometry(0.016, 0.034, 20)).position.y = wl + 0.015;
+      } else if (c.type === "arc") {
         a.el.add(g); g.position.y = -LEN.fore; g.quaternion.setFromEuler(new T.Euler(0, (c.roll != null ? c.roll : -180) * D2R * sg, 0));
         var r = c.r || 0.17, P = function (t) { t *= D2R; return new T.Vector3((c.x || 0) * sg, -Math.cos(t) * r, -Math.sin(t) * r); }, pts = [], sgn = c.to > c.from ? 1 : -1, end = c.to - sgn * 7;
         for (var i = 0; i <= 24; i++) pts.push(P(c.from + (end - c.from) * i / 24));
@@ -3820,7 +3864,7 @@
     var T = R.T, w = new T.Vector3();
     ["L", "R"].forEach(function (s) {
       var a = R.arms[s]; if (!a.doigts) return;
-      if (a.fing) { a.load.position.z = a.doigts.prise.z + (a.load.visible && a.load.userData.kinds.bottle.visible ? 0.018 : 0); return; }   // doigts réglés par la pose
+      if (a.fing) return;   // doigts et objet déjà réglés par la pose
       if (a.handle.visible || (bandDef && bandDef.tool === "landmine" && s === landmineSide())) return;
       var g = "ouverte", tgt = null;
       if (a.load.visible) { var ks = a.load.userData.kinds; for (var k in ks) if (ks[k].visible) g = GRIP_KIND[k] || "haltere"; }
@@ -3986,10 +4030,9 @@
     handGrips();
     if (ANAT.mode === "muscles" && ANAT.lightGoal != null && ANAT.lightShown != null && Math.abs(ANAT.lightGoal - ANAT.lightShown) > 0.03 && (frameN = (frameN + 1) % 2) === 0)
       anatLight(ANAT.lightShown + (ANAT.lightGoal - ANAT.lightShown) * 0.35);
-    wristSkin();
     if (ANAT.mode) anatUpdate();
     R.studio(!ANAT.mode && host ? host.closest(".v2-stage") : null);
-    R.renderer.render(R.scene, R.camera);
+    draw();
     if (def.inset) insetView(v);
     if (anglesOn) drawAngles();
   }
@@ -4101,15 +4144,81 @@
     R.camera.position.set(tx + d * Math.sin(yaw) * Math.cos(pitch), ty + d * Math.sin(pitch), tz + d * Math.cos(yaw) * Math.cos(pitch));
     R.camera.lookAt(tx, ty, tz);
   }
+  /* ── Accessoires de la main : serviette tordue, enrouleur, kettlebell à deux mains, seau de riz, élastique autour des doigts ── */
+  var HT = null;
+  function handTools() {
+    var T = R.T, h = bandDef && bandDef.handTool; if (!h && !HT) return;
+    if (!HT) {
+      HT = {}; var std = function (c, r, m, o) { return new T.MeshStandardMaterial(Object.assign({ color: new T.Color(c).convertSRGBToLinear(), roughness: r, metalness: m || 0 }, o || {})); };
+      var grp = function (k) { var g = new T.Group(); g.visible = false; R.scene.add(g); return (HT[k] = g); }, mk = function (geo, mat, p) { var m = new T.Mesh(geo, mat); m.castShadow = true; p.add(m); return m; };
+      var ro = grp("roller"), bar = mk(new T.CylinderGeometry(0.0145, 0.0145, 0.46, 20), std("#2B3550", 0.5), ro); bar.rotation.z = Math.PI / 2;
+      [-1, 1].forEach(function (k) { var e = mk(new T.CylinderGeometry(0.0155, 0.0155, 0.012, 20), std("#7FD9C4", 0.5), ro); e.rotation.z = Math.PI / 2; e.position.x = 0.23 * k; });
+      ro.userData.coil = mk(new T.CylinderGeometry(0.02, 0.02, 0.05, 20), std("#E8E2D2", 0.9), ro); ro.userData.coil.rotation.z = Math.PI / 2;
+      ro.userData.cord = mk(new T.CylinderGeometry(0.003, 0.003, 1, 8), std("#E8E2D2", 0.9), ro);
+      ro.userData.w = new T.Group(); ro.add(ro.userData.w); var dk = std("#26304A", 0.55, 0.2);
+      [0, 1].forEach(function (i) { var p = mk(new T.CylinderGeometry(0.06, 0.06, 0.022, 28), dk, ro.userData.w); p.position.y = -0.02 - 0.025 * i; });
+      mk(new T.CylinderGeometry(0.03, 0.03, 0.05, 24), std("#7FD9C4", 0.5), ro.userData.w).position.y = -0.033;
+      var kb = grp("bell"), H = [[-0.055, -0.125], [-0.057, -0.06], [-0.055, 0.035], [-0.035, 0.058], [0.035, 0.058], [0.055, 0.035], [0.057, -0.06], [0.055, -0.125]];
+      mk(new T.TubeGeometry(new T.CatmullRomCurve3(H.map(function (p) { return new T.Vector3(p[0], p[1], 0); }), false, "catmullrom", 0.3), 60, 0.0125, 14, false), dk, kb);
+      var bl = mk(new T.SphereGeometry(0.078, 32, 22), dk, kb); bl.position.y = -0.18; bl.scale.y = 0.92; var bd = mk(new T.CylinderGeometry(0.03, 0.03, 0.01, 28), std("#7FD9C4", 0.5), kb); bd.rotation.x = Math.PI / 2; bd.position.set(0, -0.18, 0.075);
+      var bu = grp("bucket"), wall = std("#5B7BE0", 0.35, 0, { transparent: true, opacity: 0.26, side: T.DoubleSide, depthWrite: false });
+      mk(new T.CylinderGeometry(0.145, 0.12, 0.23, 44, 1, true), wall, bu).position.y = 0.115; var rm = mk(new T.TorusGeometry(0.146, 0.006, 10, 48), std("#5B7BE0", 0.4), bu); rm.rotation.x = Math.PI / 2; rm.position.y = 0.23;
+      mk(new T.CylinderGeometry(0.12, 0.12, 0.008, 40), std("#5B7BE0", 0.4), bu).position.y = 0.004;
+      mk(new T.CylinderGeometry(0.139, 0.119, 0.17, 44), std("#F3E9CF", 0.9, 0, { transparent: true, opacity: 0.2, depthWrite: false }), bu).position.y = 0.093;
+      var gr = new T.InstancedMesh(new T.SphereGeometry(0.0034, 6, 5), std("#FBF3DD", 0.8), 900), mt = new T.Matrix4(), q = new T.Quaternion(), sd = 7, rnd = function () { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+      for (var i = 0; i < 900; i++) { var top = i < 520, r = Math.sqrt(rnd()) * 0.134, a = rnd() * 6.283; if (!top) r = 0.118 + rnd() * 0.012; q.setFromEuler(new T.Euler(rnd() * 3, rnd() * 3, rnd() * 3)); mt.compose(new T.Vector3(Math.cos(a) * r, top ? 0.176 + rnd() * 0.006 : 0.012 + rnd() * 0.16, Math.sin(a) * r), q, new T.Vector3(0.8, 1.9, 0.8)); gr.setMatrixAt(i, mt); }
+      bu.add(gr);
+      grp("loop"); HT.loop.add(HT.lm = new T.Mesh(new T.BufferGeometry(), std("#F2994A", 0.55)));
+      var tw = grp("towel"); HT.tm = new T.Mesh(new T.BufferGeometry(), R.tools.towelRoll && R.tools.towelRoll.material || std("#65ADBC", 1)); HT.tm.castShadow = true; tw.add(HT.tm);
+    }
+    ["roller", "bell", "bucket", "loop", "towel"].forEach(function (k) { HT[k].visible = h === k; });
+    if (!h) return;
+    R.scene.updateMatrixWorld(true);
+    var L = R.arms.L.load.getWorldPosition(new T.Vector3()), Rr = R.arms.R.load.getWorldPosition(new T.Vector3()), mid = L.clone().lerp(Rr, 0.5), dir = L.clone().sub(Rr), P = R.clothPose || {}, X = new T.Vector3(1, 0, 0);
+    if (h === "roller") {
+      var u = HT.roller.userData, len = 0.12 + 0.5 * (1 - (P.lift || 0)); HT.roller.position.copy(mid); HT.roller.quaternion.setFromUnitVectors(X, dir.normalize());
+      u.coil.scale.set(1 + 0.5 * (P.lift || 0), 1, 1 + 0.5 * (P.lift || 0)); u.cord.scale.y = len; u.cord.position.set(0, -len / 2, 0.02); u.w.position.set(0, -len, 0.02);
+    } else if (h === "bell") {   // les deux branches passent dans les deux mains ; la boule est du côté des pouces
+      var qa = new T.Quaternion(); R.arms.L.hand.getWorldQuaternion(qa); var th = new T.Vector3(1, 0, 0).applyQuaternion(qa), xb = dir.normalize(); th.sub(xb.clone().multiplyScalar(th.dot(xb))).normalize();
+      var yb = th.clone().negate(); HT.bell.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(xb, yb, new T.Vector3().crossVectors(xb, yb))); HT.bell.position.copy(mid).addScaledVector(yb, 0.012);
+    } else if (h === "bucket") { var bp = bandDef.bucketAt; HT.bucket.position.set(bp[0] * (bandSide === "R" ? -1 : 1), bp[1], bp[2]); }
+    else if (h === "loop") {   // élastique : il passe derrière les cinq doigts, au milieu des phalanges
+      var g = R.arms[bandSide === "R" ? "R" : "L"], pts = [], c = new T.Vector3(), SC = g.hand.scale.x;
+      g.doigts.doigts.forEach(function (f, i) { pts.push([f[1].localToWorld(new T.Vector3(0, -0.012, 0)), RD[i] * 0.91]); }); pts.push([g.doigts.pouce[2].localToWorld(new T.Vector3(0, -0.006, 0)), 10.5]);
+      pts.forEach(function (p) { c.add(p[0]); }); c.multiplyScalar(1 / pts.length);
+      var ax = new T.Vector3(0, 0, 0); g.doigts.doigts.forEach(function (f) { ax.add(f[1].localToWorld(new T.Vector3(0, -0.02, 0)).sub(f[1].localToWorld(new T.Vector3()))); }); ax.normalize();
+      var out = []; pts.forEach(function (p, i) {
+        var a0 = pts[(i + 4) % 5][0], a1 = pts[(i + 1) % 5][0], rr = p[1] * SC / 1000 + 0.0022, t0 = p[0].clone().sub(a0), t1 = a1.clone().sub(p[0]);
+        [t0, t1].forEach(function (t) { t.sub(ax.clone().multiplyScalar(t.dot(ax))).normalize(); var n = new T.Vector3().crossVectors(t, ax); if (n.dot(p[0].clone().sub(c)) < 0) n.negate(); out.push(p[0].clone().addScaledVector(n, rr)); });
+      });
+      HT.lm.geometry.dispose(); HT.lm.geometry = new T.TubeGeometry(new T.CatmullRomCurve3(out, true, "catmullrom", 0.12), 90, 0.0026, 8, true);
+    } else {   // serviette roulée : cordon torsadé d'une prise à l'autre
+      var sp = dir.length() / 2, d1 = dir.normalize(), ey = new T.Vector3(0, 1, 0), ez = new T.Vector3().crossVectors(d1, ey).normalize(); ey.crossVectors(ez, d1);
+      var NU = 80, NV = 24, pos = [], uv = [], ix = [], wr = P.wring || 0;
+      for (var iu = 0; iu <= NU; iu++) { var y0 = (iu / NU * 2 - 1) * (sp + 0.11), t2 = Math.max(-1, Math.min(1, y0 / sp)), inH = sstepA(0.055, 0.03, Math.abs(Math.abs(y0) - sp)), ra = (0.0235 - 0.0035 * wr * (1 - Math.abs(t2))) * (1 - inH) + 0.0165 * inH, sg = P.sag ? P.sag * (1 - t2 * t2) * (1 - inH) : 0;
+        for (var iv = 0; iv <= NV; iv++) { var an = iv / NV * 6.2832, tz = an + t2 * wr * 1.6, rf = ra * (1 + 0.14 * (1 - inH) * Math.cos(3 * an)); var v3 = mid.clone().addScaledVector(d1, y0).addScaledVector(ey, Math.cos(tz) * rf - sg).addScaledVector(ez, Math.sin(tz) * rf); pos.push(v3.x, v3.y, v3.z); uv.push(iv / NV, iu / NU); } }
+      for (iu = 0; iu < NU; iu++) for (iv = 0; iv < NV; iv++) { var o = iu * (NV + 1) + iv; ix.push(o, o + 1, o + NV + 1, o + 1, o + NV + 2, o + NV + 1); }
+      var gg = HT.tm.geometry; if (!gg.index) gg.setIndex(ix); gg.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); gg.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); gg.computeVertexNormals(); gg.computeBoundingSphere(); HT.tm.material.side = T.DoubleSide;
+    }
+  }
+  function draw() { if (R.arms.L.cuff) { wristSkin(); handTools(); } R.renderer.render(R.scene, R.camera); }
   // Gros plan : la vue d'ensemble reste visible dans un médaillon en haut à gauche (même rendu, autre caméra)
+  // Des boutons posés sur l'image (Yass, Muscles, Squelette) : le médaillon descend juste dessous
+  var insetN = 0, insetY = 0;
+  function insetDrop() {
+    if (insetN++ % 20) return insetY;
+    var st = R.canvas.closest && R.canvas.closest(".v2-stage"), bar = st && st.querySelector(".ka-anat"); insetY = 0;
+    if (bar && bar.offsetHeight) { var c = R.canvas.getBoundingClientRect(), b = bar.getBoundingClientRect(); if (b.bottom > c.top && b.top < c.top + 80) insetY = Math.round(b.bottom - c.top); }
+    return insetY;
+  }
   function insetView(v) {
-    var W = R.canvas.clientWidth, H = R.canvas.clientHeight, w = Math.round(W * 0.31), h = Math.round(w * 1.22), m = Math.round(W * 0.03), r = R.renderer;
+    var W = R.canvas.clientWidth, H = R.canvas.clientHeight, w = Math.round(W * 0.27), h = Math.round(w * 1.22), m = Math.round(W * 0.03), r = R.renderer, mt = m + insetDrop();
     if (!R.insetEl) { R.insetEl = document.createElement("div"); R.insetEl.setAttribute("aria-hidden", "true"); R.insetEl.style.cssText = "position:absolute;pointer-events:none;box-sizing:border-box;border:2px solid rgba(255,255,255,.75);border-radius:6px"; }
     if (R.insetEl.parentNode !== host && host) host.appendChild(R.insetEl);
-    R.insetEl.style.left = R.insetEl.style.top = m + "px"; R.insetEl.style.width = w + "px"; R.insetEl.style.height = h + "px";
+    R.insetEl.style.left = R.canvas.offsetLeft + m + "px"; R.insetEl.style.top = R.canvas.offsetTop + mt + "px"; R.insetEl.style.width = w + "px"; R.insetEl.style.height = h + "px";
     var bg = r.getClearColor(new R.T.Color()).clone(), al = r.getClearAlpha();
     cueGroups.forEach(function (g) { g.visible = false; });
-    r.setScissorTest(true); r.setViewport(m, H - m - h, w, h); r.setScissor(m, H - m - h, w, h); r.setClearColor(0x1B2A5E, 1);
+    r.setScissorTest(true); r.setViewport(m, H - mt - h, w, h); r.setScissor(m, H - mt - h, w, h); r.setClearColor(0x1B2A5E, 1);
     R.camera.aspect = w / h; R.camera.updateProjectionMatrix(); placeCamera({ camera: def.inset }, (def.inset.yaw || 0.6) * (curSide === "R" ? -1 : 1), 1);
     r.render(R.scene, R.camera);
     r.setScissorTest(false); r.setViewport(0, 0, W, H); r.setClearColor(bg, al); cueGroups.forEach(function (g) { g.visible = true; });
@@ -4348,7 +4457,7 @@
       var c = d.camera || {}, ty = c.ty != null ? c.ty : 0.8, tz = c.tz || 0, dist = (c.dist || 4.1) * 0.9;
       if (natural) placeCamera(d, c.yaw != null ? c.yaw : 0.6); else { R.camera.position.set(dist, ty + 0.05, tz); R.camera.lookAt(0, ty, tz); }
       R.camera.updateMatrixWorld(true);
-      wristSkin(); R.renderer.render(R.scene, R.camera);
+      draw();
       var pt = function (g) { var v = new T.Vector3(); g.getWorldPosition(v); v.project(R.camera); return [(v.x + 1) / 2 * size, (1 - v.y) / 2 * size]; };
       var sh = new T.Vector3(); R.arms.L.sh.getWorldPosition(sh); sh.x = 0; var shp = sh.clone().project(R.camera);
       var legs = {};
@@ -4362,7 +4471,7 @@
         armsPts[s2] = { sh: q3(S), el: q3(E), hand: q3(Hn) };
       });
       showLoad(d, side === "R" ? "R" : "L");
-      R.renderer.render(R.scene, R.camera);
+      draw();
       var url = R.canvas.toDataURL("image/png");
       if (def) { for (var k2 in R.props) R.props[k2].visible = (def.props || []).indexOf(k2) >= 0; showLoad(def, curSide); applyPose(current); }
       if (host) resize();
@@ -4416,7 +4525,7 @@
         var c = cam, dd = c.dist || 3.4, yw = c.yaw || 0, pt = c.pitch || 0.2, ty = c.ty != null ? c.ty : 0.4, tz = c.tz || 0, tx = c.tx || 0;
         R.camera.position.set(tx + dd * Math.sin(yw) * Math.cos(pt), ty + dd * Math.sin(pt), tz + dd * Math.cos(yw) * Math.cos(pt)); R.camera.lookAt(tx, ty, tz);
         if (c.bare) R.floor.forEach(function (m) { m.visible = false; });   // sans sol ni cercle (images détourées)
-        R.renderer.render(R.scene, R.camera); img = R.canvas.toDataURL("image/png");
+        draw(); img = R.canvas.toDataURL("image/png");
         if (c.bare) R.floor.forEach(function (m) { m.visible = true; });
       }
       def = d0; if (def) { for (var k2 in R.props) R.props[k2].visible = (def.props || []).indexOf(k2) >= 0; showLoad(def, curSide); applyPose(current); }
@@ -4606,15 +4715,17 @@
       var th = d.thumb || d.start; if (d.easyUntil && curWeek() <= d.easyUntil && d.poses[th + "K"]) th = th + "K";
       var bd0 = bandDef, bs0 = bandSide; bandDef = d; bandSide = "L";
       R.studio(null);
+      var gros = !!(d.inset || d.handTool); if (gros) { showLoad(d, "L"); zonePaint(d, "L"); cueBuild(null); }
       applyPose(d.poses[th]);
       R.renderer.setSize(px, px, false); R.camera.aspect = 1; R.camera.updateProjectionMatrix();
       placeCamera(d, d.camera && d.camera.yaw != null ? d.camera.yaw : 0.6);
-      R.renderer.render(R.scene, R.camera);
+      draw();
       var url = R.canvas.toDataURL("image/png");
       if (key) snapPut(key, url);
       if (def) { for (var k2 in R.props) R.props[k2].visible = (def.props || []).indexOf(k2) >= 0; }
       syncCones(def);
       bandDef = bd0; bandSide = bs0;
+      if (gros) { if (def && host) { showLoad(def, curSide); zonePaint(def, curSide); } else { showLoad(null, "L"); zonePaint(null); } bandDef = bd0; bandSide = bs0; }
       if (host) resize();
       return url;
     },

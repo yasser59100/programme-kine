@@ -204,6 +204,7 @@ var seqSkipped = 0;       // exercices passés pendant la séance
     if (!window.KineAvatar || !KineAvatar.hasSteps || !KineAvatar.hasSteps(ex.name)) return "";
     var inf = KineAvatar.info(ex.name, ex.repsLabel, week());
     if (inf.mode === "timed") return "";
+    var court = KineAvatar._def && KineAvatar._def(ex.name); if (court && court.rythme) return court.rythme;   // gros plans : beaucoup de petites étapes, un résumé suffit
     return KineAvatar.plan(ex.name, 1, inf, week()).steps
       .map(function (s) { return s.label.replace(/, (jambe |côté )?(gauche|droite)$/, "").toLowerCase() + " " + String(s.dur).replace(".", ",") + " s"; })
       .join(", puis ") + (KineAvatar.isoText && KineAvatar.isoText(ex.name, KineProgress.repsLabel(ex), week()) ? ". " + KineAvatar.isoText(ex.name, KineProgress.repsLabel(ex), week()).replace(/^i/, "I") : "");
@@ -627,6 +628,7 @@ var seqSkipped = 0;       // exercices passés pendant la séance
       (v ? "<div class='kf-note'><strong>Variante de la semaine :</strong> " + esc(v) + "</div>" : "") +
       (ex.tip ? "<div class='kf-note'><strong>Conseil :</strong> " + esc(ex.tip) + "</div>" : "") +
       (ex.stop ? "<div class='kf-note' style='border-color:rgba(248,113,113,.45)'>" + esc(ex.stop) + "</div>" : "") +
+      (window.KineSources && KineSources[ex.name] ? "<div class='kf-sub kf-src' style='margin-top:10px'>Source : <a href=\"" + esc(KineSources[ex.name].u) + "\" target='_blank' rel='noopener' style='color:inherit;text-decoration:underline'>" + esc(KineSources[ex.name].t) + "</a></div>" : "") +
       "</div><div class='kf-sheet-foot'><button class='seq-btn-secondary' onclick='closeDemo()'>Fermer</button></div>";
     sheet.classList.add("open");
     var stage = $("kf-demo-stage");

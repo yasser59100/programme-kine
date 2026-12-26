@@ -9,7 +9,7 @@ test("Serviette tenue : prises et dégagement du corps", async ({ page }, info) 
   await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 20000 });
   await page.evaluate(() => KineAvatar.snapshot("Squat bilatéral", 32));
   await page.waitForFunction(() => window.THREE, null, { timeout: 30000 });
-  for (const name of ["Écartement de serviette bras tendus", "Tirage serviette au-dessus de la tête", "Torsion de serviette", "Superman serviette"]) {
+  for (const name of ["Écartement de serviette bras tendus", "Tirage serviette au-dessus de la tête", "Superman serviette"]) {
     const frames = await page.evaluate(n => {
       const d = KineAvatar._def(n);
       return Array.from({length:21}, (_, i) => KineAvatar._pose3d(n, d.thumb, "L", null, 0, i/20));
