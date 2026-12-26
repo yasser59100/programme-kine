@@ -1628,7 +1628,7 @@
        qui se plie au coude et au genou et se raccorde au buste ou au bassin, au lieu de tubes et de boules emboîtés.
        top : point haut en position de repos (bras et jambes tendus vers le bas) ; prof(y) : rayon à la hauteur y
        (y relatif au point haut, négatif vers le bas) ; wts(y) : poids des trois os [parent, segment haut, segment bas]. */
-    var SKINS = [], SEG = 28, RINGS = 64, ARMSK = {};
+    var SKINS = [], SEG = 28, RINGS = 64, ARMSK = {}, LEGSK = {};
     function skinTube(top, len, prof, wts, bones, material, colorAt) {
       var n = (SEG + 1) * (RINGS + 1), P = new Float32Array(n * 3), UV = new Float32Array(n * 2), SI = new Float32Array(n * 4), SW = new Float32Array(n * 4), C = colorAt ? new Float32Array(n * 3) : null, idx = [];
       for (var j = 0; j <= RINGS; j++) {
@@ -2136,7 +2136,7 @@
         var t = wp(l.hip); t.y += TOPL;
         var lm = new T.MeshStandardMaterial({ map: pantsSide[l.side].map, roughness: 0.92, side: T.DoubleSide, skinning: true });
         fabric(lm, "assets/lumiere/jogging-normal.webp");   // maille du jogging (GPT), même image pour les deux jambes
-        var m = skinTube(t, TOPL + TH + SH2 - 0.02, legProf, legW, [pelvis, l.hip, l.knee], lm); scene.add(m);
+        var m = skinTube(t, TOPL + TH + SH2 - 0.02, legProf, legW, [pelvis, l.hip, l.knee], lm, function () { return { r: 1, g: 1, b: 1 }; }); lm.vertexColors = true; scene.add(m); LEGSK[l.side === 1 ? "L" : "R"] = { mesh: m, k: 0 };
       });
       // Tronc d'un seul tenant : bassin et fessiers (jogging), taille, poitrine, épaules et départ du cou (t-shirt).
       // Une seule peau qui se plie entre le bassin et le dos ; les cuisses en sortent directement (plus de boule sous le t-shirt).
@@ -2433,8 +2433,8 @@
     construireBaton(tools.stick);
     var bandLoops = [];
     for (var bl = 0; bl < 4; bl++) { var lp = mesh(new T.TorusGeometry(1, 0.26, 6, 20), bandMat, scene); lp.visible = false; bandLoops.push(lp); }
-    return { T: T, armsk: ARMSK, canvas: canvas, renderer: renderer, scene: scene, camera: camera, studio: studio, floor: [ground, ring, podium, contact], contact: contact, pelvis: pelvis, spine: spine, lumb: lumb, shirt: shirt, hem: hem, cones: cones, curveNow: 0, xb: XBONES, xbody: XBODY, xskin: XSKIN,
-             head: head, face: FACE, legs: legs, arms: arms, trunk: trunkRef, props: props, view: view, bands: bands, bandKnots: bandKnots, bandLoops: bandLoops, tools: tools, bandMat: bandMat, cableMat: cableMat };
+    return { T: T, armsk: ARMSK, legsk: LEGSK, canvas: canvas, renderer: renderer, scene: scene, camera: camera, studio: studio, floor: [ground, ring, podium, contact], contact: contact, pelvis: pelvis, spine: spine, lumb: lumb, shirt: shirt, hem: hem, cones: cones, curveNow: 0, xb: XBONES, xbody: XBODY, xskin: XSKIN,
+             head: head, neck: neckM, face: FACE, legs: legs, arms: arms, trunk: trunkRef, props: props, view: view, bands: bands, bandKnots: bandKnots, bandLoops: bandLoops, tools: tools, bandMat: bandMat, cableMat: cableMat };
   }
 
   /* ── Cinématique ── */
@@ -2759,9 +2759,34 @@
       localStorage.setItem(SNAP_LS, JSON.stringify(st));
     } catch (e) { try { localStorage.removeItem(SNAP_LS); } catch (e2) {} }
   }
+  // Ballon de 54 cm posé au sol. t : angle parcouru en roulant (radians) ; renvoie le centre et le point où le talon touche
+  var GYM = { r: 0.27, z: 0.905, a: 0.14 };
+  function gymAt(t) { var a = GYM.a - t, cz = GYM.z - GYM.r * t; return { cz: cz, y: GYM.r * (1 + Math.cos(a)) + 0.002, fz: cz + GYM.r * Math.sin(a) }; }
   function supinated() { return !!curName && /curl/i.test(curName) && !/curl-up/i.test(curName); }
+  // Couché sur le dos (ponts compris) : le haut du dos s'arrondit juste assez pour que l'arrière de la tête repose au sol au lieu de passer dessous
+  var HEAD_BACK = [[0.002, 0.039, -0.148], [0, 0, -0.146], [0, -0.05, -0.13], [0, 0.09, -0.12]];
+  function nuqueAuSol() {
+    var T = R.T, v = new T.Vector3(), q = new T.Quaternion(), s0 = R.spine.rotation.x, h0 = R.head.rotation.x, f = 0, u = 0;
+    // u : le menton rentre et le cou avance (les épaules restent au sol) ; f : ensuite seulement, le haut du dos s'enroule
+    function pose() {
+      var a = 34 * D2R * u; R.spine.rotation.x = s0 + f; R.head.rotation.x = h0 - f + a;
+      R.head.position.set(0, 0.592 + 0.128 * Math.cos(a), 0.128 * Math.sin(a));
+      var n = a * 0.85; R.neck.position.set(0, 0.545 + 0.04 * Math.cos(n), 0.004 + 0.04 * Math.sin(n)); R.neck.rotation.x = 0.06 + n;
+    }
+    pose();
+    for (var it = 0; it < 9; it++) {
+      spineSeg(); R.pelvis.updateMatrixWorld(true);
+      if (!it) { v.set(0, 0, 1).applyQuaternion(R.head.getWorldQuaternion(q)); if (v.y < 0.6) return; }   // seulement visage vers le plafond
+      var lo = 9; HEAD_BACK.forEach(function (b) { lo = Math.min(lo, R.head.localToWorld(v.set(b[0], b[1], b[2])).y); });
+      if (lo > 0.001) return;
+      if (u < 1) u = Math.min(1, u + (0.004 - lo) / 0.07); else f = Math.min(50 * D2R, f + (0.004 - lo) / 0.42);
+      pose();
+    }
+    spineSeg();
+  }
   function applyPose(p) {
     var T = R.T, py = p.pelvis.p[1];
+    if (p.roule != null && bandDef && bandDef.gymball) { var gb = gymAt(p.roule), wl = p[bandSide === "R" ? "R" : "L"]; if (wl && wl.foot) { wl.foot.at[1] = gb.y; wl.foot.at[2] = gb.fz; } }
     if (py === "auto") py = autoY(p);
     R.pelvis.position.set(p.pelvis.p[0], py, p.pelvis.p[2]);
     R.pelvis.rotation.set(p.pelvis.r[0] * D2R, p.pelvis.r[1] * D2R, p.pelvis.r[2] * D2R);
@@ -2769,6 +2794,7 @@
     var TR = ROM.tronc, CO = ROM.cou;   // butées souples du tronc et du cou
     R.spine.rotation.set(soft(sp[0], TR.flexion) * D2R, soft(sp[2], TR.rotation) * D2R, soft(sp[1], TR.inclinaison) * D2R);
     R.head.rotation.set(soft(p.head, CO.flexion) * D2R, soft(p.headY, CO.rotation) * D2R, soft(p.headZ, CO.inclinaison) * D2R);
+    nuqueAuSol();
     // Courbure du dos : + = cyphose (dos rond), − = lordose (dos creux)
     var cv = p.curve || 0, tw = sp[2] * D2R;
     // Rotation du buste : le bas du t-shirt reste face au bassin (sinon il tourne avec les épaules et laisse dépasser le bassin)
@@ -2902,6 +2928,35 @@
       localize(g.hand, q0.slerp(qh, k));
       g.hand.updateMatrixWorld(true);
       fingersContact(g, o, sstepA(0.55, 1, k) * (1 - sstepA(0.005, 0.045, H.gap || 0)));
+      g.holdMiss = goal.distanceTo(g.hand.getWorldPosition(new T.Vector3()));
+    });
+    // Main posée sur la cuisse (prise) ou sur un objet du décor (touche) : la paume touche la surface, les doigts s'enroulent sans entrer
+    ["L", "R"].forEach(function (s) {
+      var A = p[s + "A"], H = A && (A.prise || A.touche); if (!H) return;
+      var T = R.T, g = R.arms[s], SC = g.hand.scale.x, c, n, fd, dist, mi = bandDef && bandDef.sides && bandSide === "R" ? -1 : 1;
+      g.gird.updateMatrixWorld(true);
+      if (A.prise) {
+        var leg = R.legs[bandSide === "R" ? "R" : "L"], qh0 = new T.Quaternion(); leg.hip.updateMatrixWorld(true); leg.hip.getWorldQuaternion(qh0);
+        var vl = function (v) { return new T.Vector3(v[0] * leg.side, v[1], v[2]).applyQuaternion(qh0).normalize(); };
+        var a = leg.hip.localToWorld(new T.Vector3(0, -0.02, 0)), b = leg.hip.localToWorld(new T.Vector3(0, -LEN.thigh + 0.01, 0)), ax = b.clone().sub(a), len = ax.length(); ax.normalize();
+        var rad = function (u) { return 0.064 + 0.026 * sstepA(LEN.thigh - 0.02, 0, u) + 0.006 * Math.exp(-Math.pow((u - 0.16) / 0.08, 2)); };
+        n = vl(H.n).negate(); fd = vl(H.f); c = a.clone().addScaledVector(ax, H.u * LEN.thigh).addScaledVector(n, -(rad(H.u * LEN.thigh) + 0.002));
+        var tm = new T.Vector3(); dist = function (w) { tm.copy(w).sub(a); var h = tm.dot(ax), hh = Math.max(0, Math.min(len, h)); return (tm.addScaledVector(ax, -hh).length() - rad(hh)) * 1000; };
+      } else {
+        var vm = function (v) { return new T.Vector3(v[0] * mi, v[1], v[2]); };
+        c = vm(H.at); n = vm(H.n).normalize(); fd = vm(H.f).normalize();
+        var B = H.box, q3 = new T.Vector3(), rr = H.r || 0.012; dist = !B ? null : function (w) {
+          q3.set(Math.abs(w.x - B[0] * mi) - B[3] + rr, Math.abs(w.y - B[1]) - B[4] + rr, Math.abs(w.z - B[2]) - B[5] + rr);
+          return (Math.hypot(Math.max(0, q3.x), Math.max(0, q3.y), Math.max(0, q3.z)) + Math.min(0, Math.max(q3.x, q3.y, q3.z)) - rr) * 1000; };
+      }
+      var y = fd.negate(); y.addScaledVector(n, -y.dot(n)).normalize();
+      var qh = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3().crossVectors(y, n), y, n));
+      var c0 = H.c || [0, -0.05, 0.0165], goal = c.clone().sub(new T.Vector3(c0[0] * g.side, c0[1], c0[2]).multiplyScalar(SC).applyQuaternion(qh));
+      var tk = H.tk != null ? H.tk : 1;   // 0 : main libre, 1 : main posée ; entre les deux, elle arrive par-dessus
+      if (tk < 1) { var hw0 = g.hand.getWorldPosition(new T.Vector3()), hq0 = g.hand.getWorldQuaternion(new T.Quaternion()); goal.lerpVectors(hw0, goal, tk).addScaledVector(n, -0.07 * Math.sin(Math.PI * tk)); qh = hq0.slerp(qh, tk); }
+      ik2(g.sh, g.el, goal, LEN.upper, LEN.fore, V((A.hand && A.hand.pole) || [g.side, -1, -0.5]), true); localize(g.hand, qh); g.hand.updateMatrixWorld(true);
+      g.fing = A.fing || [10, 14, 10, -40, 16, 3, 0]; g.doigts.regler(g.fing); g.grip = "reglee"; g.hand.updateMatrixWorld(true);
+      if (dist) closeOn(g, dist, SC, (H.k != null ? H.k : 1) * sstepA(0.75, 1, tk), H.pouce);
       g.holdMiss = goal.distanceTo(g.hand.getWorldPosition(new T.Vector3()));
     });
     // Hauteur de vol supplémentaire en mètres, interpolée avec la pose.
@@ -3757,7 +3812,7 @@
   function placeProps(d) {
     if (!R) return;
     var c = (d && d.chair) || { z: 0, turn: false };
-    R.props.chair.rotation.y = c.turn ? Math.PI : 0; R.props.chair.position.z = c.z || 0;
+    R.props.chair.rotation.y = c.turn ? Math.PI : c.quart ? -c.quart * Math.PI / 2 * (curSideSign || 1) : 0; R.props.chair.position.set((c.x || 0) * (curSideSign || 1), 0, c.z || 0);   // quart : chaise de profil, à côté de soi
     var ro = R.props.roller, rc = d && d.roller;
     if (ro) { if (rc) { var rp = rc.p || [0, 0.075, 0]; ro.position.set(rp[0] * (curSideSign || 1), rp[1] == null ? 0.075 : rp[1], rp[2]); ro.rotation.set(0, rc.along === "z" ? Math.PI / 2 : (rc.yaw || 0) * D2R * (curSideSign || 1), 0); } }
     // banc et marche placés par l'exercice (créateur) : { x, z, along: "x" pour un banc en travers }
@@ -3823,10 +3878,25 @@
     ["L", "R"].forEach(function (s) { var ks = R.arms[s].load.userData.kinds; if (ks) for (var k in ks) ks[k].visible = k === kind; });
   }
   /* Zone qui travaille, colorée sur la peau de l'avant-bras : muscles extenseurs, de l'extérieur du coude au dos du poignet (avant-bras paume vers le sol) */
+  // Arrière de la cuisse (ischio-jambiers) : du pli de la fesse au creux du genou
+  function legPaint(d, side) {
+    ["L", "R"].forEach(function (s) {
+      var K = R.legsk && R.legsk[s]; if (!K) return;
+      var Z = d && d.zone && d.zone.leg, on = !!Z && (Z === "both" || s === (side === "R" ? "R" : "L")); if (!on && !K.k) return; K.k = on ? 1 : 0;
+      var c = K.mesh.geometry.attributes.color, n = 29, rows = c.count / n, len = 0.035 + LEN.thigh + LEN.shank - 0.02;
+      for (var j = 0; j < rows; j++) for (var i = 0; i < n; i++) {
+        var u = (len * j / (rows - 1) - 0.035) / LEN.thigh, df = Math.abs(i / (n - 1) * 360 - 180), w = 0;
+        if (on) w = (1 - sstepA(42, 82, df)) * sstepA(0.06, 0.2, u) * (1 - sstepA(0.8, 0.98, u));
+        c.setXYZ(j * n + i, 1 + 19 * w, 1 + 1.9 * w, 1 - 0.1 * w);   // le jogging est presque noir : on multiplie pour obtenir l'orange
+      }
+      c.needsUpdate = true;
+    });
+  }
   function zonePaint(d, side) {
+    legPaint(d, side);
     ["L", "R"].forEach(function (s) {
       var K = R.armsk && R.armsk[s]; if (!K) return;
-      var on = !!(d && d.zone) && s === (side === "R" ? "R" : "L"); if (!on && !K.k) return; K.k = on ? 1 : 0;
+      var on = !!(d && d.zone && !d.zone.leg) && s === (side === "R" ? "R" : "L"); if (!on && !K.k) return; K.k = on ? 1 : 0;
       var g = K.mesh.geometry, c = g.attributes.color, n = 29, rows = c.count / n, L = 0.035 + LEN.upper + LEN.fore - 0.005, hot = new R.T.Color(d && d.zone && d.zone.color || "#E4502E").convertSRGBToLinear(), sx = s === "L" ? 1 : -1;
       for (var j = 0; j < rows; j++) for (var i = 0; i < n; i++) {
         var q = j * n + i, u = (L * j / (rows - 1) - 0.035 - LEN.upper) / LEN.fore, w = 0;   // u : 0 au coude, 1 au poignet
@@ -4211,7 +4281,7 @@
   /* ── Accessoires de la main : serviette tordue, enrouleur, kettlebell à deux mains, seau de riz, élastique autour des doigts ── */
   var HT = null;
   function handTools() {
-    var T = R.T, h = bandDef && bandDef.handTool; if (!h && !HT) return;
+    var T = R.T, h = bandDef && (bandDef.handTool || (bandDef.gymball ? "gym" : bandDef.montant ? "montant" : bandDef.patin ? "patin" : bandDef.cale ? "cale" : null)); if (!h && !HT) return;
     if (!HT) {
       HT = {}; var std = function (c, r, m, o) { return new T.MeshStandardMaterial(Object.assign({ color: new T.Color(c).convertSRGBToLinear(), roughness: r, metalness: m || 0 }, o || {})); };
       var grp = function (k) { var g = new T.Group(); g.visible = false; R.scene.add(g); return (HT[k] = g); }, mk = function (geo, mat, p) { var m = new T.Mesh(geo, mat); m.castShadow = true; p.add(m); return m; };
@@ -4234,13 +4304,29 @@
       var gr = new T.InstancedMesh(new T.SphereGeometry(0.0034, 6, 5), std("#FBF3DD", 0.8), 900), mt = new T.Matrix4(), q = new T.Quaternion(), sd = 7, rnd = function () { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
       for (var i = 0; i < 900; i++) { var top = i < 520, r = Math.sqrt(rnd()) * 0.134, a = rnd() * 6.283; if (!top) r = 0.118 + rnd() * 0.012; q.setFromEuler(new T.Euler(rnd() * 3, rnd() * 3, rnd() * 3)); mt.compose(new T.Vector3(Math.cos(a) * r, top ? 0.176 + rnd() * 0.006 : 0.012 + rnd() * 0.16, Math.sin(a) * r), q, new T.Vector3(0.8, 1.9, 0.8)); gr.setMatrixAt(i, mt); }
       bu.add(gr);
+      var gy = grp("gym"); mk(new T.SphereGeometry(GYM.r, 48, 32), std("#3E6BE0", 0.42), gy);
+      [0.2, 0.42, -0.2, -0.42, 0].forEach(function (k) { var t = mk(new T.TorusGeometry(Math.sqrt(GYM.r * GYM.r - Math.pow(k * GYM.r, 2)), 0.0032, 8, 64), std("#7FD9C4", 0.5), gy); t.rotation.y = Math.PI / 2; t.position.x = k * GYM.r; });
+      [0, 1, 2].forEach(function (i) { var t = mk(new T.TorusGeometry(GYM.r, 0.002, 6, 64), std("#DCE7FF", 0.5), gy); t.rotation.x = i * Math.PI / 3; });
+      var ca = grp("cale"), fer = std("#33508A", 0.4), bo = mk(new T.CylinderGeometry(0.046, 0.046, 0.44, 24), std("#3F63B8", 0.75), ca); bo.rotation.z = Math.PI / 2; bo.position.y = 0.176;
+      [-1, 1].forEach(function (k) {
+        var e = mk(new T.CylinderGeometry(0.048, 0.048, 0.012, 24), std("#22366B", 0.6), ca); e.rotation.z = Math.PI / 2; e.position.set(k * 0.225, 0.176, 0);
+        mk(new T.BoxGeometry(0.03, 0.2, 0.03), fer, ca).position.set(k * 0.262, 0.1, 0); mk(new T.BoxGeometry(0.05, 0.022, 0.26), fer, ca).position.set(k * 0.262, 0.011, 0);
+        var ax = mk(new T.CylinderGeometry(0.012, 0.012, 0.05, 12), fer, ca); ax.rotation.z = Math.PI / 2; ax.position.set(k * 0.245, 0.176, 0);
+      });
+      var mo = grp("montant"), ch = std("#D8B07A", 0.6); mk(new T.BoxGeometry(0.11, 2.05, 0.1), ch, mo).position.y = 1.025; [-1, 1].forEach(function (k) { var l = mk(new T.BoxGeometry(0.018, 2.05, 0.13), std("#C99B62", 0.6), mo); l.position.set(k * 0.058, 1.025, 0.012); });
+      var pa = grp("patin"); mk(new T.CylinderGeometry(0.085, 0.09, 0.009, 40), std("#2BB99B", 0.45), pa).position.y = 0.0045; var pr = mk(new T.TorusGeometry(0.086, 0.003, 8, 40), std("#26304A", 0.6), pa); pr.rotation.x = Math.PI / 2; pr.position.y = 0.007;
       grp("loop"); HT.loop.add(HT.lm = new T.Mesh(new T.BufferGeometry(), std("#F47A1C", 0.42)));
       var tw = grp("towel"); HT.tm = new T.Mesh(new T.BufferGeometry(), std("#FFFFFF", 0.95)); HT.tm.material.vertexColors = true; HT.tm.material.side = T.DoubleSide; HT.tm.castShadow = true; tw.add(HT.tm);
     }
-    ["roller", "bell", "bucket", "loop", "towel"].forEach(function (k) { HT[k].visible = h === k; });
+    ["roller", "bell", "bucket", "loop", "towel", "gym", "montant", "patin", "cale"].forEach(function (k) { HT[k].visible = h === k; });
     if (!h) return;
     R.scene.updateMatrixWorld(true);
     var L = R.arms.L.load.getWorldPosition(new T.Vector3()), Rr = R.arms.R.load.getWorldPosition(new T.Vector3()), mid = L.clone().lerp(Rr, 0.5), dir = L.clone().sub(Rr), P = R.clothPose || {}, X = new T.Vector3(1, 0, 0);
+    var mg = bandSide === "R" ? -1 : 1;
+    if (h === "gym") { var gt = P.roule || 0, go = gymAt(gt); HT.gym.position.set(0.1 * mg, GYM.r, go.cz); HT.gym.rotation.x = -gt; return; }
+    if (h === "cale") { HT.cale.position.set(0, 0, bandDef.cale); return; }   // boudin qui tient les chevilles au sol (Nordic curl)
+    if (h === "montant") { var mm = bandDef.montant; HT.montant.position.set(mm[0] * mg, 0, mm[1]); return; }
+    if (h === "patin") { var pl = R.legs[bandSide === "R" ? "L" : "R"], pp = pl.toe.getWorldPosition(new T.Vector3()); HT.patin.position.set(pp.x, 0, pp.z + 0.02); return; }
     if (h === "roller") {
       var u = HT.roller.userData, len = 0.1 + 0.33 * (1 - (P.lift || 0)); HT.roller.position.copy(mid); HT.roller.quaternion.setFromUnitVectors(X, dir.normalize());
       u.axe.rotation.x = -(P.tour || 0) * D2R; var nt = 1 + (P.lift || 0) * 6, xc = -0.018 + (nt - 1) * 0.006;   // la corde s'enroule tour après tour
@@ -4791,7 +4877,7 @@
       var th = d.thumb || d.start; if (d.easyUntil && curWeek() <= d.easyUntil && d.poses[th + "K"]) th = th + "K";
       var bd0 = bandDef, bs0 = bandSide; bandDef = d; bandSide = "L";
       R.studio(null);
-      var gros = !!(d.inset || d.handTool || d.load); if (gros) { showLoad(d, "L"); zonePaint(d, "L"); cueBuild(null); }
+      var gros = !!(d.inset || d.handTool || d.load || d.zone || d.gymball || d.montant || d.patin || d.cale); if (gros) { showLoad(d, "L"); zonePaint(d, "L"); cueBuild(null); }
       applyPose(d.poses[th]);
       R.renderer.setSize(px, px, false); R.camera.aspect = 1; R.camera.updateProjectionMatrix();
       placeCamera(d, d.camera && d.camera.yaw != null ? d.camera.yaw : 0.6);
