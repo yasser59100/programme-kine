@@ -70,7 +70,7 @@
   var SOUS = { LA: { hand: { at: [0.42, 0.06, 0.78], pole: [1, -0.3, -0.3] } }, RA: { hand: { at: [-0.42, 0.06, 0.78], pole: [-1, -0.3, -0.3] } } };
   function ventre(l, r) { return merge(lib.L3_PRONE, SOUS, { pelvis: { p: [0, 0.137, 0], r: [86.5, 0, 0] }, L: { ang: [0, 4, 0, l, -10] }, R: { ang: [0, 4, 0, r, -10] } }); }
   reg("Leg curl couché à l'élastique, jambes alternées", {
-    sides: null, sideWord: null, zone: { leg: "both" }, bands: [["LA", [0.1, 0.12, -1.5]], ["RA", [-0.1, 0.12, -1.5]]], camera: { yaw: 1.25, pitch: 0.3, dist: 4.1, ty: 0.25, tz: -0.1 }, start: "g", thumb: "g", rythme: "rapide et léger",
+    sides: null, sideWord: null, zone: { leg: "both" }, bands: [["LA", [0.1, 0.12, -1.5]], ["RA", [-0.1, 0.12, -1.5]]], camera: { yaw: 1.25, pitch: 0.3, dist: 4.8, ty: 0.25, tz: -0.25 }, start: "g", thumb: "g", rythme: "rapide et léger",
     poses: { g: ventre(92, 24), d: ventre(24, 92) },
     steps: [step("d", 0.55, "Un talon vers la fesse", null, "up"), step("g", 0.55, "Puis l'autre", null, "up")]
   });
