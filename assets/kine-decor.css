@@ -481,3 +481,14 @@ body:has(#page-cab-today.active .kc-tete) #kf-me{right:16px}
 .ky-av-b>button:not(.ky-lien){display:flex;align-items:center;gap:14px;min-height:92px;padding:8px 14px;border:0;border-radius:20px;text-align:left;font-family:inherit;color:#122139;cursor:pointer}
 .ky-av .ky-im{flex:none;width:84px;height:80px}.ky-av small{display:flex;align-items:center;font-size:.86rem}.ky-av b{display:block;margin-top:2px;font-size:1.05rem;line-height:1.2}
 .ky-av-f{background:linear-gradient(140deg,#dcefe6,#bfe2d2);box-shadow:inset 0 0 0 3px #1c8a6c}.ky-av-d{background:#f3eef0}
+/* ── Mes exercices : deux onglets ── */
+:root .lu-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:12px 0 14px;padding:4px;border-radius:18px;background:#e4e9f4}
+:root .lu-tabs button{min-height:48px;border-radius:15px;font:700 1rem/1.1 var(--font,inherit);color:#4a5578;cursor:pointer}
+:root .lu-tabs button.on{background:#0f1d2e;color:#fff;box-shadow:none}
+.lu-aussi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 14px}
+.lu-aussi button{position:relative;isolation:isolate;overflow:hidden;min-height:132px;padding:12px;border:0;border-radius:20px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;color:var(--pt);font-family:inherit;cursor:pointer;background:radial-gradient(circle at 74% 34%,#ffffff8f 0 44px,transparent 45px),linear-gradient(140deg,var(--p1),var(--p2))}
+.lu-aussi img{position:absolute;z-index:-1;right:2px;top:2px;width:84px;height:84px;object-fit:contain}.lu-aussi img:not([src]){visibility:hidden}
+.lu-aussi b{font:800 1.05rem/1.15 var(--lu-head,inherit)}.lu-aussi small{margin-top:3px;font-size:.84rem}
+.lu-aussi>:only-child{grid-column:1/-1}
+#lu-exh>.kf-back{margin-bottom:10px}
+@media(max-width:360px){.lu-aussi button{min-height:156px}}

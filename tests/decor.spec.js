@@ -123,5 +123,5 @@ test("grandes cases en couleur franche, petites en pastel ; message de reprise l
   expect(await page.evaluate(() => getComputedStyle(document.querySelector("#today-card .lx-rule")).backgroundColor)).toMatch(/255, 255, 255/);
   await page.evaluate(() => { showPage("mes"); KineCompose.tab(); KineCompose.open(); });
   expect(await clair(".ky-th button.on b")).toBe(true); expect(await clair(".ky-th button:not(.on) b")).toBe(false);   // choisi : blanc sur couleur ; à choisir : foncé sur pastel
-  expect(await clair(".mx-grp b")).toBe(false); expect(await clair(".ky-hero h2")).toBe(true);
+  expect(await clair("#mes-root .lu-aussi b")).toBe(false); expect(await clair(".ky-hero h2")).toBe(true);
 });

@@ -1541,29 +1541,9 @@ html.kf-boot.lu, html.kf-boot.lu body::before { background: #F6F8FB !important; 
 .lu-tabs { display: flex; background: #E9EEF5; border-radius: 16px; padding: 4px; margin: 14px 0 16px; gap: 2px; }
 .lu-tabs button { flex: 1; border: none; background: none; padding: 10px 4px; border-radius: 12px; font: 700 .86rem var(--font); color: var(--text2); white-space: nowrap; }
 .lu-tabs button.on { background: #fff; color: var(--text); box-shadow: 0 2px 6px rgba(15, 29, 46, .08); }
-#page-guide.lu-t-prog #lu-lib, #page-guide.lu-t-prog #mes-root, #page-guide.lu-t-lib #prog-v2, #page-guide.lu-t-lib #mes-root, #page-guide.lu-t-mes #prog-v2, #page-guide.lu-t-mes #lu-lib { display: none !important; }
 :root:root:root #page-guide #prog-v2 > .lx-title { font-size: 1.5rem !important; }
 #mes-root.lu-panel { padding: 0 !important; }
-.lu-hero2 { position: relative; display: block; width: 100%; height: 188px; border: none; border-radius: 28px; background: var(--lu-ink); color: #fff; overflow: hidden; text-align: left; padding: 0; font-family: var(--font); }
-.lu-hero2 img { position: absolute; right: -30px; bottom: 6px; height: 150px; }
-.lu-ring { position: absolute; right: 14px; top: 16px; width: 124px; height: 154px; border-radius: 20px; border: 2px solid rgba(124, 240, 214, .55); }
 .lu-ring::before, .lu-ring::after { content: ""; position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #7CF0D6; box-shadow: 0 0 10px #7CF0D6; }
-.lu-ring::before { left: 46px; top: 28px; }
-.lu-ring::after { left: 76px; top: 80px; }
-.lu-hero2 .lu-tx { position: absolute; left: 20px; top: 18px; width: 52%; }
-.lu-hero2 b { display: block; font: 800 1.45rem/1 var(--lu-head); letter-spacing: -.03em; }
-.lu-hero2 small { display: block; color: #A9B8CC; font-size: .78rem; margin-top: 8px; line-height: 1.35; }
-.lu-try { position: absolute; left: 20px; bottom: 16px; height: 40px; padding: 0 16px; border-radius: 20px; background: #7CF0D6; color: var(--lu-ink); font-weight: 700; font-size: .88rem; display: inline-flex; align-items: center; gap: 7px; }
-.lu-try svg { width: 16px; height: 16px; }
-.lu-chips { display: flex; gap: 8px; margin: 14px -16px 4px; padding: 0 16px 4px; overflow-x: auto; scrollbar-width: none; }
-.lu-chips::-webkit-scrollbar { display: none; }
-.lu-chip { flex: none; white-space: nowrap; padding: 9px 14px; border-radius: 14px; background: #fff; border: 1px solid var(--border); font: 600 .84rem var(--font); color: var(--text2); display: inline-flex; align-items: center; gap: 6px; }
-.lu-chip svg { width: 15px; height: 15px; }
-.lu-chip.on { background: var(--lu-ink); color: #fff; border-color: var(--lu-ink); }
-.lu-chip-cam:not(.on) { color: var(--lu-ink); border-color: #9EE9D8; background: #E8FBF6; }
-.lu-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: .75rem; color: var(--text3); margin: 6px 0 0; }
-.lu-legend span { display: inline-flex; align-items: center; }
-.lu-leg-cam svg { width: 14px; height: 14px; margin-right: 4px; color: var(--lu-ink); }
 .lu-gh { font-size: 1.1rem !important; margin: 22px 0 10px; display: flex; align-items: baseline; gap: 8px; }
 .lu-gh small { font: 600 .8rem var(--font); color: var(--text3); }
 .lu-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
@@ -1580,8 +1560,6 @@ html.kf-boot.lu, html.kf-boot.lu body::before { background: #F6F8FB !important; 
 .lu-lvl.c2 { background: #F5A524; }
 .lu-lvl.c3 { background: #E5484D; }
 .lu-lvl.c4 { background: #9B1C31; }
-.lu-camb { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 11px; border: none; background: var(--lu-ink); color: #7CF0D6; display: grid; place-items: center; }
-.lu-camb svg { width: 16px; height: 16px; }
 .lu-ph { display: flex; align-items: center; justify-content: space-between; }
 :root:root:root .lu-ph .lx-title { font-size: 2.3rem !important; margin: 0 !important; }
 .lu-gear { width: 44px; height: 44px; border-radius: 14px; border: 1px solid var(--border); background: #fff; color: var(--text); display: grid; place-items: center; }
@@ -2277,7 +2255,7 @@ html:not(.kf-kine) .kc-kine { display: none !important; }
 
 /* ── Récupération : étirements et auto-massage ── */
 #page-guide:not(.lu-t-rec) #lu-rec { display: none !important; }
-#page-guide.lu-t-rec #prog-v2, #page-guide.lu-t-rec #lu-lib, #page-guide.lu-t-rec #mes-root { display: none !important; }
+#page-guide.lu-t-rec #prog-v2 { display: none !important; }
 .rc-intro { margin: 2px 0 6px; color: var(--text2); font-size: .92rem; line-height: 1.45; }
 .rc-flows { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
 .rc-flow { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px 10px 10px; border-radius: 22px; border: 1px solid var(--border); background: #fff; text-align: left; font-family: var(--font); color: var(--text); box-shadow: 0 10px 22px -18px rgba(51, 65, 224, .45); }
@@ -4516,12 +4494,6 @@ body:has(#page-home.active .ka2-welcome) .kf-snd { display:none!important; }
   .lu-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lu-tabs button { white-space: normal; overflow-wrap: anywhere; }
   .lu-tabs button:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .lu-hero2 { height: auto; min-height: 188px; padding: 16px 42% 16px 16px; }
-  .lu-hero2 .lu-tx { position: static; display: block; width: auto; overflow-wrap: anywhere; }
-  .lu-hero2 b { font-size: 1.22rem; line-height: 1.12; }
-  .lu-hero2 .lu-try { position: static; margin-top: 12px; min-height: 44px; padding: 0 12px; }
-  .lu-hero2 .lu-ring { width: 36%; right: 3%; }
-  .lu-hero2 img { height: 126px; right: -26px; bottom: auto; top: 40px; }
 }
 
 /* Progrès simplifié : historique replié */
@@ -4544,28 +4516,6 @@ body:has(#page-home.active .ka2-welcome) .kf-snd { display:none!important; }
 .ki-bonus-q { grid-column: 1; font: 700 .98rem/1.3 var(--font); }
 .ki-bonus-a { grid-column: 2; grid-row: 1 / span 2; font-size: 1.3rem; color: var(--text2); }
 @media (prefers-reduced-motion: reduce) { .ki-bonus { animation: none; } }
-
-/* Pendant la recherche, garder un accès court à la caméra. */
-#lu-lib .lu-cards[hidden],
-.lu-searching .lu-hero2 :is(img, .lu-ring, .lu-tx) { display: none; }
-.lu-searching .lu-hero2 {
-  height: auto; min-height: 44px; padding: 0; border-radius: 14px;
-}
-.lu-searching .lu-hero2 .lu-try {
-  position: static; margin: 0; display: flex; justify-content: center;
-  min-height: 44px; height: auto; border-radius: inherit;
-}
-#lu-lib:not(.lu-searching) .lu-try span:last-child,
-.lu-searching .lu-try span:first-of-type { display: none; }
-.lu-searching .lu-cards { grid-template-columns: minmax(0, 1fr); }
-.lu-searching .lu-card-b { display: flex; align-items: center; min-height: 60px; }
-.lu-searching .lu-im { flex: 0 0 64px; height: 64px; }
-.lu-searching .lu-im img { height: 64px; }
-.lu-searching .lu-im:has(img:not([src])) { position: absolute; width: 1px; overflow: hidden; }
-.lu-searching .lu-d { overflow-wrap: anywhere; }
-.lu-searching .lu-d small { color: #52647C; }
-.lu-searching .lu-card:has(.lu-camb) .lu-card-b { padding-right: 52px; }
-.lu-searching .lu-camb { width: 44px; height: 44px; }
 
 /* Programme : la grille des 4 semaines repliée sous la carte, un seul bouton d'aide */
 .lu-wks-more { margin-top: 16px; }

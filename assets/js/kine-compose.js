@@ -414,6 +414,16 @@ var KineCompose = (function () {
         "<span class='ky-s-t'><b>" + esc(s.name) + "</b><small>" + s.ex.length + " exercice" + (s.ex.length > 1 ? "s" : "") + "</small></span><em>Lancer</em></button>" +
         (s.lock ? "<div class='ky-a'><span class='kc-lock'>Fixée par ton kiné</span></div>" : "<div class='ky-a'><button type='button' onclick='KineCompose.open(" + q(s.id) + ")'>Modifier</button><button type='button' onclick='KineCompose.remove(" + q(s.id) + ")'>Supprimer</button></div>") + "</article>";
     }).join("");
+    var simple = !cabP && !isHopP() && !!(window.KineLumiere && KineLumiere.onglets);   // appli classique : deux onglets, voir kine-lumiere.js
+    root.innerHTML =
+      "<div class='community-header mx-head'><h1 class='lx-title'>" + (simple ? "Mes exercices" : "Séances") + "</h1></div>" + (simple ? KineLumiere.onglets("comp") : "") + (cabP ? KineCabPatient.seanceHero() : "") +
+      (mine ? "<h2 class='lx-section' id='mx-mine'>Mes séances</h2>" + mine + "<button type='button' class='ky-plus' id='mx-create' onclick='KineCompose.open()'><i aria-hidden='true'>+</i>Créer une autre séance</button>" : creer) +
+      (simple ? KineLumiere.aussi() : decouvrir(all)) +
+      "<button class='kc-kine' onclick='KineCompose.kine()'>Espace kiné</button>";
+    images(); if (simple && KineLumiere.vignettes) KineLumiere.vignettes(root);
+  }
+  // Hôpital et cabinet : pas d'onglets, on explore les zones ici
+  function decouvrir(all) {
     var six = ["genou", "hanche", "dos", "gainage", "epaule", "mobilite"], z = zones();
     var groups = KineBiblio.groups.filter(function (g) { return six.indexOf(g[0]) >= 0 && z[g[0]] !== "off"; }).map(function (g) {
       var it = all.filter(function (e) { return e.group === g[0]; }); if (!it.length) return "";
@@ -421,20 +431,15 @@ var KineCompose = (function () {
       return "<button class='mx-grp' data-n='" + esc(it[0].name) + "' onclick='KineBiblio.open(\"" + g[0] + "\")'><span class='mx-im'>" + (t ? "<img src='" + t + "' alt=''>" : "<span class='pg-fig'></span>") + "</span>" +
         "<b>" + esc(g[1]) + "</b><small>" + it.length + " exercices</small></button>";
     }).join("");
-    root.innerHTML =
-      "<div class='community-header mx-head'><h1 class='lx-title'>" + (cabP || isHopP() ? "Séances" : "Ma séance") + "</h1></div>" + (cabP ? KineCabPatient.seanceHero() : "") +
-      (mine ? "<h2 class='lx-section' id='mx-mine'>Mes séances</h2>" + mine + "<button type='button' class='ky-plus' id='mx-create' onclick='KineCompose.open()'><i aria-hidden='true'>+</i>Créer une autre séance</button>" : creer) +
-      "<h2 class='lx-section'>Découvrir les exercices</h2>" +
+    return "<h2 class='lx-section'>Découvrir les exercices</h2>" +
       "<button type='button' class='ky-cherche' onclick='KineBiblio.chercher()'><svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' aria-hidden='true'><circle cx='11' cy='11' r='7'/><path d='m20 20-3.5-3.5'/></svg>Chercher un exercice</button>" +
       "<div class='mx-grid' id='mx-lib'>" + groups + "</div>" +
-      "<button class='mx-all' onclick='KineBiblio.open(\"\")'>Voir les " + all.length + " exercices ›</button>" +
-      "<button class='kc-kine' onclick='KineCompose.kine()'>Espace kiné</button>";
-    images();
+      "<button class='mx-all' onclick='KineBiblio.open(\"\")'>Voir les " + all.length + " exercices ›</button>";
   }
   function isHopP() { try { return !!(window.KineHopital && KineHopital.isHop()); } catch (e) { return false; } }
   var GUIDE = [
     { sel: "#mx-create", text: "Ici, tu crées ta propre séance : dis-moi ce que tu veux travailler, je choisis les exercices avec toi.", gesture: "wave" },
-    { sel: "#mx-lib", text: "Touche un groupe pour voir ses exercices, et un exercice pour me voir le faire.", gesture: "open" }
+    { sel: "#mx-lib, #mes-root .lu-aussi", text: "Touche un groupe pour voir ses exercices, et un exercice pour me voir le faire.", gesture: "open" }
   ];
   function tab() {
     page();

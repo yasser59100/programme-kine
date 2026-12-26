@@ -56,7 +56,7 @@
       var more = document.createElement("div"); more.id = "prog-more";
       // Les onglets peuvent déjà être montés avant DOMContentLoaded.
       Array.prototype.slice.call(content.children).forEach(function (n) {
-        if (!n.matches("#lu-exh, #lu-lib, #lu-rec")) more.appendChild(n);
+        if (!n.matches("#lu-exh, #lu-rec")) more.appendChild(n);
       });
       content.appendChild(box); content.appendChild(more);
       Array.prototype.slice.call(more.querySelectorAll(".kf-days")).forEach(function (el) {

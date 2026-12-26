@@ -1157,7 +1157,7 @@
   var libraryTrigger = null;
   function open(pid, opt) {
     var active = document.activeElement;
-    if (active && active.matches("#lu-lib .lu-hero2")) libraryTrigger = active;
+    if (active && active.matches(".kb-duo-camera")) libraryTrigger = active;
     if (!pid || !PROF[pid]) { picker(); return; }
     heroStop();
     if (pid === "bilan") { bilanIntro(); return; }

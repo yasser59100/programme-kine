@@ -47,10 +47,11 @@ test("onglets", async ({ page }, info) => {
 test("exercices : recherche et bibliothèque", async ({ page }, info) => {
   const errs = []; await setup(page, errs);
   await page.goto("index.html"); await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 12000 }); await page.evaluate(() => window.kfNeed && kfNeed("suivi"));
-  await page.evaluate(() => { showPage("guide"); KineLumiere.tab && KineLumiere.tab("lib"); });
-  const q = page.locator("#lu-lib .kf-search input"); await expect(q).toBeVisible();
+  await page.evaluate(() => { showPage("guide"); });
+  await page.locator("#page-guide .lu-aussi button", { hasText: "Tous les exercices" }).click();
+  const q = page.locator("#kb-sheet .kf-search input"); await expect(q).toBeVisible();
   await q.fill("squat");
-  await expect(page.locator("#lu-lib .lu-card:visible").nth(2)).toBeVisible();
+  await expect(page.locator("#kb-sheet .kb-ex:visible").nth(2)).toBeVisible();
   await q.blur(); await page.waitForTimeout(400); await navOk(page);
   await shot(page, info, "4-biblio-recherche");
   await page.evaluate(() => KineCompose.open());
@@ -121,7 +122,13 @@ test("Récupération : étirements rangés par zone repliable, vignettes chargé
   await page.route(/firebase|gstatic|googleapis/, r => r.abort());
   await page.goto("index.html"); await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 12000 });
   await page.locator("#bn-guide").click();
-  await page.locator(".lu-tabs [data-t=rec]").click();
+  await expect(page.locator("#lu-exh .lu-tabs button")).toHaveText(["Mon programme", "Ma séance"]);
+  // depuis Ma séance, Récupérer s'ouvre et Retour y ramène
+  await page.locator("#lu-exh [data-t=comp]").click(); await expect(page.locator("#mes-root .lu-tabs .on")).toHaveText("Ma séance");
+  await page.locator("#mes-root .lu-aussi button", { hasText: "Récupérer" }).click(); await expect(page.locator("#lu-rec")).toBeVisible();
+  await page.locator("#lu-exh .kf-back").click(); await expect(page.locator("#page-mes")).toHaveClass(/active/);
+  await page.locator("#mes-root [data-t=prog]").click(); await expect(page.locator("#prog-v2")).toBeVisible();
+  await page.locator("#page-guide .lu-aussi button", { hasText: "Récupérer" }).click(); await expect(page.locator("#prog-v2")).toBeHidden();
   const zones = page.locator("#lu-rec .rc-zone");
   await expect(zones).toHaveCount(4);
   await expect(zones.locator(".lu-card:visible")).toHaveCount(0);       // tout replié au départ

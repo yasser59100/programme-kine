@@ -641,11 +641,12 @@ var KineBiblio = (function () {
   }
   // Ce qu'on regarde : une zone (ou tout), un texte cherché, un niveau, un matériel
   var F = { q: "", niv: "", kit: "" }, direct = false;
-  var KITS = [["sans", "Sans matériel"], ["elastique", "Élastique"], ["chaise", "Chaise"]];
+  var KITS = [["sans", "Sans matériel"], ["elastique", "Élastique"], ["chaise", "Chaise"], ["camera", "Avec la caméra"]];
   // « Sans matériel » : rien, ou seulement ce qu'il y a partout (un mur, le sol, un tapis)
   function kitOk(e, k) {
     var L = e.kit || [];
     if (k === "sans") return !isReact(e) && e.group !== "salle" && L.every(function (x) { return /^(un tapis|un mur|un mur libre|un couloir dégagé|un sol (lisse|dégagé)|un lit ou un tapis|environ 2 mètres d'espace)$/.test(x); });
+    if (k === "camera") return !!(window.KineCamera && KineCamera.forExercise && KineCamera.forExercise(e.name));
     return !k || norm(L.join(" ")).indexOf(k) >= 0;
   }
   function liste() {

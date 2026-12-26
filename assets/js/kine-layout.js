@@ -351,10 +351,11 @@
           return "<span><i style='width:" + f + "%'></i></span>"; }).join("") + "</div>" +
         (p.reason && p.reason.indexOf(cur[1].replace(/\.$/, "")) < 0 ? "<p class='lu-why'>" + esc(p.reason) + "</p>" : "") + "</div>" +
       "<details class='lx-more lu-wks-more'><summary>Voir les 4 semaines</summary><div class='lu-wks'>" + weeks + "</div></details>") +
-      "<h2 class='lx-section'>Les " + Object.keys(SEQ_DAYS).length + " séances</h2><div class='lu-sess'>" + rows + "</div>" +
+      "<h2 class='lx-section'>Les " + Object.keys(SEQ_DAYS).length + " séances</h2><div class='lu-sess'>" + rows + "</div>" + (window.KineLumiere && KineLumiere.aussi ? KineLumiere.aussi() : "") +
       "<div class='lu-pduo lu-pone'>" +
         "<button onclick='KineProgram.understand()'><span class='lu-ic'>?</span><b>Comprendre mon programme</b><small>Les règles, en clair</small></button></div>" +
       (window.KineCompose ? "<button class='kc-kine' onclick='KineCompose.kine()'>Espace kiné</button>" : "");
+    if (window.KineLumiere && KineLumiere.vignettes) KineLumiere.vignettes(box);
     var page = $("page-guide"); if (page) page.classList.add("lx");
     // l'avatar 3D se charge après l'écran : on redessine pour afficher les vignettes
     if (miss && progTry++ < 6) setTimeout(renderProg, 1500);

@@ -14,8 +14,6 @@ var KineLumiere = (function () {
 
   var ICAM = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linejoin='round' aria-hidden='true'><path d='M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/><circle cx='12' cy='13' r='3.5'/></svg>";
   var CHEV = "<span class='lu-chev' aria-hidden='true'>›</span>";
-  var SHORT = { genou: "Genou", hanche: "Hanche", ischio: "Ischios", mollet: "Mollets", dos: "Dos", gainage: "Gainage", epaule: "Épaules", poussee: "Poussée",
-                tirage: "Tirage", bras: "Bras", equilibre: "Équilibre", mobilite: "Mobilité", cardio: "Cardio", reactif: "Réactifs" };
 
   /* ════════ Feuille du bas (aide de Yass, réglages) ════════ */
   function sheet(html, cls) {
@@ -89,80 +87,40 @@ var KineLumiere = (function () {
     sheet(h);
   }
 
-  /* ════════ Exercices : Programme · Bibliothèque · Mes séances ════════ */
-  var TAB_KEY = "kf-lu-tab", tabNow = jget(TAB_KEY, "prog"), filt = "";
+  /* ════════ Mes exercices : deux onglets, Mon programme et Ma séance (maquette validée par Yasser le 26/12) ════════
+     La bibliothèque et la récupération sont deux petites cases en bas de chaque onglet. */
+  var tabNow = "prog", depuis = "prog";
+  function onglets(on) {
+    return "<div class='lu-tabs' role='group' aria-label='Mes exercices'>" + [["prog", "Mon programme", "showPage('guide')"], ["comp", "Ma séance", "showPage('mes');window.KineCompose&&KineCompose.tab()"]].map(function (t) {
+      return "<button type='button' data-t='" + t[0] + "' class='" + (t[0] === on ? "on" : "") + "' aria-pressed='" + (t[0] === on) + "' onclick=\"" + t[2] + "\">" + t[1] + "</button>"; }).join("") + "</div>";
+  }
+  function aussi() {
+    var c = function (clic, sc, geste, t, sub) { return "<button type='button' data-sc='" + sc + "' onclick=\"" + clic + "\"><img data-n='" + esc(geste) + "' alt=''><b>" + t + "</b><small>" + sub + "</small></button>"; };
+    return "<h2 class='lx-section'>Aussi pour toi</h2><div class='lu-aussi'>" + (window.KineRecup ? c("KineLumiere.recup()", "haut", "Fente basse, étirement du psoas", "Récupérer", "Étirements et détente") : "") +
+      c("KineBiblio.open('')", "dos", "Squat bilatéral", "Tous les exercices", (window.KineBiblio ? KineBiblio.all().length + ", " : "") + "par zone du corps") + "</div>";
+  }
   function exHeader() {
     var page = $("page-guide"), c = page && page.querySelector(".content"); if (!c || $("lu-exh")) return c;
-    var h = document.createElement("div"); h.id = "lu-exh"; h.className = "lu-exh";
-    h.innerHTML = "<h1 class='lu-h1'>Mes exercices</h1><div class='lu-tabs' role='tablist'>" +
-      [["prog", "Programme"], ["lib", "Bibliothèque"], ["comp", "Composer"]].concat(window.KineRecup ? [["rec", "Récupération"]] : []).map(function (t) {
-        // « Composer » ouvre la séance personnelle (page Ma séance), séparée de la prescription du kiné
-        return "<button role='tab' data-t='" + t[0] + "' onclick=\"" + (t[0] === "comp" ? "showPage('mes');window.KineCompose&&KineCompose.tab()" : "KineLumiere.tab('" + t[0] + "')") + "\">" + t[1] + "</button>"; }).join("") + "</div>";
-    c.insertBefore(h, c.firstChild);
-    var lib = document.createElement("div"); lib.id = "lu-lib"; lib.className = "lu-panel"; c.appendChild(lib);
+    var h = document.createElement("div"); h.id = "lu-exh"; h.className = "lu-exh"; c.insertBefore(h, c.firstChild);
     var rec = document.createElement("div"); rec.id = "lu-rec"; rec.className = "lu-panel"; c.appendChild(rec);
     return c;
   }
   function tab(t) {
-    if (t) { tabNow = t; jset(TAB_KEY, t); }
-    if (tabNow !== "lib" && !(tabNow === "rec" && window.KineRecup)) tabNow = "prog";
+    if (t === "lib") { if (window.KineBiblio) KineBiblio.open(""); return; }
+    tabNow = t === "rec" && window.KineRecup ? "rec" : "prog";
     var c = exHeader(); if (!c) return;
-    var page = $("page-guide");
-    page.classList.remove("lu-t-prog", "lu-t-lib", "lu-t-mes", "lu-t-rec"); page.classList.add("lu-t-" + tabNow);
-    [].forEach.call(c.querySelectorAll(".lu-tabs button"), function (b) { var on = b.getAttribute("data-t") === tabNow; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
-    if (tabNow === "lib") renderLib();
-    if (tabNow === "rec" && window.KineRecup) { var rb = $("lu-rec"); if (rb && !rb.firstChild) KineRecup.render(); if (rb) lazyThumbs(rb); setTimeout(liveCheck, 450); }
-    if (t) explainSoon();
+    var page = $("page-guide"), rec = tabNow === "rec";
+    page.classList.toggle("lu-t-prog", !rec); page.classList.toggle("lu-t-rec", rec);
+    $("lu-exh").innerHTML = rec ? "<button type='button' class='kf-back' onclick='KineLumiere.finRecup()' aria-label='Retour à mes exercices'>←</button><h1 class='lu-h1'>Récupérer</h1>" : "<h1 class='lu-h1'>Mes exercices</h1>" + onglets("prog");
+    // programme dessiné avant l'arrivée de ce script : on ajoute les deux cases
+    var ses = page.querySelector(".lu-sess"); if (!rec && ses && !page.querySelector(".lu-aussi")) { ses.insertAdjacentHTML("afterend", aussi()); lazyThumbs(page); }
+    if (rec) { var rb = $("lu-rec"); if (rb && !rb.firstChild) KineRecup.render(); if (rb) lazyThumbs(rb); setTimeout(liveCheck, 450); }
   }
+  // La récupération s'ouvre depuis les deux onglets : Retour ramène au bon
+  function recup() { depuis = $("page-mes") && $("page-mes").classList.contains("active") ? "comp" : "prog"; showPage("guide"); tab("rec"); window.scrollTo(0, 0); }
+  function finRecup() { if (depuis === "comp") { showPage("mes"); if (window.KineCompose) KineCompose.tab(); } else tab("prog"); window.scrollTo(0, 0); }
 
   var thumbs = {};
-  function camOf(name) { return window.KineCamera && KineCamera.forExercise ? KineCamera.forExercise(name) : null; }
-  function renderLib() {
-    var box = $("lu-lib"); if (!box || !window.KineBiblio) return;
-    KineBiblio.wire();
-    var all = KineBiblio.all(), groups = KineBiblio.groups;
-    var list = filt === "video" ? all.filter(function (e) { return camOf(e.name); }) : filt ? all.filter(function (e) { return e.group === filt; }) : all;
-    var nCam = all.filter(function (e) { return camOf(e.name); }).length;
-    var chips = "<button class='lu-chip" + (!filt ? " on" : "") + "' onclick=\"KineLumiere.filter('')\">Tous</button>" +
-      (nCam ? "<button class='lu-chip lu-chip-cam" + (filt === "video" ? " on" : "") + "' onclick=\"KineLumiere.filter('video')\">" + ICAM + "En vidéo</button>" : "") +
-      groups.map(function (g) { return all.some(function (e) { return e.group === g[0]; }) ? "<button class='lu-chip" + (filt === g[0] ? " on" : "") + "' onclick=\"KineLumiere.filter('" + g[0] + "')\">" + esc(SHORT[g[0]] || g[1]) + "</button>" : ""; }).join("");
-    var card = function (e) {
-      var c = KineBiblio.color(e.name), cam = camOf(e.name), src = e.thumb || thumbs[e.name];
-      return "<div class='lu-card' data-ing='" + esc(e.group) + "' data-n='" + esc(e.name) + "'" + (e.reactif ? " data-r='" + esc(e.reactif) + "'" : "") + "><button class='lu-card-b' onclick='KineBiblio.demo(" + q(e.name) + ")'>" +
-        "<span class='lu-im'>" + (src ? "<img src='" + src + "' alt=''>" : "<img data-n='" + esc(e.name) + "' alt=''>") + "</span>" +
-        "<span class='lu-d'><b><i class='lu-lvl c" + c + "'></i>" + esc(e.name) + "</b><small>" + esc(e.repsLabel || "") + "</small></span></button>" +
-        (cam ? "<button class='lu-camb' aria-label='Tester " + esc(e.name) + " en vidéo' onclick=\"KineCamera.open('" + cam + "')\">" + ICAM + "</button>" : "") + "</div>";
-    };
-    var body;
-    if (filt) body = "<div class='lu-cards'>" + list.sort(function (a, b) { return KineBiblio.color(a.name) - KineBiblio.color(b.name); }).map(card).join("") + "</div>";
-    else body = groups.map(function (g) {
-      var it = list.filter(function (e) { return e.group === g[0]; }).sort(function (a, b) { return KineBiblio.color(a.name) - KineBiblio.color(b.name); });
-      return it.length ? "<h2 class='lu-gh' data-grp='" + g[0] + "'>" + esc(g[1]) + "<small>" + it.length + "</small></h2><div class='lu-cards'>" + it.map(card).join("") + "</div>" : "";
-    }).join("");
-    box.innerHTML =
-      (window.KineCamera ? "<button class='lu-hero2' onclick='KineCamera.open()'><span class='lu-ring' aria-hidden='true'></span><img src='assets/lumiere/video-fente.webp' alt=''>" +
-        "<span class='lu-tx'><b>Teste ton mouvement en vidéo</b><small>Yass te corrige à voix haute et compte pour toi</small></span><span class='lu-try'>" + ICAM + "<span>Essayer</span><span>Tester en vidéo</span></span></button>" : "") +
-      KineBiblio.searchUI("KineLumiere.find", fq, "", "Rechercher un exercice", true) +
-      "<div class='lu-chips'>" + chips + "</div>" +
-      "<p class='lu-legend'><span><i class='lu-lvl c1'></i>Facile</span><span><i class='lu-lvl c2'></i>Intermédiaire</span><span><i class='lu-lvl c3'></i>Difficile</span>" + (nCam ? "<span class='lu-leg-cam'>" + ICAM + "testable en vidéo</span>" : "") + "</p>" +
-      body;
-    findApply();
-    lazyThumbs(box);
-    setTimeout(liveCheck, 450);
-  }
-  var fq = "";
-  function findApply() {
-    var box = $("lu-lib"); if (!box) return;
-    KineBiblio.applyFind(box, ".lu-card", fq, "");
-    box.classList.toggle("lu-searching", !!fq.trim());
-    box.querySelectorAll(".lu-gh").forEach(function (title) {
-      var grid = title.nextElementSibling; if (!grid) return;
-      var count = grid.querySelectorAll(".lu-card:not([hidden])").length;
-      title.hidden = grid.hidden = count === 0;
-      var sm = title.querySelector("small"); if (sm) sm.textContent = count;
-    });
-    setTimeout(liveCheck, 200);
-  }
   // Les vignettes 3D se dessinent au fil du défilement, quelques-unes à la fois
   var io = null, queue = [], busy = false;
   function lazyThumbs(box) {
@@ -193,7 +151,6 @@ var KineLumiere = (function () {
       if (wait.length && !waitT) waitT = setTimeout(function () { waitT = null; queue = queue.concat(wait); wait = []; pump(); }, 500);
     }, 16);
   }
-  function filter(f) { filt = f; renderLib(); var c = document.querySelector("#lu-lib .lu-chips"); if (c) { var on = c.querySelector(".on"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "center" }); } }
 
   /* ════════ Mode économie : moins d'avatars 3D à la fois sur les téléphones lents ════════
      kf-eco = "1" (forcé), "0" (animations complètes) ; sinon automatique : mémoire faible, ou image saccadée mesurée. */
@@ -234,7 +191,7 @@ var KineLumiere = (function () {
       cb(POOL[i] || null);
     });
   }
-  function lib() { var p = $("page-guide"); return p && p.classList.contains("active") ? (p.classList.contains("lu-t-lib") ? "#lu-lib .lu-card" : p.classList.contains("lu-t-rec") ? "#lu-rec .lu-card" : null) : null; }
+  function lib() { var p = $("page-guide"); return p && p.classList.contains("active") ? (p.classList.contains("lu-t-rec") ? "#lu-rec .lu-card" : null) : null; }
   function mes() { var p = $("page-mes"); return p && p.classList.contains("active") ? "#mx-lib .mx-grp[data-n]" : null; }
   function blocked() {
     if (document.hidden) return true;
@@ -329,13 +286,8 @@ var KineLumiere = (function () {
       { sel: ".lu-pslab", text: "Ici, ta semaine en cours et ta progression sur les vingt-huit jours du programme.", gesture: "point" },
       { sel: ".lu-wks", text: "Tes quatre semaines : chacune a sa règle, et je te préviens quand tu passes à la suivante.", gesture: "point" },
       { sel: ".lu-sess", text: "Tes cinq séances : touches-en une pour voir ses exercices ou la lancer.", gesture: "point" },
-      { sel: ".lu-pduo", text: "Tu peux aussi composer ta propre séance, ou relire les règles du programme.", gesture: "point" },
-      { sel: ".lu-tabs", text: "Et dans l'onglet Bibliothèque, tu trouves tous les exercices.", gesture: "open" } ] },
-    lib: { key: "kf-g-lib", steps: [
-      { sel: ".lu-hero2", text: "Ici, tu peux te filmer : je regarde ton mouvement et je te corrige à voix haute.", gesture: "point" },
-      { sel: ".lu-chips", text: "Filtre par zone du corps, ou choisis En vidéo pour voir les exercices que je suis à la caméra.", gesture: "point" },
-      { sel: "#lu-lib .lu-cards", text: "Fais défiler : je fais l'exercice dans les cases au milieu de l'écran. Touche une case pour le voir en grand.", gesture: "point" },
-      { sel: "#lu-lib .lu-camb", text: "Ce petit bouton caméra lance l'exercice directement devant la caméra.", gesture: "open" } ] },
+      { sel: ".lu-tabs", text: "Tu peux aussi composer ta propre séance, ou relire les règles du programme.", gesture: "point" },
+      { sel: "#page-guide .lu-aussi", text: "Et tout en bas, tu trouves la récupération et tous les exercices.", gesture: "open" } ] },
     suivi: { key: "kf-g-suivi", steps: [
       { sel: ".lu-kpi", text: "Tes trois chiffres : les séances faites, celles de la semaine, et ta douleur depuis le début.", gesture: "point" },
       { sel: "#suivi-v2 .kr-remind, #suivi-v2 .kr-cta", text: "Note ton ressenti chaque jour en trente secondes : douleur, sommeil, moral.", gesture: "point" },
@@ -351,8 +303,7 @@ var KineLumiere = (function () {
     var o = function (js, t, sub) { return "<button class='lu-row' onclick=\"KineLumiere.closeSheet();setTimeout(function(){" + js + "},250)\"><span><b>" + esc(t) + "</b>" + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</span>" + CHEV + "</button>"; };
     sheet("<h2 class='lu-sh-t'>Je te réexplique quoi ?</h2><div class='lu-rows'>" +
       o("KineLumiere.replay('tour')", "Toute l'appli", "La visite de l'accueil, en 3 étapes") +
-      o("KineLumiere.replay('prog')", "Exercices › Programme", "Tes 4 semaines et tes 5 séances") +
-      o("KineLumiere.replay('lib')", "Exercices › Bibliothèque", "Tous les exercices, la vidéo") +
+      o("KineLumiere.replay('prog')", "Mon programme", "Tes 4 semaines et tes 5 séances") +
       o("KineLumiere.replay('mes')", "Ma séance", "Composer ta propre séance") +
       o("KineLumiere.replay('suivi')", "Progrès", "Tes chiffres, ton bilan, tes réglages") +
       o("KineLumiere.replay('monkine')", "Mon kiné", "Ton suivi au cabinet") + "</div>");
@@ -362,7 +313,7 @@ var KineLumiere = (function () {
     window.scrollTo(0, 0);
     if (k === "tour") { showPage("home"); setTimeout(function () { window.scrollTo(0, 0); M.replay(null, "kf-tour-v2"); }, 500); return; }
     if (k === "mes") { showPage("mes"); setTimeout(function () { try { localStorage.removeItem("kf-mes-guide"); } catch (e) {} if (window.KineCompose) KineCompose.tab(); }, 400); return; }
-    if (k === "prog" || k === "lib") { showPage("guide"); tab(k); } else showPage(k);
+    if (k === "prog") showPage("guide"); else showPage(k);
     clearTimeout(explT);
     setTimeout(function () { window.scrollTo(0, 0); M.replay(TABS[k].steps, TABS[k].key); }, 700);
   }
@@ -420,7 +371,7 @@ var KineLumiere = (function () {
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(init, 30); }); else setTimeout(init, 30);
 
-  return { find: { q: function (v) { fq = v; findApply(); }, f: function () {} }, explainMenu: explainMenu, replay: replay, eco: eco, ecoCycle: function () { var p = ecoPref(); setEco(p == null ? true : p === "1" ? false : null); }, avatar: inst, _gl: function () { return POOL.map(function (A, k) { return A && A.built() ? k + (A.host() ? '*' : '') : null; }).filter(function (x) { return x != null; }); }, go: go, menuHtml: menuHtml, loop: loop, _live: function () { return slots.map(function (x) { return x.card.getAttribute("data-n") + (x.started ? "" : "?"); }); }, check: function () { liveCheck(); }, hub: hub, settings: settings, closeSheet: closeSheet, then: function (js) { then(function () { (new Function(js))(); }); }, tab: tab, filter: filter, renderLib: renderLib };
+  return { onglets: onglets, aussi: aussi, recup: recup, finRecup: finRecup, vignettes: lazyThumbs, explainMenu: explainMenu, replay: replay, eco: eco, ecoCycle: function () { var p = ecoPref(); setEco(p == null ? true : p === "1" ? false : null); }, avatar: inst, _gl: function () { return POOL.map(function (A, k) { return A && A.built() ? k + (A.host() ? '*' : '') : null; }).filter(function (x) { return x != null; }); }, go: go, menuHtml: menuHtml, loop: loop, _live: function () { return slots.map(function (x) { return x.card.getAttribute("data-n") + (x.started ? "" : "?"); }); }, check: function () { liveCheck(); }, hub: hub, settings: settings, closeSheet: closeSheet, then: function (js) { then(function () { (new Function(js))(); }); }, tab: tab };
 })();
 window.KineLumiere = KineLumiere;
 

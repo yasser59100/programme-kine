@@ -1,6 +1,6 @@
 /* KinéForce · navigation patient à 4 onglets (maquette M4 validée par Yasser le 19/12) :
    Aujourd'hui, Mes exercices, Progrès, Mon kiné. Le bouton central « Ma séance » disparaît :
-   composer sa séance se fait depuis Mes exercices (onglet Composer). Le patient de l'hôpital garde sa barre. */
+   composer sa séance se fait depuis Mes exercices (onglet Ma séance). Le patient de l'hôpital garde sa barre. */
 (function () {
   function $(id) { return document.getElementById(id); }
   function label(b, t) { var s = b && b.querySelectorAll("span"); if (s && s.length) s[s.length - 1].textContent = t; }
