@@ -2509,7 +2509,11 @@
   function barContact(g, r, lache) {
     var SC = g.hand.scale.x, p = new R.T.Vector3(), c = g.load.position;
     closeOn(g, function (w) { p.copy(w); g.hand.worldToLocal(p); return (Math.hypot(p.y - c.y, p.z - c.z) * 1000 - r) * SC; }, SC, 1, true);
-    if (lache) { var o = [-6, 34, 26]; g.doigts.doigts.forEach(function (f) { f.forEach(function (j, i) { j.rotation.x += (-o[i] * D2R - j.rotation.x) * 0.75 * lache; }); }); var q = g.doigts.pouce; q[1].rotation.z *= 1 - 0.6 * lache; q[2].rotation.x *= 1 - lache; }
+    if (r < 24) {   // le pouce fait le tour du manche par l'autre côté, sans y entrer (angles trouvés par calcul, selon le rayon)
+      var q0 = g.doigts.pouce, sd = g.side, lacheK = lache || 0; q0[0].rotation.set(-60 * D2R, 0, -sd * 7 * D2R); q0[1].rotation.set(9 * D2R, 0, sd * 7.6 * D2R); q0[2].rotation.set((36 - 22 * lacheK) * D2R, 0, sd * 2 * D2R); q0[0].rotation.x -= 22 * D2R * lacheK;
+    }
+    else { var q3 = g.doigts.pouce, s3 = g.side; q3[0].rotation.set(-84 * D2R, 0, s3 * 18 * D2R); q3[1].rotation.set(4.7 * D2R, 0, -s3 * 6.8 * D2R); q3[2].rotation.set(27 * D2R, 0, -s3 * 6 * D2R); }   // gros objet (bouteille) : le pouce s'appuie sur le flanc
+    if (lache) { var o = [-6, 34, 26]; g.doigts.doigts.forEach(function (f) { f.forEach(function (j, i) { j.rotation.x += (-o[i] * D2R - j.rotation.x) * 0.75 * lache; }); }); }
   }
   var LG = [[31, 20, 16], [34, 22, 17], [31, 21, 16], [25, 16, 14]], RD = [9.2, 9.4, 8.9, 7.8], PL = [31, 22, 18];
   // Referme chaque doigt, articulation après articulation, jusqu'au contact mesuré par dist
@@ -2865,8 +2869,14 @@
       if (g.fing) { g.doigts.regler(g.fing); g.grip = "reglee"; g.load.position.set(0, g.doigts.prise.y, g.doigts.prise.z + (A.out || 0) + 0.007 * lache); g.load.updateMatrix(); }
       if (A.hand && A.hand.grip) {   // `at` = centre de l'objet tenu : le poignet se recale pour que l'objet ne bouge pas quand le poignet se plie
         var Tg = new R.T.Vector3().fromArray(A.hand.at), hw = new R.T.Vector3(), lw = new R.T.Vector3();
-        for (var it = 0; it < 6; it++) {
-          g.sh.updateWorldMatrix(true, true); g.load.getWorldPosition(lw); g.hand.getWorldPosition(hw);
+        var qpli = g.hand.quaternion.clone(), qm = new R.T.Quaternion(), xm = new R.T.Vector3();
+        for (var it = 0; it < 8; it++) {
+          g.sh.updateWorldMatrix(true, true);
+          if (A.barre) {   // les deux mains sur un même manche : la paume se met exactement dans l'axe du manche (inclinaison du poignet)
+            g.hand.quaternion.copy(qpli); g.hand.updateMatrixWorld(true); g.hand.getWorldQuaternion(qm); xm.set(1, 0, 0).applyQuaternion(qm);
+            localize(g.hand, new R.T.Quaternion().setFromUnitVectors(xm, A.barre > 1 ? new R.T.Vector3(0, xm.y, xm.z).normalize() : new R.T.Vector3(xm.x < 0 ? -1 : 1, 0, 0)).multiply(qm)); g.hand.updateMatrixWorld(true);
+          }
+          g.load.getWorldPosition(lw); g.hand.getWorldPosition(hw);
           ik2(g.sh, g.el, hw.add(Tg).sub(lw), LEN.upper, LEN.fore, V(A.hand.pole || [g.side, -1, -0.5]), true);
         }
       }

@@ -35,7 +35,7 @@
 
   /* ── Même style pour les exercices de main déjà dans la bibliothèque (noms et étapes gardés, donc les voix aussi) ── */
   var EXT = { from: 108, to: 0 }, FLE = { from: -80, to: 0, w: 1.45, end: 0.9, color: "#E4502E" };
-  var VERT = "#2FD08A", BLEU = "#9FB4FF", BOUT = 33;
+  var VERT = "#2FD08A", BLEU = "#9FB4FF", BOUT = 30;
   function reglage(ext, o) { return merge({ hand: { at: W, pole: PO }, roll: -180, ext: ext, fing: PRISE }, o || {}); }
   var BOUTEILLE = { out: 0.017, tient: BOUT };
   reg("Excentrique du poignet avec une bouteille", { rythme: "montée aidée, descente en 4 s",
@@ -84,12 +84,12 @@
   }));
   /* Torsion de serviette, vraie logique du « Tyler twist » : le poignet douloureux part relevé, l'autre main tord, puis le poignet douloureux freine la détorsion */
   var DEBOUT = lib.STAND(0.12, 4);
-  function bras2(l, r, o) { o = o || {}; var x = o.x || 0.1, y = o.y || 1.2, z = o.z || 0.56, t = o.t || 17;
-    return merge(DEBOUT, { LA: merge({ hand: { at: [x, y, z], pole: [1, -1, 0], grip: 1 }, roll: -180, ext: l, fing: PRISE, tient: t }, o.a || {}), RA: merge({ hand: { at: [-x, y, z], pole: [-1, -1, 0], grip: 1 }, roll: -180, ext: r, fing: PRISE, tient: t }, o.a || {}) }, o.p || {}); }
+  function bras2(l, r, o) { o = o || {}; var x = o.x || 0.17, y = o.y || 1.2, z = o.z || 0.56, t = o.t || 17;
+    return merge(DEBOUT, { LA: merge({ hand: { at: [x, y, z], pole: [0.3, -1, 0], grip: 1 }, barre: 1, out: 0.001, roll: -180, ext: l, fing: PRISE, tient: t }, o.a || {}), RA: merge({ hand: { at: [-x, y, z], pole: [-0.3, -1, 0], grip: 1 }, barre: 1, out: 0.001, roll: -180, ext: r, fing: PRISE, tient: t }, o.a || {}) }, o.p || {}); }
   var DEUX = { props: [], tablePos: null, camera: { yaw: 0.5, pitch: 0.3, dist: 1.45, tx: -0.07, ty: 1.14, tz: 0.3 }, inset: { yaw: 0.8, pitch: 0.12, dist: 4.2, tx: 0, ty: 0.9, tz: 0.1 } };
   function tord(l, r, sag) { return bras2(l, r, { p: { tl: l, tr: r, sag: sag } }); }
   reg("Torsion de serviette", merge(DEUX, { rythme: "descente lente en 4 s",
-    camera: { yaw: 0.42, pitch: 0.36, dist: 1.18, tx: -0.03, ty: 1.2, tz: 0.42 }, handTool: "towel", start: "flat", thumb: "twist",
+    camera: { yaw: 0.42, pitch: 0.36, dist: 1.5, tx: -0.03, ty: 1.15, tz: 0.36 }, handTool: "towel", start: "flat", thumb: "twist",
     poses: { flat: tord(-45, -45, 0.012), arme: tord(45, 45, 0.012), twist: tord(45, -50, 0) },
     cues: [{ type: "arc", arm: "other", on: ["twist"], from: 40, to: -50, r: 0.15, x: -0.07, color: BLEU }, { type: "arc", on: ["flat"], from: 40, to: -45, r: 0.15, x: -0.07, color: VERT }],
     steps: [step("arme", 1.4, "Relève les deux poignets", null, "up"), step("twist", 1.8, "L'autre main tord la serviette", null, "up"), step("twist", 0.6, "Bras tendus", null, "hold"), step("flat", 4, "On détord lentement", "On détord lentement, quatre secondes", "down")]
@@ -97,15 +97,15 @@
 
   /* ── Nouveaux exercices repérés en vidéo ── */
   /* Une main tient et tourne le bâton, l'autre s'ouvre, glisse et reprend sa prise. n = quarts de tour déjà enroulés, gl / gr = compteurs de reprise (gauche, droite) */
-  function tour(l, r, n, gl, gr) { var p = bras2(l, r, { x: 0.15, y: 1.08, z: 0.42, t: 15.5, p: { lift: n / 4, tour: n * 75 } }); p.LA.glisse = gl; p.RA.glisse = gr; return p; }
+  function tour(l, r, n, gl, gr) { var p = bras2(l, r, { x: 0.17, y: 1.08, z: 0.42, t: 15.5, p: { lift: n / 4, tour: n * 75 } }); p.LA.glisse = gl; p.RA.glisse = gr; return p; }
   var HA = 42, BA = -33;
   reg("Enrouleur de poignet", merge(DEUX, { rythme: "un poignet puis l'autre, déroule lentement",
-    sides: null, sideWord: null, labelSwap: false, camFlip: false, handTool: "roller", start: "bas", thumb: "g2", camera: { yaw: 0.42, pitch: 0.3, dist: 1.3, tx: -0.03, ty: 1.0, tz: 0.36 },
+    sides: null, sideWord: null, labelSwap: false, camFlip: false, handTool: "roller", start: "bas", thumb: "g2", camera: { yaw: 0.42, pitch: 0.3, dist: 1.42, tx: 0.02, ty: 1.0, tz: 0.34 },
     poses: { bas: tour(BA, HA, 0, 0, 0), g1: tour(HA, BA, 1, 0, 1), d1: tour(BA, HA, 2, 1, 1), g2: tour(HA, BA, 3, 1, 0), d2: tour(BA, HA, 4, 0, 0), r1: tour(HA, BA, 3, 1, 0), r2: tour(BA, HA, 2, 1, 1), r3: tour(HA, BA, 1, 0, 1) },
     cues: [{ type: "arc", on: ["g1", "g2"], from: BA, to: HA, r: 0.15, x: -0.08, color: VERT }, { type: "arc", arm: "other", on: ["d1", "d2"], from: BA, to: HA, r: 0.15, x: -0.08, color: VERT }, { type: "arc", arm: "other", on: ["r1", "r3"], from: HA, to: BA, r: 0.15, x: -0.08, color: BLEU }, { type: "arc", on: ["r2", "bas"], from: HA, to: BA, r: 0.15, x: -0.08, color: BLEU }],
     steps: [step("g1", 1.2, "Un poignet enroule, l'autre reprend", null, "up"), step("d1", 1.2, "Puis l'autre enroule", null, "up"), step("g2", 1.2, "Un poignet enroule, l'autre reprend", null, "up"), step("d2", 1.2, "Puis l'autre enroule", null, "up"), step("r1", 1.5, "Déroule lentement", null, "down"), step("r2", 1.5, "Déroule lentement", null, "down"), step("r3", 1.5, "Déroule lentement", null, "down"), step("bas", 1.5, "Déroule lentement", null, "down")]
   }));
-  function cloche(dev, y) { return bras2(0, 0, { x: 0.056, y: y, z: 0.34, t: 12.5, a: { roll: -90, dev: dev, ext: 0 } }); }
+  function cloche(dev, y) { return bras2(0, 0, { x: 0.056, y: y, z: 0.34, t: 12.5, a: { roll: -90, dev: dev, ext: 0, barre: 2 } }); }
   reg("Pouces vers le ciel avec une kettlebell", merge(DEUX, {
     sides: null, sideWord: null, labelSwap: false, camFlip: false, handTool: "bell", zone: { from: 108, to: 90 }, start: "bas", thumb: "haut", camera: { yaw: 0.95, pitch: 0.16, dist: 1.4, tx: 0, ty: 1.04, tz: 0.34 },
     poses: { bas: cloche(-24, 1.0), haut: cloche(20, 1.046) },
