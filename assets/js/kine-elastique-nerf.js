@@ -58,6 +58,9 @@
       "Debout, épaule basse, bras un peu écarté et en arrière, tourné vers l'intérieur. Plie le poignet en penchant la tête vers ce bras, puis relâche le poignet en penchant la tête de l'autre côté.",
       "Un mouvement doux, en va-et-vient.", "On ne tient aucune position.", "Le nerf glisse sans être étiré au maximum.", "Arrêt si fourmillements qui persistent après l'exercice.", "mobilite", 1)
   ]);
+  // Matériel : sans élastique coché, l'appli saute ces variantes au lieu de les proposer
+  var ELASTIQUE = ["Extension du poignet avec élastique", "Rotation de l'avant-bras avec élastique", "Maintien à l'élastique, bras tendu devant", "Curl marteau avec élastique sur le côté"];
+  document.addEventListener("DOMContentLoaded", function () { ELASTIQUE.forEach(function (n) { var e = window.KineBiblio && KineBiblio.find(n); if (e) e.gear = "elastique"; }); });
   function U(s, e) { return { s: s, e: e }; }
   var USE = {
     "Extension du poignet avec élastique": U("Les muscles qui relèvent le poignet se renforcent, à la montée comme à la descente.", ["Porter une casserole", "Jardiner", "Sports de raquette"]),
