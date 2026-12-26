@@ -19,7 +19,7 @@
                  L: { ang: [90, 6, 0, 90, 0] }, R: { ang: [90, 6, 0, 90, 0] } };
   var SUPINE_BENT = merge({ pelvis: { p: [0, 0.12, 0], r: [-90, 0, 0] }, spine: [0, 0, 0], head: 0 }, L.SUPINE_FEET);
   var HANDS_BELLY = { LA: { hand: { at: [0.09, 0.27, -0.14], pole: [1, 0.3, 0] } }, RA: { hand: { at: [-0.09, 0.27, -0.14], pole: [-1, 0.3, 0] } } };
-  var HAND_WALL_R = { RA: { hand: { at: [-0.52, 1.1, 0.05], pole: [-0.3, -1, -0.4] } } };
+  var HAND_WALL_R = { RA: KineAvatar.lib.surMurCote(1.18, 0.1) };
   var HANDS_WALL_FRONT = { LA: { hand: { at: [0.22, 1.3, 0.54], pole: [0.5, -1, -0.3] } }, RA: { hand: { at: [-0.22, 1.3, 0.54], pole: [-0.5, -1, -0.3] } } };
   var ONE_LEG = { pelvis: { p: [0, "auto", 0], r: [0, 0, 0] }, spine: [2, 0, 0], head: 0, R: { foot: { at: [-0.1, 0, 0.12], yaw: 0 } } };
   function fk(pelvisY, legL, legR, armL, armR, extra) {
@@ -84,8 +84,8 @@
       loop: loop("hold", 3) },
     "figure4": { sides: true, camera: { yaw: 0.7, pitch: 0.55, dist: 3.2, ty: 0.25, tz: 0.1 }, start: "hold", poses: {
       hold: { pelvis: { p: [0, 0.12, 0], r: [-90, 0, 0] }, spine: [0, 0, 0], head: 0,
-              L: { ang: [95, 0, 0, 90, 0] }, R: { ang: [75, 35, 60, 100, 0] },
-              LA: { hand: { at: [0.13, 0.46, 0.16], pole: [1, 0.2, 0] } }, RA: { hand: { at: [-0.05, 0.47, 0.16], pole: [-1, 0.2, 0] } } } },
+              L: { ang: [112, 0, 0, 95, 0] }, R: { ang: [92, 35, 60, 100, 0] },
+              LA: { hand: { at: [0.2, 0.36, -0.06], pole: [1, 0.1, 0] }, touche: { at: [0.13, 0.395, -0.008], n: [-0.45, -0.2, -1], f: [-1, 0.1, 0.35] }, fing: [24, 30, 20, -30, 14, 3, 0] }, RA: { hand: { at: [0.0, 0.33, -0.06], pole: [-1, 0.1, 0] }, touche: { at: [0.045, 0.33, -0.02], n: [0.45, -0.2, -1], f: [1, 0.1, 0.35] }, fing: [24, 30, 20, -30, 14, 3, 0] } } },
       loop: loop("hold", 3) },
     "breathSupine": { camera: CAM_LYING, start: "hold", aid: "breath", poses: { hold: merge(SUPINE_BENT, HANDS_BELLY) }, loop: loop("hold", 3) },
     "breathTransverse": { camera: CAM_LYING, start: "hold", aid: "navel", poses: { hold: merge(SUPINE_BENT, HANDS_BELLY) }, loop: loop("hold", 3) },
@@ -133,8 +133,8 @@
       cow: merge(L.QUAD, { pelvis: { p: [0, 0.506, 0], r: [67, 0, 0] }, spine: [13, 0, 0], head: -30, curve: -1, L: { ang: [67, 3, 0, 90, -60] }, R: { ang: [67, 3, 0, 90, -60] } }) },
       loop: loop("cow", 4, "cat", 4) },
     "trunkRotSeated": { camera: { yaw: 0.5, ty: 0.85 }, props: ["chair"], chair: { z: 0.3 }, start: "l", poses: {
-      l: merge(SEATED, { spine: [0, 0, 38], headY: 15, LA: { ang: [60, -35, 0, 125] }, RA: { ang: [60, -35, 0, 125] } }),
-      r: merge(SEATED, { spine: [0, 0, -38], headY: -15, LA: { ang: [60, -35, 0, 125] }, RA: { ang: [60, -35, 0, 125] } }) },
+      l: merge(SEATED, { spine: [0, 0, 38], headY: 15, LA: KineAvatar.lib.CROSS.LA, RA: KineAvatar.lib.CROSS.RA }),
+      r: merge(SEATED, { spine: [0, 0, -38], headY: -15, LA: KineAvatar.lib.CROSS.LA, RA: KineAvatar.lib.CROSS.RA }) },
       loop: loop("l", 2, "r", 2) },
     "cobra": { camera: CAM_FLOOR_SIDE, start: "hold", poses: {
       hold: { pelvis: { p: [0, 0.12, 0], r: [90, 0, 0] }, spine: [-35, 0, 0], head: -15,
@@ -189,10 +189,10 @@
     "savasana": { camera: { yaw: 0.9, pitch: 0.55, dist: 3.6, ty: 0.15, tz: -0.1 }, start: "hold", poses: { hold: SAVASANA }, loop: loop("hold", 3) }
   };
   // Positions vérifiées en 3D : main qui tient la cheville, mains sur le tibia, pied et tête posés au sol, avant-bras à plat sur le mur, main sur le coude en passant derrière la tête
-  MOVES.quadStretch.poses.hold = {"pelvis":{"p":[0,"auto",0],"r":[0,0,0]},"spine":[2,0,0],"head":0,"R":{"foot":{"at":[-0.1,0,0.12],"yaw":0}},"L":{"ang":[-10.736,3,0,148.996,-20]},"LA":{"hand":{"at":[0.119,0.935,-0.176],"pole":[0.4,0,-1]}},"RA":{"hand":{"at":[-0.52,1.1,0.05],"pole":[-0.3,-1,-0.4]}}};
-  MOVES.hamSeated.poses.hold = {"pelvis":{"p":[0,0.14,0],"r":[27.628,0,0]},"spine":[19,0,0],"head":15,"L":{"ang":[120,4,0,0,10]},"R":{"foot":{"at":[0.11,0,0.3],"yaw":60,"pole":[-1,0.7,0.2]}},"LA":{"hand":{"at":[0.2,0.2,0.74],"pole":[0.6,-0.3,0]}},"RA":{"hand":{"at":[0.11,0.21,0.72],"pole":[-0.6,-0.3,0]}}};
+  MOVES.quadStretch.poses.hold = {"pelvis":{"p":[0,"auto",0],"r":[0,0,0]},"spine":[2,0,0],"head":0,"R":{"foot":{"at":[-0.1,0,0.12],"yaw":0}},"L":{"ang":[-10.736,3,0,148.996,-20]},"LA":{"hand":{"at":[0.119,0.935,-0.176],"pole":[0.4,0,-1]}},"RA":HAND_WALL_R.RA};
+  MOVES.hamSeated.poses.hold = {"pelvis":{"p":[0,0.14,0],"r":[31,0,0]},"spine":[24,0,0],"head":10,"L":{"ang":[120,4,0,0,10]},"R":{"foot":{"at":[0.11,0,0.3],"yaw":60,"pole":[-1,0.7,0.2]}},"LA":{"hand":{"at":[0.2,0.2,0.74],"pole":[0.6,-0.3,0]}},"RA":{"hand":{"at":[0.11,0.21,0.72],"pole":[-0.6,-0.3,0]}}};
   MOVES.childPose.poses.hold = {"pelvis":{"p":[0,0.284,-0.32],"r":[96.25,0,0]},"spine":[4,0,0],"head":12.125,"L":{"ang":[155.562,4,0,150,-60]},"R":{"ang":[155.562,4,0,150,-60]},"LA":{"hand":{"at":[0.25,0.062,0.66],"pole":[0.3,1,0]}},"RA":{"hand":{"at":[-0.25,0.062,0.66],"pole":[-0.3,1,0]}}};
-  MOVES.pecWall.poses.hold = {"pelvis":{"p":[-0.123,"auto",0],"r":[0,0,0]},"spine":[0,0,-18],"head":0,"headY":-9,"L":{"foot":{"at":[-0.003,0,0],"yaw":0}},"R":{"foot":{"at":[-0.242,0,0],"yaw":0}},"LA":{"ang":[4,7,0,10]},"RA":{"hand":{"at":[-0.575,1.668,0],"pole":[0,-1,0.3]}}};
+  MOVES.pecWall.poses.hold = {"pelvis":{"p":[-0.123,"auto",0],"r":[0,0,0]},"spine":[0,0,-18],"head":0,"headY":-9,"L":{"foot":{"at":[-0.003,0,0],"yaw":0}},"R":{"foot":{"at":[-0.242,0,0],"yaw":0}},"LA":{"ang":[4,7,0,10]},"RA":KineAvatar.lib.surMurCote(1.74, 0.02, [0, -1, 0.3])};
   MOVES.triceps.poses.hold = {"pelvis":{"p":[0,"auto",0],"r":[0,0,0]},"spine":[0,0,0],"head":6,"L":{"foot":{"at":[0.12,0,0],"yaw":0}},"R":{"foot":{"at":[-0.12,0,0],"yaw":0}},"LA":{"hand":{"at":[0.104,1.493,-0.235],"pole":[0.3,1,0.71]}},"RA":{"hand":{"at":[0.148,1.735,-0.095],"pole":[-0.7,1,-7.193]}}};
   // Paumes à plat sur le mur, doigts vers le haut (les doigts ne traversent plus le mur)
   MOVES.calfWall.poses.hold.LA.wrist = 70; MOVES.calfWall.poses.hold.RA.wrist = 70;
@@ -200,7 +200,7 @@
   ["hamSeated", "childPose", "figure4", "lowLunge", "adductorSeated", "cobra", "lumbarTwist", "catCow", "breathSupine", "breathTransverse", "savasana", "hipRotSupine"].forEach(function (k) {
     if (MOVES[k]) MOVES[k].camera = Object.assign({}, MOVES[k].camera, { dist: (MOVES[k].camera.dist || 4.1) * 0.8 });
   });
-  Object.keys(MOVES).forEach(function (k) { KineAvatar.register("move:" + k, MOVES[k]); });
+  Object.keys(MOVES).forEach(function (k) { MOVES[k].miroir = true; KineAvatar.register("move:" + k, MOVES[k]); });
 
   /* ════════ 2. ROUTINES (d'après les fiches) ════════
      { name, dur (s), move, sides (moitié de chaque côté), cue, aid, breath: [inspiration, expiration] } */

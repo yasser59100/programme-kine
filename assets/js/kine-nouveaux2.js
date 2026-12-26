@@ -35,7 +35,7 @@
   var SISSY = function (k) {
     return merge({ pelvis: { p: [0, 0.94 - 0.36 * k, 0.03 - 0.06 * k], r: [-28 * k, 0, 0] }, spine: [0, 0, 0], head: 6 * k,
       L: { foot: { at: [0.11, 0, 0.12], yaw: 4, lift: 55 * k } }, R: { foot: { at: [-0.11, 0, 0.12], yaw: -4, lift: 55 * k } },
-      RA: { hand: { at: [-0.5, 1.0 - 0.25 * k, 0.15], pole: [0, -1, 0] } }, LA: { ang: [10, 10, 0, 20] } });
+      RA: lib.surMurCote(1.05 - 0.15 * k, 0.16, [0, -1, -0.2]), LA: { ang: [10, 10, 0, 20] } });
   };
   reg("Sissy squat assisté", {
     noIso: true, camera: { yaw: 1.35, dist: 4.1 }, props: ["wallSide"], start: "up", thumb: "down",
@@ -163,7 +163,7 @@
   var SEATC = function (lift) { return merge(SEAT, { spine: [8, 0, 0], head: -6, L: { foot: { at: [0.14, 0, 0.14], yaw: 6, lift: lift } }, R: { foot: { at: [-0.14, 0, 0.14], yaw: -6, lift: lift } },
     LA: { hand: { at: [0.14, 0.58, 0.04], pole: [1, -0.2, -0.4] } }, RA: { hand: { at: [-0.14, 0.58, 0.04], pole: [-1, -0.2, -0.4] } } }); };
   reg("Mollet assis avec charge", {
-    camera: FOOT_CAM, props: ["chair"], start: "down", thumb: "up",
+    load: "both", loadKind: "dumbbell", camera: FOOT_CAM, props: ["chair"], start: "down", thumb: "up",
     poses: { down: SEATC(0), up: SEATC(20) },
     steps: [step("up", 1.5, "Les talons montent", "Les talons montent", "up"), step("up", 1, "On tient", "On tient", "hold"), step("down", 2.5, "Descente lente", "On redescend lentement", "down")]
   });
@@ -222,7 +222,7 @@
     sides: "blocks", noIso: true, camera: { yaw: 0.15, pitch: 0.25, dist: 3.9, ty: 0.6, tz: 0.2 }, start: "open", thumb: "under",
     poses: {
       open: merge(QUAD, { spine: [0, 0, 40], head: 0, LA: { hand: { at: [0.62, 0.95, 0.4], pole: [0, -0.2, -1] } } }),
-      under: merge(QUAD, { spine: [6, 0, -38], head: 10, LA: { hand: { at: [-0.42, 0.06, 0.42], pole: [0, 1, -0.3] } } })
+      under: merge(QUAD, { pelvis: { p: [0, 0.506, 0], r: [90, 0, 0] }, spine: [12, 0, -38], head: 10, LA: { hand: { at: [-0.3, 0.05, 0.27], pole: [0.3, 0.6, -1] } } })
     },
     steps: [step("under", 2.5, "Le bras passe sous le corps", "Le bras passe sous le corps, l'épaule descend", "down"), step("under", 1.5, "On souffle", "On souffle", "hold"), step("open", 2.5, "On ouvre vers le plafond", "On ouvre vers le plafond", "up")]
   });
@@ -250,7 +250,7 @@
   });
   // Étirement de la capsule postérieure couché sur le côté : avant-bras vertical, l'autre main le pousse vers le sol
   var SLEEP = function (rot, hx, hy) {
-    return merge(SIDE, { L: { ang: [40, 0, 0, 60, 0] }, R: { ang: [40, 0, 0, 60, 0] }, LA: { ang: [90, 0, rot, 90] },
+    return merge(SIDE, { pelvis: { p: [0, 0.225, 0], r: [0, 0, -88] }, L: { ang: [40, 0, 0, 60, 0] }, R: { ang: [40, 0, 0, 60, 0] }, LA: { ang: [90, 0, rot, 90] },
       RA: { hand: { at: [hx, hy, 0.31], pole: [0, 1, 0.5] } } });
   };
   reg("Étirement de l'épaule couché sur le côté", {
@@ -259,7 +259,7 @@
   });
   reg("Étirement du bras croisé devant la poitrine", {
     sides: "blocks", sideWord: "bras", timed: { seconds: 30 }, noIso: true, camera: { yaw: 0.35, dist: 3.6, ty: 1.2 }, start: "rest", thumb: "hold",
-    poses: { rest: STAND(0.12, 4), hold: merge(STAND(0.12, 4), { LA: { hand: { at: [-0.38, 1.38, 0.18], pole: [0, -1, 0.3] } }, RA: { hand: { at: [-0.02, 1.3, 0.2], pole: [-1, -1, 0] } } }) }
+    poses: { rest: STAND(0.12, 4), hold: merge(STAND(0.12, 4), { LA: { hand: { at: [-0.22, 1.37, 0.3], pole: [0, -0.35, 1] } }, RA: { hand: { at: [-0.12, 1.3, 0.2], pole: [-1, -1, 0] }, touche: { at: [-0.06, 1.375, 0.295], n: [0.1, 0, -1], f: [0.45, 1, 0] }, fing: [14, 26, 18, -34, 14, 3, 0] } }) }
   });
 
   /* ════════ COUDE, POIGNET, MAIN ════════ */
@@ -319,7 +319,7 @@
   });
 
   /* ════════ SE RELEVER DU SOL ════════ */
-  var HALFK = merge({ pelvis: { p: [0, 0.56, 0.0], r: [0, 0, 0] }, spine: [8, 0, 0], head: 0, L: { ang: [0, 4, 0, 90, -40] }, R: { foot: { at: [-0.13, 0, 0.5], yaw: 0 } } },
+  var HALFK = merge({ pelvis: { p: [0, 0.56, 0.0], r: [0, 0, 0] }, spine: [20, 0, 0], head: -8, L: { ang: [0, 4, 0, 90, -40] }, R: { foot: { at: [-0.13, 0, 0.5], yaw: 0 } } },
     { LA: { hand: { at: [0.1, 0.62, 0.42], pole: [1, -0.3, -0.2] } }, RA: { hand: { at: [-0.12, 0.62, 0.46], pole: [-1, -0.3, -0.2] } } });
   reg("Se relever du sol", {
     noIso: true, camera: { yaw: 1.1, dist: 4.4, ty: 0.6 }, start: "lie", thumb: "half",

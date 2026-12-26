@@ -30,7 +30,7 @@
     reg(name, c); made.push(name);
   }
   function N(name, d) { reg(name, d); made.push(name); }
-  var HIPS = { LA: { hand: { at: [0.2, 0.98, -0.02], pole: [1, -0.3, -0.6] } }, RA: { hand: { at: [-0.2, 0.98, -0.02], pole: [-1, -0.3, -0.6] } } };
+  var HIPS = { LA: { hand: { at: [0.2, 0.06, -0.06], pole: [1, -0.3, -0.6], pv: true } }, RA: { hand: { at: [-0.2, 0.06, -0.06], pole: [-1, -0.3, -0.6], pv: true } } };
   var DB = { loadKind: "dumbbell" }, KB = { loadKind: "kettlebell" };
 
   /* ════════ GENOU : quadriceps ════════ */
@@ -98,12 +98,12 @@
   });
   var HROT = function (x) { return merge(SEAT, { pathKind: "contact", spine: [6, 0, 0], LA: { hand: { at: [0.25, 0.5, -0.34], pole: [1, 0.2, 0] } }, RA: { hand: { at: [-0.25, 0.5, -0.34], pole: [-1, 0.2, 0] } }, L: { foot: { at: [x, 0.05, 0.16], yaw: 0, pole: [0, 0.3, 1] } } }); };
   N("Rotation de hanche vers l'extérieur à l'élastique, assis", {
-    sides: "blocks", sideWord: "jambe", props: ["chair"], camera: { yaw: 0.25, dist: 3.4, ty: 0.55, pitch: 0.3 }, start: "out", thumb: "in",
+    sides: "blocks", sideWord: "jambe", props: ["chair"], bands: [["LA", [0.95, 0.12, 0.2]]], camera: { yaw: 0.25, dist: 3.4, ty: 0.55, pitch: 0.3 }, start: "out", thumb: "in",
     poses: { out: HROT(0.3), "in": HROT(-0.02) },
     steps: [step("in", 1.5, "Le pied part vers l'intérieur", "Genou immobile, le pied part vers l'intérieur contre l'élastique", "up"), step("in", 1, "On tient", null, "hold"), step("out", 3, "Retour en 3 secondes", "On revient lentement", "down")]
   });
   N("Rotation de hanche vers l'intérieur à l'élastique, assis", {
-    sides: "blocks", sideWord: "jambe", props: ["chair"], camera: { yaw: 0.25, dist: 3.4, ty: 0.55, pitch: 0.3 }, start: "in", thumb: "out",
+    sides: "blocks", sideWord: "jambe", props: ["chair"], bands: [["LA", [-0.75, 0.12, 0.62]]], camera: { yaw: 0.25, dist: 3.4, ty: 0.55, pitch: 0.3 }, start: "in", thumb: "out",
     poses: { "in": HROT(0.08), out: HROT(0.34) },
     steps: [step("out", 1.5, "Le pied part vers l'extérieur", "Genou immobile, le pied part vers l'extérieur contre l'élastique", "up"), step("out", 1, "On tient", null, "hold"), step("in", 3, "Retour en 3 secondes", "On revient lentement", "down")]
   });

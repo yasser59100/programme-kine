@@ -39,7 +39,7 @@ var KineTheme = (function () {
       },
       steps: [step("air", 0.28, "Saut", null, "up"), step("ground", 0.45, "Réception douce", null, "down")]
     });
-    var WALL_H = { LA: { hand: { at: [0.22, 1.28, 0.55], pole: [0.6, -1, -0.3] } }, RA: { hand: { at: [-0.22, 1.28, 0.55], pole: [-0.6, -1, -0.3] } } };
+    var WALL_H = { LA: KineAvatar.lib.surMur(0.22, 1.33), RA: KineAvatar.lib.surMur(-0.22, 1.33) };
     reg("Fente de cheville au mur", {
       sides: "blocks", sideWord: "jambe", labelSwap: true, camera: { yaw: 1.45, dist: 3.8, ty: 0.7 }, props: ["wall"], start: "back", thumb: "fwd",
       poses: {
