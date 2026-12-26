@@ -148,7 +148,7 @@
   });
   (function () {
     var d = from("Leg curl serviette au sol"); if (!d) return;
-    d.sides = "blocks"; d.sideWord = "jambe"; d.labelSwap = true;
+    d.sides = "blocks"; d.sideWord = "jambe";   // la jambe annoncée est celle qui tire la serviette
     for (var k in d.poses) d.poses[k].R = { ang: [75, 4, 0, 0, -20] };
     reg("Leg curl serviette sur une jambe", d);
   })();

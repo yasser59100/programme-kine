@@ -204,6 +204,12 @@ var KineFiches = (function () {
       faire: ["Faire tes exercices d'adducteurs, en particulier la Copenhague, régulièrement", "Garder ce renforcement après la reprise : il protège"],
       eviter: ["Les frappes et les sprints avant l'accord de ton kiné", "Les étirements forts des adducteurs au début"],
       alerte: ["Douleur à la toux ou à l'éternuement dans l'aine", "Gonflement dans l'aine", "Douleur qui augmente malgré le repos relatif"] },
+    lesion_ischio: { t: "Ta lésion à l'arrière de la cuisse",
+      quoi: "Des fibres d'un muscle de l'arrière de la cuisse (les ischio-jambiers) ont lâché, souvent pendant un sprint ou un grand geste jambe tendue. Le muscle cicatrise mieux s'il travaille tôt, sans douleur, puis en s'allongeant. On finit par la vitesse, car c'est elle qui expose le plus à une récidive.",
+      normal: ["Une gêne en faisant de grands pas ou en te penchant", "Un bleu qui descend vers le genou les premiers jours", "Une sensation de tiraillement qui diminue de semaine en semaine"],
+      faire: ["Marcher dès que possible, sans boiter", "Faire tes exercices en t'arrêtant juste avant la douleur", "Garder le Nordic curl après la reprise : il protège"],
+      eviter: ["Étirer fort l'arrière de la cuisse au début", "Sprinter avant l'accord de ton kiné, même si tu n'as plus mal en marchant"],
+      alerte: ["Un claquement avec une grande faiblesse ou un gros bleu sous la fesse", "Une nouvelle douleur vive à la course", "Une cuisse ou un mollet gonflé et chaud"] },
     /* ── Dos et cou ── */
     dos: { t: "Ton mal de dos",
       quoi: "La lombalgie commune est très fréquente et, dans l'immense majorité des cas, elle n'est pas grave : le dos est solide. La douleur ne veut pas dire que quelque chose est abîmé. Bouger, reprendre ses activités et renforcer le dos aide à guérir plus vite que le repos. La plupart des crises passent en quelques semaines.",

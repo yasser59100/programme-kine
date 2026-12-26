@@ -1119,7 +1119,8 @@
 
     "Pont fessier unilatéral": {
       // Pont de hanche sur une jambe, l'autre tendue légèrement relevée, bassin horizontal
-      sides: "blocks", camera: { yaw: 1.2, pitch: 0.38, dist: 3.4, ty: 0.25, tz: 0 }, start: "down", thumb: "up",
+      sides: "blocks", sideWord: "jambe", labelSwap: true,   // on annonce la jambe au sol, celle qui pousse
+      camera: { yaw: 1.2, pitch: 0.38, dist: 3.4, ty: 0.25, tz: 0 }, start: "down", thumb: "up",
       poses: {
         down: merge(BRIDGE_DOWN, { L: { ang: [18, 0, 0, 0, 0] } }),
         up:   merge(BRIDGE_UP, { spine: [4, 0, 0], head: 28, L: { ang: [-8, 0, 0, 0, 0] } })
@@ -3882,7 +3883,8 @@
   function legPaint(d, side) {
     ["L", "R"].forEach(function (s) {
       var K = R.legsk && R.legsk[s]; if (!K) return;
-      var Z = d && d.zone && d.zone.leg, on = !!Z && (Z === "both" || s === (side === "R" ? "R" : "L")); if (!on && !K.k) return; K.k = on ? 1 : 0;
+      var Z = d && d.zone && d.zone.leg, on = !!Z && (Z === "both" || (s === (side === "R" ? "R" : "L")) === (Z !== "other"));   // work : la jambe du côté annoncé ; other : l'autre (exercices animés avec la jambe libre)
+      if (!on && !K.k) return; K.k = on ? 1 : 0;
       var c = K.mesh.geometry.attributes.color, n = 29, rows = c.count / n, len = 0.035 + LEN.thigh + LEN.shank - 0.02;
       for (var j = 0; j < rows; j++) for (var i = 0; i < n; i++) {
         var u = (len * j / (rows - 1) - 0.035) / LEN.thigh, df = Math.abs(i / (n - 1) * 360 - 180), w = 0;
@@ -4482,7 +4484,8 @@
       if (!def || !raf || !s || !s.pose || !def.poses[s.pose]) return;
       var to = def.poses[s.pose], side = s.side === "R" ? "R" : "L";
       var dur = def.snapSideChange && side !== curSide ? 0.05 : s.dur;
-      if (def.camFlip && side !== curSide && R) { var y0 = def.camera && def.camera.yaw != null ? def.camera.yaw : 0.6; R.view.yawGoal = side === "R" ? -y0 : y0; }   // la caméra passe du côté qui travaille
+      if (def.camFlip && side !== curSide && R) { var y0 = def.camera && def.camera.yaw != null ? def.camera.yaw : 0.6; R.view.yawGoal = side === "R" ? (def.camFlip === "dos" ? (y0 > 0 ? 2 : -2) * Math.PI - y0 : -y0) : y0; }   // « dos » : elle tourne par derrière (mur ou chaise devant)
+        // la caméra passe du côté qui travaille
       curSide = side; showLoad(def, side); cueBuild(def, side, s.pose);
       if (errPlay) return;   // « Erreur à éviter » en cours : la démonstration reprend juste après
       var target = side === "R" ? mirror(to) : to;

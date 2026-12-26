@@ -1,4 +1,4 @@
-// Solidité des parcours de rééducation : intégrité des 35 parcours, règles de passage d'étape dans les cas limites,
+// Solidité des parcours de rééducation : intégrité des 37 parcours, règles de passage d'étape dans les cas limites,
 // cohérence entre le texte d'un critère et la règle réellement appliquée. Lancé par GitHub à chaque envoi.
 const { test, expect } = require("@playwright/test");
 
@@ -60,7 +60,7 @@ test("parcours : structure, exercices, mesures, sources et critères de chacun d
     });
     return { n: KP.ORDER.length, issues };
   });
-  expect(r.n).toBe(36);
+  expect(r.n).toBe(37);
   expect(r.issues, r.issues.join("\n")).toEqual([]);
 });
 

@@ -83,7 +83,7 @@
   function ballon(t, y, inc, tete, h, k) { return merge(BRAS, { glide: true, roule: t, pelvis: { p: [0, y, 0.09], r: [-inc, 0, 0] }, spine: [0, 0, 0], head: tete, L: { foot: { heelSlide: true, at: [0.1, 0.54, 1], yaw: 0, lift: t > 0.3 ? -30 : -72, pole: [0.1, 1, 0] } }, R: { ang: [h, 4, 0, k, 0] } }); }
   reg("Leg curl sur gros ballon, une jambe", {
     rythme: "ramène, puis repousse en 3 s",
-    gymball: true, camera: { yaw: 1.2, pitch: 0.24, dist: 3.8, ty: 0.38, tz: 0.28 }, start: "loin", thumb: "pres",
+    gymball: true, camFlip: "dos", camera: { yaw: 1.2, pitch: 0.24, dist: 3.8, ty: 0.38, tz: 0.28 }, start: "loin", thumb: "pres",
     poses: { loin: ballon(0, 0.345, 116, 26, 62, 70), pres: ballon(0.66, 0.375, 118, 28, 62, 70) },
     steps: [step("pres", 1.5, "Ramène le ballon", null, "up"), step("pres", 0.6, "Bassin haut", null, "hold"), step("loin", 3, "Repousse lentement", null, "down")]
   });
@@ -111,7 +111,7 @@
   ["Pont ischio-jambiers talons sur chaise", "Pont des ischios sur une jambe, talon sur la chaise"].forEach(function (n) { var d = KineAvatar._def(n); if (d) for (var k in d.poses) d.poses[k] = merge(d.poses[k], BRAS); });
   var P1 = KineAvatar._def("Pont ischio-jambiers talons sur chaise");
   if (P1) reg("Pont sur une jambe, talon sur la chaise, montée rapide", {
-    camera: P1.camera, props: P1.props, chair: P1.chair, start: "down", thumb: "up", rythme: "monte vite, redescends en 3 s",
+    camFlip: "dos", camera: P1.camera, props: P1.props, chair: P1.chair, start: "down", thumb: "up", rythme: "monte vite, redescends en 3 s",
     poses: { down: merge(P1.poses.down, BRAS, { R: { ang: [70, 4, 0, 10, 0] } }), up: merge(P1.poses.up, BRAS, { R: { ang: [42, 4, 0, 0, 0] } }) },
     steps: [step("up", 0.45, "Monte vite", null, "up"), step("up", 0.4, "Tiens", null, "hold"), step("down", 3, "Descente lente", null, "down")]
   });
@@ -127,6 +127,20 @@
     poses: { up: merge(N.poses.up, { LA: banc(0.2, 0), RA: banc(-0.2, 0) }), touche: merge(N.poses.down, { pelvis: { p: [0, 0.384, 0.33], r: [48, 0, 0] }, LA: banc(0.2, 1), RA: banc(-0.2, 1) }) },
     steps: [step("touche", 3, "Descends en freinant", null, "down"), step("touche", 0.3, "Les mains touchent le banc", null, "hold"), step("up", 1, "Repousse et remonte", null, "up")]
   });
+
+  /* ── Exercices déjà présents, repris dans le parcours « Lésion des ischios » : même teinte sur l'arrière de la cuisse, et la caméra du côté qui travaille ── */
+  function teinte(leg, L, tour) {
+    L.forEach(function (n) {
+      var d = KineAvatar._def(n); if (!d) return;
+      d.zone = { leg: leg };
+      if (leg !== "both" && d.camera) { d.camFlip = tour || true; if (leg === "other") d.camera = merge(d.camera, { yaw: -d.camera.yaw }); }
+    });
+  }
+  var GB = KineAvatar._def("Good morning au bâton"); if (GB) GB.camera = merge(GB.camera, { yaw: 1.2 });   // vu de côté, on voit la cuisse qui travaille
+  teinte("both", ["Pont isométrique talons qui tirent", "Pont de hanche", "Charnière de hanche, fesses au mur", "Pont des ischios, talons loin", "Pont ischio-jambiers talons sur chaise", "Good morning debout", "Good morning au bâton", "Leg curl assis", "Leg curl assis, retour en 4 secondes", "Leg curl serviette au sol", "Soulevé de terre roumain avec charge", "Soulevé de terre roumain à la barre", "Nordic curl assisté", "Nordic curl complet"]);
+  teinte("work", ["Talons-fesses debout", "Pont des ischios sur une jambe, talon sur la chaise"], "dos");
+  teinte("work", ["Hip thrust sur une jambe", "Leg curl serviette sur une jambe", "Leg curl serviette, retour en 5 secondes"]);
+  teinte("other", ["Contraction des ischios talon au sol", "Soulevé de terre roumain unipodal", "Soulevé de terre roumain unipodal lesté", "Pont fessier unilatéral"]);
 
   /* ── Fiches ── */
   function E(name, group, color, kit, reps, desc, cue, err, tip, stop) { return { name: name, group: group, color: color, kit: kit, repsLabel: reps, desc: desc, cue: cue, err: err, tip: tip, stop: stop }; }
