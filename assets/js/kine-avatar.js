@@ -2795,6 +2795,8 @@
   }
   function applyPose(p) {
     var T = R.T, py = p.pelvis.p[1];
+    R.vol = p.vol || 0;   // ballon lancé : 0 dans les mains, 1 contre le mur
+    if (p.passe != null && bandDef && bandDef.load) { var gm = (p.passe < 0.5) !== (bandSide === "R"); R.arms.L.load.visible = gm; R.arms.R.load.visible = !gm; }   // charge qui change de main
     if (p.roule != null && bandDef && bandDef.gymball && bandDef.gymball.z == null) { var gb = gymAt(p.roule), wl = p[bandSide === "R" ? "R" : "L"]; if (wl && wl.foot) { wl.foot.at[1] = gb.y; wl.foot.at[2] = gb.fz; } }
     if (py === "auto") py = autoY(p);
     R.pelvis.position.set(p.pelvis.p[0], py, p.pelvis.p[2]);
@@ -2896,7 +2898,7 @@
       // poignet (facultatif) : flexion / extension et rotation de l'avant-bras ; 0 par défaut
       // Avant-bras : position neutre par défaut (paume vers la cuisse, pouce en avant), comme au naturel ;
       // paume en avant (supination) seulement pour les curls, ou si la pose le précise (roll)
-      if (g.load.visible) g.load.userData.kinds.bottle.rotation.z = bandDef && bandDef.uprightBottle ? Math.PI / 2 : 0;
+      if (g.load.visible) g.load.userData.kinds.bottle.rotation.z = bandDef && bandDef.uprightBottle ? Math.PI / 2 : p.passe != null && s === "R" ? Math.PI : 0;   // la bouteille passée à droite garde le bouchon en haut
       if (g.hand) g.hand.rotation.set(-(A.wrist || 0) * D2R, (A.roll != null ? A.roll : supinated() ? 0 : -90) * D2R * sg, 0);
       // Poignet précis : ext = extension (+) ou flexion (−), dev = inclinaison côté pouce (+), dans l'axe de la main quelle que soit la rotation de l'avant-bras
       if (A.ext != null || A.dev != null) g.hand.quaternion.setFromEuler(new R.T.Euler((A.ext || 0) * D2R, (A.roll != null ? A.roll : -90) * D2R * sg, (A.dev || 0) * D2R * sg, "YXZ"));
@@ -3553,7 +3555,11 @@
     if (tool === "barbell" || tool === "latbar") { var bm = R.tools[tool]; bm.visible = true; bm.position.copy(mid); bm.quaternion.setFromUnitVectors(Y, dir.normalize()); holdBar(bm, false); return; }
     var m = R.tools[tool === "ball" ? "ball" : tool]; if (!m) return;
     m.visible = true; m.position.copy(mid);
-    if (tool === "ball") { m.scale.set(1, 1, 1); return; }
+    if (tool === "ball") {
+      m.scale.set(1, 1, 1);
+      if (bandDef.ballMur && R.vol > 0) { var bw = bandDef.ballMur, bv = R.vol; m.position.lerp(new T.Vector3((bandSide === "R" ? -1 : 1) * bw[0], bw[1], bw[2]), bv); m.position.y += 4 * bv * (1 - bv) * 0.07; m.rotation.x = bv * 5; } else m.rotation.x = 0;
+      return;
+    }
     m.scale.set(1, tool === "stick" ? Math.max(1.15, len + 0.45) : len + 0.1, 1);
     m.quaternion.setFromUnitVectors(Y, dir.normalize());
     if (tool === "stick" || bandDef.gripTowel) holdBar(m, false);

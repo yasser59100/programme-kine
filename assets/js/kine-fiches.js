@@ -86,7 +86,7 @@ var KineFiches = (function () {
       quoi: "Les ligaments du côté externe de ta cheville ont été étirés ou déchirés. Contrairement à une idée reçue, une entorse ne se soigne pas par le repos : remettre le pied en mouvement tôt, puis travailler la force et l'équilibre, réduit le risque de récidive. Selon la gravité, compte de 2 à 12 semaines.",
       normal: ["Un hématome qui descend vers les orteils : c'est du sang qui s'évacue", "Une cheville gonflée en fin de journée pendant plusieurs semaines", "Une sensation de cheville fragile au début"],
       faire: ["Marcher dès que possible, avec la chevillère si elle t'a été donnée", "Bouger la cheville dans tous les sens plusieurs fois par jour", "Faire tes exercices d'équilibre sur une jambe, c'est ce qui protège le mieux"],
-      eviter: ["Arrêter les exercices d'équilibre dès que la douleur part", "Reprendre un sport avec sauts ou changements de direction avant les tests de ton kiné"],
+      eviter: ["Arrêter les exercices d'équilibre dès que la douleur part", "Reprendre un sport avec sauts ou changements de direction avant les tests de ton kiné", "Compter seulement sur la glace et le repos"],
       alerte: ["Impossible de faire 4 pas", "Douleur sur l'os, à l'arrière ou au bout de la malléole, ou sur le bord externe du pied", "Nouvelles entorses à répétition"] },
     instab: { t: "Ta cheville instable",
       quoi: "Après plusieurs entorses, la cheville peut rester instable : les ligaments sont plus lâches et surtout les réflexes qui la protègent sont moins rapides. La bonne nouvelle, c'est que l'équilibre, les réactions et la force se travaillent très bien. Un travail régulier réduit nettement les récidives.",

@@ -1249,6 +1249,7 @@ var KineCabinet = (function () {
     var n = d.n || 1, cols = function (sd) { var o = ""; for (var i = 0; i < n; i++) o += inp(sd, i); return o; };
     var ph = d.incl || (d.saut && window.KineSaut);
     var incl = function (sd) { return ph ? "<button type='button' class='kcb-incl' onclick='KineCabinet." + (d.saut ? "saut" : "incl") + "(" + q(m) + "," + q(sd) + ")' aria-label='" + (d.saut ? "Mesurer le saut avec le téléphone" : "Mesurer avec le téléphone") + "'>" + ICON.phone + "</button>" : ""; };
+    if (d.calc === "anklego" && window.KineAnkleGo) how = "<button type='button' class='seq-btn-secondary' onclick='KineCabinet.calcul(" + q(m) + ")'>Calculer le score</button>" + how;
     if (!d.s) return "<div class='kcb-m'>" + head + "<div class='kcb-grid' style='grid-template-columns:repeat(" + n + ",minmax(0,1fr))" + (ph ? " 44px" : "") + "'>" + cols("a") + incl("a") + "</div>" + how + "</div>";
     return "<div class='kcb-m'>" + head +
       "<div class='kcb-sides'><span>Atteint</span><div class='kcb-grid' style='grid-template-columns:repeat(" + n + ",minmax(0,1fr))" + (ph ? " 44px" : "") + "'>" + cols("a") + incl("a") + "</div>" +
@@ -1492,6 +1493,11 @@ var KineCabinet = (function () {
     var put = function (k, i, v) { var el = sheet().querySelector("input[data-m='" + k + "'][data-s='" + sd + "'][data-i='" + i + "']"); if (el) el.value = String(v).replace(".", ","); };
     KineSaut.test({ mode: d.saut, title: d.saut === "rsi" ? "Sauts répétés" : d.l, side: d.s ? "côté " + (sd === "a" ? "atteint" : "sain") : "", n: d.n || 1,
       onUse: function (v) { if (d.saut === "rsi") { put("rsi", 0, v.rsi); put("tcs", 0, v.tc); } else v.slice(0, d.n || 1).forEach(function (x, i) { put(m, i, x); }); live(); } });
+  }
+  // Score Ankle-GO : reprend le side hop et la FAAM déjà saisis, puis remplit la case
+  function calcul(m) {
+    var at = function (k) { var e = sheet().querySelector("input[data-m='" + k + "'][data-s='a'][data-i='0']"), v = e && e.value.trim().replace(",", "."); return v && isFinite(+v) ? +v : null; };
+    KineAnkleGo.open({ pre: { sht: at("hopside"), avq: at("faam") }, use: function (v) { var e = sheet().querySelector("input[data-m='" + m + "'][data-s='a'][data-i='0']"); if (e) e.value = String(v); live(); } });
   }
   function inclClose() { window.removeEventListener("deviceorientation", onOri); window.removeEventListener("devicemotion", onMot); var el = $("kcb-incl"); if (el) el.classList.remove("open"); I = null; }
 
@@ -1839,7 +1845,7 @@ var KineCabinet = (function () {
     proSet: proSet, _proData: function () { return proData((L || []).slice()); },
     etapes: etapes, maison: maison, questView: questView, bilans: bilans, phAdd: phAdd, phDrop: phDrop, phView: phView, phDel: phDel,
     seance: seance, sswap: sswap, sl: sl, sr: sr, srm: srm, sadd: sadd, sd: sd, saveSeance: saveSeance, sall: function () { S.all = !S.all; seanceView(); }, shome: function (v) { S.home = !!v; }, snote: function (v) { S.note = v; },
-    incl: incl, saut: saut, inclPhone: inclPhone, photo: photo, photoHyper: photoHyper, photoUse: photoUse, photoClose: photoClose, _photoTest: function (src, m, sd) { PH = { m: m || "flex", sd: sd || "a", hyper: false, src: src }; photoLoad(); }, inclTake: inclTake, inclUse: inclUse, inclClose: inclClose,
+    incl: incl, saut: saut, calcul: calcul, inclPhone: inclPhone, photo: photo, photoHyper: photoHyper, photoUse: photoUse, photoClose: photoClose, _photoTest: function (src, m, sd) { PH = { m: m || "flex", sd: sd || "a", hyper: false, src: src }; photoLoad(); }, inclTake: inclTake, inclUse: inclUse, inclClose: inclClose,
     guide: guide, gMode: gModeSet, gqNext: gqNext, gqBack: gqBack, gqGo: gqGo, gqZone: gqZone, gqA: gqA, gqC: gqC, gqT: gqT, gA: gA, gQ: gQ, gReset: gReset, gZ: gZ, gN: gN, tee: tee, teeSave: teeSave, qSend: qSend, qCancel: qCancel, qView: qView, gUse: gUse, gGo: gGo, testInfo: testInfo,
     _ping: ping, _curve: curve, _bars: bars2, _C: function () { return C; }, _ov: ov, _re: function () { reView(); }, _say: say
   };
