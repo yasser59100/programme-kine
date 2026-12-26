@@ -17,7 +17,7 @@ var KineMob = (function () {
     { id: "cheville_douce", zone: "cheville", nom: "Cheville : mobilité douce", pour: ["entorse", "instab", "fract_cheville", "cheville"],
       ex: ["Pompe de cheville couché", "Alphabet avec la cheville", "Alphabet avec le pied", "Rouler une balle sous le pied", "Yoga des orteils", "Fente de cheville au mur"],
       note: "Entorse récente : garder les trois premiers exercices tant que la douleur au repos et le gonflement sont là. Fracture : seulement avec l'accord du chirurgien, selon l'appui autorisé." },
-    { id: "cheville_souplesse", zone: "cheville", nom: "Cheville : souplesse du mollet et du pied", pour: ["cheville", "entorse", "instab"],
+    { id: "cheville_souplesse", zone: "cheville", nom: "Cheville : souplesse du mollet et du pied", pour: ["cheville", "entorse", "instab", "periostite"],
       ex: ["Étirement du mollet contre le mur", "Étirement du soléaire, genou plié", "Fente de cheville au mur", "Étirement de la voûte plantaire", "Rouler une balle sous le pied", "Étirement des ischio-jambiers assis"],
       note: "À proposer quand la marche est normale et que la cheville ne gonfle plus. La flexion de cheville doit être comparable des deux côtés." },
     { id: "achille_mobilite", zone: "cheville", nom: "Tendon d'Achille : mobilité sans le tirer", pour: ["achille"],
