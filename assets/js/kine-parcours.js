@@ -1513,6 +1513,16 @@ var KineParcours = (function () {
     src: ["blanpied", "wainner"]
   };
 
+  /* Exercices déjà animés mais proposés dans aucun parcours, rangés par étape (accord de Yasser, 26/12) */
+  var RANGES = {
+    genou: [[], ["Squat élastique aux genoux", "Squat ballon bras tendus", "Fente arrière glissée", "Fente latérale glissée", "Position du skieur"], ["Fentes avant unilatérales", "Chaise contre le mur sur une jambe", "Fente arrière et montée de genou"]],
+    tendino_rot: [[], ["Chaise contre le mur sur une jambe"], [], ["Sissy squat assisté", "Reverse Nordic"]],
+    hanche: [["Donkey kick", "Fire hydrant"], ["Coquillage à l'élastique", "Abduction hanche debout", "Squat sumo", "Hip thrust épaules sur canapé", "Élévation du bassin sur une marche"], ["Hip thrust lesté", "Copenhague inversée (abducteurs)"]],
+    coxarthrose: [[], ["Abduction hanche debout"], []],
+    tendino_fess: [[], ["Hip thrust épaules sur canapé"], ["Hip thrust lesté"]],
+    epaule: [[], ["Pull-apart à l'élastique", "T au sol", "Élévation latérale", "Élévation des bras en diagonale", "Pompe des omoplates sur les genoux"], ["Superman en Y et en W"]]
+  };
+  Object.keys(RANGES).forEach(function (id) { RANGES[id].forEach(function (L, i) { L.forEach(function (n) { var x = P[id].etapes[i].exos; if (x.indexOf(n) < 0) x.push(n); }); }); });
   var ORDER = ["genou", "lca_op", "lca_cons", "menisectomie", "suture_men", "sfp", "tendino_rot", "gonarthrose", "ptg", "lcm",
                "cheville", "entorse", "instab", "achille", "rupt_achille", "aponev", "fract_cheville",
                "epaule", "coiffe", "coiffe_op", "capsulite", "instab_ep", "stab_op", "pte", "fx_humerus", "tennis_elbow",

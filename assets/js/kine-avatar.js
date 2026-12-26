@@ -33,7 +33,7 @@
 
   function step(pose, dur, label, say, kind) { return { pose: pose, dur: dur, label: label, say: say, kind: kind }; }
   function merge() { var o = {}; for (var i = 0; i < arguments.length; i++) for (var k in arguments[i]) o[k] = arguments[i][k]; return o; }
-  var ARMS_RELAXED = { LA: { ang: [4, 7, 0, 10] }, RA: { ang: [4, 7, 0, 10] } };
+  var ARMS_RELAXED = { LA: { ang: [4, 11, 0, 10] }, RA: { ang: [4, 11, 0, 10] } };
   function feet(x, z, yaw, y) { // pieds symétriques ; x, z = position de la cheville
     var r = yaw * Math.PI / 180, bx = 0.12 * Math.sin(r), bz = 0.12 * Math.cos(r);
     return { L: { foot: { at: [x + bx, y || 0, z + bz], yaw: yaw } }, R: { foot: { at: [-x - bx, y || 0, z + bz], yaw: -yaw } } };
