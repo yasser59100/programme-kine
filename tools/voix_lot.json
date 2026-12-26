@@ -1,70 +1,106 @@
 [
  {
-  "t": "Baisse l'épaule",
+  "t": "On pousse, on revient",
   "g": "seance"
  },
  {
-  "t": "Hausse-la une fois, puis laisse-la descendre loin de ton oreille.",
+  "t": "Les genoux tombent d'un côté, épaules au sol",
   "g": "seance"
  },
  {
-  "t": "Écarte un peu le bras",
+  "t": "Retour au milieu",
   "g": "seance"
  },
  {
-  "t": "Coude tendu, bras un peu à l'écart et en arrière.",
+  "t": "Le bras monte vers le plafond, le regard suit la main",
   "g": "seance"
  },
  {
-  "t": "Tourne le bras vers l'intérieur",
+  "t": "On serre les fessiers, on se redresse",
   "g": "seance"
  },
  {
-  "t": "Le pouce se tourne vers ton corps.",
+  "t": "On descend, genou dans l'axe du pied",
   "g": "seance"
  },
  {
-  "t": "Plie le poignet",
+  "t": "On pousse, on se relève",
   "g": "seance"
  },
  {
-  "t": "Poing fermé, la paume regarde vers l'arrière, puis vers le haut.",
+  "t": "Étirement des quadriceps debout",
   "g": "seance"
  },
  {
-  "t": "Penche la tête vers ce bras",
+  "t": "On pousse, on remonte",
   "g": "seance"
  },
  {
-  "t": "En même temps, le poignet reste plié.",
+  "t": "Glissement du bassin vers le mur",
   "g": "seance"
  },
  {
-  "t": "Tension douce du nerf radial",
+  "t": "Extension debout, mains sur les reins",
   "g": "seance"
  },
  {
-  "t": "Hausse-la une fois, puis laisse-la descendre, les doigts vers le sol.",
+  "t": "Jambes sur la chaise, dos au repos",
   "g": "seance"
  },
  {
-  "t": "La paume regarde vers le haut.",
+  "t": "S'affaisser puis se redresser, assis",
   "g": "seance"
  },
  {
-  "t": "Penche la tête de l'autre côté",
+  "t": "Bascule du bassin sur un gros ballon",
   "g": "seance"
  },
  {
-  "t": "La tête s'éloigne du bras qui travaille.",
+  "t": "Se pencher en avant, assis",
   "g": "seance"
  },
  {
-  "t": "Amène le bras en arrière",
+  "t": "Enroulement du dos, debout",
   "g": "seance"
  },
  {
-  "t": "Et un peu à l'écart. Arrête-toi dès que tu sens une tension.",
+  "t": "Enroulement du dos avec une charge",
+  "g": "seance"
+ },
+ {
+  "t": "Soulever une valise d'une main",
+  "g": "seance"
+ },
+ {
+  "t": "Pied vers soi à l'élastique",
+  "g": "seance"
+ },
+ {
+  "t": "Chaise contre le mur, talons levés",
+  "g": "seance"
+ },
+ {
+  "t": "Pousse le mur, le talon reste haut",
+  "g": "seance"
+ },
+ {
+  "t": "Pousser le mur sur la pointe d'un pied",
+  "g": "seance"
+ },
+ {
+  "t": "Fente, pied avant sur une marche",
+  "g": "seance"
+ },
+ {
+  "t": "Soulevé de terre sur une jambe, montée de genou",
+  "g": "seance"
+ },
+ {
+  "t": "Écarte les genoux, le bassin ne bouge pas",
+  "g": "seance"
+ },
+ {
+  "t": "Écart de hanche à l'élastique, sur un pied",
   "g": "seance"
  }
 ]
