@@ -199,6 +199,7 @@ var KineParcours = (function () {
     foster18: "Foster NE et al. Prevention and treatment of low back pain: evidence, challenges, and promising directions. Lancet 2018.",
     hayden21: "Hayden JA et al. Exercise therapy for chronic low back pain. Cochrane Database Syst Rev 2021.",
     finucane: "Finucane LM et al. International framework for red flags for potential serious spinal pathologies. J Orthop Sports Phys Ther 2020.",
+    long04: "Long A et al. Does it matter which exercise? A randomized control trial of exercise for low back pain. Spine 2004.",
     deville: "Devillé WL et al. The test of Lasègue: systematic review of the accuracy in diagnosing herniated discs. Spine 2000.",
     majlesi: "Majlesi J et al. The sensitivity and specificity of the Slump and the Straight Leg Raising tests in patients with lumbar disc herniation. J Clin Rheumatol 2008.",
     may12: "May S, Aina A. Centralization and directional preference: a systematic review. Man Ther 2012.",
@@ -1412,17 +1413,17 @@ var KineParcours = (function () {
           { id: "alerte", t: "Signes d'alerte écartés", p: "Ton kiné a vérifié qu'il n'y a pas de signe inquiétant" },
           { id: "edu", t: "Le patient sait que bouger aide son dos", p: "Tu sais que bouger aide ton dos" },
           { id: "dou5", t: "Douleur à l'effort de 5/10 au maximum", p: "La douleur à l'effort a baissé", a: { m: "dou", max: 5 } }],
-        exos: ["Respiration abdominale couché", "Genoux vers la poitrine couché", "Essuie-glace genoux pliés", "Chat-vache", "Bascule du bassin couché", "Extension couché sur les coudes", "Pont de hanche", "L'hélicoptère"] },
+        exos: ["Respiration abdominale couché", "Genoux vers la poitrine couché", "Essuie-glace genoux pliés", "Chat-vache", "Bascule du bassin couché", "Extension couché sur les coudes", "Pont de hanche", "L'hélicoptère", "Jambes sur la chaise, dos au repos", "S'affaisser puis se redresser, assis", "Bascule du bassin sur un gros ballon", "Se pencher en avant, assis"] },
       { nom: "Renforcer et reprendre", but: "Gainage, force des jambes et du dos, gestes du quotidien.",
         obj: [
           { id: "dou3", t: "Douleur à l'effort de 3/10 au maximum", p: "Peu de douleur à l'effort", a: { m: "dou", max: 3 } },
           { id: "sor", t: "Test de Sorensen en hausse d'au moins 20 s", p: "Ton dos tient bien plus longtemps", a: { m: "sorensen", gain: 20 } }],
-        exos: ["Superman quadrupédique en gainage", "Dead bug", "Curl-up de McGill", "Side plank sur genoux", "Charnière de hanche, fesses au mur", "Ramasser un objet en charnière de hanche", "Squat bilatéral", "Le métronome"] },
+        exos: ["Superman quadrupédique en gainage", "Dead bug", "Curl-up de McGill", "Side plank sur genoux", "Charnière de hanche, fesses au mur", "Ramasser un objet en charnière de hanche", "Squat bilatéral", "Le métronome", "Extension debout, mains sur les reins", "Enroulement du dos, debout", "Enroulement du dos avec une charge"] },
       { nom: "Autonomie et charges", but: "Porter, soulever, sport et travail, programme à garder.",
         obj: [
           { id: "activ", t: "Activités et travail repris", p: "Tu as repris tes activités" },
           { id: "auto", t: "Programme d'exercices fait seul chaque semaine", p: "Tu fais ton programme seul" }],
-        exos: ["Soulevé de terre avec deux sacs", "Marche du fermier sur place", "Pallof press", "Planche latérale complète", "Goblet squat", "Le bûcheron avec ballon"] }
+        exos: ["Soulevé de terre avec deux sacs", "Marche du fermier sur place", "Pallof press", "Planche latérale complète", "Goblet squat", "Le bûcheron avec ballon", "Soulever une valise d'une main"] }
     ],
     alertes: ALERTES_RACHIS,
     src: ["has19", "nice59", "foster18", "hayden21"]
@@ -1440,20 +1441,20 @@ var KineParcours = (function () {
         obj: [
           { id: "neuro", t: "Pas de déficit qui s'aggrave", p: "Ta force et ta sensibilité sont surveillées" },
           { id: "dj5", t: "Douleur dans la jambe de 5/10 au maximum", p: "La douleur dans la jambe a baissé", a: { m: "djambe", max: 5 } }],
-        exos: ["Respiration abdominale couché", "Extension couché sur les coudes", "Genoux vers la poitrine couché", "Glissement du nerf sciatique assis", "Bascule du bassin couché", "Marche avec une charge d'un seul côté"] },
+        exos: ["Respiration abdominale couché", "Extension couché sur les coudes", "Genoux vers la poitrine couché", "Glissement du nerf sciatique assis", "Bascule du bassin couché", "Marche avec une charge d'un seul côté", "Glissement du bassin vers le mur", "Extension debout, mains sur les reins", "Jambes sur la chaise, dos au repos"] },
       { nom: "Bouger et renforcer", but: "Retrouver la mobilité du dos et du nerf, gainage, marche.",
         obj: [
           { id: "dj2", t: "Douleur dans la jambe de 2/10 au maximum", p: "La jambe ne fait presque plus mal", a: { m: "djambe", max: 2 } },
           { id: "slr", t: "Jambe tendue levée en hausse d'au moins 20°", p: "Tu lèves ta jambe tendue bien plus haut", a: { m: "slr", gain: 20 } }],
-        exos: ["Superman quadrupédique en gainage", "Dead bug", "Pont de hanche", "Chat-vache", "Charnière de hanche, fesses au mur", "Le métronome"] },
+        exos: ["Superman quadrupédique en gainage", "Dead bug", "Pont de hanche", "Chat-vache", "Charnière de hanche, fesses au mur", "Le métronome", "S'affaisser puis se redresser, assis", "Se pencher en avant, assis", "Enroulement du dos, debout", "Enroulement du dos avec une charge"] },
       { nom: "Reprendre les activités", but: "Porter, sport, travail.",
         obj: [
           { id: "neuro3", t: "Examen neurologique stable (force, sensibilité, réflexes)", p: "Ta force et ta sensibilité sont stables" },
           { id: "activ", t: "Activités et travail repris", p: "Tu as repris tes activités" }],
-        exos: ["Ramasser un objet en charnière de hanche", "Soulevé de terre avec deux sacs", "Side plank sur genoux", "Squat bilatéral", "Pallof press"] }
+        exos: ["Ramasser un objet en charnière de hanche", "Soulevé de terre avec deux sacs", "Side plank sur genoux", "Squat bilatéral", "Pallof press", "Soulever une valise d'une main"] }
     ],
     alertes: ALERTES_RACHIS,
-    src: ["nice59", "has19", "deville"]
+    src: ["nice59", "has19", "deville", "long04"]
   };
   P.cervicalgie = {
     nom: "Cervicalgie", long: "Douleur du cou sans atteinte nerveuse", zone: "rachis",
