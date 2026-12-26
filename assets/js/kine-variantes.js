@@ -16,7 +16,9 @@
     // Ischio-jambiers (lésion) : même geste, de plus en plus long, chargé ou rapide
     ["Balancé de jambe, main sur une chaise", "Jambe lancée puis freinée, dos au mur"],
     ["Jambe levée à plat ventre, au bord d'une table", "Jambe lâchée puis rattrapée"],
-    ["Pont, les talons s'éloignent pas à pas", "Pont, appuis alternés rapides"]];
+    ["Pont, les talons s'éloignent pas à pas", "Pont, appuis alternés rapides"],
+    // Dos : même enroulement, assis, puis debout, puis avec une charge
+    ["Se pencher en avant, assis", "Enroulement du dos, debout", "Enroulement du dos avec une charge"]];
   var KEY = "kf-variant", LOG = "kf-variant-log";
   function $(id) { return document.getElementById(id); }
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }

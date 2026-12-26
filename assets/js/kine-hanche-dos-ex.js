@@ -77,15 +77,21 @@
   });
 
   /* ════════════════ DOS ════════════════ */
-  var BELLY = { LA: { hand: { at: [0.06, 0.23, -0.12], pole: [1, -0.6, 0] } }, RA: { hand: { at: [-0.05, 0.25, -0.34], pole: [-1, -0.6, 0] } } };
+  // Mains posées sur le ventre et le bas des côtes : elles suivent le ventre qui se gonfle (g : 0 à 1)
+  var BELLY = function (g) {
+    var m = function (s, y, z) { return { hand: { at: [s * 0.08, y + 0.02, 0.24], sp: true, pole: [s, -0.6, 0.1] }, touche: { sp: true, at: [s * 0.03, y, 0.142 + z * g], n: [0, 0, -1], f: [-s, 0.1, 0], k: 0 }, fing: [6, 8, 6, -10, 6, 4, 0] }; };
+    return { ventre: g, LA: m(1, 0.15, 0.026), RA: m(-1, 0.27, 0.01) };
+  };
   reg("Respiration abdominale couché", {
     noIso: true, timed: { seconds: 60 }, camera: SUP_CAM, start: "out", thumb: "in",
-    poses: { out: merge(LIE, SUPINE_FEET, BELLY), "in": merge(LIE, SUPINE_FEET, BELLY, { LA: { hand: { at: [0.06, 0.26, -0.12], pole: [1, -0.6, 0] } } }) },
+    poses: { out: merge(LIE, SUPINE_FEET, BELLY(0)), "in": merge(LIE, SUPINE_FEET, BELLY(1)) },
     steps: [step("in", 4, "On inspire, le ventre se gonfle", "On inspire par le nez, le ventre monte sous la main", "up"), step("out", 5, "On souffle lentement", "On souffle lentement par la bouche", "down")]
   });
+  // Mains posées sur les tibias, juste sous les genoux
+  var TIBIA = function (s, k) { return { hand: { at: k ? [s * 0.2, 0.52, -0.12] : [s * 0.29, 0.05, -0.05], pole: k ? [s, -0.4, -0.3] : [s, 0.4, 0] }, touche: { tk: k, at: [s * 0.13, 0.545, -0.1], n: [0, -1, 0], f: [-s * 0.6, 0, 0.8], k: 0 }, fing: [16, 20, 14, -20, 12, 4, 0] }; };
   reg("Genoux vers la poitrine couché", {
-    noIso: true, camera: SUP_CAM, start: "down", thumb: "up",
-    poses: { down: merge(LIE, SUPINE_FEET, SUPINE_HANDS), up: merge(LIE, { L: { ang: [118, 6, 0, 120, -10] }, R: { ang: [118, 6, 0, 120, -10] }, LA: { ang: [70, 12, 0, 70] }, RA: { ang: [70, 12, 0, 70] } }) },
+    noIso: true, camera: merge(SUP_CAM, { tz: -0.12, dist: 3.6 }), start: "down", thumb: "up",
+    poses: { down: merge(LIE, { L: { ang: [39.7, 8, 0, 87, -43] }, R: { ang: [39.7, 8, 0, 87, -43] }, LA: TIBIA(1, 0), RA: TIBIA(-1, 0) }), up: merge(LIE, { L: { ang: [118, 6, 0, 120, -10] }, R: { ang: [118, 6, 0, 120, -10] }, LA: TIBIA(1, 1), RA: TIBIA(-1, 1) }) },
     steps: [step("up", 2, "Les genoux viennent vers la poitrine", "On ramène doucement les genoux vers la poitrine", "up"), step("up", 10, "On tient en respirant", "On tient, en respirant", "hold"), step("down", 2, "On repose les pieds", null, "down")]
   });
   var SPHINX = function (ext) { return merge(PRONE, { spine: [-ext, 0, 0], head: -ext * 0.4, LA: { hand: { at: [0.17, 0.03, 0.72], pole: [0.4, -1, -0.3] } }, RA: { hand: { at: [-0.17, 0.03, 0.72], pole: [-0.4, -1, -0.3] } } }); };

@@ -191,7 +191,7 @@
   var MCG = merge(BR, { R: { ang: [0, 4, 0, 0, -10] } }, HANDS_LOW);
   reg("Curl-up de McGill", {
     camera: SUP_CAM, start: "down", thumb: "up",
-    poses: { down: MCG, up: merge(MCG, { spine: [9, 0, 0], head: 6 }) },
+    poses: { down: MCG, up: merge(MCG, { spine: [15, 0, 0], head: 6 }) },
     steps: [step("up", 1.2, "Tête et épaules se décollent à peine", "Tête et épaules se décollent à peine", "up"), step("up", 8, "On tient en respirant", "On tient, on respire", "hold"), step("down", 1.5, "On repose", "On repose", "down")]
   });
   reg("Bascule du bassin couché", {
