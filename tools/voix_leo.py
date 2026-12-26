@@ -119,3 +119,4 @@ except Exception:
 # lot 4 du 26/12
 # lot 5 du 26/12
 # lot 6 du 26/12
+# lot 7 du 26/12
