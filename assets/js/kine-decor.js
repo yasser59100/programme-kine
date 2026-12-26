@@ -147,6 +147,8 @@
     b.style.setProperty("--kd-bord", g.paddingLeft); b.style.setProperty("--kd-haut", g.paddingTop);
   }
   function lancer() {
+    // la marge de page change avec la hauteur de l'écran (rotation, barre du navigateur) : on remesure
+    var rz = 0; window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { try { accueil(); cabinet(); } catch (e) {} }, 120); });
     [["page-guide", programme], ["page-suivi", progres], ["page-monkine", kine], ["page-cab-today", cabinet], ["seq-bilan", bilan], ["page-mes", seances], ["kcb-sheet", kineEspace]].forEach(function (q) { suivre(q[0], q[1], 0); });
     var t = document.getElementById("page-home"); if (!t) return;
     var prevu = 0, plus = function () { if (prevu) return; prevu = 1; requestAnimationFrame(function () { prevu = 0; accueil(); }); };
