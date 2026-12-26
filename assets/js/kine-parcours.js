@@ -142,6 +142,8 @@ var KineParcours = (function () {
     carmont: "Carmont MR et al. Reliability of Achilles tendon resting angle and calf circumference measurement techniques. Foot Ankle Surg 2013.",
     nilsson: "Nilsson-Helander K et al. The Achilles tendon Total Rupture Score (ATRS): development and validation. Am J Sports Med 2007.",
     hebert: "Hébert-Losier K et al. Updated reliability and normative values for the standing heel-rise test in healthy adults. Physiotherapy 2017.",
+    moen12: "Moen MH et al. The treatment of medial tibial stress syndrome in athletes; a randomized clinical trial. Sports Med Arthrosc Rehabil Ther Technol 2012.",
+    sanford: "Sanford Health. Medial tibial stress syndrome rehabilitation guideline (protocole hospitalier).",
     koc: "Koc TA Jr et al. Heel pain – plantar fasciitis: revision 2023. J Orthop Sports Phys Ther 2023.",
     morrissey: "Morrissey D et al. Management of plantar heel pain: a best practice guide informed by a systematic review, expert clinical reasoning and patient values. Br J Sports Med 2021.",
     rathleff: "Rathleff MS et al. High-load strength training improves outcome in patients with plantar fasciitis: a randomized controlled trial with 12-month follow-up. Scand J Med Sci Sports 2015.",
@@ -825,6 +827,38 @@ var KineParcours = (function () {
     ],
     alertes: ALERTES_CHEVILLE,
     src: ["koc", "morrissey", "rathleff", "digiovanni"]
+  };
+
+  P.periostite = {
+    nom: "Périostite tibiale", long: "Syndrome de stress tibial médial (périostite)", zone: "cheville",
+    key: { m: "dou", l: "Douleur au tibia" },
+    mes: ["dou", "heel", "dfl"],
+    ref: "Élévation du talon sur une jambe, genou plié",
+    notes: ["Le dosage de la course passe avant tout : dans l'essai de Moen (2012), ajouter des exercices de mollet n'a pas raccourci le retour à la course, en moyenne 102 à 118 jours selon le groupe.",
+            "Douleur précise sur un seul point de l'os, douleur la nuit ou au repos : penser à la fracture de fatigue, arrêter la course et demander un avis médical.",
+            "Reprise de la course : modèle « Périostite tibiale » dans l'outil de reprise, trois séances par semaine avec un jour de repos entre elles."],
+    etapes: [
+      { nom: "Calmer et adapter", but: "Réduire la course sans tout arrêter, garder la forme sans impact, réveiller le pied et la jambe.",
+        obj: [
+          { id: "os", t: "Fracture de fatigue et syndrome des loges écartés", p: "Ton kiné a vérifié que l'os n'est pas en cause" },
+          { id: "marche30", t: "Marche de 30 minutes sans douleur", p: "Tu marches 30 minutes sans douleur" },
+          { id: "dou3", t: "Douleur de 3/10 au maximum", p: "Ton tibia fait moins mal", a: { m: "dou", max: 3 } }],
+        exos: ["Pied vers soi à l'élastique", "Relevé des orteils dos au mur", "Pointes de pieds tenues", "Talons levés assis", "Pied court", "Yoga des orteils", "Inversion à l'élastique", "Éversion à l'élastique", "Étirement du soléaire, genou plié", "Équilibre unipodal", "Vélo d'appartement"] },
+      { nom: "Renforcer", but: "Mollet genou tendu et plié, avant du tibia, hanche, sur une jambe.",
+        obj: [
+          { id: "heel25", t: "Au moins 25 élévations du talon sur une jambe, de chaque côté", p: "Tu montes 25 fois sur la pointe d'un pied", a: { m: "heel", min: 25 } },
+          { id: "sauts15", t: "15 sauts sur une jambe sans douleur", p: "Tu sautes 15 fois sur un pied sans douleur" }],
+        exos: ["Élévation du talon sur une jambe, genou plié", "Élévation des talons unipodale", "Chaise contre le mur, talons levés", "Pousser le mur sur la pointe d'un pied", "Fente, pied avant sur une marche", "Écart de hanche à l'élastique, sur un pied", "Marche sur les talons", "Élévation des talons sur une marche", "Petits sauts sur place"] },
+      { nom: "Recourir", but: "Course et marche alternées, par paliers, puis course continue. On garde deux séances de renforcement par semaine.",
+        obj: [
+          { id: "course", t: "Reprise de course terminée, douleur sous 4/10", p: "Tu as fini ta reprise de course" },
+          { id: "activ", t: "Sport repris sans douleur gênante", p: "Tu as repris ton sport" }],
+        exos: ["Soulevé de terre sur une jambe, montée de genou", "Fente, pied avant sur une marche", "Pousser le mur sur la pointe d'un pied", "Sauts avant-arrière par-dessus une ligne", "Sauts latéraux par-dessus une ligne", "Sauts sur une jambe", "Corde à sauter imaginaire"] }
+    ],
+    alertes: ["Douleur précise sur un point du tibia, la nuit ou au repos, ou impossibilité de sauter sur un pied : suspicion de fracture de fatigue, imagerie et avis médical.",
+              "Jambe dure et tendue à l'effort, avec fourmillements ou pied faible, qui cède au repos : suspicion de syndrome des loges, avis médical.",
+              "Mollet douloureux, gonflé ou chaud : suspicion de phlébite, avis médical rapide."],
+    src: ["moen12", "sanford"]
   };
 
   P.fract_cheville = {
@@ -1523,7 +1557,7 @@ var KineParcours = (function () {
   };
   Object.keys(RANGES).forEach(function (id) { RANGES[id].forEach(function (L, i) { L.forEach(function (n) { var x = P[id].etapes[i].exos; if (x.indexOf(n) < 0) x.push(n); }); }); });
   var ORDER = ["genou", "lca_op", "lca_cons", "menisectomie", "suture_men", "sfp", "tendino_rot", "gonarthrose", "ptg", "lcm",
-               "cheville", "entorse", "instab", "achille", "rupt_achille", "aponev", "fract_cheville",
+               "cheville", "entorse", "instab", "achille", "rupt_achille", "aponev", "periostite", "fract_cheville",
                "epaule", "coiffe", "coiffe_op", "capsulite", "instab_ep", "stab_op", "pte", "fx_humerus", "tennis_elbow",
                "hanche", "coxarthrose", "pth", "tendino_fess", "cfa", "pubalgie", "lesion_ischio",
                "dos", "sciatique", "cervicalgie", "nevralgie_cb", "hopital"];

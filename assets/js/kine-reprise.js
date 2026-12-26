@@ -20,6 +20,7 @@ var KineReprise = (function () {
     standard: { n: "Reprise standard", d: 1, max: 3, f: 3, s: "Plat et régulier (route, piste, chemin)", c: "Allure où tu peux parler. Échauffe-toi 5 minutes en marchant vite." },
     lca: { n: "Après une ligamentoplastie (LCA)", d: 1, max: 3, f: 3, s: "Plat et régulier (route, piste, tapis)", c: "Seulement en ligne droite, sans virage serré ni descente. Genou sans gonflement le lendemain." },
     tendon: { n: "Tendinopathie (Achille, rotulienne)", d: 3, max: 5, f: 3, s: "Plat et souple", c: "Une douleur jusqu'à 5 sur 10 est acceptée si elle est revenue à ton niveau habituel le lendemain matin. Pas de côtes ni de sprints." },
+    tibia: { n: "Périostite tibiale", d: 3, max: 3, f: 3, s: "Plat et régulier (route, piste, tapis)", c: "Un jour de repos entre deux séances. Si la douleur se met sur un point précis de l'os, arrête et préviens ton kiné." },
     entorse: { n: "Après une entorse de cheville", d: 3, max: 3, f: 3, s: "Plat et régulier", c: "Évite les terrains irréguliers au début. Chevillère si ton kiné te l'a conseillée." },
     os: { n: "Après une fracture ou une fracture de fatigue", d: 1, max: 2, f: 3, s: "Plat et souple (piste, herbe, tapis)", c: "Toute douleur précise sur l'os : arrête et préviens ton kiné." }
   };
