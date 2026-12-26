@@ -218,8 +218,8 @@
   reg("Charnière de hanche, fesses au mur", {
     camera: { yaw: 1.35, dist: 4.1 }, props: ["wall"], start: "up", thumb: "down",
     poses: {
-      up: merge(STAND(0.12, 6), lib.CROSS, { pelvis: { p: [0, "auto", 0.3], r: [0, 180, 0], dy: -0.03 }, L: { foot: { at: [-0.12, 0, 0.14], yaw: 186, pole: [-0.1, 0, -1] } }, R: { foot: { at: [0.12, 0, 0.14], yaw: 174, pole: [0.1, 0, -1] } } }),
-      down: merge(STAND(0.12, 6), lib.CROSS, { pelvis: { p: [0, "auto", 0.45], r: [55, 180, 0], dy: -0.03 }, head: -15, L: { foot: { at: [-0.12, 0, 0.14], yaw: 186, pole: [-0.1, 0, -1] } }, R: { foot: { at: [0.12, 0, 0.14], yaw: 174, pole: [0.1, 0, -1] } } })
+      up: merge(STAND(0.12, 6), lib.CROSS, { pelvis: { p: [0, "auto", 0.24], r: [0, 180, 0], dy: -0.02 }, L: { foot: { at: [-0.12, 0, 0.21], yaw: 186, pole: [-0.1, 0, -1] } }, R: { foot: { at: [0.12, 0, 0.21], yaw: 174, pole: [0.1, 0, -1] } } }),
+      down: merge(STAND(0.12, 6), lib.CROSS, { pelvis: { p: [0, "auto", 0.45], r: [55, 180, 0], dy: -0.03 }, head: -15, L: { foot: { at: [-0.12, 0, 0.21], yaw: 186, pole: [-0.1, 0, -1] } }, R: { foot: { at: [0.12, 0, 0.21], yaw: 174, pole: [0.1, 0, -1] } } })
     },
     steps: [step("down", 2.5, "Les fesses vont toucher le mur", "Dos droit, les fesses vont toucher le mur", "down"), step("up", 1.5, "On se redresse", "On serre les fessiers, on se redresse", "up")]
   });
