@@ -623,6 +623,7 @@ var seqSkipped = 0;       // exercices passés pendant la séance
       "<div class='v2-stage' style='min-height:340px' data-ex=\"" + esc(ex.name) + "\"><div class='rg-phase-label up' id='kf-demo-label'>Démonstration</div><div id='kf-demo-stage' style='display:flex;justify-content:center;padding-top:30px'></div>" + angleBtn() + anatBtns() + zoomBtns() + errBtn(ex.name) + "</div>" +
       (window.KineAvatar && KineAvatar.hasError && KineAvatar.hasError(ex.name) ? "<div class='ka-err' role='status'></div>" : "") +
       (CUES[ex.name] ? "<div class='pg-cue'>" + esc(CUES[ex.name]) + "</div>" : "") +
+      (window.KinePas ? KinePas.btn(ex.name) : "") +
       "<div class='pg-desc'>" + esc(ex.desc || "") + "</div>" +
       (window.KineProgram && dayId ? KineProgram.weeksTable(ex, dayId, idx) : "") +
       (v ? "<div class='kf-note'><strong>Variante de la semaine :</strong> " + esc(v) + "</div>" : "") +
@@ -661,7 +662,7 @@ var seqSkipped = 0;       // exercices passés pendant la séance
     var L = [["", "Yass"], ["muscles", "Muscles"], ["os", "Squelette"]];
     return "<div class='ka-anat' role='group' aria-label='Ce que montre Yass'>" + L.map(function (x) {
       return "<button type='button' aria-pressed='" + (x[0] ? "false" : "true") + "' onclick=\"kfAnat('" + x[0] + "', this)\">" + x[1] + "</button>";
-    }).join("") + "</div><button type='button' class='ka-anat-turn' onclick='kfTurn(this)'>Voir de dos</button><div class='ka-anat-credit'>Anatomie : Z-Anatomy, BodyParts3D (CC BY-SA 4.0)</div><div class='ka-anat-muscles' aria-live='polite'></div>";
+    }).join("") + "</div><button type='button' class='ka-anat-turn' onclick='kfTurn(this)'>Voir de dos</button><div class='ka-anat-credit'>Anatomie : Z-Anatomy, BodyParts3D (CC BY-SA 4.0)<span class='ka-nerf-note'> Nerf : tracé schématique.</span></div><div class='ka-anat-muscles' aria-live='polite'></div>";
   }
   window.kfAnat = function (mode, btn) {
     if (!window.KineAvatar || !KineAvatar.anatomy) return;

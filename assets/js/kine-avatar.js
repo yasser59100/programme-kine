@@ -2874,7 +2874,7 @@
       // Bras par rapport au thorax (ceinture au repos) → part de la ceinture : la clavicule monte, l'épaule avance quand le bras
       // part devant (recule quand il part derrière), l'omoplate bascule en arrière. Le bras garde son orientation dans l'espace.
       var th = shoulderISB(g, sg), el0 = Math.max(0, th.elevation - SHR.start), pr = th.plan * D2R;
-      var clav = Math.min(SHR.clavMax, SHR.clav * el0), prot = SHR.prot * th.elevation * Math.sin(pr), tilt = Math.min(SHR.tiltMax, SHR.tilt * el0);
+      var clav = Math.min(SHR.clavMax, SHR.clav * el0) - (A.dep || 0), prot = SHR.prot * th.elevation * Math.sin(pr), tilt = Math.min(SHR.tiltMax, SHR.tilt * el0);
       var setGird = function (extraTilt) {
         g.gird.quaternion.setFromEuler(new R.T.Euler(-(tilt + extraTilt) * D2R, -sg * prot * D2R, sg * clav * D2R, "YZX"));
         g.gird.updateMatrixWorld(true);
@@ -4417,7 +4417,18 @@
       var gg = HT.tm.geometry; if (!gg.index) gg.setIndex(ix); gg.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); gg.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); gg.setAttribute("color", new T.Float32BufferAttribute(col, 3)); gg.computeVertexNormals(); gg.computeBoundingSphere();
     }
   }
-  function draw() { if (R.arms.L.cuff) { wristSkin(); handTools(); } R.renderer.render(R.scene, R.camera); }
+  /* Nerf radial en mode Squelette (def.nerf) : tracé schématique, du cou au pouce, qui suit les os.
+     Points : racines du cou, sous la clavicule, arrière du bras, dehors du coude, dessus de l'avant-bras, base du pouce. */
+  function nerfTrace() {
+    var on = !!(def && def.nerf && ANAT.mode === "os"), m = R.nerf;
+    if (!on) { if (m) m.visible = false; return; }
+    var T = R.T, sg = curSide === "R" ? -1 : 1, a = R.arms[curSide === "R" ? "R" : "L"], P = function (g, x, y, z) { return g.localToWorld(new T.Vector3(x * sg, y, z)); };
+    var pts = [P(R.spine, 0.025, LEN.shY + 0.05, -0.035), P(R.spine, 0.09, LEN.shY - 0.005, -0.06), P(a.sh, -0.02, -0.03, -0.045), P(a.sh, 0.01, -LEN.upper * 0.45, -0.045), P(a.sh, 0.045, -LEN.upper * 0.78, -0.012),
+      P(a.el, 0.038, 0, 0.012), P(a.el, 0.026, -LEN.fore * 0.45, 0.004), P(a.el, 0.012, -LEN.fore * 0.85, 0.012), P(a.doigts.pouce[0], 0, 0, 0), P(a.doigts.pouce[2], 0, 0, 0)];
+    if (!m) { m = R.nerf = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: 0xFFB000, depthTest: false, transparent: true })); m.renderOrder = 60; m.frustumCulled = false; R.scene.add(m); }
+    m.geometry.dispose(); m.geometry = new T.TubeGeometry(new T.CatmullRomCurve3(pts), 60, 0.009, 8); m.visible = true;
+  }
+  function draw() { if (R.arms.L.cuff) { wristSkin(); handTools(); } nerfTrace(); R.renderer.render(R.scene, R.camera); }
   // Gros plan : la vue d'ensemble reste visible dans un médaillon en haut à gauche (même rendu, autre caméra)
   // Des boutons posés sur l'image (Yass, Muscles, Squelette) : le médaillon descend juste dessous
   var insetN = 0, insetY = 0;
