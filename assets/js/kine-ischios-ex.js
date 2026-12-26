@@ -218,5 +218,13 @@
   var S = window.KineSources = window.KineSources || {};
   S["Extension du genou, cuisse tenue"] = S["Plongeon sur une jambe"] = S["Glissé arrière, poids sur le talon avant"] = ASK;
   S["Nordic curl avec repoussée sur un banc"] = { t: "Études sur le Nordic curl classique, sans banc, van Dyk et coll., British Journal of Sports Medicine, 2019", u: "https://bjsm.bmj.com/content/53/21/1362.info" };
+  // Sources vérifiées sur le texte des articles. Sans source directe : « Balancé de jambe » et « Pont, appuis alternés rapides »
+  var SILD = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3751188/";
+  S["Pont, les talons s'éloignent pas à pas"] = { t: "Pont avec éloignement des talons, essai de Silder et coll., JOSPT, 2013", u: SILD };
+  S["Pont sur une jambe, talon sur la chaise, montée rapide"] = { t: "Pont sur une jambe avec une chaise, de lent à rapide, essai de Silder et coll., JOSPT, 2013", u: SILD };
+  S["Leg curl couché à l'élastique, jambes alternées"] = { t: "Leg curl à plat ventre avec élastique, une jambe à la fois, essai de Silder et coll., JOSPT, 2013", u: SILD };
+  S["Leg curl sur gros ballon, une jambe"] = { t: "Leg curl sur gros ballon, programme de Schmitt et coll., Int J Sports Phys Ther, 2012", u: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3362981/" };
+  S["Descente de jambe tendue à l'élastique"] = { t: "Tirage jambe tendue, guide de rééducation de Sanford Health, 2024 (protocole d'hôpital)", u: "https://www.sanfordhealth.org/-/media/org/files/medical-professionals/resources-and-education/proximal_mid-hamstring-strains-rehab-guideline.pdf" };
+  S["Jambe au mur, l'autre descend tendue"] = { t: "Position de l'étirement dans une porte, fiche patient de MyHealth Alberta", u: "https://myhealth.alberta.ca/Health/aftercareinformation/pages/conditions.aspx?hwid=bo1577" };
   window.KineIschiosEx = { names: F.map(function (f) { return f.name; }) };
 })();
