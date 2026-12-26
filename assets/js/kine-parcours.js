@@ -185,6 +185,7 @@ var KineParcours = (function () {
     weir15: "Weir A et al. Doha agreement meeting on terminology and definitions in groin pain in athletes. Br J Sports Med 2015.",
     holmich: "Hölmich P et al. Effectiveness of active physical training as treatment for long-standing adductor-related groin pain in athletes: randomised trial. Lancet 1999.",
     askling13: "Askling CM et al. Acute hamstring injuries in Swedish elite football: a prospective randomised controlled clinical trial comparing two rehabilitation protocols. Br J Sports Med 2013.",
+    schmitt12: "Schmitt B et al. Hamstring injury rehabilitation and prevention of reinjury using lengthened state eccentric training: a new concept. Int J Sports Phys Ther 2012.",
     hickey22: "Hickey JT et al. Hamstring strain injury rehabilitation. J Athl Train 2022.",
     martinIschio: "Martin RL et al. Hamstring strain injury in athletes: clinical practice guidelines. J Orthop Sports Phys Ther 2022.",
     vandyk19: "van Dyk N et al. Including the Nordic hamstring exercise in injury prevention programmes halves the rate of hamstring injuries: a systematic review and meta-analysis of 8459 athletes. Br J Sports Med 2019.",
@@ -1284,7 +1285,7 @@ var KineParcours = (function () {
     notes: ["Protocole d'Askling (extension du genou, plongeon, glissé arrière) : début 5 jours après la lésion, exercices toujours sans douleur, retour au sport en 28 jours en moyenne contre 51 avec un protocole classique (footballeurs, 2013).",
             "Course : footing dès que la marche est presque indolore ; vitesse maximale seulement quand la course à 80 % est sans douleur (Hickey 2022).",
             "Le risque de récidive est élevé : garder le Nordic curl après la reprise.",
-            "Les seuils de force à 80 % et 90 % sont des repères à adapter au patient."],
+            "Seuils de force : moins de 20 % d'écart avant la dernière étape (Schmitt 2012), puis moins de 10 à 15 % pour le retour au sport (Hickey 2022). Les critères de reprise ne font pas consensus : à adapter au patient."],
     etapes: [
       { nom: "Calmer et réveiller", but: "Marcher normalement, contracter l'arrière de la cuisse sans douleur.",
         obj: [
@@ -1315,7 +1316,7 @@ var KineParcours = (function () {
               "Mollet ou cuisse gonflé, chaud et douloureux sans choc récent : suspicion de phlébite, avis médical le jour même.",
               "Douleur qui descend sous le genou, fourmillements ou perte de force : penser au dos et au nerf sciatique.",
               "Douleur la nuit sans lien avec les mouvements, perte de poids inexpliquée, antécédent de cancer : avis médical."],
-    src: ["askling13", "hickey22", "martinIschio", "vandyk19"]
+    src: ["askling13", "hickey22", "schmitt12", "martinIschio", "vandyk19"]
   };
 
   P.pubalgie = {
