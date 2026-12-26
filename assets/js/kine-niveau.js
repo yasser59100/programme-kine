@@ -14,6 +14,8 @@ var KineLevel = (function () {
   var KEY = "kf-level", DAY = 86400000;
   var CAP_REPS = 20, CAP_SIDE = 12, CAP_SEC = 60, MIN_REPS = 4, MIN_SIDE = 3, MIN_SEC = 10, MIN_D = -2;
 
+  // Exercices dont le dosage de départ est réduit pour la maison : nombre de paliers pour rejoindre celui de l'étude
+  var PALIERS = { "Talon qui pousse contre l'autre pied, à plat ventre": 7 };   // de 3 à 10 répétitions
   function iso(t) { var z = new Date(t); return z.getFullYear() + "-" + ("0" + (z.getMonth() + 1)).slice(-2) + "-" + ("0" + z.getDate()).slice(-2); }
   function addDays(d, n) { var p = d.split("-"); return iso(new Date(+p[0], +p[1] - 1, +p[2] + n, 12).getTime()); }
   function all() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
@@ -113,7 +115,8 @@ var KineLevel = (function () {
         if (st.mode === "timed") return "Tu es au maximum : " + CAP_SEC + " s. Parles-en à ton kiné pour une variante plus exigeante.";
         r.tempo = true; save(o); return "Plus difficile : pause de 2 secondes à chaque répétition.";
       }
-      r.d = Math.min(st.mode === "timed" ? 10 : 5, r.d + step); r.up = today; save(o); return "Plus difficile : " + unit(st, now(ex).value) + ".";
+      if (PALIERS[ex.name] && r.d >= PALIERS[ex.name]) return "Tu es au maximum : " + unit(st, st.value) + ", comme dans l'étude.";
+      r.d = Math.min(PALIERS[ex.name] || (st.mode === "timed" ? 10 : 5), r.d + step); r.up = today; save(o); return "Plus difficile : " + unit(st, now(ex).value) + ".";
     }
     if (r.tempo) { r.tempo = false; save(o); return "Plus facile : sans la pause de 2 secondes."; }
     if (r.d > MIN_D) { r.d = Math.max(MIN_D, r.d - step); save(o); return "Plus facile : " + unit(st, now(ex).value) + "."; }

@@ -64,10 +64,10 @@
   function E(name, group, color, kit, reps, desc, cue, err, tip, stop) { return { name: name, group: group, color: color, kit: kit, repsLabel: reps, desc: desc, cue: cue, err: err, tip: tip, stop: stop }; }
   var ARRET = "Arrêt si la douleur derrière la cuisse apparaît ou augmente : réduis l'amplitude, et parles-en à ton kiné si elle revient.";
   var F = [
-    E("Talon qui pousse contre l'autre pied, à plat ventre", "ischio", 1, ["un tapis"], "10 répétitions par jambe",
+    E("Talon qui pousse contre l'autre pied, à plat ventre", "ischio", 1, ["un tapis"], "3 répétitions par jambe",
       "Allongé sur le ventre, croise l'autre pied par-dessus ton talon. Pousse le talon vers la fesse pendant 10 secondes : l'autre pied bloque, rien ne bouge. Fais-le talon bas, puis au milieu, puis talon haut.",
       "On pousse, mais la jambe ne bouge pas.", "On ne bloque pas la respiration.",
-      "Pousse doucement au début, puis un peu plus fort chaque fois, toujours sans douleur.", ARRET),
+      "Pousse doucement au début, puis un peu plus fort chaque fois, toujours sans douleur. Dosage adapté pour la maison : l'étude va jusqu'à 10 répétitions. Trop facile ? Ajoutes-en avec le bouton +.", ARRET),
     E("Jambe levée à plat ventre, au bord d'une table", "ischio", 2, ["une table solide"], "3 × 12 par jambe",
       "Ventre et poitrine posés sur une table solide, hanches au bord, un pied au sol. Monte l'autre jambe tendue jusqu'à la hauteur du dos, tiens un instant, puis redescends lentement en 3 secondes.",
       "La jambe s'arrête dans la ligne du dos.", "On ne creuse pas le bas du dos pour monter plus haut.",
