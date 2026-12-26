@@ -2743,7 +2743,7 @@
   function snapKey(name, d, px) {
     if (!SNAP_REV) { try { SNAP_REV = hashStr(build.toString() + applyPose.toString() + JSON.stringify(AVATAR)); } catch (e) { SNAP_REV = "x"; } }
     var th = d.thumb || d.start; if (d.easyUntil && curWeek() <= d.easyUntil && d.poses[th + "K"]) th = th + "K";
-    return SNAP_REV + ":" + px + ":" + hashStr(name + JSON.stringify(d.poses[th] || null) + JSON.stringify(d.props || null) + JSON.stringify(d.camera || null));
+    return SNAP_REV + ":" + px + ":" + hashStr(name + JSON.stringify(d.poses[th] || null) + JSON.stringify(d.props || null) + JSON.stringify(d.camera || null) + (d.load ? "charge" + d.load + (d.loadKind || "") : ""));
   }
   function snapStore() { try { return JSON.parse(localStorage.getItem(SNAP_LS) || "{}") || {}; } catch (e) { return {}; } }
   function snapGet(k) {
@@ -4791,7 +4791,7 @@
       var th = d.thumb || d.start; if (d.easyUntil && curWeek() <= d.easyUntil && d.poses[th + "K"]) th = th + "K";
       var bd0 = bandDef, bs0 = bandSide; bandDef = d; bandSide = "L";
       R.studio(null);
-      var gros = !!(d.inset || d.handTool); if (gros) { showLoad(d, "L"); zonePaint(d, "L"); cueBuild(null); }
+      var gros = !!(d.inset || d.handTool || d.load); if (gros) { showLoad(d, "L"); zonePaint(d, "L"); cueBuild(null); }
       applyPose(d.poses[th]);
       R.renderer.setSize(px, px, false); R.camera.aspect = 1; R.camera.updateProjectionMatrix();
       placeCamera(d, d.camera && d.camera.yaw != null ? d.camera.yaw : 0.6);
