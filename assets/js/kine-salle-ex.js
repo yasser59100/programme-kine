@@ -23,8 +23,10 @@
     poses: { up: PRESS(0), down: PRESS(1) },
     steps: [step("down", 2.5, "Descente contrôlée", "On descend en contrôle, genoux vers les épaules", "down"), step("up", 1.5, "On pousse", "On pousse, sans verrouiller les genoux", "up")]
   });
+  // Mains refermées sur les poignées de chaque côté du siège (x ± 0.3, y 0.47, z -0.27)
+  var POIGNEE = function (s) { return { hand: { at: [s * 0.32, 0.56, -0.27], pole: [s, 0, -0.6] }, touche: { at: [s * 0.3185, 0.47, -0.27], n: [-s, 0, 0], f: [0, -1, 0], box: [s * 0.3, 0.47, -0.27, 0.018, 0.018, 0.11] } }; };
   var LEGX = function (knee) {
-    return merge(SEAT, { spine: [0, 0, 0], LA: { hand: { at: [0.27, 0.47, -0.25], pole: [1, 0, -0.3] } }, RA: { hand: { at: [-0.27, 0.47, -0.25], pole: [-1, 0, -0.3] } },
+    return merge(SEAT, { spine: [0, 0, 0], LA: POIGNEE(1), RA: POIGNEE(-1),
       L: { ang: [90, 5, 0, knee, -5] }, R: { ang: [90, 5, 0, knee, -5] } });
   };
   reg("Leg extension", {
@@ -64,8 +66,8 @@
   })();
   (function () {
     var d = from("Hip thrust épaules sur canapé"); if (!d) return;
-    d.tool = "barHips"; d.props = ["bench"]; d.bench = { x: 0, z: -0.62, along: "x" }; delete d.chair;
-    var HB = { down: [0.34, 0.08], up: [0.64, 0.03] };   // la barre posée sur les hanches : les mains la tiennent de chaque côté
+    d.tool = "barHips"; d.props = ["bench"]; d.bench = { x: 0, z: -0.6, along: "x" }; delete d.chair;
+    var HB = { down: [0.41, 0.08], up: [0.72, 0.03] };   // la barre posée sur les hanches : les mains la tiennent de chaque côté
     Object.keys(HB).forEach(function (k) { if (!d.poses[k]) return; var y = HB[k][0], z = HB[k][1];
       d.poses[k].LA = { hand: { at: [0.3, y, z], pole: [1, 0.3, 0] } }; d.poses[k].RA = { hand: { at: [-0.3, y, z], pole: [-1, 0.3, 0] } }; });
     reg("Hip thrust à la barre", d);

@@ -108,7 +108,7 @@
 
   /* 11. Pont sur une jambe, talon surélevé, montée rapide */
   // Les deux ponts déjà présents avec les talons sur une chaise : les coudes passaient sous le sol, les bras sont maintenant posés à plat
-  ["Pont ischio-jambiers talons sur chaise", "Pont des ischios sur une jambe, talon sur la chaise"].forEach(function (n) { var d = KineAvatar._def(n); if (d) for (var k in d.poses) d.poses[k] = merge(d.poses[k], BRAS); });
+  ["Pont ischio-jambiers talons sur chaise", "Pont des ischios sur une jambe, talon sur la chaise", "Leg curl serviette au sol", "Leg curl serviette sur une jambe", "Leg curl serviette, retour en 5 secondes"].forEach(function (n) { var d = KineAvatar._def(n); if (d) for (var k in d.poses) d.poses[k] = merge(d.poses[k], BRAS); });
   var P1 = KineAvatar._def("Pont ischio-jambiers talons sur chaise");
   if (P1) reg("Pont sur une jambe, talon sur la chaise, montée rapide", {
     camFlip: "dos", camera: P1.camera, props: P1.props, chair: P1.chair, start: "down", thumb: "up", rythme: "monte vite, redescends en 3 s",
@@ -136,6 +136,8 @@
       if (leg !== "both" && d.camera) { d.camFlip = tour || true; if (leg === "other") d.camera = merge(d.camera, { yaw: -d.camera.yaw }); }
     });
   }
+  // Cadrage élargi : on voit la tête et le pied levé
+  ["Leg curl serviette sur une jambe", "Leg curl serviette, retour en 5 secondes"].forEach(function (n) { var d = KineAvatar._def(n); if (d) d.camera = merge(d.camera, { dist: 4.7, ty: 0.42, tz: 0.02 }); });
   var GB = KineAvatar._def("Good morning au bâton"); if (GB) GB.camera = merge(GB.camera, { yaw: 1.2 });   // vu de côté, on voit la cuisse qui travaille
   teinte("both", ["Pont isométrique talons qui tirent", "Pont de hanche", "Charnière de hanche, fesses au mur", "Pont des ischios, talons loin", "Pont ischio-jambiers talons sur chaise", "Good morning debout", "Good morning au bâton", "Leg curl assis", "Leg curl assis, retour en 4 secondes", "Leg curl serviette au sol", "Soulevé de terre roumain avec charge", "Soulevé de terre roumain à la barre", "Nordic curl assisté", "Nordic curl complet"]);
   teinte("work", ["Talons-fesses debout", "Pont des ischios sur une jambe, talon sur la chaise"], "dos");
