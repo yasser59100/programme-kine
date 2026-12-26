@@ -4033,7 +4033,7 @@
     if (ANAT.mode) anatUpdate();
     R.studio(!ANAT.mode && host ? host.closest(".v2-stage") : null);
     draw();
-    if (def.inset) insetView(v);
+    if (def.inset && !ANAT.mode) insetView(v); else if (R.insetEl && R.insetEl.parentNode) R.insetEl.parentNode.removeChild(R.insetEl);   // vue muscles ou squelette : place au crédit anatomie
     if (anglesOn) drawAngles();
   }
 
