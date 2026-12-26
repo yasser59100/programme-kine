@@ -87,20 +87,23 @@
   function bras2(l, r, o) { o = o || {}; var x = o.x || 0.1, y = o.y || 1.2, z = o.z || 0.56, t = o.t || 17;
     return merge(DEBOUT, { LA: merge({ hand: { at: [x, y, z], pole: [1, -1, 0], grip: 1 }, roll: -180, ext: l, fing: PRISE, tient: t }, o.a || {}), RA: merge({ hand: { at: [-x, y, z], pole: [-1, -1, 0], grip: 1 }, roll: -180, ext: r, fing: PRISE, tient: t }, o.a || {}) }, o.p || {}); }
   var DEUX = { props: [], tablePos: null, camera: { yaw: 0.5, pitch: 0.3, dist: 1.45, tx: -0.07, ty: 1.14, tz: 0.3 }, inset: { yaw: 0.8, pitch: 0.12, dist: 4.2, tx: 0, ty: 0.9, tz: 0.1 } };
+  function tord(l, r, sag) { return bras2(l, r, { p: { tl: l, tr: r, sag: sag } }); }
   reg("Torsion de serviette", merge(DEUX, { rythme: "descente lente en 4 s",
-    handTool: "towel", start: "flat", thumb: "twist",
-    poses: { flat: bras2(-38, -38, { p: { wring: 0, sag: 0.012 } }), arme: bras2(38, 38, { p: { wring: 0, sag: 0.012 } }), twist: bras2(38, -38, { p: { wring: 1, sag: 0 } }) },
-    cues: [{ type: "arc", arm: "other", on: ["twist"], from: 34, to: -38, r: 0.15, x: -0.07, color: BLEU }, { type: "arc", on: ["flat"], from: 36, to: -38, r: 0.15, x: -0.07, color: VERT }],
-    steps: [step("arme", 1.2, "Relève les deux poignets", null, "up"), step("twist", 1.5, "L'autre main tord la serviette", null, "up"), step("twist", 0.6, "Bras tendus", null, "hold"), step("flat", 4, "On détord lentement", "On détord lentement, quatre secondes", "down")]
+    camera: { yaw: 0.42, pitch: 0.36, dist: 1.18, tx: -0.03, ty: 1.2, tz: 0.42 }, handTool: "towel", start: "flat", thumb: "twist",
+    poses: { flat: tord(-45, -45, 0.012), arme: tord(45, 45, 0.012), twist: tord(45, -50, 0) },
+    cues: [{ type: "arc", arm: "other", on: ["twist"], from: 40, to: -50, r: 0.15, x: -0.07, color: BLEU }, { type: "arc", on: ["flat"], from: 40, to: -45, r: 0.15, x: -0.07, color: VERT }],
+    steps: [step("arme", 1.4, "Relève les deux poignets", null, "up"), step("twist", 1.8, "L'autre main tord la serviette", null, "up"), step("twist", 0.6, "Bras tendus", null, "hold"), step("flat", 4, "On détord lentement", "On détord lentement, quatre secondes", "down")]
   }));
 
   /* ── Nouveaux exercices repérés en vidéo ── */
-  function tour(l, r, h) { return bras2(l, r, { x: 0.15, y: 1.08, z: 0.4, t: 14.5, p: { lift: h } }); }
+  /* Une main tient et tourne le bâton, l'autre s'ouvre, glisse et reprend sa prise. n = quarts de tour déjà enroulés, gl / gr = compteurs de reprise (gauche, droite) */
+  function tour(l, r, n, gl, gr) { var p = bras2(l, r, { x: 0.15, y: 1.08, z: 0.42, t: 15.5, p: { lift: n / 4, tour: n * 75 } }); p.LA.glisse = gl; p.RA.glisse = gr; return p; }
+  var HA = 42, BA = -33;
   reg("Enrouleur de poignet", merge(DEUX, { rythme: "un poignet puis l'autre, déroule lentement",
-    sides: null, sideWord: null, labelSwap: false, camFlip: false, handTool: "roller", start: "bas", thumb: "d2", camera: { yaw: 0.5, pitch: 0.22, dist: 1.85, tx: 0, ty: 0.98, tz: 0.3 },
-    poses: { bas: tour(-20, -20, 0), g1: tour(38, -30, 0.25), d1: tour(-30, 38, 0.5), g2: tour(38, -30, 0.75), d2: tour(-30, 38, 1), r1: tour(-30, 20, 0.7), r2: tour(20, -30, 0.35) },
-    cues: [{ type: "arc", on: ["g1", "g2"], from: -30, to: 38, r: 0.15, x: -0.08, color: VERT }, { type: "arc", arm: "other", on: ["d1", "d2"], from: -30, to: 38, r: 0.15, x: -0.08, color: VERT }],
-    steps: [step("g1", 0.9, "Un poignet se relève", null, "up"), step("d1", 0.9, "Puis l'autre", null, "up"), step("g2", 0.9, "Un poignet se relève", null, "up"), step("d2", 0.9, "Puis l'autre", null, "up"), step("r1", 1.3, "Déroule lentement", null, "down"), step("r2", 1.3, "Déroule lentement", null, "down"), step("bas", 1.3, "Déroule lentement", null, "down")]
+    sides: null, sideWord: null, labelSwap: false, camFlip: false, handTool: "roller", start: "bas", thumb: "g2", camera: { yaw: 0.42, pitch: 0.3, dist: 1.3, tx: -0.03, ty: 1.0, tz: 0.36 },
+    poses: { bas: tour(BA, HA, 0, 0, 0), g1: tour(HA, BA, 1, 0, 1), d1: tour(BA, HA, 2, 1, 1), g2: tour(HA, BA, 3, 1, 0), d2: tour(BA, HA, 4, 0, 0), r1: tour(HA, BA, 3, 1, 0), r2: tour(BA, HA, 2, 1, 1), r3: tour(HA, BA, 1, 0, 1) },
+    cues: [{ type: "arc", on: ["g1", "g2"], from: BA, to: HA, r: 0.15, x: -0.08, color: VERT }, { type: "arc", arm: "other", on: ["d1", "d2"], from: BA, to: HA, r: 0.15, x: -0.08, color: VERT }, { type: "arc", arm: "other", on: ["r1", "r3"], from: HA, to: BA, r: 0.15, x: -0.08, color: BLEU }, { type: "arc", on: ["r2", "bas"], from: HA, to: BA, r: 0.15, x: -0.08, color: BLEU }],
+    steps: [step("g1", 1.2, "Un poignet enroule, l'autre reprend", null, "up"), step("d1", 1.2, "Puis l'autre enroule", null, "up"), step("g2", 1.2, "Un poignet enroule, l'autre reprend", null, "up"), step("d2", 1.2, "Puis l'autre enroule", null, "up"), step("r1", 1.5, "Déroule lentement", null, "down"), step("r2", 1.5, "Déroule lentement", null, "down"), step("r3", 1.5, "Déroule lentement", null, "down"), step("bas", 1.5, "Déroule lentement", null, "down")]
   }));
   function cloche(dev, y) { return bras2(0, 0, { x: 0.056, y: y, z: 0.34, t: 12.5, a: { roll: -90, dev: dev, ext: 0 } }); }
   reg("Pouces vers le ciel avec une kettlebell", merge(DEUX, {
