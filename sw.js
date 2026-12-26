@@ -59,6 +59,7 @@ const APP_FILES = [
   'assets/js/kine-mobilite.js',
   'assets/js/kine-renfo-ex.js',
   'assets/js/kine-ischios-ex.js',
+  'assets/js/kine-ischios2-ex.js',
   'assets/js/kine-quest.js',
   'assets/js/kine-quest-off.js',
   'assets/js/kine-salle.js',

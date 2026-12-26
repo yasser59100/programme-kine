@@ -1291,13 +1291,13 @@ var KineParcours = (function () {
           { id: "avuls", t: "Arrachement du tendon écarté (examen, imagerie si doute)", p: "Ton kiné a vérifié que le tendon tient bien" },
           { id: "marche", t: "Marche sans boiterie", p: "Tu marches normalement" },
           { id: "iso", t: "Contraction statique des ischios sans douleur", p: "Tu contractes l'arrière de ta cuisse sans douleur" }],
-        exos: ["Extension du genou, cuisse tenue", "Contraction des ischios talon au sol", "Pont isométrique talons qui tirent", "Pont de hanche", "Talons-fesses debout", "Charnière de hanche, fesses au mur", "Vélo d'appartement"] },
+        exos: ["Extension du genou, cuisse tenue", "Talon qui pousse contre l'autre pied, à plat ventre", "Pas croisés sur le côté", "Contraction des ischios talon au sol", "Pont isométrique talons qui tirent", "Pont de hanche", "Talons-fesses debout", "Charnière de hanche, fesses au mur", "Vélo d'appartement"] },
       { nom: "Renforcer en longueur", but: "Les ischios travaillent pendant qu'ils s'allongent. Début du footing.",
         obj: [
           { id: "dou", t: "Douleur de 3/10 au maximum aux 3 dernières séances", p: "Peu ou pas de douleur pendant tes séances", a: { dou: 3 } },
           { id: "slr90", t: "Jambe tendue levée : au moins 90 % du côté sain", p: "Ta jambe se lève presque comme l'autre", a: { m: "slr", lsi: 90 } },
           { id: "footing", t: "Footing sans douleur", p: "Tu trottines sans douleur" }],
-        exos: ["Balancé de jambe, main sur une chaise", "Jambe au mur, l'autre descend tendue", "Plongeon sur une jambe", "Pont, les talons s'éloignent pas à pas", "Descente de jambe tendue à l'élastique", "Pont des ischios, talons loin", "Pont ischio-jambiers talons sur chaise", "Pont fessier unilatéral", "Good morning debout", "Good morning au bâton", "Soulevé de terre roumain unipodal", "Leg curl assis"] },
+        exos: ["Balancé de jambe, main sur une chaise", "Jambe levée à plat ventre, au bord d'une table", "Petits pas de boxeur", "Jambe au mur, l'autre descend tendue", "Plongeon sur une jambe", "Pont, les talons s'éloignent pas à pas", "Descente de jambe tendue à l'élastique", "Pont des ischios, talons loin", "Pont ischio-jambiers talons sur chaise", "Pont fessier unilatéral", "Good morning debout", "Good morning au bâton", "Soulevé de terre roumain unipodal", "Leg curl assis"] },
       { nom: "Charger et accélérer", but: "Force en freinage, sur une jambe. La vitesse de course augmente peu à peu.",
         obj: [
           { id: "isch80", t: "Force des ischio-jambiers : au moins 80 % du côté sain", p: "L'arrière de ta cuisse a retrouvé 80 % de sa force", a: { m: "ischio", lsi: 80 } },
@@ -1309,7 +1309,7 @@ var KineParcours = (function () {
           { id: "htest", t: "H-test d'Askling (jambe tendue lancée vite) sans douleur ni appréhension", p: "Tu lances ta jambe vite, sans douleur et sans crainte" },
           { id: "sprint", t: "Sprint à pleine vitesse sans douleur", p: "Tu sprintes sans douleur" },
           { id: "entr", t: "Entraînement complet repris", p: "Tu as repris l'entraînement complet" }],
-        exos: ["Pont sur une jambe, talon sur la chaise, montée rapide", "Nordic curl avec repoussée sur un banc", "Nordic curl complet", "Leg curl serviette, retour en 5 secondes", "Hip thrust sur une jambe", "Sauts sur une jambe", "Bonds du patineur"] }
+        exos: ["Pont sur une jambe, talon sur la chaise, montée rapide", "Jambe lâchée puis rattrapée", "Jambe lancée puis freinée, dos au mur", "Nordic curl avec repoussée sur un banc", "Nordic curl complet", "Leg curl serviette, retour en 5 secondes", "Hip thrust sur une jambe", "Sauts sur une jambe", "Bonds du patineur"] }
     ],
     alertes: ["Claquement ressenti, douleur vive sous la fesse, gros hématome, creux au toucher ou grande faiblesse : arrachement du tendon possible, avis médical et imagerie rapides.",
               "Mollet ou cuisse gonflé, chaud et douloureux sans choc récent : suspicion de phlébite, avis médical le jour même.",

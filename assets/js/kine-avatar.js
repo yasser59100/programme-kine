@@ -3800,6 +3800,7 @@
       }
       if (!guided && !a.glide && fa && fb && Math.hypot(fa.at[0] - fb.at[0], fa.at[1] - fb.at[1], fa.at[2] - fb.at[2]) > 0.05)
         p[s].foot.at[1] += 4 * k * (1 - k) * 0.13;
+      if (!guided && fa && fb && fb.via && (fa.at[0] !== fb.at[0] || fa.at[2] !== fb.at[2])) for (var vi = 0; vi < 3; vi++) p[s].foot.at[vi] += 4 * k * (1 - k) * fb.via[vi];   // pied qui contourne l'autre (pas croisés)
     });
     if (bothAuto) p.pelvis.p[1] = "auto";
     return p;
@@ -3875,6 +3876,16 @@
     var kind = (d && d.loadKind) || "bottle";
     ["L", "R"].forEach(function (s) { R.arms[s].watch.forEach(function (o) { o.visible = !(d && (d.noWatch || (d.bands && !d.cable && !d.gripBand && d.bands.some(function (b) { return b.indexOf(s + "H") >= 0 || (d.sides && b.some(function (x) { return x === "LH" || x === "RH"; })); })))); }); });   // pas de montre sous un élastique passé au poignet
     ["L", "R"].forEach(function (s) { var q = d && d.loadScale || [1, 1, 1]; R.arms[s].load.scale.set(q[0] / 1.12, q[1] / 1.12, q[2] / 1.12); });
+    // Petit lest de cheville : une bande serrée au bas de la jambe qui travaille
+    ["L", "R"].forEach(function (s) {
+      var on = !!(d && d.lest) && s === (side === "R" ? "R" : "L"), g = R.legs[s]; if (!on && !g.lest) return;
+      if (!g.lest) {
+        g.lest = new R.T.Group(); g.knee.add(g.lest); g.lest.position.y = -LEN.shank + 0.075;
+        var mk = function (r1, r2, h, c, y) { var m = new R.T.Mesh(new R.T.CylinderGeometry(r1, r2, h, 28), new R.T.MeshStandardMaterial({ color: new R.T.Color(c).convertSRGBToLinear(), roughness: 0.75 })); m.position.y = y; m.castShadow = true; g.lest.add(m); };
+        mk(0.058, 0.055, 0.07, "#2A6FC4", 0); mk(0.0595, 0.0575, 0.014, "#0F1D2E", 0);
+      }
+      g.lest.visible = on;
+    });
     zonePaint(d, side); cueBuild(d, side, null);
     ["L", "R"].forEach(function (s) { var ks = R.arms[s].load.userData.kinds; if (ks) for (var k in ks) ks[k].visible = k === kind; });
   }
