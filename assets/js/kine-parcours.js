@@ -883,17 +883,17 @@ var KineParcours = (function () {
           { id: "alerte", t: "Signes d'alerte écartés (dont le rachis cervical)", p: "Ton kiné a vérifié qu'il n'y a pas de signe inquiétant" },
           { id: "nuit", t: "Douleur la nuit de 3/10 au maximum", p: "Tu dors mieux", a: { m: "dnu", max: 3 } },
           { id: "dou5", t: "Douleur à l'effort de 5/10 au maximum", p: "La douleur à l'effort a baissé", a: { m: "dou", max: 5 } }],
-        exos: ["Pendulaire de Codman", "Élévation du bras aidée, couché", "Marche des doigts sur le mur", "Glissement de la main sur la table", "Haussement et enroulement des épaules", "Contraction de l'épaule contre le mur", "Serrage des omoplates"] },
+        exos: ["Pendulaire de Codman", "Élévation du bras aidée, couché", "Marche des doigts sur le mur", "Glissement de la main sur la table", "Haussement et enroulement des épaules", "Contraction de l'épaule contre le mur", "Serrage des omoplates", "Reculer le bassin, mains sur la table", "Glisser la main sur le côté, sur la table", "Écarter le bras avec un bâton", "Lever le bras seul, couché", "Tourner le bras, coude sur la table"] },
       { nom: "Renforcer", but: "Coiffe des rotateurs et muscles de l'omoplate, de plus en plus haut.",
         obj: [
           { id: "fle90", t: "Élévation : au moins 90 % du côté sain", p: "Ton bras monte presque aussi haut que l'autre", a: { m: "fle", lsi: 90 } },
           { id: "fre80", t: "Force des rotateurs externes : au moins 80 % du côté sain", p: "Ton épaule a retrouvé 80 % de sa force", a: { m: "fRE", lsi: 80 } }],
-        exos: ["Rotation externe à l'élastique", "Rotation externe couché sur le côté", "Élévation dans le plan de l'omoplate", "Coup de poing vers le plafond", "Bras en arrière à plat ventre", "Wall slides", "Rowing un bras appui chaise", "Le mime contre la vitre", "Le chef d'orchestre"] },
+        exos: ["Rotation externe à l'élastique", "Rotation externe couché sur le côté", "Élévation dans le plan de l'omoplate", "Coup de poing vers le plafond", "Bras en arrière à plat ventre", "Wall slides", "Rowing un bras appui chaise", "Le mime contre la vitre", "Le chef d'orchestre", "Le grand cercle lent", "L'ange au sol", "Le W à l'élastique", "Bras tendus vers les hanches à l'élastique", "Le grand câlin à l'élastique", "Avant-bras qui montent sur le mur"] },
       { nom: "Reprendre les activités", but: "Bras au-dessus de la tête, charges, sport.",
         obj: [
           { id: "fre90", t: "Force des rotateurs externes : au moins 90 % du côté sain", p: "Ton épaule a retrouvé sa force", a: { m: "fRE", lsi: 90 } },
           { id: "activ", t: "Activités reprises sans douleur gênante", p: "Tu as repris tes activités" }],
-        exos: ["Rotation externe à 90° à l'élastique", "Élévation en Y", "Pompes inclinées", "Lancer de balle contre le mur", "Le cow-boy au lasso", "Porté d'une bouteille bras tendu en l'air"] }
+        exos: ["Rotation externe à 90° à l'élastique", "Élévation en Y", "Pompes inclinées", "Lancer de balle contre le mur", "Le cow-boy au lasso", "Porté d'une bouteille bras tendu en l'air", "Diagonale vers le haut à l'élastique", "Diagonale vers le bas à l'élastique", "Haut les mains à l'élastique", "L'oiseau, buste penché", "Démarrer la tondeuse à l'élastique"] }
     ],
     alertes: ALERTES_EPAULE, q: QE,
     src: ["diercks", "littlewood", "lewis16"]
@@ -913,18 +913,18 @@ var KineParcours = (function () {
           { id: "edu", t: "Le patient sait quels gestes adapter", p: "Tu sais quoi adapter au quotidien" },
           { id: "nuit", t: "Douleur la nuit de 3/10 au maximum", p: "Tu dors mieux", a: { m: "dnu", max: 3 } },
           { id: "dou5", t: "Douleur à l'effort de 5/10 au maximum", p: "La douleur à l'effort a baissé", a: { m: "dou", max: 5 } }],
-        exos: ["Contraction de l'épaule contre le mur", "Pendulaire de Codman", "Élévation du bras aidée, couché", "Rotation externe au bâton, coude au corps", "Serrage des omoplates", "Haussement et enroulement des épaules", "Glissement de la main sur la table"] },
+        exos: ["Contraction de l'épaule contre le mur", "Pendulaire de Codman", "Élévation du bras aidée, couché", "Rotation externe au bâton, coude au corps", "Serrage des omoplates", "Haussement et enroulement des épaules", "Glissement de la main sur la table", "Reculer le bassin, mains sur la table", "Tourner le bras, coude sur la table", "Pas de côté, coude collé", "Lever le bras seul, couché"] },
       { nom: "Renforcer la coiffe", but: "Rotations externes et élévations progressives, travail de l'omoplate.",
         obj: [
           { id: "fle", t: "Élévation complète (au moins 95 % du côté sain), sans arc douloureux net", p: "Tu lèves le bras jusqu'en haut", a: { m: "fle", lsi: 95 } },
           { id: "fre80", t: "Force des rotateurs externes : au moins 80 % du côté sain", p: "Ton épaule a retrouvé 80 % de sa force", a: { m: "fRE", lsi: 80 } }],
-        exos: ["Rotation externe à l'élastique", "Rotation externe couché sur le côté", "Rotation interne à l'élastique", "Élévation dans le plan de l'omoplate", "Coup de poing vers le plafond", "Bras en arrière à plat ventre", "Wall slides", "Face pull à l'élastique", "Le mime contre la vitre", "Le chef d'orchestre"] },
+        exos: ["Rotation externe à l'élastique", "Rotation externe couché sur le côté", "Rotation interne à l'élastique", "Élévation dans le plan de l'omoplate", "Coup de poing vers le plafond", "Bras en arrière à plat ventre", "Wall slides", "Face pull à l'élastique", "Le mime contre la vitre", "Le chef d'orchestre", "Le W à l'élastique", "Lever le bras sur le côté, couché", "Rotations couché, bras en croix", "Avant-bras qui montent sur le mur", "Le grand câlin à l'élastique", "Bras tendus vers les hanches à l'élastique", "L'oiseau, buste penché"] },
       { nom: "Bras en hauteur et reprise", but: "Charges au-dessus de la tête, vitesse, gestes du sport ou du travail.",
         obj: [
           { id: "fre90", t: "Force des rotateurs externes : au moins 90 % du côté sain", p: "Ton épaule a retrouvé sa force", a: { m: "fRE", lsi: 90 } },
           { id: "felev90", t: "Force en élévation : au moins 90 % du côté sain", p: "Tu soulèves aussi bien des deux côtés", a: { m: "fElev", lsi: 90 } },
           { id: "activ", t: "Gestes au-dessus de la tête sans douleur gênante", p: "Tu lèves les bras sans douleur gênante" }],
-        exos: ["Rotation externe à 90° à l'élastique", "Élévation en Y", "Développé épaules assis", "Pompes inclinées", "Lancer de balle contre le mur", "Le cow-boy au lasso", "Porté d'une bouteille bras tendu en l'air"] }
+        exos: ["Rotation externe à 90° à l'élastique", "Élévation en Y", "Développé épaules assis", "Pompes inclinées", "Lancer de balle contre le mur", "Le cow-boy au lasso", "Porté d'une bouteille bras tendu en l'air", "Diagonale vers le haut à l'élastique", "Diagonale vers le bas à l'élastique", "Haut les mains à l'élastique", "Rotation interne à 90° à l'élastique", "Dribbler contre le mur, bras levé", "Démarrer la tondeuse à l'élastique"] }
     ],
     alertes: ALERTES_EPAULE, q: QE,
     src: ["diercks", "littlewood", "beard", "kuhn13", "park05"]
@@ -951,19 +951,19 @@ var KineParcours = (function () {
           { id: "j70", t: "Au moins 10 semaines", p: "10 semaines depuis l'opération", a: { j: 70 } },
           { id: "fle120", t: "Élévation active d'au moins 120°", p: "Tu lèves ton bras seul, assez haut", a: { m: "fle", min: 120 } },
           { id: "chir2", t: "Autorisé par le chirurgien pour passer à l'étape suivante", p: "Ton chirurgien autorise la suite" }],
-        exos: ["Marche des doigts sur le mur", "Rotation externe au bâton, coude au corps", "Élévation du bâton bras tendus", "Contraction de l'épaule contre le mur", "Coup de poing vers le plafond", "Wall slides", "Le mime contre la vitre"] },
+        exos: ["Marche des doigts sur le mur", "Rotation externe au bâton, coude au corps", "Élévation du bâton bras tendus", "Contraction de l'épaule contre le mur", "Coup de poing vers le plafond", "Wall slides", "Le mime contre la vitre", "Lever le bras seul, couché", "Écarter le bras avec un bâton", "Reculer le bassin, mains sur la table", "Tourner le bras, coude sur la table"] },
       { nom: "Renforcer", but: "Renforcement progressif de la coiffe et de l'omoplate.",
         obj: [
           { id: "j112", t: "Au moins 16 semaines", p: "16 semaines depuis l'opération", a: { j: 112 } },
           { id: "fle90", t: "Élévation : au moins 90 % du côté sain", p: "Ton bras monte presque aussi haut que l'autre", a: { m: "fle", lsi: 90 } },
           { id: "fre70", t: "Force des rotateurs externes : au moins 70 % du côté sain", p: "Ton épaule a retrouvé 70 % de sa force", a: { m: "fRE", lsi: 70 } },
           { id: "chir3", t: "Autorisé par le chirurgien pour passer à l'étape suivante", p: "Ton chirurgien autorise la suite" }],
-        exos: ["Rotation externe à l'élastique", "Rotation externe couché sur le côté", "Rotation interne à l'élastique", "Élévation dans le plan de l'omoplate", "Bras en arrière à plat ventre", "Rowing un bras appui chaise", "Le chef d'orchestre"] },
+        exos: ["Rotation externe à l'élastique", "Rotation externe couché sur le côté", "Rotation interne à l'élastique", "Élévation dans le plan de l'omoplate", "Bras en arrière à plat ventre", "Rowing un bras appui chaise", "Le chef d'orchestre", "Pas de côté, coude collé", "Le W à l'élastique", "Lever le bras sur le côté, couché", "Bras tendus vers les hanches à l'élastique"] },
       { nom: "Reprendre les activités", but: "Charges, bras au-dessus de la tête, sport, en général à partir de 6 mois.",
         obj: [
           { id: "fre90", t: "Force des rotateurs externes : au moins 90 % du côté sain", p: "Ton épaule a retrouvé sa force", a: { m: "fRE", lsi: 90 } },
           { id: "activ", t: "Activités reprises sans douleur gênante", p: "Tu as repris tes activités" }],
-        exos: ["Rotation externe à 90° à l'élastique", "Élévation en Y", "Pompes inclinées", "Développé épaules assis", "Le cow-boy au lasso", "Porté d'une bouteille bras tendu en l'air"] }
+        exos: ["Rotation externe à 90° à l'élastique", "Élévation en Y", "Pompes inclinées", "Développé épaules assis", "Le cow-boy au lasso", "Porté d'une bouteille bras tendu en l'air", "Diagonale vers le haut à l'élastique", "Avant-bras qui montent sur le mur", "Le grand câlin à l'élastique", "La serviette dans le dos"] }
     ],
     alertes: ALERTES_EPAULE, q: QE,
     src: ["thigpen", "diercks"]
@@ -982,17 +982,17 @@ var KineParcours = (function () {
         obj: [
           { id: "edu", t: "Le patient comprend l'évolution en phases", p: "Tu sais comment ça va évoluer" },
           { id: "nuit", t: "Douleur la nuit de 3/10 au maximum", p: "Tu dors mieux", a: { m: "dnu", max: 3 } }],
-        exos: ["Pendulaire de Codman", "Élévation du bras aidée, couché", "Glissement de la main sur la table", "Marche des doigts sur le mur", "Haussement et enroulement des épaules"] },
+        exos: ["Pendulaire de Codman", "Élévation du bras aidée, couché", "Glissement de la main sur la table", "Marche des doigts sur le mur", "Haussement et enroulement des épaules", "Reculer le bassin, mains sur la table", "Tourner le bras avec un bâton, couché"] },
       { nom: "Gagner de l'amplitude", but: "Étirements plus francs, tenus plus longtemps, quand la douleur le permet.",
         obj: [
           { id: "re1", t: "Rotation externe en hausse d'au moins 20°", p: "Ton bras tourne mieux vers l'extérieur", a: { m: "re1", gain: 20 } },
           { id: "fle", t: "Élévation en hausse d'au moins 30°", p: "Ton bras monte plus haut", a: { m: "fle", gain: 30 } }],
-        exos: ["Rotation externe au bâton, coude au corps", "Élévation du bâton bras tendus", "Étirement du bras croisé devant la poitrine", "Étirement de l'épaule couché sur le côté", "Le chef d'orchestre", "Wall slides"] },
+        exos: ["Rotation externe au bâton, coude au corps", "Élévation du bâton bras tendus", "Étirement du bras croisé devant la poitrine", "Étirement de l'épaule couché sur le côté", "Le chef d'orchestre", "Wall slides", "Écarter le bras avec un bâton", "Glisser la main sur le côté, sur la table", "Grimper avec la main sur le mur, de côté", "La serviette dans le dos", "Le bâton dans le dos", "Lever le bras seul, couché"] },
       { nom: "Récupérer la force et les gestes", but: "Renforcement et gestes du quotidien, au-dessus de la tête.",
         obj: [
           { id: "re80", t: "Rotation externe : au moins 80 % du côté sain", p: "Ton bras tourne presque comme l'autre", a: { m: "re1", lsi: 80 } },
           { id: "activ", t: "Gestes du quotidien possibles (s'habiller, se coiffer)", p: "Tu t'habilles et te coiffes sans gêne" }],
-        exos: ["Rotation externe à l'élastique", "Élévation dans le plan de l'omoplate", "Coup de poing vers le plafond", "Rowing un bras appui chaise", "Le cow-boy au lasso", "Le mime contre la vitre"] }
+        exos: ["Rotation externe à l'élastique", "Élévation dans le plan de l'omoplate", "Coup de poing vers le plafond", "Rowing un bras appui chaise", "Le cow-boy au lasso", "Le mime contre la vitre", "Le grand cercle lent", "L'ange au sol", "Le W à l'élastique", "Avant-bras qui montent sur le mur", "Diagonale vers le haut à l'élastique"] }
     ],
     alertes: ALERTES_EPAULE, q: QE,
     src: ["kelley", "rangan"]
@@ -1011,22 +1011,22 @@ var KineParcours = (function () {
         obj: [
           { id: "dou3", t: "Douleur à l'effort de 3/10 au maximum", p: "Peu de douleur", a: { m: "dou", max: 3 } },
           { id: "fle", t: "Élévation : au moins 90 % du côté sain", p: "Ton bras monte presque aussi haut que l'autre", a: { m: "fle", lsi: 90 } }],
-        exos: ["Contraction de l'épaule contre le mur", "Serrage des omoplates", "Pompe au mur avec poussée des omoplates", "Coup de poing vers le plafond", "Rotation externe au bâton, coude au corps", "Le mime contre la vitre"] },
+        exos: ["Contraction de l'épaule contre le mur", "Serrage des omoplates", "Pompe au mur avec poussée des omoplates", "Coup de poing vers le plafond", "Rotation externe au bâton, coude au corps", "Le mime contre la vitre", "Pas de côté, coude collé", "Tourner le bras, coude sur la table"] },
       { nom: "Renforcer", but: "Coiffe et omoplate, en élevant progressivement le bras.",
         obj: [
           { id: "fre80", t: "Force des rotateurs externes : au moins 80 % du côté sain", p: "Ton épaule a retrouvé 80 % de sa force", a: { m: "fRE", lsi: 80 } },
           { id: "appr", t: "Pas d'appréhension dans les gestes du quotidien", p: "Tu n'as plus peur que l'épaule ressorte au quotidien" }],
-        exos: ["Rotation externe à l'élastique", "Rotation interne à l'élastique", "Rotation externe couché sur le côté", "Élévation dans le plan de l'omoplate", "Bras en arrière à plat ventre", "Pompes contre le mur", "Rowing un bras appui chaise", "Face pull à l'élastique"] },
+        exos: ["Rotation externe à l'élastique", "Rotation interne à l'élastique", "Rotation externe couché sur le côté", "Élévation dans le plan de l'omoplate", "Bras en arrière à plat ventre", "Pompes contre le mur", "Rowing un bras appui chaise", "Face pull à l'élastique", "Le W à l'élastique", "Bras tendus vers les hanches à l'élastique", "Le grand câlin à l'élastique", "L'horloge au mur", "À quatre pattes, la main glisse"] },
       { nom: "Bras armé et appuis", but: "Positions à risque contrôlées, appui sur les mains, vitesse.",
         obj: [
           { id: "fre90", t: "Force des rotateurs externes : au moins 90 % du côté sain", p: "Ton épaule a retrouvé sa force", a: { m: "fRE", lsi: 90 } },
           { id: "ckc", t: "CKCUEST : au moins 21 touches en 15 s", p: "Tes appuis sur les mains sont solides", a: { m: "ckc", min: 21 } }],
-        exos: ["Rotation externe à 90° à l'élastique", "Pompes inclinées", "Toucher d'épaule en planche", "Chute contrôlée sur les mains contre le mur", "Lancer de balle contre le mur", "Le cow-boy au lasso"] },
+        exos: ["Rotation externe à 90° à l'élastique", "Pompes inclinées", "Toucher d'épaule en planche", "Chute contrôlée sur les mains contre le mur", "Lancer de balle contre le mur", "Le cow-boy au lasso", "Rotation interne à 90° à l'élastique", "Diagonale vers le haut à l'élastique", "Haut les mains à l'élastique", "Planche, la main glisse sur le côté"] },
       { nom: "Retour au sport", but: "Gestes du sport complets, contacts, puis compétition.",
         obj: [
           { id: "appr2", t: "Pas d'appréhension dans les gestes du sport", p: "Tu fais les gestes de ton sport sans crainte" },
           { id: "entr", t: "Entraînement complet sans dérobement", p: "Tu as repris l'entraînement complet" }],
-        exos: ["Pompes complètes", "Pompe avec rotation en T", "Marche de l'ours", "Lancer de balle contre le mur", "Chute contrôlée sur les mains contre le mur"] }
+        exos: ["Pompes complètes", "Pompe avec rotation en T", "Marche de l'ours", "Lancer de balle contre le mur", "Chute contrôlée sur les mains contre le mur", "L'ange en planche latérale", "Dribbler contre le mur, bras levé", "Pompe explosive contre le mur", "Démarrer la tondeuse à l'élastique"] }
     ],
     alertes: ALERTES_EPAULE, q: QE,
     src: ["olds", "kuhn10", "tucci", "watson"]
@@ -1052,19 +1052,19 @@ var KineParcours = (function () {
           { id: "j56", t: "Au moins 8 semaines", p: "8 semaines depuis l'opération", a: { j: 56 } },
           { id: "fle90", t: "Élévation : au moins 90 % du côté sain", p: "Ton bras monte presque aussi haut que l'autre", a: { m: "fle", lsi: 90 } },
           { id: "chir2", t: "Autorisé par le chirurgien pour passer à l'étape suivante", p: "Ton chirurgien autorise la suite" }],
-        exos: ["Contraction de l'épaule contre le mur", "Marche des doigts sur le mur", "Rotation externe au bâton, coude au corps", "Coup de poing vers le plafond", "Wall slides", "Le mime contre la vitre"] },
+        exos: ["Contraction de l'épaule contre le mur", "Marche des doigts sur le mur", "Rotation externe au bâton, coude au corps", "Coup de poing vers le plafond", "Wall slides", "Le mime contre la vitre", "Lever le bras seul, couché", "Reculer le bassin, mains sur la table", "Tourner le bras, coude sur la table"] },
       { nom: "Renforcer", but: "Coiffe, omoplate, appuis sur les mains.",
         obj: [
           { id: "j84", t: "Au moins 12 semaines", p: "12 semaines depuis l'opération", a: { j: 84 } },
           { id: "fre80", t: "Force des rotateurs externes : au moins 80 % du côté sain", p: "Ton épaule a retrouvé 80 % de sa force", a: { m: "fRE", lsi: 80 } },
           { id: "chir3", t: "Autorisé par le chirurgien pour passer à l'étape suivante", p: "Ton chirurgien autorise la suite" }],
-        exos: ["Rotation externe à l'élastique", "Rotation interne à l'élastique", "Élévation dans le plan de l'omoplate", "Bras en arrière à plat ventre", "Pompes contre le mur", "Rowing un bras appui chaise", "Face pull à l'élastique"] },
+        exos: ["Rotation externe à l'élastique", "Rotation interne à l'élastique", "Élévation dans le plan de l'omoplate", "Bras en arrière à plat ventre", "Pompes contre le mur", "Rowing un bras appui chaise", "Face pull à l'élastique", "Pas de côté, coude collé", "Le W à l'élastique", "Bras tendus vers les hanches à l'élastique", "Le grand câlin à l'élastique", "L'horloge au mur", "À quatre pattes, la main glisse"] },
       { nom: "Retour au sport", but: "Bras armé, vitesse, contacts, sur critères.",
         obj: [
           { id: "fre90", t: "Force des rotateurs externes : au moins 90 % du côté sain", p: "Ton épaule a retrouvé sa force", a: { m: "fRE", lsi: 90 } },
           { id: "ckc", t: "CKCUEST : au moins 21 touches en 15 s", p: "Tes appuis sur les mains sont solides", a: { m: "ckc", min: 21 } },
           { id: "appr", t: "Pas d'appréhension dans les gestes du sport", p: "Tu fais les gestes de ton sport sans crainte" }],
-        exos: ["Rotation externe à 90° à l'élastique", "Pompes inclinées", "Toucher d'épaule en planche", "Chute contrôlée sur les mains contre le mur", "Lancer de balle contre le mur", "Pompe avec rotation en T", "Le cow-boy au lasso"] }
+        exos: ["Rotation externe à 90° à l'élastique", "Pompes inclinées", "Toucher d'épaule en planche", "Chute contrôlée sur les mains contre le mur", "Lancer de balle contre le mur", "Pompe avec rotation en T", "Le cow-boy au lasso", "Rotation interne à 90° à l'élastique", "Haut les mains à l'élastique", "Planche, la main glisse sur le côté", "L'ange en planche latérale", "Dribbler contre le mur, bras levé", "Pompe explosive contre le mur"] }
     ],
     alertes: ALERTES_EPAULE, q: QE,
     src: ["gaunt", "tucci"]
@@ -1090,12 +1090,12 @@ var KineParcours = (function () {
           { id: "fle120", t: "Élévation active d'au moins 120°", p: "Tu lèves ton bras seul, assez haut", a: { m: "fle", min: 120 } },
           { id: "quot", t: "Main à la bouche et à la tête sans aide", p: "Tu manges et te coiffes seul" },
           { id: "chir2", t: "Autorisé par le chirurgien pour passer à l'étape suivante", p: "Ton chirurgien autorise la suite" }],
-        exos: ["Marche des doigts sur le mur", "Élévation du bâton bras tendus", "Coup de poing vers le plafond", "Contraction de l'épaule contre le mur", "Le chef d'orchestre", "Le mime contre la vitre"] },
+        exos: ["Marche des doigts sur le mur", "Élévation du bâton bras tendus", "Coup de poing vers le plafond", "Contraction de l'épaule contre le mur", "Le chef d'orchestre", "Le mime contre la vitre", "Lever le bras seul, couché", "Écarter le bras avec un bâton", "Reculer le bassin, mains sur la table", "Glisser la main sur le côté, sur la table"] },
       { nom: "Renforcer et autonomie", but: "Renforcement du deltoïde et de la coiffe, gestes du quotidien et loisirs.",
         obj: [
           { id: "fle90", t: "Élévation : au moins 80 % du côté sain", p: "Ton bras monte presque aussi haut que l'autre", a: { m: "fle", lsi: 80 } },
           { id: "activ", t: "Gestes du quotidien et loisirs repris", p: "Tu as repris tes activités" }],
-        exos: ["Élévation dans le plan de l'omoplate", "Élévation frontale avec bouteilles", "Rotation externe à l'élastique", "Rowing un bras appui chaise", "Pompes contre le mur", "Porté d'une bouteille bras tendu en l'air"] }
+        exos: ["Élévation dans le plan de l'omoplate", "Élévation frontale avec bouteilles", "Rotation externe à l'élastique", "Rowing un bras appui chaise", "Pompes contre le mur", "Porté d'une bouteille bras tendu en l'air", "Lever le bras sur le côté, couché", "Grimper avec la main sur le mur, de côté", "Le W à l'élastique"] }
     ],
     alertes: ALERTES_EPAULE, q: QE,
     src: ["kennedy", "boudreau"]
@@ -1114,17 +1114,17 @@ var KineParcours = (function () {
         obj: [
           { id: "accord", t: "Mobilisation autorisée par le médecin", p: "Ton médecin a autorisé les mouvements" },
           { id: "nuit", t: "Douleur la nuit de 3/10 au maximum", p: "Tu dors mieux", a: { m: "dnu", max: 3 } }],
-        exos: ["Pendulaire de Codman", "Élévation du bras aidée, couché", "Glissement de la main sur la table", "Haussement et enroulement des épaules"] },
+        exos: ["Pendulaire de Codman", "Élévation du bras aidée, couché", "Glissement de la main sur la table", "Haussement et enroulement des épaules", "Glisser la main sur le côté, sur la table"] },
       { nom: "Bouger activement", but: "Consolidation : mouvements actifs, gestes du quotidien.",
         obj: [
           { id: "j42", t: "Au moins 6 semaines depuis la fracture", p: "6 semaines depuis la fracture", a: { j: 42 } },
           { id: "quot", t: "Main à la bouche et à la tête sans aide", p: "Tu manges et te coiffes seul" }],
-        exos: ["Marche des doigts sur le mur", "Élévation du bâton bras tendus", "Rotation externe au bâton, coude au corps", "Coup de poing vers le plafond", "Le chef d'orchestre"] },
+        exos: ["Marche des doigts sur le mur", "Élévation du bâton bras tendus", "Rotation externe au bâton, coude au corps", "Coup de poing vers le plafond", "Le chef d'orchestre", "Lever le bras seul, couché", "Écarter le bras avec un bâton", "Reculer le bassin, mains sur la table", "Tourner le bras, coude sur la table", "Grimper avec la main sur le mur, de côté"] },
       { nom: "Renforcer et autonomie", but: "Force, amplitude, autonomie complète.",
         obj: [
           { id: "fle80", t: "Élévation : au moins 80 % du côté sain", p: "Ton bras monte presque aussi haut que l'autre", a: { m: "fle", lsi: 80 } },
           { id: "activ", t: "Autonomie complète au quotidien", p: "Tu te débrouilles seul au quotidien" }],
-        exos: ["Élévation dans le plan de l'omoplate", "Rotation externe à l'élastique", "Rowing un bras appui chaise", "Pompes contre le mur", "Le mime contre la vitre"] }
+        exos: ["Élévation dans le plan de l'omoplate", "Rotation externe à l'élastique", "Rowing un bras appui chaise", "Pompes contre le mur", "Le mime contre la vitre", "Le W à l'élastique", "Lever le bras sur le côté, couché", "Le grand cercle lent", "Bras tendus vers les hanches à l'élastique"] }
     ],
     alertes: ALERTES_EPAULE, q: QE,
     src: ["lefevre", "profher"]
