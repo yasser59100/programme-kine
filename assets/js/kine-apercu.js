@@ -89,8 +89,9 @@
     if (data.resume) add(scroll,"strong",null,"Séance interrompue · exercice "+data.resume);
     data.items.forEach(function(item) {
       var row=button(scroll,"prevrow","",leave(function(){actions.detail(item);}));
+      if (window.KineProg && window.KineAvatar && KineAvatar.supports(item.name)) { var im=add(row,"span","previm"); im.innerHTML=KineProg.image(item.name); row.classList.add("ka2-avecim"); }
       add(row,"b",null,item.name);add(row,"span",null,item.dose);
-      if (item.detail) add(row,"small",null,item.detail);
+      if (item.detail) add(row,"small","tempo",item.detail);
       if (item.variant) add(row,"small",null,"Variante · "+item.variant);
     });
     button(box,"begin",actions.label || (data.resume?"Reprendre":"Commencer la séance"),leave(actions.start));

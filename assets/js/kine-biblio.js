@@ -673,7 +673,7 @@ var KineBiblio = (function () {
       var u = ""; try { u = window.KineAvatar && KineAvatar.supports(geste) ? KineAvatar.snapshot(geste, 220) || "" : ""; } catch (e) {}
       return "<button type='button' class='kb-duo-" + genre + "' onclick='" + clic + "'>" + deco + (u ? "<img src='" + u + "' alt=''>" : "") + "<b>" + titre + "</b><small>" + texte + "</small></button>";
     };
-    return "<h2 class='kb-h'>S'entraîner autrement</h2><div class='kb-duo'>" +
+    return (window.fbUser && window.fbUser.isAdmin && window.KineProg ? KineProg.entree() : "") + "<h2 class='kb-h'>S'entraîner autrement</h2><div class='kb-duo'>" +
       autre("couleurs", "Fente latérale avec toucher sol", "Réagis aux couleurs", "Yass annonce une couleur, tu bouges", "window.KineReactif&&KineReactif.open()", "<span class='kb-plots' aria-hidden='true'><i></i><i></i><i></i></span>") +
       autre("camera", "Squat bilatéral", "Filme ton mouvement", "Yass regarde ton geste et te guide", "window.KineCamera&&KineCamera.open()", "<span class='kb-viseur' aria-hidden='true'></span><em>Essai</em>") + "</div>" +
       "<h2 class='kb-h'>Par zone du corps</h2><div class='kb-aff'>" + GROUPS.map(function (gr) {
@@ -698,7 +698,7 @@ var KineBiblio = (function () {
     var cherche = F.q.trim() || F.niv || F.kit, L = filter || cherche ? liste() : [], h = "";
     var cl = document.querySelector("#kb-sheet .kf-clear"); if (cl) cl.hidden = !F.q;
     var ch = document.querySelector("#kb-sheet .kf-fchips"); if (ch) ch.innerHTML = puces();
-    if (!filter && !cherche) { box.innerHTML = affiches(); return; }
+    if (!filter && !cherche) { box.innerHTML = affiches(); if (window.KineProg) KineProg.vignettes(box); return; }
     if (cherche) h += "<div class='kb-nb' role='status'><b>" + (L.length ? L.length + (L.length > 1 ? " exercices trouvés" : " exercice trouvé") : "Aucun exercice trouvé") + "</b><button type='button' onclick='KineBiblio.effacer()'>Tout effacer</button></div>";
     if (!L.length) h += "<p class='kf-none'>Essaie un autre mot, comme « genou », « fesses » ou « équilibre », ou retire un filtre.</p>";
     if (!L.length && filter) h += "<button type='button' class='kb-plus' onclick='KineBiblio.partout()'>Chercher dans toutes les zones</button>";
