@@ -216,10 +216,20 @@
     other: ["Élévation des talons unipodale", "Élévation du talon sur une jambe, genou plié", "Excentrique mollet sur marche", "Élévation du talon lestée sur une marche", "Pointe d'un pied tenue", "Sauts sur une jambe", "Sauts répétés sur une jambe (pogo)", "Fente de cheville au mur"],
     work: ["Sauts en croix sur une jambe", "Corde à sauter sur une jambe", "Sauts latéraux sur une jambe réactifs"]
   };
+  // Cheville et équilibre (entorse, instabilité, Achille) : la jambe qui travaille ou qui porte
+  var EQ = ["mollets", "fibulaires", "moyen_fessier"], PIED = [
+    ["Marche sur les talons", "both", ["releveurs"]], ["Marche sur les talons lestée", "both", ["releveurs"]], ["Pompe de cheville couché", "both", ["mollets", "releveurs"]],
+    ["Éversion à l'élastique", "other", ["fibulaires"], -0.75], ["Éversion à l'élastique, retour en 4 secondes", "other", ["fibulaires"], -0.75],
+    ["Alphabet avec le pied", "work", ["mollets", "releveurs", "fibulaires"]], ["Pousser le bord du pied contre le mur", "work", ["fibulaires"]], ["Genou devant les orteils, un genou au sol", "work", MOL],
+    ["Bascule d'un pied à l'autre", "both", ["mollets", "moyen_fessier"], 2.6], ["Le pingouin", "both", MOL],
+    ["Équilibre unipodal", "other", EQ, -1.75], ["Unipodal yeux fermés", "other", EQ, -1.6], ["Unipodal sur coussin", "other", EQ, -1.6], ["Équilibre sur un pied, bras qui bougent", "other", EQ, -1.6], ["Toucher en étoile unipodal", "other", EQ, -1.2],
+    ["Le flamant rose", "other", ["mollets", "moyen_fessier"], -1.3], ["La statue de la liberté", "other", ["mollets", "moyen_fessier"], -1.6], ["Écart de hanche à l'élastique, sur un pied", "other", ["moyen_fessier", "fessiers"], -1.0],
+    ["Réception sur une jambe depuis la marche", "work", ["quadriceps", "fessiers", "mollets"]], ["Descente de marche sur le côté", "other", ["quadriceps", "fessiers", "moyen_fessier"]]
+  ];
   function finir() {
     F.forEach(function (f) { if (window.KineMuscles && KineMuscles.pose) KineMuscles.pose(f.name, M[f.name] || MOL); });
     Object.keys(DEJA).forEach(function (c) { DEJA[c].forEach(function (n) { var d = KineAvatar._def(n); if (d && !d.zone) d.zone = { leg: c, m: MOL }; }); });
-    [["Marche sur les talons lestée", "both", "releveurs"], ["Éversion à l'élastique, retour en 4 secondes", "other", "fibulaires"]].forEach(function (x) { var d = KineAvatar._def(x[0]); if (d && !d.zone) d.zone = { leg: x[1], m: [x[2]] }; });
+    PIED.forEach(function (x) { var d = KineAvatar._def(x[0]); if (!d || d.zone) return; d.zone = { leg: x[1], m: x[2] }; if (x[3]) d.camera = Object.assign({}, d.camera, { yaw: x[3] }); });   // caméra du côté de la jambe en rouge
     if (window.KineIdees && KineIdees.USAGE) for (var k in USE) if (!KineIdees.USAGE[k]) KineIdees.USAGE[k] = USE[k];
   }
   finir(); document.addEventListener("DOMContentLoaded", finir);
