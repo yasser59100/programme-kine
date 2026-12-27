@@ -25,7 +25,7 @@
   reg("Flexion du genou, pied sur une chaise", {
     sides: "blocks", sideWord: "jambe", noIso: true, props: ["chair"], chair: { z: 0.2, turn: true }, camera: { yaw: 1.3, dist: 4.1, ty: 0.8, tz: 0.15 }, zone: { leg: "work", m: ["quadriceps"] }, start: "droit", thumb: "plie",
     poses: { droit: avance(-0.14, 4, 0), plie: avance(0.19, 11, 36) },
-    steps: [step("plie", 2.5, "Avance le genou au-dessus du pied", null, "down"), step("plie", 3, "Tiens, sans forcer", null, "hold"), step("droit", 2, "Reviens", null, "up")]
+    steps: [step("plie", 2.5, "Avance le genou", null, "down"), step("plie", 3, "Tiens, sans forcer", null, "hold"), step("droit", 2, "Reviens", null, "up")]
   });
 
   /* 3. Assis au sol, la jambe tendue passe par-dessus un objet */
@@ -48,9 +48,9 @@
   /* 5. Squat du patineur : le genou arrière descend vers un coussin */
   function patin(y, z, r, k, a) { return { pelvis: { p: [0.035, y, z], r: [r, 0, 0] }, spine: [r * 0.35, 0, 0], head: -r * 0.5, L: { foot: { at: [0.07, 0, 0.12], yaw: 2, pole: [0.06, 0.05, 1] } }, R: { ang: [r - 6, 3, 0, k, -10] }, LA: { ang: [a, 13, 0, 14] }, RA: { ang: [a, 13, 0, 14] } }; }
   reg("Squat du patineur", {
-    sides: "blocks", sideWord: "jambe", props: ["cushion"], cushion: { x: -0.1, z: -0.36 }, camera: { yaw: 1.2, dist: 4.2, ty: 0.75 }, zone: { leg: "work", m: ["quadriceps"] }, start: "haut", thumb: "bas",
+    sides: "blocks", sideWord: "jambe", noIso: true, props: ["cushion"], cushion: { x: -0.1, z: -0.36 }, camera: { yaw: 1.2, dist: 4.2, ty: 0.75 }, zone: { leg: "work", m: ["quadriceps"] }, start: "haut", thumb: "bas",
     poses: { haut: patin("auto", -0.03, 4, 62, 10), bas: patin(0.567, -0.17, 34, 98, 74) },
-    steps: [step("bas", 2.6, "Descends, genou arrière vers le coussin", null, "down"), step("haut", 1.4, "Remonte sur une jambe", null, "up")]
+    steps: [step("bas", 2.6, "Descends vers le coussin", null, "down"), step("haut", 1.4, "Remonte sur une jambe", null, "up")]
   });
 
   /* ── Mouvements dynamiques : une seule courbe continue ── */
@@ -71,7 +71,7 @@
   /* 7. Descente éclair, puis stop */
   function deux(x, z, y, lift, lean, dz, b) { return merge(corps(x, y, z - 0.12 + dz, lean), { L: pied(0.12, 0, z, lift, 6), R: pied(-0.12, 0, z, lift, -6) }, b); }
   dyn("Descente éclair et stop", { camera: { yaw: 1.2, dist: 4.8, ty: 1.02 }, zone: { leg: "both", m: ["quadriceps"] }, thumb: "bas" }, [
-    { p: deux(0, 0.12, 0.985, 44, 0, 0.005, bras(168, null, 10, 12)), n: "haut", fin: "fin", d: 1.1, l: "Remonte sur la pointe des pieds, bras en l'air", s: "Remonte", k: "up" },
+    { p: deux(0, 0.12, 0.985, 44, 0, 0.005, bras(168, null, 10, 12)), n: "haut", fin: "fin", d: 1.1, l: "Remonte, bras en l'air", s: "Remonte", k: "up" },
     { p: deux(0, 0.12, 0.985, 44, 0, 0.005, bras(168, null, 10, 12)), d: 0.6 },
     { p: merge(deux(0, 0.12, 0.7, 0, 32, -0.16, bras(-34, null, 14, 14)), { head: -20 }), n: "bas", d: 0.34, l: "Descends d'un coup", s: "Descends", k: "down" },
     { p: merge(deux(0, 0.12, 0.715, 0, 31, -0.155, bras(-30, null, 16, 14)), { head: -20 }), n: "tenu", d: 1.9, l: "Stop, ne bouge plus", s: "Stop", k: "hold" }
@@ -113,7 +113,7 @@
       haut: desc({ pelvis: { p: [0.05, "auto", 0], r: [2, 0, 0] }, spine: [3, 0, 0], head: 0, R: { ang: [2, 8, 0, 55, -8] } }),
       bas: desc({ pelvis: { p: [0.02, "auto", -0.05], r: [12, 0, 0] }, spine: [10, 0, 0], head: -4, R: { foot: { at: [-0.17, 0, 0.02], yaw: 0, lift: -8 } } })
     },
-    steps: [step("bas", 2.6, "Descends, genou au-dessus du pied", null, "down"), step("bas", 0.5, "Le talon effleure le sol", null, "hold"), step("haut", 1.5, "Remonte sans laisser tirer le genou", null, "up")]
+    steps: [step("bas", 2.6, "Descends lentement", null, "down"), step("bas", 0.5, "Le talon effleure le sol", null, "hold"), step("haut", 1.5, "Remonte, genou dans l'axe", null, "up")]
   });
 
   /* ── Fiches ── */

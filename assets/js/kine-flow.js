@@ -206,7 +206,7 @@ var seqSkipped = 0;       // exercices passés pendant la séance
     if (inf.mode === "timed") return "";
     var court = KineAvatar._def && KineAvatar._def(ex.name); if (court && court.rythme) return court.rythme;   // gros plans : beaucoup de petites étapes, un résumé suffit
     return KineAvatar.plan(ex.name, 1, inf, week()).steps
-      .map(function (s) { return s.label.replace(/, (jambe |côté )?(gauche|droite)$/, "").toLowerCase() + " " + String(s.dur).replace(".", ",") + " s"; })
+      .map(function (s) { return s.label.replace(/, (jambe |côté )?(gauche|droite)$/, "").toLowerCase() + " " + String(Math.round(s.dur * 10) / 10).replace(".", ",") + " s"; })
       .join(", puis ") + (KineAvatar.isoText && KineAvatar.isoText(ex.name, KineProgress.repsLabel(ex), week()) ? ". " + KineAvatar.isoText(ex.name, KineProgress.repsLabel(ex), week()).replace(/^i/, "I") : "");
   }
   function mondayISO() {
