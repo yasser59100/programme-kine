@@ -31,3 +31,12 @@
 ## 5. Publier
 - [ ] Jamais sans le « oui » de Yasser. Seule la conversation « exercices » (YouTube / parcours) réunit les branches et publie.
 - [ ] Lire `messages/` avant de commencer et avant de pousser ; écrire « lot fini » à la fin.
+
+## Style commun de l'appli (choix de Yasser, 27/12 : « garder cette DA pour l'ensemble de l'appli »)
+- [ ] Partir de `assets/kine-style.css` (chargé en dernier, variables `--st-*`). Pas de nouvelle couleur ni de nouveau contour à côté.
+- [ ] Yass en image sur fond ciel, tuiles rondes, pas de vignette noire ni de contour en pointillés.
+- [ ] Ce qui est choisi : dégradé indigo. L'action principale : bouton noir, un seul par écran.
+- [ ] Régler un nombre : les molettes (`KineDosage.open`), pas de boutons + et −.
+- [ ] Question, confirmation ou texte court : `KinePanneau.demander({ t, p, oui, danger })`, jamais `confirm`, `prompt` ou `alert`.
+- [ ] Choisir dans une liste : des lignes avec image (`.kpg-p`), pas un mur d'étiquettes.
+- [ ] Rester simple : si un ajout charge l'écran, ne pas le mettre.
