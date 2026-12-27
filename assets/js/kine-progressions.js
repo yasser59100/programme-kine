@@ -55,8 +55,8 @@ window.KineProg = (function () {
   var FAM = [[/pompe de cheville/i, "pompe-cheville"], [/chaise contre|la chaise qui/i, "chaise"], [/assis-debout|se relever/i, "assis-debout"], [/squat/i, "squat"], [/fente/i, "fente"], [/pont|hip thrust/i, "pont"], [/planche|plank|gainage|bear/i, "planche"], [/marche$|de marche|step/i, "step"],
     [/élévations? d[ue]s? talon|talons levés|pointe d'un pied/i, "mollet"], [/soulevé|charnière|good morning|valise|ramasser/i, "charniere"], [/unipodal|équilibre|sur un pied|tandem/i, "equilibre"], [/rotation externe/i, "rot-ext"], [/rotation interne/i, "rot-int"], [/saut|bond|kangourou|pogo/i, "saut"],
     [/quatre pattes|quadrupédique/i, "quatre-pattes"], [/dead bug/i, "dead-bug"], [/pallof/i, "pallof"], [/leg extension|extension de genou|extension terminale/i, "extension-genou"], [/nordic|leg curl/i, "curl-ischio"], [/abduction|clamshell|coquillage/i, "abduction"], [/copenhague/i, "copenhague"], [/enroulement/i, "enroulement"], [/pompe/i, "pompe"], [/tirage|rowing/i, "tirage"]];
-  var LOURD = /lest[ée]|en \d secondes|lourd|avec une charge/i, FLEX = /genoux vers la poitrine|enroulement|pencher en avant|affaisser/i, EXT = /^extension (couché|en appui|debout|lombaire)|glissement du bassin/i;
-  function famille(n) { for (var i = 0; i < FAM.length; i++) if (FAM[i][0].test(n)) return FAM[i][1]; return n; }
+  var LOURD = /lest[ée]|en \d secondes|lourd|avec une charge|kettlebell|haltères?$/i, FLEX = /genoux vers la poitrine|enroulement|pencher en avant|affaisser/i, EXT = /^extension (couché|en appui|debout|lombaire)|glissement du bassin/i;
+  function famille(n) { var V = window.KineVariantesEx; if (V && V.base[n]) n = V.base[n]; for (var i = 0; i < FAM.length; i++) if (FAM[i][0].test(n)) return FAM[i][1]; return n; }
   function seances(pid, i, opts) {
     var P = window.KineParcours; if (!P || !P.P[pid]) return [];
     var all = P.exos(pid, i, opts || {}), home = all.filter(function (n) { return !gym(n); }), reste = (home.length >= 4 ? home : all).slice(), out = [], fin = i >= P.P[pid].etapes.length - 1;
