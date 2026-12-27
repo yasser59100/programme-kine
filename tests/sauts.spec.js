@@ -23,10 +23,10 @@ test("Sauts : décollage, réception et appui des pompes", async ({ page }, info
       if (push) {
         expect(Math.abs(min), label).toBeLessThan(0.01);
         if (pose === "air") expect(Math.min(frame.LA.hand[1], frame.RA.hand[1]), label).toBeGreaterThan(0.12);
-      } else if (pose === "air" || pose === "jump") {
+      } else if (/^(air|jump|mid)/.test(pose)) {
         expect(min, label).toBeGreaterThan(name.startsWith("Corde") ? 0.06 : 0.09);
       } else {
-        expect(Math.abs(min - (pose === "top" ? 0.18 : 0)), label).toBeLessThan(0.01);
+        expect(Math.abs(min - (pose === "top" || (pose === "fin" && /marche|contrebas|stabilisée$/.test(name)) ? 0.18 : 0)), label).toBeLessThan(0.01);
       }
     }
   }

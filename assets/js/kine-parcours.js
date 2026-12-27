@@ -49,6 +49,7 @@ var KineParcours = (function () {
     dmat:   { l: "Douleur aux premiers pas du matin", u: "/10", lo: 1, g: "Douleur", c: "Premiers pas", how: "Douleur sous le talon aux premiers pas du lever, de 0 à 10." },
     cait:   { l: "Score CAIT (instabilité de cheville)", u: "/30", g: "Questionnaire", c: "CAIT", how: "Cumberland Ankle Instability Tool : 30 = cheville stable. 23 ou moins : instabilité probable (seuil de la version française validée, CAIT-F)." },
     faam:   { l: "FAAM, activités quotidiennes", u: "%", g: "Questionnaire", c: "FAAM", how: "Foot and Ankle Ability Measure, sous-score des activités de la vie quotidienne : 100 % = aucune gêne." },
+    anklego:{ l: "Score Ankle-GO (reprise du sport)", u: "/25", g: "Fonction", c: "Ankle-GO", calc: "anklego", how: "Quatre tests (équilibre yeux fermés, étoile, side hop, saut en huit) et trois résultats de questionnaires. Plus de 11 sur 25 : repère de reprise du sport chez l'adulte (HAS 2025)." },
     visaa:  { l: "Score VISA-A", u: "/100", g: "Questionnaire", c: "VISA-A", how: "Questionnaire de la tendinopathie d'Achille : 100 = aucune gêne." },
     atrs:   { l: "Score ATRS", u: "/100", g: "Questionnaire", c: "ATRS", how: "Achilles tendon Total Rupture Score : 100 = aucune gêne." },
     omas:   { l: "Score OMAS (Olerud-Molander)", u: "/100", g: "Questionnaire", c: "OMAS", how: "Score fonctionnel après une fracture de cheville : 100 = aucune gêne." },
@@ -121,6 +122,10 @@ var KineParcours = (function () {
     stiell: "Stiell IG et al. Derivation of a decision rule for the use of radiography in acute knee injuries (Ottawa knee rule). Ann Emerg Med 1995.",
     benj: "Benjaminse A et al. Clinical diagnosis of an anterior cruciate ligament rupture: a meta-analysis. J Orthop Sports Phys Ther 2006.",
     decary: "Décary S et al. Diagnostic validity of combining history elements and physical examination tests for traumatic and non-traumatic knee disorders. Br J Sports Med 2018.",
+    neal24: "Neal BS et al. Best practice guide for patellofemoral pain based on synthesis of a systematic review, the patient voice and expert clinical reasoning. Br J Sports Med 2024.",
+    has25: "Haute Autorité de Santé. Entorse du ligament collatéral latéral de cheville : diagnostic, rééducation et reprise de l'activité physique et sportive. Recommandation, avril 2025.",
+    picot: "Picot B et al. Low Ankle-GO score while returning to sport after lateral ankle sprain. Sports Medicine - Open 2024.",
+    mckeon: "McKeon PO et al. Balance training improves function and postural control in those with chronic ankle instability. Med Sci Sports Exerc 2008.",
     martinLAS: "Martin RL et al. Ankle stability and movement coordination impairments: lateral ankle ligament sprains, revision 2021. J Orthop Sports Phys Ther 2021.",
     vuurberg: "Vuurberg G et al. Diagnosis, treatment and prevention of ankle sprains: update of an evidence-based clinical guideline. Br J Sports Med 2018.",
     doherty: "Doherty C et al. Treatment and prevention of acute and recurrent ankle sprain: an overview of systematic reviews with meta-analysis. Br J Sports Med 2017.",
@@ -142,6 +147,8 @@ var KineParcours = (function () {
     carmont: "Carmont MR et al. Reliability of Achilles tendon resting angle and calf circumference measurement techniques. Foot Ankle Surg 2013.",
     nilsson: "Nilsson-Helander K et al. The Achilles tendon Total Rupture Score (ATRS): development and validation. Am J Sports Med 2007.",
     hebert: "Hébert-Losier K et al. Updated reliability and normative values for the standing heel-rise test in healthy adults. Physiotherapy 2017.",
+    moen12: "Moen MH et al. The treatment of medial tibial stress syndrome in athletes; a randomized clinical trial. Sports Med Arthrosc Rehabil Ther Technol 2012.",
+    sanford: "Sanford Health. Medial tibial stress syndrome rehabilitation guideline (protocole hospitalier).",
     koc: "Koc TA Jr et al. Heel pain – plantar fasciitis: revision 2023. J Orthop Sports Phys Ther 2023.",
     morrissey: "Morrissey D et al. Management of plantar heel pain: a best practice guide informed by a systematic review, expert clinical reasoning and patient values. Br J Sports Med 2021.",
     rathleff: "Rathleff MS et al. High-load strength training improves outcome in patients with plantar fasciitis: a randomized controlled trial with 12-month follow-up. Scand J Med Sci Sports 2015.",
@@ -396,31 +403,32 @@ var KineParcours = (function () {
     key: { m: "akps", l: "Score de Kujala" },
     mes: ["dou", "akps", "quad", "abdh", "flex", "yb"],
     ref: "Chaise contre le mur",
-    notes: ["Le traitement de référence associe des exercices pour la hanche et pour le genou, et l'éducation sur la gestion de la charge.",
+    notes: ["Le traitement de référence associe des exercices ciblés sur le genou et l'éducation sur la gestion de la charge. On y ajoute la hanche, surtout si plier le genou en charge passe mal (Neal, 2024).",
             "Douleur tolérée pendant les exercices : jusqu'à 3 ou 4 sur 10, si elle redescend dans les 24 heures.",
-            "Orthèses plantaires préfabriquées et taping : utiles à court terme chez certains patients. Pas d'électrothérapie ni de techniques passives seules."],
+            "Orthèses plantaires préfabriquées et taping : utiles à court terme chez certains patients. Pas d'électrothérapie ni de techniques passives seules.",
+            "Réévaluer si rien ne bouge après 6 semaines au minimum. Chez le coureur, augmenter un peu la cadence peut aider (Neal, 2024)."],
     etapes: [
       { nom: "Calmer et comprendre", but: "Éducation, adapter les activités qui chargent la rotule, exercices dans l'amplitude tolérée.",
         obj: [
           { id: "edu", t: "Le patient a compris la gestion de la charge (escaliers, squats, position assise prolongée)", p: "Tu sais quoi adapter au quotidien" },
           { id: "dou5", t: "Douleur à l'effort de 5/10 au maximum", p: "La douleur à l'effort a baissé", a: { m: "dou", max: 5 } },
           { id: "iso", t: "Exercices isométriques bien tolérés", p: "Les exercices statiques passent bien" }],
-        exos: ["Chaise contre le mur", "Extension de genou tenue", "Clamshell", "Abduction couché sur le côté", "Pont de hanche", "Squat ballon dans le dos contre le mur", "Contraction du quadriceps couché", "Arc court du quadriceps sur un rouleau", "Marche arrière", "Vélo d'appartement", "La chaise qui récite l'alphabet"] },
+        exos: ["Chaise contre le mur", "Extension de genou tenue", "Clamshell", "Abduction couché sur le côté", "Pont de hanche", "Squat ballon dans le dos contre le mur", "Contraction du quadriceps couché", "Arc court du quadriceps sur un rouleau", "Marche arrière", "Vélo d'appartement", "La chaise qui récite l'alphabet", "Genoux tendus contre un ballon", "Abduction hanche debout"] },
       { nom: "Renforcer hanche et genou", but: "Renforcement progressif de la hanche et du quadriceps, contrôle du genou dans l'axe.",
         obj: [
           { id: "dou3", t: "Douleur à l'effort de 3/10 au maximum", p: "Peu de douleur à l'effort", a: { m: "dou", max: 3 } },
           { id: "akps", t: "Kujala amélioré d'au moins 10 points", p: "Ton genou te gêne nettement moins", a: { m: "akps", gain: 10 } },
           { id: "escalier", t: "Escaliers montés et descendus sans douleur gênante", p: "Les escaliers passent sans douleur" },
           { id: "sls", t: "Squat sur une jambe sans valgus", p: "Tu fais un squat sur une jambe bien contrôlé" }],
-        exos: ["Marche latérale élastique", "Monster walk", "Pont fessier unilatéral", "Step-up sur marche", "Descente de marche", "Squat bilatéral", "Leg extension amplitude limitée", "Presse à cuisses", "Coquillage pieds décollés", "Unipodal sur coussin", "Mini-squat", "Descente de marche sur le côté", "Mini-squat sur une jambe, tenu", "Fente statique"] },
+        exos: ["Marche latérale élastique", "Monster walk", "Pont fessier unilatéral", "Step-up sur marche", "Descente de marche", "Squat bilatéral", "Leg extension amplitude limitée", "Presse à cuisses", "Coquillage pieds décollés", "Unipodal sur coussin", "Mini-squat", "Descente de marche sur le côté", "Mini-squat sur une jambe, tenu", "Fente statique", "Équilibre sur un pied, élastique qui tire le genou", "Spanish squat à l'élastique", "Soulevé de terre roumain unipodal", "Fente tenue, talon avant sur une planche"] },
       { nom: "Reprendre les activités", but: "Course, squats profonds, sauts, sport, avec progression de la charge.",
         obj: [
           { id: "dou2", t: "Douleur à l'effort de 2/10 au maximum", p: "Presque plus de douleur à l'effort", a: { m: "dou", max: 2 } },
           { id: "akps85", t: "Kujala d'au moins 85", p: "Ton genou ne te gêne presque plus", a: { m: "akps", min: 85 } },
           { id: "activ", t: "Activité ou sport repris sans douleur gênante", p: "Tu as repris ton sport" }],
-        exos: ["Squat bulgare", "Fente avec charge", "Petersen step-up", "Planche Copenhague genou", "Avion sur une jambe", "Petits sauts sur place", "Sauts latéraux par-dessus une ligne", "Squat sur une jambe vers la chaise", "Réception de saut stabilisée", "Fentes en marchant, bras au ciel", "Le squat du cosaque"] }
+        exos: ["Squat bulgare", "Fente avec charge", "Petersen step-up", "Planche Copenhague genou", "Avion sur une jambe", "Petits sauts sur place", "Sauts latéraux par-dessus une ligne", "Squat sur une jambe vers la chaise", "Réception de saut stabilisée", "Fentes en marchant, bras au ciel", "Le squat du cosaque", "Squat talons surélevés", "Reverse Nordic"] }
     ],
-    src: ["crossley", "collins", "willy"]
+    src: ["neal24", "crossley", "collins", "willy"]
   };
 
   P.tendino_rot = {
@@ -653,9 +661,11 @@ var KineParcours = (function () {
   P.entorse = {
     nom: "Entorse de cheville", long: "Entorse du ligament latéral externe de la cheville", zone: "cheville",
     key: { m: "heel", lsi: 1, l: "Symétrie des élévations du talon" },
-    mes: ["dou", "fig8", "dfl", "dfa", "heel", "yb", "hopside", "hop1", "cait", "faam"],
+    mes: ["dou", "fig8", "dfl", "dfa", "heel", "yb", "hopside", "hop1", "cait", "faam", "anklego"],
     ref: "Élévation des talons unipodale",
-    notes: ["Appui et marche dès que la douleur le permet : l'immobilisation stricte retarde la récupération. Orthèse ou strapping les premières semaines selon la gravité.",
+    notes: ["Rééducation à commencer dans la première semaine, appui et marche dès que la douleur le permet.",
+            "Attelle selon la gravité (HAS 2025) : souple, 2 semaines au maximum pour un grade I ; semi-rigide, 2 à 6 semaines pour un grade II ou III. Grade III : immobilisation de 10 jours au maximum. Pas de strapping adhésif si la cheville est instable.",
+            "Glace seule ou protocole RICE seul : non recommandés (HAS 2025).",
             "Le travail d'équilibre réduit d'environ un tiers le risque de récidive : à poursuivre au moins 8 à 12 semaines après la reprise, idéalement un an.",
             "Entorse haute (syndesmose) : récupération nettement plus longue, progression plus prudente."],
     etapes: [
@@ -665,35 +675,36 @@ var KineParcours = (function () {
           { id: "marche", t: "Marche sans boiterie, sans béquilles", p: "Tu marches normalement, sans béquilles" },
           { id: "oed", t: "Œdème : moins de 1 cm d'écart avec l'autre cheville", p: "Ta cheville a dégonflé", a: { m: "fig8", diff: 1 } },
           { id: "dou4", t: "Douleur à l'effort de 4/10 au maximum", p: "La douleur a bien baissé", a: { m: "dou", max: 4 } }],
-        exos: ["Pompe de cheville couché", "Alphabet avec le pied", "Pousser le bord du pied contre le mur", "Talons levés assis", "Bascule d'un pied à l'autre", "Fente de cheville au mur", "Élévation des talons", "Équilibre unipodal", "Vélo d'appartement"] },
+        exos: ["Pompe de cheville couché", "Alphabet avec le pied", "Pousser le bord du pied contre le mur", "Talons levés assis", "Bascule d'un pied à l'autre", "Genou devant les orteils, un genou au sol", "Fente de cheville au mur", "Élévation des talons", "Équilibre unipodal", "Vélo d'appartement"] },
       { nom: "Renforcer et équilibrer", but: "Muscles fibulaires et mollet, équilibre sur un pied de plus en plus difficile.",
         obj: [
           { id: "dfl", t: "Fente au mur : moins de 2 cm d'écart avec l'autre côté", p: "Ta cheville se plie presque comme l'autre", a: { m: "dfl", diff: 2 } },
           { id: "heel80", t: "Élévations du talon : au moins 80 % du côté sain", p: "Ton mollet a retrouvé 80 % de son endurance", a: { m: "heel", lsi: 80 } },
           { id: "eq30", t: "Tient 30 s sur un pied, yeux fermés", p: "Tu tiens 30 secondes sur un pied, yeux fermés" }],
-        exos: ["Éversion à l'élastique", "Inversion à l'élastique", "Élévation des talons unipodale", "Élévation des talons sur une marche", "Élévation du talon sur une jambe, genou plié", "Unipodal yeux fermés", "Unipodal sur coussin", "Équilibre sur un pied, bras qui bougent", "Toucher en étoile unipodal", "Marche sur la pointe des pieds", "Marche sur les talons", "Le flamant rose", "La statue de la liberté", "Le pingouin"] },
+        exos: ["Éversion à l'élastique", "Inversion à l'élastique", "Élévation des talons unipodale", "Élévation des talons sur une marche", "Élévation du talon sur une jambe, genou plié", "Unipodal yeux fermés", "Unipodal sur coussin", "Équilibre sur un pied, bras qui bougent", "Passer une bouteille d'une main à l'autre, sur un pied", "Ballon contre le mur, sur un pied", "Toucher en étoile unipodal", "Écart de hanche à l'élastique, sur un pied", "Marche sur la pointe des pieds", "Marche sur les talons", "Le flamant rose", "La statue de la liberté", "Le pingouin"] },
       { nom: "Sauter et changer de direction", but: "Sauts sur deux puis un pied, réceptions, appuis latéraux.",
         obj: [
           { id: "heel90", t: "Élévations du talon : au moins 90 % du côté sain", p: "Ton mollet a retrouvé 90 % de son endurance", a: { m: "heel", lsi: 90 } },
           { id: "yb", t: "Y-balance antérieur : moins de 4 cm d'écart", p: "Ton équilibre est le même des deux côtés", a: { m: "yb", diff: 4 } },
           { id: "side", t: "Side hop : au moins 90 % du côté sain", p: "Tes sauts sur le côté sont aussi rapides que de l'autre côté", a: { m: "hopside", lsi: 90 } }],
-        exos: ["Petits sauts sur place", "Sauts avant-arrière par-dessus une ligne", "Sauts latéraux par-dessus une ligne", "Sauts en croix sur une jambe", "Réception sur une jambe depuis la marche", "Sauts sur une jambe", "Skater latéral sans saut", "Bonds du patineur", "Le ninja", "Le cueilleur de pommes"] },
+        exos: ["Petits sauts sur place", "Sauts avant-arrière par-dessus une ligne", "Sauts latéraux par-dessus une ligne", "Sauts en croix sur une jambe", "Réception sur une jambe depuis la marche", "Saut sur un pied, stabilise puis touche devant", "Descente de marche sur le côté", "Sauts sur une jambe", "Skater latéral sans saut", "Bonds du patineur", "Le ninja", "Le cueilleur de pommes"] },
       { nom: "Retour au sport", but: "Entraînement complet puis compétition, avec un programme d'équilibre en prévention.",
         obj: [
           { id: "hop90", t: "Saut sur une jambe : au moins 90 % du côté sain", p: "Tes sauts atteignent 90 % de l'autre jambe", a: { m: "hop1", lsi: 90 } },
           { id: "cait", t: "CAIT au-dessus de 23 (cheville stable, seuil CAIT-F)", p: "Ta cheville te paraît stable", a: { m: "cait", min: 24 } },
+          { id: "anklego", t: "Ankle-GO : au moins 12 points sur 25 (adulte, HAS 2025)", p: "Tes tests de reprise du sport sont réussis", a: { m: "anklego", min: 12 } },
           { id: "entr", t: "Entraînement complet sans appréhension", p: "Tu as repris l'entraînement complet" },
           { id: "prev", t: "Programme d'équilibre en prévention, à garder un an", p: "Tu as ton programme de prévention" }],
         exos: ["Sauts latéraux sur une jambe réactifs", "Bonds du patineur", "Sauts en croix sur une jambe", "Fentes sautées", "Équilibre réactif sur une jambe", "Unipodal sur coussin"] }
     ],
     alertes: ALERTES_CHEVILLE,
-    src: ["martinLAS", "vuurberg", "doherty", "dubois", "hupperets", "stiellA"]
+    src: ["has25", "picot", "mckeon", "martinLAS", "vuurberg", "doherty", "dubois", "hupperets", "stiellA"]
   };
 
   P.instab = {
     nom: "Instabilité chronique de cheville", long: "Entorses à répétition, cheville qui « lâche »", zone: "cheville",
     key: { m: "cait", l: "Score CAIT" },
-    mes: ["cait", "dfl", "heel", "yb", "hopside", "hop1", "faam"],
+    mes: ["cait", "dfl", "heel", "yb", "hopside", "hop1", "faam", "anklego"],
     ref: "Unipodal sur coussin",
     notes: ["Rééducation en première intention : équilibre, force des fibulaires et du mollet, sauts. La chirurgie se discute si l'instabilité persiste après une rééducation bien conduite.",
             "Strapping ou orthèse utiles pendant le sport, en complément des exercices."],
@@ -707,7 +718,7 @@ var KineParcours = (function () {
         obj: [
           { id: "heel90", t: "Élévations du talon : au moins 90 % du côté sain", p: "Ton mollet a retrouvé 90 % de son endurance", a: { m: "heel", lsi: 90 } },
           { id: "yb", t: "Y-balance antérieur : moins de 4 cm d'écart", p: "Ton équilibre est le même des deux côtés", a: { m: "yb", diff: 4 } }],
-        exos: ["Unipodal sur coussin", "Toucher en étoile unipodal", "Sauts avant-arrière par-dessus une ligne", "Réception sur une jambe depuis la marche", "Sauts en croix sur une jambe", "La statue de la liberté", "Le cueilleur de pommes", "Équilibre réactif sur une jambe"] },
+        exos: ["Unipodal sur coussin", "Toucher en étoile unipodal", "Ballon contre le mur, sur un pied", "Saut sur un pied, stabilise puis touche devant", "Sauts avant-arrière par-dessus une ligne", "Réception sur une jambe depuis la marche", "Sauts en croix sur une jambe", "La statue de la liberté", "Le cueilleur de pommes", "Équilibre réactif sur une jambe"] },
       { nom: "Sport et prévention", but: "Appuis réactifs et changements de direction, puis programme d'entretien.",
         obj: [
           { id: "side", t: "Side hop : au moins 90 % du côté sain", p: "Tes sauts sur le côté sont aussi rapides que de l'autre côté", a: { m: "hopside", lsi: 90 } },
@@ -716,7 +727,7 @@ var KineParcours = (function () {
         exos: ["Sauts latéraux sur une jambe réactifs", "Bonds du patineur", "Sauts en croix sur une jambe", "Le ninja", "Fentes sautées", "Unipodal sur coussin"] }
     ],
     alertes: ALERTES_CHEVILLE,
-    src: ["gribble", "hiller", "martinLAS", "doherty", "caffrey"]
+    src: ["has25", "mckeon", "gribble", "hiller", "martinLAS", "doherty", "caffrey"]
   };
 
   P.achille = {
@@ -825,6 +836,38 @@ var KineParcours = (function () {
     ],
     alertes: ALERTES_CHEVILLE,
     src: ["koc", "morrissey", "rathleff", "digiovanni"]
+  };
+
+  P.periostite = {
+    nom: "Périostite tibiale", long: "Syndrome de stress tibial médial (périostite)", zone: "cheville",
+    key: { m: "dou", l: "Douleur au tibia" },
+    mes: ["dou", "heel", "dfl"],
+    ref: "Élévation du talon sur une jambe, genou plié",
+    notes: ["Le dosage de la course passe avant tout : dans l'essai de Moen (2012), ajouter des exercices de mollet n'a pas raccourci le retour à la course, en moyenne 102 à 118 jours selon le groupe.",
+            "Douleur précise sur un seul point de l'os, douleur la nuit ou au repos : penser à la fracture de fatigue, arrêter la course et demander un avis médical.",
+            "Reprise de la course : modèle « Périostite tibiale » dans l'outil de reprise, trois séances par semaine avec un jour de repos entre elles."],
+    etapes: [
+      { nom: "Calmer et adapter", but: "Réduire la course sans tout arrêter, garder la forme sans impact, réveiller le pied et la jambe.",
+        obj: [
+          { id: "os", t: "Fracture de fatigue et syndrome des loges écartés", p: "Ton kiné a vérifié que l'os n'est pas en cause" },
+          { id: "marche30", t: "Marche de 30 minutes sans douleur", p: "Tu marches 30 minutes sans douleur" },
+          { id: "dou3", t: "Douleur de 3/10 au maximum", p: "Ton tibia fait moins mal", a: { m: "dou", max: 3 } }],
+        exos: ["Pied vers soi à l'élastique", "Relevé des orteils dos au mur", "Pointes de pieds tenues", "Talons levés assis", "Pied court", "Yoga des orteils", "Inversion à l'élastique", "Éversion à l'élastique", "Étirement du soléaire, genou plié", "Équilibre unipodal", "Vélo d'appartement"] },
+      { nom: "Renforcer", but: "Mollet genou tendu et plié, avant du tibia, hanche, sur une jambe.",
+        obj: [
+          { id: "heel25", t: "Au moins 25 élévations du talon sur une jambe, de chaque côté", p: "Tu montes 25 fois sur la pointe d'un pied", a: { m: "heel", min: 25 } },
+          { id: "sauts15", t: "15 sauts sur une jambe sans douleur", p: "Tu sautes 15 fois sur un pied sans douleur" }],
+        exos: ["Élévation du talon sur une jambe, genou plié", "Élévation des talons unipodale", "Chaise contre le mur, talons levés", "Pousser le mur sur la pointe d'un pied", "Fente, pied avant sur une marche", "Écart de hanche à l'élastique, sur un pied", "Marche sur les talons", "Élévation des talons sur une marche", "Petits sauts sur place"] },
+      { nom: "Recourir", but: "Course et marche alternées, par paliers, puis course continue. On garde deux séances de renforcement par semaine.",
+        obj: [
+          { id: "course", t: "Reprise de course terminée, douleur sous 4/10", p: "Tu as fini ta reprise de course" },
+          { id: "activ", t: "Sport repris sans douleur gênante", p: "Tu as repris ton sport" }],
+        exos: ["Soulevé de terre sur une jambe, montée de genou", "Fente, pied avant sur une marche", "Pousser le mur sur la pointe d'un pied", "Sauts avant-arrière par-dessus une ligne", "Sauts latéraux par-dessus une ligne", "Sauts sur une jambe", "Corde à sauter imaginaire"] }
+    ],
+    alertes: ["Douleur précise sur un point du tibia, la nuit ou au repos, ou impossibilité de sauter sur un pied : suspicion de fracture de fatigue, imagerie et avis médical.",
+              "Jambe dure et tendue à l'effort, avec fourmillements ou pied faible, qui cède au repos : suspicion de syndrome des loges, avis médical.",
+              "Mollet douloureux, gonflé ou chaud : suspicion de phlébite, avis médical rapide."],
+    src: ["moen12", "sanford"]
   };
 
   P.fract_cheville = {
@@ -1523,7 +1566,7 @@ var KineParcours = (function () {
   };
   Object.keys(RANGES).forEach(function (id) { RANGES[id].forEach(function (L, i) { L.forEach(function (n) { var x = P[id].etapes[i].exos; if (x.indexOf(n) < 0) x.push(n); }); }); });
   var ORDER = ["genou", "lca_op", "lca_cons", "menisectomie", "suture_men", "sfp", "tendino_rot", "gonarthrose", "ptg", "lcm",
-               "cheville", "entorse", "instab", "achille", "rupt_achille", "aponev", "fract_cheville",
+               "cheville", "entorse", "instab", "achille", "rupt_achille", "aponev", "periostite", "fract_cheville",
                "epaule", "coiffe", "coiffe_op", "capsulite", "instab_ep", "stab_op", "pte", "fx_humerus", "tennis_elbow",
                "hanche", "coxarthrose", "pth", "tendino_fess", "cfa", "pubalgie", "lesion_ischio",
                "dos", "sciatique", "cervicalgie", "nevralgie_cb", "hopital"];

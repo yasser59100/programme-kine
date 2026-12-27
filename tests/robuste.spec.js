@@ -103,3 +103,9 @@ test("dosages : la séance guidée compte les répétitions, pas les séries", a
   });
   expect(r).toEqual({ a: ["reps", 10], b: ["timed", 30], c: ["reps", 12], d: "5 répétitions par bras, tiens 10 s", reste: [] });
 });
+
+test("épaule : zone rouge, source et fiche sur chaque exercice de la bibliothèque", async ({ page }) => {
+  await page.goto("/index.html"); await page.waitForFunction(() => window.KineEpauleBiblio && window.KineIdees && KineAvatar._def("Pompe explosive contre le mur").sampleJump);
+  const r = await page.evaluate(() => KineEpauleBiblio.names.filter(n => !(KineBiblio.find(n) && KineAvatar._def(n).zone && KineIdees.USAGE[n] && KineSources[n] && KineMuscles.of(n))));
+  expect(r).toEqual([]);
+});

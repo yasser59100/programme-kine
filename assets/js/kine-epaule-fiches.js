@@ -134,5 +134,8 @@
   S["Pousser le coude contre le mur, derrière"] = L("Extension isométrique, coude contre le mur");
   S["Pousser la main contre le ventre"] = L("Rotation interne isométrique (version contre l'autre main), effort à environ 30 %");
   S["Rotations rapides, coude levé, à l'élastique"] = { t: "Rotations à 90 degrés, puis travail rapide en fin de programme : programme de Watson, partie 2, Shoulder & Elbow", u: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5441614" };
+  S["Le grand cercle lent"] = { t: "Rotations articulaires contrôlées de l'épaule, vidéo YouTube (pas d'étude sur cet exercice seul)", u: "https://www.youtube.com/watch?v=yrdMjT_kFd8" };
+  S["Coups de poing alternés à l'élastique"] = { t: "Resistance Band Alternating Punches, vidéo YouTube (pas d'étude sur cet exercice seul)", u: "https://www.youtube.com/watch?v=2A2LbzeXQOY" };
+  F.forEach(function (f) { if (!S[f.name]) S[f.name] = { t: "Pas d'étude trouvée sur cet exercice seul : mouvement courant en rééducation de l'épaule" }; });
   window.KineEpauleBiblio = { names: F.map(function (f) { return f.name; }) };
 })();

@@ -4741,3 +4741,17 @@ body:has(#page-home.active .ka2-welcome) .kf-snd { display:none!important; }
 .kf-pas-foot .seq-btn-secondary:disabled { opacity: .4; }
 .ka-nerf-note { display: none; }
 .v2-stage[data-ex*="nerf radial"] .ka-nerf-note { display: inline; }
+
+/* Score Ankle-GO */
+.kag-b { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border2); }
+.kag-b p { margin: 0; font-size: .85rem; line-height: 1.45; color: var(--text2); }
+.kag-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.kag-f { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; }
+.kag-f > span { font-size: .8rem; font-weight: 700; color: var(--text3); }
+.kag-f i { display: flex; align-items: center; gap: 8px; font-style: normal; }
+.kag-f b { font-weight: 600; font-size: .85rem; color: var(--text3); }
+.kag-t { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 18px; background: var(--blue-dim); }
+.kag-t b { font: 800 1.9rem var(--lu-head); white-space: nowrap; }
+.kag-t small { font-size: .95rem; }
+.kag-t span { font-size: .87rem; line-height: 1.45; }
+#kag-ok:disabled { opacity: .45; }

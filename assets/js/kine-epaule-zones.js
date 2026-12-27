@@ -79,5 +79,11 @@
     B.steps = [st("out", 2, "Le bâton pousse la main vers l'extérieur", "La bonne main pousse le bâton : l'autre main part vers l'extérieur, coude collé", "up"), st("out", 1.5, "On tient", null, "hold"), st("in", 2, "On revient", null, "down")];
     B.camera = { yaw: 0.25, pitch: 0.22, dist: 2.9, ty: 1.2, keep: true };
   }
+  // Pompe explosive : un seul élan continu, de l'amorti jusqu'au décollage des mains
+  var PE = KineAvatar._def("Pompe explosive contre le mur");
+  if (PE) PE.camera = { yaw: 1.43, pitch: 0.08, dist: 3.6, ty: 1.0, tz: 0.05 };   // dans l'axe du mur : on voit les mains décoller
+  if (PE && KineAvatar.flux && PE.poses.vol) KineAvatar.flux("Pompe explosive contre le mur", [
+    { p: PE.poses.haut, n: "haut", fin: "contact", d: 0.38, l: "Reprends contact", k: "down" }, { p: PE.poses.bas, n: "bas", d: 0.7, l: "Amortis avec les bras", k: "down" },
+    { p: PE.poses.haut, n: "pousse", d: 0.32 }, { p: PE.poses.vol, n: "vol", d: 0.28, l: "Pousse fort, les mains décollent", k: "up" }]);
   Z.forEach(function (z) { z[2].forEach(function (n) { var d = KineAvatar._def(n); if (d && !d.zone) d.zone = { ep: z[1].split(" "), cote: z[0] }; }); });
 })();

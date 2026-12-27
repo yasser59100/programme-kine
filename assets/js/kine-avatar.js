@@ -2232,6 +2232,8 @@
     // Téléphone posé pour la caméra (tutoriel d'installation) : sur un tabouret à hauteur de taille, ou au sol calé contre un livre,
     // avec le champ de vision de la caméra (pyramide transparente) dirigé vers Yass
     // Presse à cuisses inclinée : assise, dossier incliné et rails (le plateau suit les pieds)
+    // Planche sous le talon : def.planche { x, z, w }
+    props.planche = new T.Group(); scene.add(props.planche); mesh(new T.BoxGeometry(1, 0.045, 0.14), M.prop, props.planche).position.y = 0.0225;
     props.legPress = new T.Group(); scene.add(props.legPress);
     mesh(new T.BoxGeometry(0.5, 0.08, 0.42), M.pad, props.legPress).position.set(0, 0.36, -0.22);
     var lpBack = mesh(new T.BoxGeometry(0.5, 0.8, 0.08), M.pad, props.legPress); lpBack.position.set(0, 0.47, -0.62); lpBack.rotation.x = -1.08;
@@ -2796,6 +2798,8 @@
   }
   function applyPose(p) {
     var T = R.T, py = p.pelvis.p[1];
+    R.vol = p.vol || 0;   // ballon lancé : 0 dans les mains, 1 contre le mur
+    if (p.passe != null && bandDef && bandDef.load) { var gm = (p.passe < 0.5) !== (bandSide === "R"); R.arms.L.load.visible = gm; R.arms.R.load.visible = !gm; }   // charge qui change de main
     if (p.roule != null && bandDef && bandDef.gymball && bandDef.gymball.z == null) { var gb = gymAt(p.roule), wl = p[bandSide === "R" ? "R" : "L"]; if (wl && wl.foot) { wl.foot.at[1] = gb.y; wl.foot.at[2] = gb.fz; } }
     if (py === "auto") py = autoY(p);
     R.pelvis.position.set(p.pelvis.p[0], py, p.pelvis.p[2]);
@@ -2897,7 +2901,7 @@
       // poignet (facultatif) : flexion / extension et rotation de l'avant-bras ; 0 par défaut
       // Avant-bras : position neutre par défaut (paume vers la cuisse, pouce en avant), comme au naturel ;
       // paume en avant (supination) seulement pour les curls, ou si la pose le précise (roll)
-      if (g.load.visible) g.load.userData.kinds.bottle.rotation.z = bandDef && bandDef.uprightBottle ? Math.PI / 2 : 0;
+      if (g.load.visible) g.load.userData.kinds.bottle.rotation.z = bandDef && bandDef.uprightBottle ? Math.PI / 2 : p.passe != null && s === "R" ? Math.PI : 0;   // la bouteille passée à droite garde le bouchon en haut
       if (g.hand) g.hand.rotation.set(-(A.wrist || 0) * D2R, (A.roll != null ? A.roll : supinated() ? 0 : -90) * D2R * sg, 0);
       // Poignet précis : ext = extension (+) ou flexion (−), dev = inclinaison côté pouce (+), dans l'axe de la main quelle que soit la rotation de l'avant-bras
       if (A.ext != null || A.dev != null) g.hand.quaternion.setFromEuler(new R.T.Euler((A.ext || 0) * D2R, (A.roll != null ? A.roll : -90) * D2R * sg, (A.dev || 0) * D2R * sg, "YXZ"));
@@ -3568,7 +3572,11 @@
     if (tool === "barbell" || tool === "latbar") { var bm = R.tools[tool]; bm.visible = true; bm.position.copy(mid); bm.quaternion.setFromUnitVectors(Y, dir.normalize()); holdBar(bm, false); return; }
     var m = R.tools[tool === "ball" ? "ball" : tool]; if (!m) return;
     m.visible = true; m.position.copy(mid);
-    if (tool === "ball") { m.scale.set(1, 1, 1); return; }
+    if (tool === "ball") {
+      m.scale.set(1, 1, 1);
+      if (bandDef.ballMur && R.vol > 0) { var bw = bandDef.ballMur, bv = R.vol; m.position.lerp(new T.Vector3((bandSide === "R" ? -1 : 1) * bw[0], bw[1], bw[2]), bv); m.position.y += 4 * bv * (1 - bv) * 0.07; m.rotation.x = bv * 5; } else m.rotation.x = 0;
+      return;
+    }
     m.scale.set(1, tool === "stick" ? Math.max(1.15, len + 0.45) : len + 0.1, 1);
     m.quaternion.setFromUnitVectors(Y, dir.normalize());
     if (tool === "stick" || bandDef.gripTowel) holdBar(m, false);
@@ -3781,7 +3789,7 @@
     return true;
   }
   function mirror(p) {
-    var m = JSON.parse(JSON.stringify(p));
+    var m = JSON.parse(JSON.stringify(p)); if (p.jumpAt != null) m.mir = !p.mir;
     if (m.arcT != null) m.arcS = m.arcS ? 0 : 1;   // pose en miroir d'une trajectoire calculée
     var sw = function (a, b) { var t = m[a]; m[a] = m[b]; m[b] = t; };
     sw("L", "R"); sw("LA", "RA");
@@ -3809,8 +3817,11 @@
   function surArc(d, a, b) { return !!(d && d.arc && !errPlay && a.arcT != null && b.arcT != null && !a.arcS === !b.arcS); }
   function blend(a, b, k, exercise, elapsed) {
     // Une trajectoire continue traverse plusieurs consignes sans arrêt aux frontières.
-    if (exercise && exercise.sampleJump && a.jumpAt != null && b.jumpAt != null && !errPlay)
-      return exercise.sampleJump((b.jumpAt < a.jumpAt ? 0 : a.jumpAt) * (1-elapsed) + b.jumpAt * elapsed);
+    if (exercise && exercise.sampleJump && a.jumpAt != null && b.jumpAt != null && !errPlay) {
+      var js = exercise.sampleJump((b.jumpAt < a.jumpAt ? 0 : a.jumpAt) * (1-elapsed) + b.jumpAt * elapsed);
+      if (b.mir) js = mirror(js);
+      return !!a.mir === !!b.mir ? js : lerp(a, js, elapsed * elapsed * (3 - 2 * elapsed));   // changement de côté : raccord sans à-coup
+    }
     // Trajectoire calculée à chaque image (rotation, arc, cercle) : une seule accélération et un seul freinage par geste
     if (surArc(exercise, a, b)) {
       var t0 = exercise.arcLoop && a.arcT === exercise.arcLoop[1] ? exercise.arcLoop[0] : a.arcT, tt = t0 + (b.arcT - t0) * k, q = exercise.arc(tt);
@@ -3875,6 +3886,7 @@
     var tr = d && d.towelRoll; if (R.props.towelRoll && tr) R.props.towelRoll.position.set((tr.x || 0) * sgn, tr.y || 0.024, tr.z || 0);
     var fc = d && d.floorCross; if (R.props.floorCross && fc) R.props.floorCross.position.set((fc.x || 0) * sgn, 0, fc.z || 0);
     var ft = (d && d.floorTowel) || { x: 0, z: 0.3 }; if (R.props.floorTowel) { R.props.floorTowel.position.set((ft.x || 0) * sgn, 0.006, ft.z || 0); R.props.floorTowel.scale.set(ft.w || 0.36, 1, ft.l || 0.6); }
+    var pq = R.props.planche, pz = d && d.planche; if (pq && pz) { pq.position.set((pz.x || 0) * sgn, 0, pz.z || 0); pq.scale.x = pz.w || 0.2; }
     if (be) { be.position.set((bc.x || 0) * sgn, 0, bc.z || 0); be.rotation.set(0, bc.along === "x" ? Math.PI / 2 : 0, 0); }
     var stp = d && d.stepAt; R.props.step.position.set(stp ? (stp.x || 0) * sgn : 0, 0.09, stp ? stp.z || 0 : 0.42); R.props.step.rotation.set(0, stp && stp.along === "z" ? Math.PI / 2 : 0, 0);
   }
@@ -4465,6 +4477,7 @@
     var mg = bandSide === "R" ? -1 : 1;
     if (h === "gym") {
       var gt = P.roule || 0, G = bandDef.gymball;
+      if (G.mur != null) { var gs = G.s || 1, sz = 1 - 0.18 * (P.presse || 0); HT.gym.scale.set(gs, gs, gs * sz); HT.gym.position.set(0, G.y || GYM.r * gs, G.mur + GYM.r * gs * sz); HT.gym.rotation.x = 0; return; }   // coincé contre le mur, il s'écrase quand le genou pousse
       if (G.z != null) { var gr = GYM.r * (G.s || 1); HT.gym.scale.set((G.s || 1) * 1.03, (G.s || 1) * (G.ecrase || 1), (G.s || 1) * 1.03); HT.gym.position.set(0, gr * (G.ecrase || 1), G.z - gr * gt); HT.gym.rotation.x = -gt; return; }   // assis dessus : il s'écrase un peu et roule avec le bassin
       var go = gymAt(gt); HT.gym.scale.set(1, 1, 1); HT.gym.position.set(0.1 * mg, GYM.r, go.cz); HT.gym.rotation.x = -gt; return;
     }

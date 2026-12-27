@@ -41,9 +41,9 @@
   }));
 
   // 2. Écarter le bras avec un bâton
-  function ecart(l, r) { return merge(STAND(0.13, 6), { LA: H(l, [0, -1, -0.4]), RA: H(r, [-1, -0.35, 0.45]) }); }
+  function ecart(l, r, k) { return merge(STAND(0.13, 6), { LA: H(l, [0, -1, -0.4]), RA: H(r, [-1 + 0.35 * (k || 0), -0.35, 0.45 + 0.6 * (k || 0)]) }); }
   // bras tendu, écart des mains constant sur le bâton
-  function LEVE(k) { var l = lib.arcBras([0.205, 1.43, 0], [0.42, 0.95, 0.13], [0.725, 1.53, 0.07], k), d = [-1 + 0.1 * k, 0.08 - 0.46 * k, 0.28 + 0.2 * k], n = 0.72 / Math.hypot(d[0], d[1], d[2]); return ecart(l, [l[0] + d[0] * n, l[1] + d[1] * n, l[2] + d[2] * n]); }
+  function LEVE(k) { var l = lib.arcBras([0.205, 1.43, 0], [0.42, 0.95, 0.13], [0.725, 1.53, 0.07], k), d = [-1 + 0.1 * k, 0.08 - 0.46 * k, 0.28 + 0.27 * k], n = 0.72 / Math.hypot(d[0], d[1], d[2]); return ecart(l, [l[0] + d[0] * n, l[1] + d[1] * n, l[2] + d[2] * n], k); }
   reg("Écarter le bras avec un bâton", UN({
     tool: "stick", camera: { yaw: 0.2, pitch: 0.1, dist: 3.2, ty: 1.3, tx: 0.1, keep: true }, start: "bas", thumb: "haut", rythme: "monte en 2 s, tiens, redescends",
     arc: LEVE, poses: lib.arcs(LEVE, { bas: 0, haut: 1 }),
