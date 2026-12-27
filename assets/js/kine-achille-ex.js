@@ -29,7 +29,7 @@
     return o;
   }
   reg("Talon tenu en l'air, une charge sur le genou", Object.assign({
-    sides: "blocks", sideWord: "jambe", noIso: true, timed: { byWeek: [20, 30, 40, 45] }, props: ["chair"], camera: { yaw: 1.3, pitch: 0.1, dist: 3.05, ty: 0.6, tz: -0.04, keep: true }, zone: Z("work"), start: "pret", thumb: "hold",
+    sides: "blocks", sideWord: "jambe", noIso: true, timed: { byWeek: [20, 30, 40, 45] }, props: ["chair"], camera: { yaw: 1.3, pitch: 0.1, dist: 3.4, ty: 0.7, tz: -0.04, keep: true }, zone: Z("work"), start: "pret", thumb: "hold",
     holdSay: { L: "Tiens le talon haut, sans trembler", R: "Tiens le talon haut" }, poses: { pret: assis(2, 0.8), hold: assis(32, 0.84) }
   }, KB));
 
@@ -60,7 +60,7 @@
   /* ═════ RENFORCER ═════ */
   /* 6 et 7. Fente tenue, le talon avant décolle : le mollet profond travaille */
   function fente(y, l, B) { return merge({ pelvis: { p: [0, y, 0.06], r: [3, 0, 0] }, spine: [2, 0, 0], head: 0, L: { foot: { at: [0.1, 0, 0.44], yaw: 0, lift: l, pole: [0, 0.05, 1] } }, R: { foot: { at: [-0.1, 0, -0.42], yaw: 0, lift: 50, pole: [0, -0.4, 1] } } }, B); }
-  function fenteT(B, x) { return Object.assign({ sides: "blocks", sideWord: "jambe", noIso: true, timed: { byWeek: [20, 30, 30, 45] }, camera: { yaw: 1.3, pitch: 0.08, dist: 3.5, ty: 0.68, tz: 0.02, keep: true }, zone: Z("work"), start: "pret", thumb: "hold", holdSay: { L: "Tiens, le talon avant reste décollé", R: "Tiens, le talon avant reste décollé" }, poses: { pret: fente(0.8, 0, B), hold: fente(0.67, 24, B) } }, x); }
+  function fenteT(B, x) { return Object.assign({ sides: "blocks", sideWord: "jambe", noIso: true, timed: { byWeek: [20, 30, 30, 45] }, camera: { yaw: 1.3, pitch: 0.08, dist: 4, ty: 0.86, tz: 0.02, keep: true }, zone: Z("work"), start: "pret", thumb: "hold", holdSay: { L: "Tiens, le talon avant reste décollé", R: "Tiens, le talon avant reste décollé" }, poses: { pret: fente(0.8, 0, B), hold: fente(0.67, 24, B) } }, x); }
   reg("Fente tenue, talon avant décollé", fenteT(HANCHES));
   reg("Fente tenue, talon décollé, avec deux haltères", fenteT({ LA: { ang: [3, 19, 0, 6] }, RA: { ang: [3, 19, 0, 6] } }, { load: "both", loadKind: "dumbbell" }));
 
