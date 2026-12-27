@@ -159,10 +159,10 @@
     stop: "Arrêt si ça tire à l'arrière de la cuisse ou si le dos fait mal.",
     src: { t: "Balancé de kettlebell : activité musculaire de l'arrière de la cuisse mesurée, Zebis et coll., British Journal of Sports Medicine, 2013", u: "https://bjsm.bmj.com/content/bjsports/47/18/1192.full.pdf" }, use: { s: "L'arrière de la cuisse et les fessiers donnent de la vitesse aux hanches.", e: ["Sprinter", "Sauter", "Soulever une charge du sol"] } });
   va("Pont des ischios, talons sur une marche", "Pont des ischios, talons loin", {
-    def: { props: ["step"], stepAt: { x: 0, z: 0.9 }, camera: { yaw: 1.3, pitch: 0.26, dist: 4.0, ty: 0.3, tz: 0.12, keep: true }, zone: { leg: "both", m: ["ischios", "fessiers"] } },
-    poses: function () { function f(s) { return { foot: { at: [s * 0.13, 0.2, 0.97], yaw: 0, lift: -24, sol: false, pole: [s * 0.15, 1, 0] } }; } return { down: { L: f(1), R: f(-1) }, up: { L: f(1), R: f(-1), pelvis: { p: [0, 0.39, -0.02], r: [-117, 0, 0] }, head: 32 } }; },
+    def: { props: ["step"], stepAt: { x: 0, z: 0.74 }, camera: { yaw: 1.3, pitch: 0.26, dist: 4.0, ty: 0.3, tz: 0.12, keep: true }, zone: { leg: "both", m: ["ischios", "fessiers"] } },
+    poses: function () { var M = deux(0.34, 0.05, 0.06, [1, 0.4, 0]); function f(s) { return { foot: { at: [s * 0.13, 0.183, 0.68], yaw: 0, lift: -24, heelSlide: true, sol: false, pole: [s * 0.15, 1, 0] } }; } return { down: { L: f(1), R: f(-1), nuque: 34, LA: M.LA, RA: M.RA }, up: { L: f(1), R: f(-1), LA: M.LA, RA: M.RA, pelvis: { p: [0, 0.32, -0.045], r: [-116, 0, 0] }, nuque: 62, head: 26 } }; },
     g: "ischio", c: 2, kit: ["un tapis", "une marche solide"], reps: "10 répétitions",
-    desc: "Allongé sur le dos, les talons posés sur une marche, genoux à peine pliés. Pousse dans les talons pour décoller les fesses, tiens, puis redescends lentement.",
+    desc: "Allongé sur le dos, les talons posés sur une marche, genoux un peu pliés. Pousse dans les talons pour décoller les fesses, les épaules restent au sol. Tiens, puis redescends lentement.",
     cue: "On pousse dans les talons, pointes de pied levées.", err: "Le bas du dos ne se creuse pas en haut.", tip: "Plus facile : talons au sol. Plus dur : une seule jambe." });
   va("Glissé arrière avec une kettlebell", "Glissé arrière, poids sur le talon avant", {
     def: KB, poses: function () { return { haut: { LA: { ang: [6, 27, 0, 4] } }, loin: { LA: { ang: [22, 27, 0, 4] } } }; }, g: "ischio", c: 3, kit: ["une chaise", "une chaussette ou un disque de glisse", "une kettlebell ou un haltère"], reps: "6 répétitions par jambe", gear: "charge",

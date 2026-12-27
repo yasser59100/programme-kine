@@ -2793,7 +2793,7 @@
     var T = R.T, v = new T.Vector3(), q = new T.Quaternion(), s0 = R.spine.rotation.x, h0 = R.head.rotation.x, f = 0, u = 0;
     // u : le menton rentre et le cou avance (les épaules restent au sol) ; f : ensuite seulement, le haut du dos s'enroule
     function pose() {
-      var a = 34 * D2R * u; R.spine.rotation.x = s0 + f; R.head.rotation.x = h0 - f + a;
+      var a = (R.nuqueMax || 34) * D2R * u; R.spine.rotation.x = s0 + f; R.head.rotation.x = h0 - f + a;
       R.head.position.set(0, 0.592 + 0.128 * Math.cos(a), 0.128 * Math.sin(a));
       var n = a * 0.85; R.neck.position.set(0, 0.545 + 0.04 * Math.cos(n), 0.004 + 0.04 * Math.sin(n)); R.neck.rotation.x = 0.06 + n;
     }
@@ -2815,7 +2815,7 @@
   }
   function applyPose(p) {
     if (p.L && p.L.cale) { caler(p.L); caler(p.R); }
-    var T = R.T, py = p.pelvis.p[1];
+    var T = R.T, py = p.pelvis.p[1]; R.nuqueMax = p.nuque || 34;   // nuque : flexion du cou permise couché (pont haut, épaules au sol)
     R.vol = p.vol || 0;   // ballon lancé : 0 dans les mains, 1 contre le mur
     if (p.passe != null && bandDef && bandDef.load) { var gm = (p.passe < 0.5) !== (bandSide === "R"); R.arms.L.load.visible = gm; R.arms.R.load.visible = !gm; }   // charge qui change de main
     if (p.roule != null && bandDef && bandDef.gymball && bandDef.gymball.z == null) { var gb = gymAt(p.roule), wl = p[bandSide === "R" ? "R" : "L"]; if (wl && wl.foot) { wl.foot.at[1] = gb.y; wl.foot.at[2] = gb.fz; } }
