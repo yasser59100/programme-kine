@@ -19,7 +19,7 @@
     for (var k in o.def || {}) { if (o.def[k] === null) delete d[k]; else d[k] = o.def[k]; }
     if (o.arc) { d.arc = o.arc(B.arc); d.poses = lib.arcs(d.arc, o.t); }
     if (o.poses) { var np = o.poses(d.poses); Object.keys(np).forEach(function (k) { d.poses[k] = fond(d.poses[k], np[k]); }); }
-    if (o.bar) Object.keys(d.poses).forEach(function (k) { var h = d.poses[k].LA; h.tient = 13; h.out = 0.003; var q = d.poses[k].RA; if (q && q.hold) q.hold.f = o.bar; });   // les doigts se referment sur une barre fine
+    if (o.bar) Object.keys(d.poses).forEach(function (k) { var h = d.poses[k].LA; h.tient = 13; h.out = 0.003; var q = d.poses[k].RA; if (q && q.hold) { q.hold.f = o.bar; if (o.paume) { q.hold.n = o.paume; q.hold.lift = 0.05; q.hold.p[2] -= 0.01; } } });   // les doigts se referment sur une barre fine
     if (o.neuf) d.poses = o.neuf;
     if (o.K) { d.poses = { x: o.K[0].p }; d.steps = [step("x", 1, "x", null, "up")]; d.start = "x"; }
     KineAvatar.register(n, d); if (o.K) KineAvatar.flux(n, o.K);
@@ -208,18 +208,21 @@
   va("Pousser un haltère au plafond, un genou au sol", "Développé épaules assis", {
     def: Object.assign({ props: null, sides: "blocks", sideWord: "bras", camFlip: true, noIso: true, camera: { yaw: 0.6, pitch: 0.12, dist: 4.2, ty: 0.85 }, start: "bas", thumb: "haut", zone: { ep: ["deltoide_ant", "deltoide_moy", "triceps"], cote: "work" },
       steps: [step("haut", 1.6, "Pousse vers le plafond", null, "up"), step("haut", 0.8, "Tiens, ventre serré", null, "hold"), step("bas", 2.6, "Redescends lentement", null, "down")] }, HA),
-    neuf: { bas: genou([0.37, 1.05, 0.12]), haut: genou([0.31, 1.54, 0.04]) }, m: ["deltoide_ant", "deltoide_moy", "triceps"],
+    neuf: { bas: genou([0.42, 1.05, 0.14]), haut: genou([0.38, 1.52, 0.06]) }, m: ["deltoide_ant", "deltoide_moy", "triceps"],
     g: "epaule", c: 3, kit: ["un tapis", "un haltère ou une bouteille"], reps: "8 répétitions par bras", gear: "charge",
     desc: "Un genou au sol, un haltère à hauteur d'épaule. Pousse-le vers le plafond, tiens, puis redescends lentement. Le ventre reste serré.",
     cue: "Le bras finit à côté de l'oreille.", err: "Le dos ne se cambre pas pour finir le geste.", tip: "Plus facile : une charge légère, ou arrête-toi à hauteur des yeux.", src: { t: "Lever le bras avec une charge et pousser font partie des exercices de base pour l'omoplate, Moseley et coll., 1992 (pas d'étude sur cette variante)", u: "https://pubmed.ncbi.nlm.nih.gov/1558238/" } });
 
   /* ═════ COUDE ═════ */
+  var COUDE = [-1, 0.15, 0.35], COUDE2 = [-1, -0.9, 0.4];
+  // Le coude du bras qui aide s'écarte du buste au lieu d'y entrer, et la main au repos ne touche plus la cuisse (corrigé aussi sur les exercices de base)
+  ["Excentrique du poignet avec une bouteille", "Excentrique du poignet paume vers le haut"].forEach(function (n) { var d = KineAvatar._def(n); if (d) Object.keys(d.poses).forEach(function (k) { var q = d.poses[k].RA; if (!q || !q.hand) return; q = d.poses[k].RA = copie(q); q.hand.pole = /haut/.test(n) ? COUDE2 : COUDE; if (!q.holdK) { q.hand.at[0] -= 0.06; q.hand.at[1] += 0.05; } }); });
   va("Excentrique du poignet avec un haltère", "Excentrique du poignet avec une bouteille", {
-    def: { loadKind: "dumbbell", loadScale: [0.72, 0.72, 0.72] }, bar: [-0.3, -1, 0], g: "main", c: 3, kit: ["un haltère de 1 à 2 kg", "une chaise", "une table"], reps: "15 répétitions par poignet", gear: "charge",
+    def: { loadKind: "dumbbell", loadScale: [0.72, 0.72, 0.72] }, bar: [-0.8, -0.8, 0], g: "main", c: 3, kit: ["un haltère de 1 à 2 kg", "une chaise", "une table"], reps: "15 répétitions par poignet", gear: "charge",
     desc: "Assis, l'avant-bras sur la table, la main dans le vide, paume vers le bas. L'autre main aide à monter l'haltère. Lâche l'aide, puis laisse-le redescendre en 4 secondes.",
     cue: "C'est la descente lente qui soigne.", err: "L'avant-bras ne décolle pas de la table.", tip: "Plus facile : la bouteille à moitié pleine. Augmente de 0,5 kg quand 15 répétitions sont faciles." });
   va("Excentrique du poignet paume en haut, avec un haltère", "Excentrique du poignet paume vers le haut", {
-    def: { loadKind: "dumbbell", loadScale: [0.72, 0.72, 0.72] }, bar: [0.3, -1, 0], g: "main", c: 3, kit: ["un haltère de 1 à 2 kg", "une chaise", "une table"], reps: "15 répétitions par poignet", gear: "charge",
+    def: { loadKind: "dumbbell", loadScale: [0.72, 0.72, 0.72] }, bar: [1, -0.2, -0.45], paume: [0.45, 0, 1], g: "main", c: 3, kit: ["un haltère de 1 à 2 kg", "une chaise", "une table"], reps: "15 répétitions par poignet", gear: "charge",
     desc: "Assis, l'avant-bras sur la table, la main dans le vide, paume vers le plafond. L'autre main aide à monter l'haltère. Lâche l'aide, puis laisse-le redescendre en 4 secondes.",
     cue: "C'est la descente lente qui soigne.", err: "L'avant-bras ne décolle pas de la table.", tip: "Plus facile : la bouteille à moitié pleine. Augmente de 0,5 kg quand 15 répétitions sont faciles." });
 
