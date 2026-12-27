@@ -123,3 +123,4 @@ except Exception:
 # relance 2026-12-27 avant du genou
 # relance 2026-12-27 cheville et arthrose
 # relance 2026-12-27 pompe de cheville
+# relance 2026-12-27 genou complet
