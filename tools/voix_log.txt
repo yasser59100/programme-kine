@@ -1,4 +1,4 @@
-abonnement 200 {'tier': 'starter', 'character_count': 16604, 'character_limit': 40000}
-à générer : 1 phrases, 49 caractères ; reste sur l'abonnement : 23396
-0 / 1
-fini : 3055 phrases dans l'appli ; 0 échecs ; caractères utilisés 16604 / 40000
+abonnement 200 {'tier': 'starter', 'character_count': 16624, 'character_limit': 40000}
+à générer : 25 phrases, 758 caractères ; reste sur l'abonnement : 23376
+0 / 25
+fini : 3080 phrases dans l'appli ; 0 échecs ; caractères utilisés 16624 / 40000
