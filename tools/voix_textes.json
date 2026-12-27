@@ -12434,5 +12434,365 @@
  {
   "t": "Le bassin ne balance pas.",
   "g": "seance"
+ },
+ {
+  "t": "Bascule à quatre pattes, une jambe sur le côté",
+  "g": "seance"
+ },
+ {
+  "t": "Le dos reste plat, c'est la hanche qui bouge.",
+  "g": "seance"
+ },
+ {
+  "t": "La grenouille",
+  "g": "seance"
+ },
+ {
+  "t": "On recule jusqu'à sentir l'intérieur des cuisses, sans forcer.",
+  "g": "seance"
+ },
+ {
+  "t": "Papillon assis, plantes de pieds collées",
+  "g": "seance"
+ },
+ {
+  "t": "Le dos reste droit, les genoux descendent avec leur poids.",
+  "g": "seance"
+ },
+ {
+  "t": "Hanches d'un côté à l'autre, assis",
+  "g": "seance"
+ },
+ {
+  "t": "Le mouvement est lent, les deux hanches tournent ensemble.",
+  "g": "seance"
+ },
+ {
+  "t": "Balancer la jambe sur le côté, face au mur",
+  "g": "seance"
+ },
+ {
+  "t": "Le bassin reste face au mur.",
+  "g": "seance"
+ },
+ {
+  "t": "Grands cercles de hanche, debout",
+  "g": "seance"
+ },
+ {
+  "t": "Le cercle est lent, le buste ne bouge pas.",
+  "g": "seance"
+ },
+ {
+  "t": "Genou au sol, le bassin glisse sur le côté",
+  "g": "seance"
+ },
+ {
+  "t": "Le genou plié suit la pointe du pied.",
+  "g": "seance"
+ },
+ {
+  "t": "Serrer le ballon entre les chevilles",
+  "g": "seance"
+ },
+ {
+  "t": "On monte la force petit à petit, en 2 à 3 s.",
+  "g": "seance"
+ },
+ {
+  "t": "Serrer le ballon, jambes en l'air",
+  "g": "seance"
+ },
+ {
+  "t": "Le bas du dos reste posé au sol.",
+  "g": "seance"
+ },
+ {
+  "t": "Lever les deux jambes sur le côté, ballon serré",
+  "g": "seance"
+ },
+ {
+  "t": "Le corps reste bien aligné, de la tête aux pieds.",
+  "g": "seance"
+ },
+ {
+  "t": "Ramener la jambe contre l'élastique, debout",
+  "g": "seance"
+ },
+ {
+  "t": "C'est le retour lent qui compte le plus.",
+  "g": "seance"
+ },
+ {
+  "t": "À genoux, les genoux glissent",
+  "g": "seance"
+ },
+ {
+  "t": "On descend lentement, buste droit.",
+  "g": "seance"
+ },
+ {
+  "t": "Fente, élastique au genou",
+  "g": "seance"
+ },
+ {
+  "t": "L'intérieur de la cuisse empêche le genou de partir.",
+  "g": "seance"
+ },
+ {
+  "t": "Le couteau plié, ballon entre les genoux",
+  "g": "seance"
+ },
+ {
+  "t": "On souffle en se pliant, on freine en s'allongeant.",
+  "g": "seance"
+ },
+ {
+  "t": "Abdos en diagonale, coude vers le genou",
+  "g": "seance"
+ },
+ {
+  "t": "C'est le ventre qui tire, pas les bras.",
+  "g": "seance"
+ },
+ {
+  "t": "Monter le genou contre l'élastique, debout",
+  "g": "seance"
+ },
+ {
+  "t": "Le dos reste droit, le bassin ne bascule pas.",
+  "g": "seance"
+ },
+ {
+  "t": "Marche couchée, élastique aux pieds",
+  "g": "seance"
+ },
+ {
+  "t": "L'arc tendu, bras et jambe à l'élastique",
+  "g": "seance"
+ },
+ {
+  "t": "Le ventre relie le bras et la jambe : tout part ensemble.",
+  "g": "seance"
+ },
+ {
+  "t": "Tourner le buste contre l'élastique",
+  "g": "seance"
+ },
+ {
+  "t": "Le ventre tourne, les bras suivent.",
+  "g": "seance"
+ },
+ {
+  "t": "Ski de fond sur une jambe",
+  "g": "seance"
+ },
+ {
+  "t": "Passe de l'intérieur du pied, sans ballon",
+  "g": "seance"
+ },
+ {
+  "t": "Commence au ralenti, accélère de séance en séance.",
+  "g": "seance"
+ },
+ {
+  "t": "Grand pas de côté, freine et repousse",
+  "g": "seance"
+ },
+ {
+  "t": "Le genou plié reste au-dessus du pied, le buste reste face devant.",
+  "g": "seance"
+ },
+ {
+  "t": "Monter le genou sur une marche, cheville lestée",
+  "g": "seance"
+ },
+ {
+  "t": "Le dos reste droit et le bassin à plat.",
+  "g": "seance"
+ },
+ {
+  "t": "Adduction couchée, cheville lestée",
+  "g": "seance"
+ },
+ {
+  "t": "La jambe reste tendue, le genou regarde devant.",
+  "g": "seance"
+ },
+ {
+  "t": "Grand pas de côté sur une marche",
+  "g": "seance"
+ },
+ {
+  "t": "Tout le pied est posé sur la marche.",
+  "g": "seance"
+ },
+ {
+  "t": "Grand pas de côté avec une kettlebell",
+  "g": "seance"
+ },
+ {
+  "t": "La charge reste contre toi, le dos droit.",
+  "g": "seance"
+ },
+ {
+  "t": "Le squat du cosaque avec une kettlebell",
+  "g": "seance"
+ },
+ {
+  "t": "Le talon de la jambe pliée reste au sol.",
+  "g": "seance"
+ },
+ {
+  "t": "Genou au sol, le bassin glisse avec une kettlebell",
+  "g": "seance"
+ },
+ {
+  "t": "Le poids t'aide à descendre, l'intérieur de la cuisse freine.",
+  "g": "seance"
+ },
+ {
+  "t": "Tourner le buste assis, avec une kettlebell",
+  "g": "seance"
+ },
+ {
+  "t": "C'est le buste qui tourne, les bras suivent.",
+  "g": "seance"
+ },
+ {
+  "t": "Abdos en diagonale avec deux haltères",
+  "g": "seance"
+ },
+ {
+  "t": "C'est le ventre qui tire, on souffle en montant.",
+  "g": "seance"
+ },
+ {
+  "t": "Le couteau plié avec deux haltères",
+  "g": "seance"
+ },
+ {
+  "t": "Ski de fond sur une marche",
+  "g": "seance"
+ },
+ {
+  "t": "Le geste est plus grand, le genou d'appui reste au-dessus du pied.",
+  "g": "seance"
+ },
+ {
+  "t": "Ski de fond avec deux haltères",
+  "g": "seance"
+ },
+ {
+  "t": "Le buste reste solide pendant que les bras balancent.",
+  "g": "seance"
+ },
+ {
+  "t": "Passe de l'intérieur du pied, à l'élastique",
+  "g": "seance"
+ },
+ {
+  "t": "On accélère vers l'avant, on freine vers l'arrière.",
+  "g": "seance"
+ },
+ {
+  "t": "Passe de l'intérieur du pied, sur un coussin",
+  "g": "seance"
+ },
+ {
+  "t": "Regarde un point fixe devant toi.",
+  "g": "seance"
+ },
+ {
+  "t": "Balancer une kettlebell à deux mains",
+  "g": "seance"
+ },
+ {
+  "t": "Ce sont les hanches qui lancent, pas les bras.",
+  "g": "seance"
+ },
+ {
+  "t": "Pont des ischios, talons sur une marche",
+  "g": "seance"
+ },
+ {
+  "t": "On pousse dans les talons, pointes de pied levées.",
+  "g": "seance"
+ },
+ {
+  "t": "Glissé arrière avec une kettlebell",
+  "g": "seance"
+ },
+ {
+  "t": "Le genou avant reste à peine plié.",
+  "g": "seance"
+ },
+ {
+  "t": "Soulevé de terre, un pied en appui derrière",
+  "g": "seance"
+ },
+ {
+  "t": "Presque tout le poids est sur la jambe avant.",
+  "g": "seance"
+ },
+ {
+  "t": "Haut les mains avec deux haltères",
+  "g": "seance"
+ },
+ {
+  "t": "Le dos reste plat, seuls les bras bougent.",
+  "g": "seance"
+ },
+ {
+  "t": "Diagonale vers le haut avec un haltère",
+  "g": "seance"
+ },
+ {
+  "t": "Le geste est lent, sans élan.",
+  "g": "seance"
+ },
+ {
+  "t": "La tondeuse avec une kettlebell",
+  "g": "seance"
+ },
+ {
+  "t": "Les jambes et le dos lancent, l'omoplate termine.",
+  "g": "seance"
+ },
+ {
+  "t": "Lever le bras sur le côté, couché, avec un haltère",
+  "g": "seance"
+ },
+ {
+  "t": "Le mouvement est lent, l'épaule reste loin de l'oreille.",
+  "g": "seance"
+ },
+ {
+  "t": "Pompes, mains sur une marche",
+  "g": "seance"
+ },
+ {
+  "t": "Le corps reste droit, des talons à la tête.",
+  "g": "seance"
+ },
+ {
+  "t": "Pousser un haltère au plafond, un genou au sol",
+  "g": "seance"
+ },
+ {
+  "t": "Le bras finit à côté de l'oreille.",
+  "g": "seance"
+ },
+ {
+  "t": "Excentrique du poignet avec un haltère",
+  "g": "seance"
+ },
+ {
+  "t": "C'est la descente lente qui soigne.",
+  "g": "seance"
+ },
+ {
+  "t": "Excentrique du poignet paume en haut, avec un haltère",
+  "g": "seance"
  }
 ]
