@@ -75,7 +75,8 @@ test("cabinet : bulles, histoires, parcours et espace kiné mis en scène", asyn
   await expect(page.locator("#page-cab-today #kst-row .kst-b")).toHaveCount(2);
   await expect(page.locator("#page-cab-today #khi-row .khi-c")).toHaveCount(36);
   for (const height of [664, 844]) {   // la marge de page change avec la hauteur : la rangée reste bord à bord
-    await page.setViewportSize({ width: 390, height }); await page.waitForTimeout(700); expect(await large()).toBeLessThanOrEqual(1);
+    await page.setViewportSize({ width: 390, height }); await page.waitForTimeout(700);
+    if (await large() > 1) throw new Error("déborde de " + await large() + " px à " + height + " : " + await page.evaluate(() => { const o = []; document.querySelectorAll("body *").forEach(e => { const r = e.getBoundingClientRect(); if (r.width && r.right > innerWidth + 0.6 && r.right < innerWidth + 40) { let p = e.parentElement; while (p && p !== document.body) { if (getComputedStyle(p).overflowX !== "visible") return; p = p.parentElement; } o.push(e.tagName + "#" + e.id + "." + String(e.className.baseVal || e.className).slice(0, 40) + " " + r.left.toFixed(1) + "→" + r.right.toFixed(1)); } }); const h = document.querySelector("#page-cab-today .ka2-home"); return o.slice(0, 10).join(" | ") + " ; marge " + (h && getComputedStyle(h).getPropertyValue("--kd-bord")); }));
     expect(await page.evaluate(() => { const t = document.querySelector("#page-cab-today .khi-track").getBoundingClientRect(); return [Math.round(t.left), Math.round(t.right - innerWidth)]; })).toEqual([0, 0]);
   }
   await page.evaluate(() => document.querySelector("#page-cab-today .kst-b[data-k=ks]").click()); await expect(page.locator("#kst, #khi")).toHaveCount(1); await page.keyboard.press("Escape");
