@@ -9,12 +9,13 @@
 
   /* 1. Allongé, talons sur une chaise : les pieds pompent */
   var P = D("Pompe de cheville couché");
-  function pompe(p, c, h) { return merge(copy(p), { L: { ang: [h, 4, 0, 0, c] }, R: { ang: [h, 4, 0, 0, c] } }); }
+  var CALE = [-42, 30.07, -30, 29.03, -20, 28.41, -10, 27.92, 0, 27.32, 5, 27.28, 20, 27.28];   // le talon reste juste posé sur l'assise, d'un bout à l'autre du geste
+  function pompe(p, c) { return merge(copy(p), { L: { ang: [28, 4, 0, 0, c], cale: CALE.slice() }, R: { ang: [28, 4, 0, 0, c], cale: CALE.slice() } }); }
   if (P) reg("Pompe de cheville, jambes surélevées", {
     noIso: true, timed: { seconds: 45 }, props: ["chair"], chair: { z: 0.585, turn: true }, zone: { leg: "both", m: ["mollets", "releveurs"] }, start: "haut", thumb: "bas",
-    camera: { yaw: 1.05, pitch: 0.22, dist: 1.75, ty: 0.55, tz: 0.82, keep: true }, inset: { yaw: 1.3, pitch: 0.24, dist: 4.2, ty: 0.35, tz: 0.05 },
-    poses: { haut: pompe(P.poses.up, 15, 28), bas: pompe(P.poses.down, -42, 29.8) },
-    steps: [step("haut", 0.9, "Pointes vers toi", null, "up"), step("bas", 0.9, "Pointes vers l'avant", null, "down")]
+    camera: { yaw: 1.42, pitch: 0.16, dist: 1.8, ty: 0.5, tz: 0.66, keep: true }, inset: { yaw: 1.3, pitch: 0.24, dist: 4.2, ty: 0.35, tz: 0.05 },
+    poses: { haut: pompe(P.poses.up, 15), bas: pompe(P.poses.down, -42) },
+    steps: [step("haut", 1, "Pointes vers toi", null, "up"), step("bas", 1, "Pointes vers l'avant", null, "down")]
   });
 
   /* 2. Dos au mur, talons au sol : les pointes montent */
@@ -61,8 +62,8 @@
   var CHEV = "Arrêt si la douleur à la cheville dépasse 4 sur 10, ou si elle gonfle davantage après.", GEN = "Arrêt si la douleur au genou dépasse 5 sur 10, ou si elle reste plus forte le lendemain.";
   var F = [
     E("Pompe de cheville, jambes surélevées", ["un tapis", "une chaise"], "45 secondes",
-      "Allongé sur le dos, les talons posés sur une chaise, jambes presque tendues. Ramène les pointes vers toi, puis pousse-les vers l'avant, sans t'arrêter.",
-      "Les deux pieds bougent ensemble, aussi loin que possible.", "Les genoux ne bougent pas.", "Plus facile : un petit mouvement, sans forcer. À refaire plusieurs fois par jour quand la cheville est gonflée.", "mollet", 1,
+      "Allongé sur le dos, les talons posés sur une chaise, les fesses et le dos au sol, jambes relâchées. Ramène les pointes vers toi, puis pousse-les vers l'avant, sans t'arrêter.",
+      "Seuls les pieds bougent, aussi loin que possible.", "Les fesses ne se décollent pas : on n'appuie pas dans les talons.", "Plus facile : un petit mouvement, sans forcer. À refaire plusieurs fois par jour quand la cheville est gonflée.", "mollet", 1,
       "Mollet douloureux, gonflé ou chaud : avis médical rapide."),
     E("Pointes de pieds levées, dos au mur", ["un mur"], "15 répétitions",
       "Dos contre le mur, pieds un peu devant toi, jambes tendues. Lève les pointes de pieds, talons au sol, tiens 1 s, puis repose lentement.",

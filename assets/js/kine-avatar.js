@@ -2801,7 +2801,13 @@
     }
     spineSeg();
   }
+  // Talon posé sur un support pendant que la cheville bouge : ang.cale = [cheville, hanche, cheville, hanche…] (cheville croissante), la hanche suit la cheville
+  function caler(l) {
+    var c = l && l.cale, a = l && l.ang; if (!c || !a) return; var x = a[4], i = 0; while (i < c.length - 4 && x > c[i + 2]) i += 2;
+    a[0] = c[i + 1] + (c[i + 3] - c[i + 1]) * Math.max(0, Math.min(1, (x - c[i]) / (c[i + 2] - c[i])));
+  }
   function applyPose(p) {
+    if (p.L && p.L.cale) { caler(p.L); caler(p.R); }
     var T = R.T, py = p.pelvis.p[1];
     R.vol = p.vol || 0;   // ballon lancé : 0 dans les mains, 1 contre le mur
     if (p.passe != null && bandDef && bandDef.load) { var gm = (p.passe < 0.5) !== (bandSide === "R"); R.arms.L.load.visible = gm; R.arms.R.load.visible = !gm; }   // charge qui change de main
