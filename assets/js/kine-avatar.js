@@ -3772,7 +3772,7 @@
     return true;
   }
   function mirror(p) {
-    var m = JSON.parse(JSON.stringify(p));
+    var m = JSON.parse(JSON.stringify(p)); if (p.jumpAt != null) m.mir = !p.mir;
     var sw = function (a, b) { var t = m[a]; m[a] = m[b]; m[b] = t; };
     sw("L", "R"); sw("LA", "RA");
     m.pelvis.p[0] = -m.pelvis.p[0]; m.pelvis.r[1] = -m.pelvis.r[1]; m.pelvis.r[2] = -m.pelvis.r[2];
@@ -3798,8 +3798,11 @@
   }
   function blend(a, b, k, exercise, elapsed) {
     // Une trajectoire continue traverse plusieurs consignes sans arrêt aux frontières.
-    if (exercise && exercise.sampleJump && a.jumpAt != null && b.jumpAt != null && !errPlay)
-      return exercise.sampleJump((b.jumpAt < a.jumpAt ? 0 : a.jumpAt) * (1-elapsed) + b.jumpAt * elapsed);
+    if (exercise && exercise.sampleJump && a.jumpAt != null && b.jumpAt != null && !errPlay) {
+      var js = exercise.sampleJump((b.jumpAt < a.jumpAt ? 0 : a.jumpAt) * (1-elapsed) + b.jumpAt * elapsed);
+      if (b.mir) js = mirror(js);
+      return !!a.mir === !!b.mir ? js : lerp(a, js, elapsed * elapsed * (3 - 2 * elapsed));   // changement de côté : raccord sans à-coup
+    }
     var bothAuto = a.pelvis.p[1] === "auto" && b.pelvis.p[1] === "auto";
     // Hauteur du bassin convertie en nombre pour que la descente soit progressive
     // (avant : la hauteur restait « auto » pendant tout le mouvement, donc jambes tendues jusqu'au dernier instant)
