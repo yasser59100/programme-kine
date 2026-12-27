@@ -3395,6 +3395,19 @@
       a.load.position.copy(a.doigts.prise);
       a.grip = "haltere"; a.doigts.pose(a.grip);
     });
+    if (!fixed && bandDef.tool === "stick") {   // manche fin : la paume se met dans l'axe du bâton (poignet incliné de 48 degrés au plus), puis les doigts se ferment jusqu'au contact
+      for (var tour = 0; tour < 4; tour++) {
+        var ax = world(R.arms.L.load).sub(world(R.arms.R.load)).normalize();
+        ["L", "R"].forEach(function (s) {
+          var a = R.arms[s], y0 = world(a.el).sub(world(a.hand)).normalize(), y1 = y0.clone().projectOnPlane(ax).normalize(), an = y0.angleTo(y1), mx = 48 * D2R;
+          if (an > mx) y1 = y0.clone().lerp(y1, mx / an).normalize();
+          var z1 = ax.clone().cross(y1).normalize();
+          localize(a.hand, new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(y1.clone().cross(z1), y1, z1)));
+          a.hand.updateMatrixWorld(true);
+        });
+      }
+      ["L", "R"].forEach(function (s) { var a = R.arms[s]; barContact(a, 14 / a.hand.scale.x); });
+    }
     if (!fixed) {
       var left = world(R.arms.L.load), right = world(R.arms.R.load);
       bar.position.copy(left).lerp(right, 0.5);
@@ -3769,6 +3782,7 @@
   }
   function mirror(p) {
     var m = JSON.parse(JSON.stringify(p));
+    if (m.arcT != null) m.arcS = m.arcS ? 0 : 1;   // pose en miroir d'une trajectoire calculée
     var sw = function (a, b) { var t = m[a]; m[a] = m[b]; m[b] = t; };
     sw("L", "R"); sw("LA", "RA");
     m.pelvis.p[0] = -m.pelvis.p[0]; m.pelvis.r[1] = -m.pelvis.r[1]; m.pelvis.r[2] = -m.pelvis.r[2];
@@ -3792,10 +3806,16 @@
     }
     return k < 0.5 ? a : b;
   }
+  function surArc(d, a, b) { return !!(d && d.arc && !errPlay && a.arcT != null && b.arcT != null && !a.arcS === !b.arcS); }
   function blend(a, b, k, exercise, elapsed) {
     // Une trajectoire continue traverse plusieurs consignes sans arrêt aux frontières.
     if (exercise && exercise.sampleJump && a.jumpAt != null && b.jumpAt != null && !errPlay)
       return exercise.sampleJump((b.jumpAt < a.jumpAt ? 0 : a.jumpAt) * (1-elapsed) + b.jumpAt * elapsed);
+    // Trajectoire calculée à chaque image (rotation, arc, cercle) : une seule accélération et un seul freinage par geste
+    if (surArc(exercise, a, b)) {
+      var t0 = exercise.arcLoop && a.arcT === exercise.arcLoop[1] ? exercise.arcLoop[0] : a.arcT, tt = t0 + (b.arcT - t0) * k, q = exercise.arc(tt);
+      q.arcT = tt; return b.arcS ? mirror(q) : q;
+    }
     var bothAuto = a.pelvis.p[1] === "auto" && b.pelvis.p[1] === "auto";
     // Hauteur du bassin convertie en nombre pour que la descente soit progressive
     // (avant : la hauteur restait « auto » pendant tout le mouvement, donc jambes tendues jusqu'au dernier instant)
@@ -3940,27 +3960,45 @@
     for (var a = 0; a < 8; a++) ce.add(P(a / 8 * (nc - 1), j)); ce.divideScalar(8); if (nn.dot(o.clone().sub(ce)) < 0) nn.negate();
     return { p: o, n: nn };
   }
+  // Muscles de l'épaule et du buste (zone: { ep: ["coiffe", ...], cote: "work" | "other" | "both" }) : taches sur le t-shirt, dans le repère debout, et manteau du bras
+  var ZT = {   // face (1 devant, -1 derrière, 0 flanc), centre x (ou z sur le flanc), centre y, demi-largeur, demi-hauteur
+    coiffe: [-1, 0.115, 0.405, 0.085, 0.09], trapezes: [-1, 0.055, 0.36, 0.065, 0.17], rhomboides: [-1, 0.055, 0.37, 0.055, 0.1], grand_dorsal: [-1, 0.125, 0.24, 0.085, 0.15],
+    pectoraux: [1, 0.095, 0.385, 0.095, 0.08], abdominaux: [1, 0, 0.17, 0.085, 0.17], dentele: [0, 0.03, 0.3, 0.1, 0.11], obliques: [0, 0.03, 0.14, 0.11, 0.12], lombaires: [-1, 0, 0.095, 0.165, 0.16] };
+  var ZB = {   // angle sur le bras (0 devant, 90 dehors, 180 derrière), demi-largeur, début et fin le long du bras (0 épaule, 1 coude)
+    coiffe: [90, 230, -0.3, 0.42], deltoide_ant: [25, 62, -0.3, 0.55], deltoide_moy: [90, 85, -0.3, 0.55], deltoide_post: [155, 62, -0.3, 0.55], triceps: [180, 75, 0.3, 1], biceps: [0, 70, 0.3, 1] };
+  function zoneCote(d, side, s) { var c = d.zone.cote || "work"; return c === "both" || (s === (side === "R" ? "R" : "L")) === (c !== "other"); }
+  function poidsBras(ep, u, ph) {
+    var w = 0; ep.forEach(function (m) { var z = ZB[m]; if (!z) return; var df = Math.abs(((ph - z[0]) % 360 + 540) % 360 - 180);
+      w = Math.max(w, (1 - sstepA(z[1] * 0.7, z[1] * 1.1, df)) * sstepA(z[2], z[2] + 0.12, u) * (1 - sstepA(z[3] - 0.22, z[3], u))); }); return w;
+  }
+  function poidsTronc(d, side, x, y, z) {
+    var w = 0; d.zone.ep.forEach(function (m) { var q = ZT[m]; if (!q || (q[0] && z * q[0] <= 0) || (!q[0] && Math.abs(x) < 0.1)) return;
+      if (q[1] !== 0 || !q[0]) if (!zoneCote(d, side, x > 0 ? "L" : "R")) return;
+      w = Math.max(w, 1 - sstepA(0.45, 1.05, Math.hypot(((q[0] ? Math.abs(x) : z) - q[1]) / q[3], (y - q[2]) / q[4]))); }); return w * 0.95;
+  }
   // Bas du dos, en couleur sur le t-shirt (zone: { dos: true })
-  function dosPaint(d) {
-    var S = R.trunk, on = !!(d && d.zone && d.zone.dos), g = S.geometry, b = S.userData.base, n = b.length / 3; if (!on && !S.userData.dos) return; S.userData.dos = on;
+  function dosPaint(d, side) {
+    var ep = !!(d && d.zone && d.zone.ep), cle = ep ? d.zone.ep.join() + (d.zone.cote || "") + side : ""; if (ep && R.trunk.userData.cle === cle) return; R.trunk.userData.cle = cle;
+    var S = R.trunk, on = !!(d && d.zone && (d.zone.dos || ep)), g = S.geometry, b = S.userData.base, n = b.length / 3; if (!on && !S.userData.dos) return; S.userData.dos = on;
     if (!g.attributes.color) { g.setAttribute("color", new R.T.BufferAttribute(new Float32Array(n * 3).fill(1), 3)); S.material[0].vertexColors = true; S.material[0].needsUpdate = true; }
-    var c = g.attributes.color, hot = new R.T.Color("#F0603A").convertSRGBToLinear();
+    var c = g.attributes.color, hot = new R.T.Color(ep ? "#E8492A" : "#F0603A").convertSRGBToLinear();
     for (var i = 0; i < n; i++) {
       var x = b[i * 3], y = b[i * 3 + 1], z = b[i * 3 + 2];   // tache ovale, fondue sur les bords
-      var w = on && z < 0 ? (1 - sstepA(0.3, 1, Math.hypot(x / 0.165, (y - 0.095) / (y > 0.095 ? 0.17 : 0.15)))) * 0.95 : 0;
+      var w = ep ? poidsTronc(d, side, x, y, z) : on && z < 0 ? (1 - sstepA(0.3, 1, Math.hypot(x / 0.165, (y - 0.095) / (y > 0.095 ? 0.17 : 0.15)))) * 0.95 : 0;
       c.setXYZ(i, 1 - w * (1 - hot.r), 1 - w * (1 - hot.g), 1 - w * (1 - hot.b));
     }
     c.needsUpdate = true;
   }
   function zonePaint(d, side) {
-    legPaint(d, side); dosPaint(d);
+    legPaint(d, side); dosPaint(d, side); var ep = d && d.zone && d.zone.ep;
     ["L", "R"].forEach(function (s) {
       var K = R.armsk && R.armsk[s]; if (!K) return;
-      var on = !!(d && d.zone && !d.zone.leg && !d.zone.dos) && s === (side === "R" ? "R" : "L"); if (!on && !K.k) return; K.k = on ? 1 : 0;
+      var on = ep ? zoneCote(d, side, s) : !!(d && d.zone && !d.zone.leg && !d.zone.dos) && s === (side === "R" ? "R" : "L"); if (!on && !K.k) return; K.k = on ? 1 : 0;
       var g = K.mesh.geometry, c = g.attributes.color, n = 29, rows = c.count / n, L = 0.035 + LEN.upper + LEN.fore - 0.005, hot = new R.T.Color(d && d.zone && d.zone.color || "#E4502E").convertSRGBToLinear(), sx = s === "L" ? 1 : -1;
       for (var j = 0; j < rows; j++) for (var i = 0; i < n; i++) {
         var q = j * n + i, u = (L * j / (rows - 1) - 0.035 - LEN.upper) / LEN.fore, w = 0;   // u : 0 au coude, 1 au poignet
-        if (on && u > -0.1 && u < 0.97) {
+        if (on && ep) w = 1.33 * poidsBras(ep, (L * j / (rows - 1) - 0.035) / LEN.upper, i / (n - 1) * 360 * sx);
+        else if (on && u > -0.1 && u < 0.97) {
           var Z = d.zone, z0 = Z.from != null ? Z.from : 108, z1 = Z.to != null ? Z.to : 0, mid = z0 + (z1 - z0) * sstepA(0.05, 0.95, u), ph = i / (n - 1) * 360 * sx, df = Math.abs(((ph - mid) % 360 + 540) % 360 - 180);
           var half = 20 + 24 * Math.exp(-Math.pow((u - 0.3) / 0.25, 2)); half *= Z.w || 1;
           w = (1 - sstepA(half * 0.55, half * 1.25, df)) * sstepA(-0.1, 0.03, u) * (1 - sstepA(Z.end ? Z.end - 0.3 : 0.45, Z.end || 0.8, u));
@@ -3987,6 +4025,17 @@
         for (var i1 = 0; i1 <= 24; i1++) ps.push(Q(c.from + (en - c.from) * i1 / 24));
         add(new T.TubeGeometry(new T.CatmullRomCurve3(ps), 40, 0.005, 10, false));
         var cs = add(new T.ConeGeometry(0.015, 0.032, 20)); cs.position.copy(Q(c.to - sn * 6)); cs.quaternion.setFromUnitVectors(up, Q(c.to).sub(Q(en)).normalize());
+      } else if (c.type === "pousse") {   // effort contre un appui : la flèche pousse vers le point de contact, des ondes partent de la surface
+        var sx1 = side === "R" ? -1 : 1, ln = c.len || 0.16, dc = c.dec || [0, 0, 0]; R.scene.add(g);
+        var qd = new T.Quaternion().setFromUnitVectors(up, new T.Vector3(c.dir[0] * sx1, c.dir[1], c.dir[2]).normalize()), gf = new T.Group(), go = new T.Group();   // dec : la flèche est décalée pour ne pas cacher la main
+        go.position.set(c.p[0] * sx1, c.p[1], c.p[2]); gf.position.set((c.p[0] + dc[0]) * sx1, c.p[1] + dc[1], c.p[2] + dc[2]); go.quaternion.copy(qd); gf.quaternion.copy(qd); g.add(gf); g.add(go);
+        var fl = new T.Group(); gf.add(fl); var tige = add(new T.CylinderGeometry(0.015, 0.015, ln, 16)), pointe = add(new T.ConeGeometry(0.04, 0.07, 24)); fl.add(tige); fl.add(pointe); tige.position.y = -0.065 - ln / 2; pointe.position.y = -0.035;
+        var ondes = [0, 1, 2].map(function () { var o = new T.Mesh(new T.TorusGeometry(0.05, 0.0035, 8, 40), mt.clone()); o.rotation.x = Math.PI / 2; o.renderOrder = 49; go.add(o); return o; });
+        g.userData.anim = function (now) {
+          var u = REDUCED ? 0.5 : now / 1100 % 1, v = 0.5 - 0.5 * Math.cos(u * Math.PI * 2); fl.position.y = -0.045 * (1 - v);
+          ondes.forEach(function (o, i) { var w = (u + i / 3) % 1; o.scale.set(0.5 + 1.5 * w, 0.5 + 1.5 * w, 1); o.material.opacity = 0.85 * (1 - w); });
+        };
+        g.userData.anim(performance.now());
       } else if (c.type === "world") {
         R.scene.add(g); g.position.set(c.p[0] * (side === "R" ? -1 : 1), c.p[1], c.p[2]); g.quaternion.setFromUnitVectors(up, new T.Vector3(c.dir[0] * (side === "R" ? -1 : 1), c.dir[1], c.dir[2]).normalize());
         var wl = c.len || 0.1; add(new T.CylinderGeometry(0.0055, 0.0055, wl, 12)).position.y = wl / 2; add(new T.ConeGeometry(0.016, 0.034, 20)).position.y = wl + 0.015;
@@ -4207,7 +4256,7 @@
         if (tween.limbs.yFrom != null) current.pelvis.p[1] = tween.limbs.yFrom + (tween.limbs.yTo - tween.limbs.yFrom) * tween.kNow;
         tween.limbs.legs.forEach(function (l) { current[l] = { ang: [0, 0, 0, 0, 0] }; });
       }
-      if (!REDUCED && k < 1 && current.jumpAt == null) overlap(current, tween, k);
+      if (!REDUCED && k < 1 && current.jumpAt == null && !surArc(def, tween.from, tween.to)) overlap(current, tween, k);
       if (k >= 1) { current = tween.to; tween.kNow = 1; if (tween.limbs) { applyPose(current); } tween = null; }
     }
     applyPose(REDUCED ? current : sway(current, now));
@@ -4219,6 +4268,7 @@
     rollSpin();
     lifeTick(now);
     faceTick(now);
+    cueGroups.forEach(function (g) { if (g.userData.anim) g.userData.anim(now); });
     if (R.signOn) orientSigns(v.yaw);
     if (axesOn) updateAxes();
     handGrips();
@@ -4539,7 +4589,7 @@
             [0, 0.0001, 0.9999].forEach(function (k) {
               var t = easeInOut(k), c = blend(a, b, t, d, k);
               if (tw.limbs && tw.limbs.mixed) { if (tw.limbs.yFrom != null) c.pelvis.p[1] = tw.limbs.yFrom + (tw.limbs.yTo - tw.limbs.yFrom) * t; tw.limbs.legs.forEach(function (l) { c[l] = { ang: [0, 0, 0, 0, 0] }; }); }
-              if (c.jumpAt == null) overlap(c, tw, k);
+              if (c.jumpAt == null && !surArc(d, a, b)) overlap(c, tw, k);
               applyPose(c); if (tw.limbs) blendLimbs(tw.limbs, t);
               worst = Math.max(worst, dist(pts(), k < 0.5 ? start : end));
             });
