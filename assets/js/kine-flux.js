@@ -120,9 +120,9 @@
     o.pelvis.p[0] += v[0] * a; o.pelvis.p[2] += v[1] * a - 0.02; return o;
   }, merge({ h: 0.1, tuck: 0.045 }, LAB(function (i) { return CR[i]; }, "Case suivante", function (i) { return ["a12", "a23", "a34", "a41"][i]; }, function (i) { return "q" + (i + 1); })));
 
-  var RY = [0.915, 0.975, 0.965], RL = [20, 46, 36], CORDE = "Petits sauts, les poignets tournent";
-  serie("Corde à sauter imaginaire", [[0, 0.12]], function (p, f) { var i = PH[f]; return deux(0, p[1], RY[i], RL[i], [4, 1, 2][i], 0, bras([18, 34, 28][i], null, [56, 46, 50][i], 28), 0.08, 0); }, merge({ h: 0.06, tuck: 0.025 }, LAB(CORDE, CORDE, null, function () { return "g"; })));
-  serie("Corde à sauter sur une jambe", [[0.08, 0.12]], function (p, f) { var i = PH[f]; return un(1, p[0], p[1], RY[i] - (i ? 0 : 0.01), RL[i], [5, 2, 3][i], 0, { ang: [[20, 32, 26][i], 3, 0, [76, 86, 80][i], 0] }, bras([18, 34, 28][i], null, [56, 46, 50][i], 28)); }, merge({ h: 0.06, tuck: 0.025 }, LAB(CORDE, CORDE, null, function () { return "g"; })));
+  var RY = [0.915, 0.975, 0.965], RL = [20, 44, 32], CORDE = "Petits sauts, les poignets tournent";
+  serie("Corde à sauter imaginaire", [[0, 0.12]], function (p, f) { var i = PH[f]; return deux(0, p[1], RY[i], RL[i], [4, 1, 2][i], 0, bras([18, 34, 28][i], null, [56, 46, 50][i], 28), 0.08, 0); }, merge({ h: 0.072, tuck: 0.04 }, LAB(CORDE, CORDE, null, function () { return "g"; })));
+  serie("Corde à sauter sur une jambe", [[0.08, 0.12]], function (p, f) { var i = PH[f]; return un(1, p[0], p[1], RY[i] - (i ? 0 : 0.01), RL[i], [5, 2, 3][i], 0, { ang: [[20, 32, 26][i], 3, 0, [76, 86, 80][i], 0] }, bras([18, 34, 28][i], null, [56, 46, 50][i], 28)); }, merge({ h: 0.072, tuck: 0.04 }, LAB(CORDE, CORDE, null, function () { return "g"; })));
 
   /* ── Bonds ── */
   // Deux pas en arrière pour revenir au départ : un pied, puis l'autre
