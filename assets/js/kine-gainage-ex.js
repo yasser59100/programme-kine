@@ -133,15 +133,20 @@
     "Buste dans le vide, tenu": U("Les muscles du bas du dos tiennent plus longtemps sans se fatiguer.", ["Rester penché à l'évier", "Jardiner", "Porter et soulever"]),
     "Pallof press, un genou au sol": U("Le ventre et les côtés résistent à la rotation.", ["Porter un sac d'un seul côté", "Ouvrir une porte lourde", "Promener un chien qui tire"])
   };
-  // Muscles du tronc en rouge sur les exercices de dos et de gainage qui n'avaient pas encore de zone
-  var ROUGE = [
-    ["abdominaux", ["Crunch abdominal contrôlé", "Portefeuille (V-up)", "Dead bug", "Ciseaux et vélo", "Crunch inversé", "Curl-up de McGill", "Bascule du bassin couché", "Position banane genoux pliés", "Position banane", "Respiration abdominale couché", "Dead bug lesté"]],
-    ["abdominaux obliques", ["Plank — gainage avant-bras", "Bear plank", "Gainage frontal sur genoux", "Mountain climber lent", "Roulette abdominale avec une serviette", "Planche sur les mains, levée de jambe", "Pallof press", "Pallof press à la poulie", "Le bûcheron avec ballon", "Rotation ballon assis"]],
-    ["obliques", ["Side plank sur genoux", "Planche latérale complète", "Planche latérale avec levée de la jambe", "Planche latérale avec descentes du bassin", "Marche avec une charge d'un seul côté", "Marche du fermier sur place", "Soulever une valise d'une main"]],
-    ["lombaires", ["Superman quadrupédique en gainage", "Extension lombaire couché sur le ventre", "Superman bras-jambe opposés", "Le nageur", "Extension lombaire au banc à 45°", "Extension lombaire lestée au sol", "Extension lombaire lestée au sol, bras le long du corps", "Soulevé de terre avec deux sacs, descente en 4 secondes"]]
-  ];
-  ROUGE.forEach(function (r) { r[1].forEach(function (n) { var d = KineAvatar._def(n); if (d && !d.zone) d.zone = { ep: r[0].split(" "), cote: "both" }; }); });
+  // Muscles du tronc en rouge sur les exercices de dos et de gainage : la même liste que le mode « Muscles »
+  var PLANCHES = ["Plank — gainage avant-bras", "Bear plank", "Gainage frontal sur genoux", "Mountain climber lent", "Roulette abdominale avec une serviette", "Planche sur les mains, levée de jambe", "Planche, le corps avance et recule"];   // les obliques tiennent aussi : seuls visibles de profil
+  function rouge() {
+    var KM = window.KineMuscles, V = ["abdominaux", "obliques", "lombaires"]; if (!KM || !window.KineBiblio) return;
+    F.forEach(function (f) { var d = KineAvatar._def(f.name); if (d) KM.plus(f.name, d.zone.ep); });
+    KineBiblio.all(true).forEach(function (e) {
+      var d = /^(dos|gainage)$/.test(e.group || "") && KineAvatar._def(e.name); if (!d || (d.zone && !d.zone.dos)) return;
+      if (PLANCHES.indexOf(e.name) >= 0) KM.plus(e.name, ["obliques"]);
+      var ep = KM.of(e.name).filter(function (m) { return V.indexOf(m) >= 0; }); if (ep.length && !d.zone) d.zone = { ep: ep, cote: "both" };
+    });
+  }
+  rouge();
   document.addEventListener("DOMContentLoaded", function () {
+    rouge();
     if (window.KineIdees && KineIdees.USAGE) for (var k in USE) if (!KineIdees.USAGE[k]) KineIdees.USAGE[k] = USE[k];
     var e = window.KineBiblio && KineBiblio.find("Pallof press, un genou au sol"); if (e) e.gear = "elastique";
   });
