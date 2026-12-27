@@ -64,7 +64,7 @@
     var h = C.poses.push.LA.hand, loin = JSON.parse(JSON.stringify(C.poses.rest)); loin.LA.hand.at[2] -= 0.1; h.pole = [0.45, -1, -0.5]; loin.LA.hand.pole = h.pole;
     loin.RA = { ang: [2, 17, 0, 6] }; C.poses.push.RA = loin.RA;
     C.poses = { rest: loin, pose: m(C.poses.push, {}), push: C.poses.push };
-    C.steps = [st("pose", 1, "Pose le poing sur le mur", null, "up"), st("push", 0.6, "Pousse vers l'avant, rien ne bouge", null, "up"), st("push", 5, "Pousse vers l'avant, rien ne bouge", "On pousse contre le mur, le bras ne bouge pas", "hold"), st("rest", 1.5, "Relâche doucement", "On relâche", "down")];
+    C.steps = [st("pose", 1, "Poing contre le mur", null, "up"), st("push", 0.6, "Pousse sans bouger", null, "up"), st("push", 5, "Pousse sans bouger", "On pousse contre le mur, le bras ne bouge pas", "hold"), st("rest", 1.5, "Relâche doucement", "On relâche", "down")];
     C.cues = [{ type: "pousse", on: ["push"], p: [h.at[0], h.at[1], 0.557], dir: [0, 0, 1], dec: [0, -0.13, 0] }];
     C.camera = { yaw: 1.46, pitch: 0.08, dist: 2.4, ty: 1.2, tz: 0.28, keep: true };
   }
@@ -76,7 +76,7 @@
       return m(lib.STAND(0.13, 6), { LA: { hand: { at: c, pole: E.map(function (e, i) { return (e - (S[i] + c[i]) / 2) * 8; }) } }, RA: { hand: { at: [c[0] - 0.5, c[1], 0.24 + 0.05 * u], pole: [-1, -0.7 + 0.4 * u, -0.3] } } });
     };
     B.arc = baton; B.poses = lib.arcs(baton, { in: -22, out: 50 }); B.start = "in"; B.thumb = "out";
-    B.steps = [st("out", 2, "Le bâton pousse la main vers l'extérieur", "La bonne main pousse le bâton : l'autre main part vers l'extérieur, coude collé", "up"), st("out", 1.5, "On tient", null, "hold"), st("in", 2, "On revient", null, "down")];
+    B.steps = [st("out", 2, "Pousse le bâton", "La bonne main pousse le bâton : l'autre main part vers l'extérieur, coude collé", "up"), st("out", 1.5, "On tient", null, "hold"), st("in", 2, "On revient", null, "down")];
     B.camera = { yaw: 0.25, pitch: 0.22, dist: 2.9, ty: 1.2, keep: true };
   }
   // Pompe explosive : un seul élan continu, de l'amorti jusqu'au décollage des mains

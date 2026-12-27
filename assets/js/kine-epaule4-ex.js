@@ -26,33 +26,33 @@
   var MUR1 = droit([dosMain(-0.4, [-0.62, -1, -0.7]), dosMain(-0.558), dosMain(-0.562)]);
   reg("Pousser le dos de la main contre le mur", UN({
     labelSwap: true, props: ["wallSide"], wallSideX: -0.62, cues: POUSSE([-0.592, 1.14, 0.3], [-1, 0, 0], [0, 0.13, 0]), camera: { yaw: -0.1, pitch: 0.1, dist: 2.3, ty: 1.22, tx: -0.33, tz: 0.1, keep: true }, start: "loin", thumb: "pousse", rythme: "pousse 5 s, relâche 2 s",
-    arc: MUR1, poses: lib.arcs(MUR1, { loin: 0, pose: 1, pousse: 2 }), steps: TENU("Pose le dos de la main sur le mur", "Pousse vers le mur, rien ne bouge")
+    arc: MUR1, poses: lib.arcs(MUR1, { loin: 0, pose: 1, pousse: 2 }), steps: TENU("Main contre le mur", "Pousse sans bouger")
   }));
   // 2. Coude contre le mur, sur le côté
   function coudeCote(x, e) { e = e || 0; return deb({ RA: bras([-0.475 + e, 1.42, 0], [x + e, 1.15, 0.01], [0.12, 0.06, 1], POING), LA: REPOS }, -0.27 + e); }
   var MUR2 = droit([coudeCote(-0.545, 0.12), coudeCote(-0.545), coudeCote(-0.548)]);
   reg("Pousser le coude contre le mur, sur le côté", UN({
     labelSwap: true, props: ["wallSide"], wallSideX: -0.62, cues: POUSSE([-0.592, 1.15, 0.01], [-1, 0, 0], [0, -0.12, 0]), camera: { yaw: -0.1, pitch: 0.08, dist: 2.3, ty: 1.22, tx: -0.33, keep: true }, start: "loin", thumb: "pousse", rythme: "pousse 5 s, relâche 2 s",
-    arc: MUR2, poses: lib.arcs(MUR2, { loin: 0, pose: 1, pousse: 2 }), steps: TENU("Pose le coude sur le mur", "Pousse le coude vers le mur, rien ne bouge")
+    arc: MUR2, poses: lib.arcs(MUR2, { loin: 0, pose: 1, pousse: 2 }), steps: TENU("Coude contre le mur", "Pousse sans bouger")
   }));
   // 3. Coude contre le mur, derrière
   function coudeDos(z, x) { return deb({ LA: bras([0.205, 1.42, -0.37], [x || 0.25, 1.165, z], [0, 0.05, 1], POING), RA: REPOS }, 0, -0.37); }
   var MUR3 = droit([coudeDos(-0.37, 0.3), coudeDos(-0.508), coudeDos(-0.512)]);
   reg("Pousser le coude contre le mur, derrière", UN({
     props: ["wallBack"], cues: POUSSE([0.235, 1.165, -0.557], [0, 0, -1], [0, -0.12, 0]), camera: { yaw: 1.67, pitch: 0.08, dist: 2.3, ty: 1.22, tz: -0.3, keep: true }, start: "loin", thumb: "pousse", rythme: "pousse 5 s, relâche 2 s",
-    arc: MUR3, poses: lib.arcs(MUR3, { loin: 0, pose: 1, pousse: 2 }), steps: TENU("Pose le coude sur le mur", "Pousse le coude en arrière, rien ne bouge")
+    arc: MUR3, poses: lib.arcs(MUR3, { loin: 0, pose: 1, pousse: 2 }), steps: TENU("Coude contre le mur", "Pousse sans bouger")
   }));
   // 4. Main contre le ventre
   function ventre(h, y) { return deb({ LA: { hand: { at: [0.06, 1.1, 0.2], pole: [1, -0.35, 0.35] }, touche: { peau: { x: 0.03, y: y, z: 1 }, h: h, f: [-1, 0.05, 0], k: 0 }, fing: [6, 8, 6, -14, 8, 4, 0] }, RA: REPOS }); }
   reg("Pousser la main contre le ventre", UN({
     cues: POUSSE([0.03, 1.19, 0.16], [0, 0, -1], [0, -0.13, 0]), camera: { yaw: -0.95, pitch: 0.12, dist: 2.2, ty: 1.2, tz: 0.1, keep: true }, start: "loin", thumb: "pousse", rythme: "appuie 5 s, relâche 2 s",
-    poses: { loin: ventre(0.16, 0.17), pose: ventre(0.012, 0.17), pousse: ventre(0.008, 0.17) }, steps: TENU("Pose la main sur le ventre", "Appuie la main vers le ventre")
+    poses: { loin: ventre(0.16, 0.17), pose: ventre(0.012, 0.17), pousse: ventre(0.008, 0.17) }, steps: TENU("Main sur le ventre", "Appuie sans bouger")
   }));
   // 5. Bras tenu à mi-hauteur
   reg("Tenir le bras à mi-hauteur", UN({
     load: "L", camera: { yaw: -0.7, pitch: 0.1, dist: 2.9, ty: 1.3, tx: 0.1, keep: true }, start: "bas", thumb: "tenu", rythme: "monte en 2 s, tiens 10 s, redescends en 3 s",
     poses: { bas: deb({ LA: { ang: [12, 14, 0, 6] }, RA: REPOS }), tenu: deb({ LA: { ang: [62, 38, 0, 5] }, RA: REPOS }) },
-    steps: [step("tenu", 2, "Lève le bras, un peu sur le côté", null, "up"), step("tenu", 10, "Tiens sans bouger", null, "hold"), step("bas", 3, "Redescends doucement", null, "down")]
+    steps: [step("tenu", 2, "Lève le bras", null, "up"), step("tenu", 10, "Tiens sans bouger", null, "hold"), step("bas", 3, "Redescends doucement", null, "down")]
   }));
 
   /* ════════ RAPIDE : petits gestes, l'épaule stabilise ════════ */
@@ -62,20 +62,20 @@
   function rot(t) { return deb({ LA: tour(SE, CO, [0, 0, 1], [1, 0, 0], t), RA: REPOS }); }
   reg("Petites rotations rapides à l'élastique", UN({
     timed: { seconds: 20 }, bands: [["LH", [-0.85, 1.13, 0.27]]], camera: { yaw: 0.3, pitch: 0.25, dist: 2.6, ty: 1.25, keep: true }, start: "dedans", thumb: "dehors", rythme: "petit et rapide",
-    arc: rot, poses: lib.arcs(rot, { dedans: 4, dehors: 32 }), steps: vite("dehors", "dedans", "Petit et rapide, coude au corps")
+    arc: rot, poses: lib.arcs(rot, { dedans: 4, dehors: 32 }), steps: vite("dehors", "dedans", "Petit et rapide")
   }));
   // 7. Petites rotations rapides, bras levé
   function haut(t) { return deb({ LA: tour(SE, [0.468, 1.42, 0.08], [0, 0, 1], [0, 1, 0], t), RA: REPOS }); }
   reg("Rotations rapides, coude levé, à l'élastique", UN({
     timed: { seconds: 20 }, bands: [["LH", [0.5, 1.4, 0.98]]], camera: { yaw: 1.95, pitch: 0.1, dist: 2.7, ty: 1.4, keep: true }, start: "bas", thumb: "haut", rythme: "petit et rapide",
-    arc: haut, poses: lib.arcs(haut, { bas: 48, haut: 82 }), steps: vite("haut", "bas", "Petit et rapide, coude immobile")
+    arc: haut, poses: lib.arcs(haut, { bas: 48, haut: 82 }), steps: vite("haut", "bas", "Petit et rapide")
   }));
   // 8. Petits gestes rapides, bras vers le plafond
   function plaf(x, z) { return merge(DOS, FEET, { LA: H([0.21 + x, 0.69, -0.49 + z], [1, 0, 0.4]), RA: H([-0.31, 0.05, 0.0], [-1, 0.4, 0]) }); }
   reg("Petits gestes rapides, bras vers le plafond", UN({
     timed: { seconds: 20 }, load: "L", camera: { yaw: 1.0, pitch: 0.35, dist: 3.5, ty: 0.38, tz: -0.2 }, start: "a", thumb: "a", rythme: "petit et rapide",
     poses: { a: plaf(0, 0.08), b: plaf(0, -0.08), c: plaf(0.08, 0), d: plaf(-0.08, 0) },
-    steps: [step("b", 0.25, "Vers la tête, vers les pieds", null, "up"), step("a", 0.25, "Vers la tête, vers les pieds", null, "down"), step("b", 0.25, "Vers la tête, vers les pieds", null, "up"), step("a", 0.25, "Vers la tête, vers les pieds", null, "down"),
+    steps: [step("b", 0.25, "Tête, pieds", null, "up"), step("a", 0.25, "Tête, pieds", null, "down"), step("b", 0.25, "Tête, pieds", null, "up"), step("a", 0.25, "Tête, pieds", null, "down"),
       step("c", 0.25, "Dehors, dedans", null, "up"), step("d", 0.25, "Dehors, dedans", null, "down"), step("c", 0.25, "Dehors, dedans", null, "up"), step("d", 0.25, "Dehors, dedans", null, "down")]
   }));
 
@@ -112,7 +112,7 @@
     reg("Toucher l'épaule, genoux décollés", {
       timed: { seconds: 30 }, sides: "alternate", camera: { yaw: 0.8, pitch: 0.22, dist: 3.7, ty: 0.4, tz: 0.1 }, start: "pret", thumb: "touche", rythme: "un bras, puis l'autre, sans balancer",
       poses: { pret: merge(hold, {}), leve: merge(hold, { LA: H([0.1, 0.27, 0.58], [1, -0.2, 0.2]) }), touche: merge(hold, { LA: H([-0.08, 0.475, 0.585], [1, -0.6, 0.5]) }) },
-      steps: [step("leve", 0.45, "Décolle une main", null, "up"), step("touche", 0.45, "Touche l'épaule opposée", null, "up"), step("leve", 0.4, "Reviens", null, "down"), step("pret", 0.4, "Repose sans bruit", null, "down")]
+      steps: [step("leve", 0.45, "Décolle une main", null, "up"), step("touche", 0.45, "Touche l'épaule", null, "up"), step("leve", 0.4, "Reviens", null, "down"), step("pret", 0.4, "Repose sans bruit", null, "down")]
     });
   }
 })();

@@ -39,7 +39,7 @@
   reg("Rotations couché, bras en croix", UN({
     load: "L", camera: { yaw: 1.4, pitch: 0.45, dist: 2.7, ty: 0.2, tz: -0.35, tx: 0.1, keep: true }, start: "haut", thumb: "arriere", rythme: "lent dans les deux sens",
     arc: croix, poses: lib.arcs(croix, { haut: 0, avant: 45, arriere: -58 }),
-    steps: [step("avant", 1.6, "La main va vers les pieds", null, "down"), step("arriere", 2.8, "Puis vers la tête", null, "up"), step("haut", 1.6, "Reviens au milieu", null, "down")]
+    steps: [step("avant", 1.6, "Main vers les pieds", null, "down"), step("arriere", 2.8, "Puis vers la tête", null, "up"), step("haut", 1.6, "Reviens au milieu", null, "down")]
   }));
 
   // 5. Rotation interne à 90 degrés
@@ -61,14 +61,14 @@
   reg("Diagonale vers le haut à l'élastique", UN({
     bands: [["LH", [-0.45, 0.35, 0.75]]], camera: { yaw: 0.35, pitch: 0.1, dist: 3.5, ty: 1.25, tx: 0.05, keep: true }, start: "bas", thumb: "haut", rythme: "monte en 2 s, redescends en 3 s",
     arc: DIAG, poses: lib.arcs(DIAG, { bas: 0, mi: 1, haut: 2 }),
-    steps: [step("haut", 2, "Dégaine l'épée, main haute", null, "up"), step("haut", 0.8, "Tiens", null, "hold"), step("bas", 2.8, "Retour lent vers la hanche opposée", null, "down")]
+    steps: [step("haut", 2, "Dégaine l'épée", null, "up"), step("haut", 0.8, "Tiens", null, "hold"), step("bas", 2.8, "Retour lent", null, "down")]
   }));
 
   // 7. Diagonale vers le bas : attacher sa ceinture
   reg("Diagonale vers le bas à l'élastique", UN({
     bands: [["LH", [0.95, 1.95, 0.25]]], camera: { yaw: 0.25, pitch: 0.1, dist: 3.5, ty: 1.3, tx: 0.1, keep: true }, start: "haut", thumb: "bas", rythme: "descends en 2 s, remonte en 3 s",
     arc: DIAG, poses: lib.arcs(DIAG, { bas: 0, mi: 1, haut: 2 }),
-    steps: [step("bas", 2, "Tire vers la hanche opposée", null, "up"), step("bas", 0.8, "Tiens", null, "hold"), step("haut", 2.8, "Retour lent jusqu'en haut", null, "down")]
+    steps: [step("bas", 2, "Tire vers la hanche", null, "up"), step("bas", 0.8, "Tiens", null, "hold"), step("haut", 2.8, "Retour lent", null, "down")]
   }));
 
   // 8. Haut les mains
@@ -144,7 +144,7 @@
     reg("L'ange en planche latérale", {
       sides: "blocks", sideWord: "bras", labelSwap: true, camera: { yaw: 0.15, pitch: 0.2, dist: 4.1, ty: 0.5, tx: 0.15 }, start: "bas", thumb: "mi", rythme: "monte en 2 s, redescends en 2 s",
       arc: ANGL, poses: lib.arcs(ANGL, { bas: 0, mi: 1, haut: 2 }),
-      steps: [step("haut", 2.4, "Le bras se lève au-dessus de la tête", null, "up"), step("bas", 2.4, "Reviens le long du corps", null, "down")]
+      steps: [step("haut", 2.4, "Le bras se lève", null, "up"), step("bas", 2.4, "Reviens", null, "down")]
     });
   }
 
@@ -177,7 +177,7 @@
     reg("Planche, la main glisse sur le côté", UN({
       bands: [["LH", "RH"]], camera: { yaw: 0.8, pitch: 0.3, dist: 4.1, ty: 0.35, tz: 0 }, start: "pret", thumb: "loin", rythme: "écarte en 1 s, reviens en 1 s",
       poses: { pret: merge(PT.poses.hold, {}), loin: merge(PT.poses.hold, { LA: { hand: { at: [0.42, 0.0202, 0.42], pole: [0.6, 0.3, -0.7] } } }) },
-      steps: [step("loin", 1, "La main glisse sur le côté", null, "down"), step("loin", 0.5, "Le bassin ne bouge pas", null, "hold"), step("pret", 1, "Reviens", null, "up")]
+      steps: [step("loin", 1, "La main glisse", null, "down"), step("loin", 0.5, "Bassin immobile", null, "hold"), step("pret", 1, "Reviens", null, "up")]
     }));
   }
 })();

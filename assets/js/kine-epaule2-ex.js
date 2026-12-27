@@ -47,7 +47,7 @@
   reg("Écarter le bras avec un bâton", UN({
     tool: "stick", camera: { yaw: 0.2, pitch: 0.1, dist: 3.2, ty: 1.3, tx: 0.1, keep: true }, start: "bas", thumb: "haut", rythme: "monte en 2 s, tiens, redescends",
     arc: LEVE, poses: lib.arcs(LEVE, { bas: 0, haut: 1 }),
-    steps: [step("haut", 2, "Le bâton pousse le bras", null, "up"), step("haut", 2, "Tiens", null, "hold"), step("bas", 2, "Redescends", null, "down")]
+    steps: [step("haut", 2, "Pousse le bâton", null, "up"), step("haut", 2, "Tiens", null, "hold"), step("bas", 2, "Redescends", null, "down")]
   }));
 
   // 3. Le bassin recule, mains sur la table
@@ -77,7 +77,7 @@
   reg("Tourner le bras, coude sur la table", UN({
     props: ["chair", "table"], tablePos: { x: 0.8, z: -0.54, h: 0.8, turn: true }, camera: { yaw: 0.55, pitch: 0.2, dist: 2.5, ty: 1.02, tx: 0.18, keep: true }, start: "bas", thumb: "haut", rythme: "monte en 2 s, redescends en 2 s",
     arc: essuie, poses: lib.arcs(essuie, { bas: 4, haut: 95 }),
-    steps: [step("haut", 2, "Le coude reste posé, la main monte", null, "up"), step("haut", 1, "Tiens", null, "hold"), step("bas", 2, "Redescends doucement", null, "down")]
+    steps: [step("haut", 2, "La main monte", null, "up"), step("haut", 1, "Tiens", null, "hold"), step("bas", 2, "Redescends doucement", null, "down")]
   }));
 
   // 6. La serviette dans le dos
@@ -104,7 +104,7 @@
   reg("Tourner le bras avec un bâton, couché", UN({
     tool: "stick", camera: { yaw: 2.5, pitch: 0.6, dist: 2.6, ty: 0.2, tz: -0.25, tx: 0.08, keep: true }, start: "droit", thumb: "ouvert", rythme: "ouvre en 2 s, tiens, reviens",
     arc: tourne, poses: lib.arcs(tourne, { droit: -35, ouvert: 55 }),
-    steps: [step("ouvert", 2, "L'autre main pousse le bâton", null, "up"), step("ouvert", 2, "Tiens, le coude reste au sol", null, "hold"), step("droit", 2, "Reviens doucement", null, "down")]
+    steps: [step("ouvert", 2, "Pousse le bâton", null, "up"), step("ouvert", 2, "Tiens, coude au sol", null, "hold"), step("droit", 2, "Reviens doucement", null, "down")]
   }));
 
   // 9. Le bâton passe par-dessus la tête : les mains suivent un arc de cercle, bras tendus (t : 0 en bas, 90 devant, 180 au-dessus, 330 derrière)
@@ -115,7 +115,7 @@
   reg("Le bâton passe par-dessus la tête", {
     tool: "stick", camera: { yaw: 0.8, pitch: 0.1, dist: 3.7, ty: 1.35, keep: true }, start: "devant", thumb: "dessus", rythme: "très lent, bras tendus",
     arc: passe, poses: lib.arcs(passe, { devant: 15, dessus: 175, derriere: 322 }),
-    steps: [step("derriere", 4.4, "Bras tendus, passe au-dessus puis derrière", null, "up"), step("devant", 4.4, "Reviens par le même chemin", null, "down")]
+    steps: [step("derriere", 4.4, "Passe au-dessus, puis derrière", null, "up"), step("devant", 4.4, "Reviens par le même chemin", null, "down")]
   });
 
   // 10. Le grand cercle lent : la main suit un vrai cercle, bras tendu (t : 0 en bas, 90 devant, 180 au plafond, 320 derrière)
@@ -126,7 +126,7 @@
   reg("Le grand cercle lent", UN({
     camera: { yaw: 1.0, pitch: 0.1, dist: 3.7, ty: 1.35, keep: true }, start: "bas", thumb: "haut", rythme: "un tour en 7 s",
     arc: cercle, arcLoop: [5, 365], poses: lib.arcs(cercle, { bas: 5, haut: 178, tour: 365 }),
-    steps: [step("tour", 7, "Devant, plafond, derrière, en bas", null, "up")]
+    steps: [step("tour", 7, "Un grand cercle", null, "up")]
   }));
 
   // 11. L'ange au sol
@@ -136,7 +136,7 @@
   reg("L'ange au sol", {
     camera: { yaw: 0.9, pitch: 0.75, dist: 4.0, ty: 0.15, tz: -0.3 }, start: "bas", thumb: "mi", rythme: "monte en 3 s, redescends en 3 s",
     arc: ANGE, poses: lib.arcs(ANGE, { bas: 0, mi: 1, haut: 2 }),
-    steps: [step("haut", 3, "Les bras glissent jusqu'au-dessus de la tête", null, "up"), step("bas", 3, "Redescends le long du corps", null, "down")]
+    steps: [step("haut", 3, "Les bras glissent vers le haut", null, "up"), step("bas", 3, "Redescends le long du corps", null, "down")]
   });
 
   // 12. Lever le bras sur le côté, couché, coude plié puis tendu
@@ -155,6 +155,6 @@
   reg("Grimper avec la main sur le mur, de côté", UN({
     labelSwap: true, props: ["wallSide"], wallSideX: -0.62, camera: { yaw: 0.3, pitch: 0.08, dist: 4.2, ty: 1.1, tx: -0.15 }, start: "bas", thumb: "haut", rythme: "monte en 3 s, tiens, redescends",
     poses: { bas: grimpe(1.24, -0.05, 0), haut: grimpe(1.84, -0.05, 0) },
-    steps: [step("haut", 3, "La main grimpe le plus haut possible", null, "up"), step("haut", 1.5, "Tiens", null, "hold"), step("bas", 2.4, "Redescends doucement", null, "down")]
+    steps: [step("haut", 3, "La main grimpe", null, "up"), step("haut", 1.5, "Tiens", null, "hold"), step("bas", 2.4, "Redescends doucement", null, "down")]
   }));
 })();
