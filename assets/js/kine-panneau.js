@@ -35,3 +35,24 @@ var KinePanneau = (function () {
   return { demander: demander, ouvert: function () { return !!C; }, fermer: function () { if (C) fin(C.non); } };
 })();
 window.KinePanneau = KinePanneau;
+
+/* Le flou du verre coûte cher : sur un petit Android, ou si le premier défilement saccade, on passe au blanc sans flou. */
+(function () {
+  "use strict";
+  var K = "kf-verre-mat", R = document.documentElement;
+  function mat() { R.classList.add("verre-mat"); }
+  try { if (localStorage.getItem(K) === "1") { mat(); return; } } catch (e) {}
+  if (/Android/i.test(navigator.userAgent) && (navigator.deviceMemory && navigator.deviceMemory <= 3 || navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4)) { mat(); return; }
+  var actif = false, dernier = 0, T = [];
+  function image(t) {
+    if (T.length && T.last) { T.push(t - T.last); } else if (!T.length) T.push(0);
+    T.last = t;
+    if (T.length > 45) {   // la médiane ignore une saccade isolée (chargement d'une image)
+      var L = T.slice(1).sort(function (a, b) { return a - b; }); document.removeEventListener("scroll", bouge, true);
+      if (L[22] > 34) { mat(); try { localStorage.setItem(K, "1"); } catch (e) {} } return;
+    }
+    if (t - dernier < 200 && !document.hidden) requestAnimationFrame(image); else { actif = false; T = []; }
+  }
+  function bouge() { dernier = performance.now(); if (!actif) { actif = true; requestAnimationFrame(image); } }
+  setTimeout(function () { document.addEventListener("scroll", bouge, { passive: true, capture: true }); }, 6000);   // après le démarrage
+})();
