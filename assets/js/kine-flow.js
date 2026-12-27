@@ -101,11 +101,11 @@ var KineProgress = (function () {
       var inf = KineAvatar.info(ex.name, label, loadWeek());
       if (inf.mode === "timed") {
         var sec = inf.fromDef || !window.KineLevel ? inf.seconds : KineLevel.adjSec(ex.name, inf.seconds), txt = sec >= 60 && sec % 60 === 0 ? (sec / 60) + " minute" + (sec > 60 ? "s" : "") : sec + " secondes";
-        return txt + (/par (jambe|côté)/i.test(label) ? " par côté" : "");
+        return txt + (/par (jambe|côté|bras|pied|main)/i.test(label) ? " par côté" : "");
       }
     }
     if (!/répétition/i.test(label)) return label;
-    var bonus = plan().repsBonus, m = label.match(/(\d+)\s*à\s*(\d+)/), side = /par (jambe|côté)/i.test(label);
+    var bonus = plan().repsBonus, m = label.match(/(\d+)\s*à\s*(\d+)/), side = /par (jambe|côté|bras|pied|main)/i.test(label);
     var lvl = function (n) { return window.KineLevel ? KineLevel.adjReps(ex.name, n, side) : n; };
     var slow = window.KineLevel && KineLevel.tempo(ex.name) ? " · pause 2 s" : "";
     if (m) { var lo = +m[1], hi = +m[2]; return label.replace(m[0], String(lvl(Math.min(hi, lo + bonus)))) + slow; }
@@ -629,7 +629,7 @@ var seqSkipped = 0;       // exercices passés pendant la séance
       (v ? "<div class='kf-note'><strong>Variante de la semaine :</strong> " + esc(v) + "</div>" : "") +
       (ex.tip ? "<div class='kf-note'><strong>Conseil :</strong> " + esc(ex.tip) + "</div>" : "") +
       (ex.stop ? "<div class='kf-note' style='border-color:rgba(248,113,113,.45)'>" + esc(ex.stop) + "</div>" : "") +
-      (window.KineSources && KineSources[ex.name] ? "<div class='kf-sub kf-src' style='margin-top:10px'>Source : <a href=\"" + esc(KineSources[ex.name].u) + "\" target='_blank' rel='noopener' style='color:inherit;text-decoration:underline'>" + esc(KineSources[ex.name].t) + "</a></div>" : "") +
+      (window.KineSources && KineSources[ex.name] ? !KineSources[ex.name].u ? "<div class='kf-sub kf-src' style='margin-top:10px'>" + esc(KineSources[ex.name].t) + "</div>" : "<div class='kf-sub kf-src' style='margin-top:10px'>Source : <a href=\"" + esc(KineSources[ex.name].u) + "\" target='_blank' rel='noopener' style='color:inherit;text-decoration:underline'>" + esc(KineSources[ex.name].t) + "</a></div>" : "") +
       "</div><div class='kf-sheet-foot'><button class='seq-btn-secondary' onclick='closeDemo()'>Fermer</button></div>";
     sheet.classList.add("open");
     var stage = $("kf-demo-stage");

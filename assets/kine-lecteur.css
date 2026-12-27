@@ -96,3 +96,21 @@
 .ka2-reader .ka2-extra [data-act=skip] {color:#9df6e7;background:#154457}
 .ka2-reader .ka2-extra[hidden],.ka2-extra button[hidden] {display:none}
 .ka2-frozen.ka2-reviewing .ka2-model {opacity:1;pointer-events:auto}
+
+/* Yass, Muscles ou Squelette pendant la séance : dans l'espace libre à côté de Yass, sans lui prendre de hauteur */
+.ka2-vues {position:absolute;inset:0;z-index:3;pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px}
+.ka2-reader .ka2-vues button {pointer-events:auto;min-height:44px;padding:6px 11px;font-size:.84rem;border-radius:22px;background:#2b4263d9;color:#d5e3f5}
+.ka2-reader .ka2-vues button[aria-pressed=true] {background:#2A6FC4;color:#fff}
+.ka2-reader .ka2-vues button[hidden] {display:none}
+.ka2-reader .ka2-vues .ka2-dos {position:absolute;right:0;bottom:16px}
+.ka2-anat {position:absolute;inset:0;z-index:2;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end}
+.ka2-anat[hidden] {display:none}
+.ka2-anat b {font-size:.8rem;line-height:1.3;color:#FFB4A6;max-width:31%;text-align:right;overflow-wrap:normal;text-shadow:0 1px 4px #081426}
+.ka2-anat small {width:100%;text-align:center;font-size:.6rem;color:rgba(226,236,248,.75);text-shadow:0 1px 3px #081426}
+@media (orientation:landscape) and (min-width:500px) and (max-height:480px) {
+  .ka2-vues {flex-direction:row;align-items:flex-start;justify-content:flex-start}
+  .ka2-reader .ka2-vues button {padding:6px 9px;font-size:.8rem}
+  .ka2-reader .ka2-vues .ka2-dos {bottom:14px}
+  .ka2-anat {align-items:center}
+  .ka2-anat b {margin-top:47px;max-width:100%;text-align:center;font-size:.72rem}
+}
