@@ -123,7 +123,7 @@
     var cells = [1, 2, 3, 4].map(function (w) {
       // Chiffres du patient : paliers gagnés (charges progressives) et tempo lent compris
       var inf = KineAvatar.info(ex.name, ex.repsLabel, w), txt, LV = window.KineLevel;
-      var perSide = /par (jambe|côté)/i.test(ex.repsLabel), side = perSide ? " / côté" : "";
+      var perSide = /par (jambe|côté|bras|pied|main)/i.test(ex.repsLabel), side = perSide ? " / côté" : "";
       var tours = function (k) { return circuit ? "" : k + (k === "2–3" || +k > 1 ? " tours × " : " tour × "); };
       if (inf.mode === "timed") {
         var sec = inf.fromDef || !LV ? inf.seconds : LV.adjSec(ex.name, inf.seconds);
