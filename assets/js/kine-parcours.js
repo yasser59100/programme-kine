@@ -123,6 +123,8 @@ var KineParcours = (function () {
     benj: "Benjaminse A et al. Clinical diagnosis of an anterior cruciate ligament rupture: a meta-analysis. J Orthop Sports Phys Ther 2006.",
     decary: "Décary S et al. Diagnostic validity of combining history elements and physical examination tests for traumatic and non-traumatic knee disorders. Br J Sports Med 2018.",
     neal24: "Neal BS et al. Best practice guide for patellofemoral pain based on synthesis of a systematic review, the patient voice and expert clinical reasoning. Br J Sports Med 2024.",
+    yan25: "Comparative efficacy and safety of exercise modalities in knee osteoarthritis: systematic review and network meta-analysis (217 essais). BMJ 2025. doi:10.1136/bmj-2025-085242.",
+    nemex: "Ageberg E et al. Feasibility of neuromuscular training in patients with severe hip or knee OA: the individualized goal-based NEMEX-TJR training program. BMC Musculoskelet Disord 2010.",
     has25: "Haute Autorité de Santé. Entorse du ligament collatéral latéral de cheville : diagnostic, rééducation et reprise de l'activité physique et sportive. Recommandation, avril 2025.",
     picot: "Picot B et al. Low Ankle-GO score while returning to sport after lateral ankle sprain. Sports Medicine - Open 2024.",
     mckeon: "McKeon PO et al. Balance training improves function and postural control in those with chronic ankle instability. Med Sci Sports Exerc 2008.",
@@ -472,26 +474,27 @@ var KineParcours = (function () {
     ref: "Assis-debout de chaise",
     notes: ["L'exercice et l'éducation sont le traitement de première intention, quel que soit le stade radiologique. Perte de poids si surpoids.",
             "Douleur acceptable pendant l'exercice : jusqu'à 5/10 si elle revient à la normale dans les 24 heures (règle utilisée dans GLA:D).",
+            "Marche, vélo ou natation à proposer à tout le monde : l'endurance est la forme d'exercice qui ressort le mieux sur la douleur et la fonction. Le renforcement la complète (BMJ, 2025, 217 essais).",
             "Objectif à long terme : activité physique régulière, environ 150 minutes par semaine."],
     etapes: [
       { nom: "Comprendre et bouger", but: "Éducation (l'exercice ne use pas le genou), reprise d'activité adaptée, premiers exercices.",
         obj: [
           { id: "edu", t: "Le patient a compris l'arthrose et la règle de la douleur acceptable", p: "Tu sais comment bouger avec l'arthrose" },
           { id: "regul", t: "2 à 3 séances d'exercices par semaine", p: "Tu fais tes exercices 2 à 3 fois par semaine" }],
-        exos: ["Assis-debout de chaise", "Extension de genou assis", "Pont de hanche", "Abduction couché sur le côté", "Élévation des talons", "Équilibre unipodal", "Tandem talon-pointe", "Genou qui se balance, assis sur une table", "Vélo d'appartement", "Glissement du talon couché", "Arc court du quadriceps sur un rouleau", "Mini-squat"] },
+        exos: ["Assis-debout de chaise", "Extension de genou assis", "Pont de hanche", "Abduction couché sur le côté", "Élévation des talons", "Équilibre unipodal", "Tandem talon-pointe", "Genou qui se balance, assis sur une table", "Vélo d'appartement", "Glissement du talon couché", "Arc court du quadriceps sur un rouleau", "Mini-squat", "Genoux tendus contre un ballon"] },
       { nom: "Renforcer et contrôler", but: "Renforcement progressif et exercices neuromusculaires (genou dans l'axe, équilibre).",
         obj: [
           { id: "sts", t: "Lever de chaise amélioré d'au moins 2 répétitions", p: "Tu te lèves plus facilement de ta chaise", a: { m: "sts30", gain: 2 } },
           { id: "marche", t: "Marche rapide 4 × 10 m : au moins 1 s gagnée depuis le premier bilan", p: "Tu marches plus vite", a: { m: "marche40", gain: 1 } },
           { id: "dou", t: "Douleur à l'effort de 4/10 au maximum", p: "La douleur à l'effort a baissé", a: { m: "dou", max: 4 } }],
-        exos: ["Step-up sur marche", "Squat ballon dans le dos contre le mur", "Squat bilatéral", "Marche latérale élastique", "Pont fessier unilatéral", "Extension de genou assis", "Unipodal yeux fermés", "Toucher en étoile unipodal", "Presse à cuisses", "Leg extension", "Marche arrière", "Fente statique", "Descente de marche sur le côté", "La chaise qui récite l'alphabet"] },
+        exos: ["Step-up sur marche", "Squat ballon dans le dos contre le mur", "Squat bilatéral", "Marche latérale élastique", "Pont fessier unilatéral", "Extension de genou assis", "Unipodal yeux fermés", "Toucher en étoile unipodal", "Presse à cuisses", "Leg extension", "Marche arrière", "Fente statique", "Descente de marche sur le côté", "La chaise qui récite l'alphabet", "Assis-debout, un pied devant l'autre", "Extension de genou assis à l'élastique", "Squat élastique aux genoux", "Abduction hanche debout", "Fente latérale glissée", "Fente arrière glissée"] },
       { nom: "Autonomie", but: "Programme à faire seul, activité physique régulière (marche, vélo, natation).",
         obj: [
           { id: "auto", t: "Programme maison fait en autonomie", p: "Tu fais ton programme seul" },
           { id: "act", t: "Activité physique régulière reprise", p: "Tu bouges régulièrement" }],
         exos: ["Fente arrière", "Montée de marche avec charge", "Goblet squat", "Squat bulgare", "Marche du fermier sur place", "Se relever du sol", "Squat sur une jambe vers la chaise", "Fentes en marchant, bras au ciel"] }
     ],
-    src: ["oarsi", "nice", "glad", "fransen", "dobson"]
+    src: ["yan25", "nemex", "oarsi", "nice", "glad", "fransen", "dobson"]
   };
 
   /* Patients de l'hôpital : activité physique adaptée, sans atteinte articulaire à suivre.
@@ -675,7 +678,7 @@ var KineParcours = (function () {
           { id: "marche", t: "Marche sans boiterie, sans béquilles", p: "Tu marches normalement, sans béquilles" },
           { id: "oed", t: "Œdème : moins de 1 cm d'écart avec l'autre cheville", p: "Ta cheville a dégonflé", a: { m: "fig8", diff: 1 } },
           { id: "dou4", t: "Douleur à l'effort de 4/10 au maximum", p: "La douleur a bien baissé", a: { m: "dou", max: 4 } }],
-        exos: ["Pompe de cheville couché", "Alphabet avec le pied", "Pousser le bord du pied contre le mur", "Talons levés assis", "Bascule d'un pied à l'autre", "Genou devant les orteils, un genou au sol", "Fente de cheville au mur", "Élévation des talons", "Équilibre unipodal", "Vélo d'appartement"] },
+        exos: ["Pompe de cheville couché", "Pompe de cheville, jambes surélevées", "Pointes de pieds levées, dos au mur", "Alphabet avec le pied", "Pousser le bord du pied contre le mur", "Talons levés assis", "Bascule d'un pied à l'autre", "Genou devant les orteils, un genou au sol", "Fente de cheville au mur", "Élévation des talons", "Équilibre unipodal", "Vélo d'appartement"] },
       { nom: "Renforcer et équilibrer", but: "Muscles fibulaires et mollet, équilibre sur un pied de plus en plus difficile.",
         obj: [
           { id: "dfl", t: "Fente au mur : moins de 2 cm d'écart avec l'autre côté", p: "Ta cheville se plie presque comme l'autre", a: { m: "dfl", diff: 2 } },
@@ -687,7 +690,7 @@ var KineParcours = (function () {
           { id: "heel90", t: "Élévations du talon : au moins 90 % du côté sain", p: "Ton mollet a retrouvé 90 % de son endurance", a: { m: "heel", lsi: 90 } },
           { id: "yb", t: "Y-balance antérieur : moins de 4 cm d'écart", p: "Ton équilibre est le même des deux côtés", a: { m: "yb", diff: 4 } },
           { id: "side", t: "Side hop : au moins 90 % du côté sain", p: "Tes sauts sur le côté sont aussi rapides que de l'autre côté", a: { m: "hopside", lsi: 90 } }],
-        exos: ["Petits sauts sur place", "Sauts avant-arrière par-dessus une ligne", "Sauts latéraux par-dessus une ligne", "Sauts en croix sur une jambe", "Réception sur une jambe depuis la marche", "Saut sur un pied, stabilise puis touche devant", "Descente de marche sur le côté", "Sauts sur une jambe", "Skater latéral sans saut", "Bonds du patineur", "Le ninja", "Le cueilleur de pommes"] },
+        exos: ["Petits sauts sur place", "Sauts avant-arrière par-dessus une ligne", "Sauts latéraux par-dessus une ligne", "Sauts en croix sur une jambe", "Réception sur une jambe depuis la marche", "Saut sur un pied, stabilise puis touche devant", "Descente de marche sur le côté", "Sauts sur une jambe", "Skater latéral sans saut", "Bonds du patineur", "Le ninja", "Le cueilleur de pommes", "Équilibre sur une planche inclinée"] },
       { nom: "Retour au sport", but: "Entraînement complet puis compétition, avec un programme d'équilibre en prévention.",
         obj: [
           { id: "hop90", t: "Saut sur une jambe : au moins 90 % du côté sain", p: "Tes sauts atteignent 90 % de l'autre jambe", a: { m: "hop1", lsi: 90 } },

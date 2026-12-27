@@ -2233,6 +2233,12 @@
     // Presse à cuisses inclinée : assise, dossier incliné et rails (le plateau suit les pieds)
     // Planche sous le talon : def.planche { x, z, w }
     props.planche = new T.Group(); scene.add(props.planche); mesh(new T.BoxGeometry(1, 0.045, 0.14), M.prop, props.planche).position.y = 0.0225;
+    // Planche inclinée sur le côté, posée sur une cale : def.pente { x, z, a }
+    props.pente = new T.Group(); scene.add(props.pente);
+    props.pente.userData.plan = new T.Group(); props.pente.add(props.pente.userData.plan);
+    mesh(new T.BoxGeometry(0.3, 0.02, 0.42), M.prop, props.pente.userData.plan).position.y = -0.01;
+    for (var gi = -2; gi <= 2; gi++) mesh(new T.BoxGeometry(0.26, 0.0012, 0.01), M.wall, props.pente.userData.plan).position.set(0, 0.0004, gi * 0.08);
+    props.pente.userData.cale = mesh(new T.BoxGeometry(0.05, 1, 0.36), M.prop, props.pente);
     props.legPress = new T.Group(); scene.add(props.legPress);
     mesh(new T.BoxGeometry(0.5, 0.08, 0.42), M.pad, props.legPress).position.set(0, 0.36, -0.22);
     var lpBack = mesh(new T.BoxGeometry(0.5, 0.8, 0.08), M.pad, props.legPress); lpBack.position.set(0, 0.47, -0.62); lpBack.rotation.x = -1.08;
@@ -2567,11 +2573,11 @@
     lower.rotation.set(isArm ? -(Math.PI - inner) : Math.PI - inner, 0, 0);
     upper.updateMatrixWorld(true);
   }
-  function footQuat(yaw, lift) {
-    return new R.T.Quaternion().setFromEuler(new R.T.Euler((lift || 0) * D2R, (yaw || 0) * D2R, 0, "YXZ"));
+  function footQuat(yaw, lift, tilt) {   // tilt : pied penché sur le côté (planche inclinée)
+    return new R.T.Quaternion().setFromEuler(new R.T.Euler((lift || 0) * D2R, (yaw || 0) * D2R, (tilt || 0) * D2R, "YXZ"));
   }
   function ankleFromBall(f) {
-    return V(f.at).sub(new R.T.Vector3(0, -0.09, 0.12).applyQuaternion(footQuat(f.yaw, f.lift)));
+    return V(f.at).sub(new R.T.Vector3(0, -0.09, 0.12).applyQuaternion(footQuat(f.yaw, f.lift, f.tilt)));
   }
 
   // Hauteur du bassin quand elle vaut "auto" : la jambe la plus contrainte est presque tendue
@@ -2645,14 +2651,14 @@
   }
   // Cible de la cheville pour un pied guidé : orteils à plat quand on est sur la pointe, et jamais sous le sol
   function footTarget(f) {
-    if (f.heelSlide) return { at: V(f.at).sub(V([0, -0.09, -0.087]).applyQuaternion(footQuat(f.yaw, f.lift))), toe: 0 };
+    if (f.heelSlide) return { at: V(f.at).sub(V([0, -0.09, -0.087]).applyQuaternion(footQuat(f.yaw, f.lift, f.tilt))), toe: 0 };
     if (f.stepToe != null) {
       // Pivot métatarsien fixe au bord de la marche.
       var pivot = V(f.at); pivot.y += 0.012;
-      return { at: pivot.sub(V(TOE_P).applyQuaternion(footQuat(f.yaw, f.lift))), toe: f.stepToe - f.lift };
+      return { at: pivot.sub(V(TOE_P).applyQuaternion(footQuat(f.yaw, f.lift, f.tilt))), toe: f.stepToe - f.lift };
     }
     if (f.plateAngle != null) return { at: V(f.at), toe: f.plateAngle - f.lift };
-    var T = R.T, A = ankleFromBall(f), Q = footQuat(f.yaw, f.lift);
+    var T = R.T, A = ankleFromBall(f), Q = footQuat(f.yaw, f.lift, f.tilt);
     var fw = new T.Vector3(0, 0, 1).applyQuaternion(Q), down = Math.asin(Math.max(-1, Math.min(1, -fw.y))) / D2R;
     var ballY = A.y + new T.Vector3(0, -0.09, 0.12).applyQuaternion(Q).y;
     var toe = (down > 0 && ballY < 0.06) ? -Math.min(down, MTP_MAX) : 0;   // appui sur les orteils : ils restent au sol
@@ -2707,23 +2713,23 @@
           // et le talon monte autant qu'il faut pour que la cheville ne dépasse pas son amplitude de flexion dorsale
           for (var it = 0; it < 3; it++) {
             var qk0 = new T.Quaternion(); g.knee.getWorldQuaternion(qk0);
-            var up0 = new T.Vector3(0, 1, 0).applyQuaternion(qk0), ft0 = new T.Vector3(0, 0, 1).applyQuaternion(footQuat(f.yaw, f.lift));
+            var up0 = new T.Vector3(0, 1, 0).applyQuaternion(qk0), ft0 = new T.Vector3(0, 0, 1).applyQuaternion(footQuat(f.yaw, f.lift, f.tilt));
             var df = 90 - up0.angleTo(ft0) / D2R; if (df <= TOE_DF + 0.5) break;
-            f = { at: f.at, yaw: f.yaw, pole: f.pole, lift: Math.min(150, f.lift + (df - TOE_DF)) };
+            f = { at: f.at, yaw: f.yaw, pole: f.pole, tilt: f.tilt, lift: Math.min(150, f.lift + (df - TOE_DF)) };
             ft = footTarget(f); ik2(g.hip, g.knee, ft.at, LEN.thigh, LEN.shank, pole, false); g.knee.updateMatrixWorld(true);
           }
         }
         // Rotation du fémur ramenée dans son amplitude : le genou tourne autour de la ligne hanche-cheville, le pied ne bouge pas
         swivel(g.hip, g.knee, ft.at, LEN.thigh, LEN.shank, pole, false, function () { return hipJCS(g, sg).rotation; }, ROM.hanche.rotation, sstepA(80, 65, Math.abs(hipJCS(g, sg).abduction)));   // non définie cuisse à l'horizontale sur le côté
-        localize(g.ankle, footQuat(f.yaw, f.lift)); g.toe.rotation.set(ft.toe * D2R, 0, 0);
+        localize(g.ankle, footQuat(f.yaw, f.lift, f.tilt)); g.toe.rotation.set(ft.toe * D2R, 0, 0);
         // Cheville : au-delà de son amplitude, le pied s'arrête en butée (pied sur une machine, étirement)
         g.knee.updateMatrixWorld(true);
         var qk1 = new T.Quaternion(); g.knee.getWorldQuaternion(qk1);
-        var sh1 = new T.Vector3(0, 1, 0).applyQuaternion(qk1), ft1 = new T.Vector3(0, 0, 1).applyQuaternion(footQuat(f.yaw, f.lift));
+        var sh1 = new T.Vector3(0, 1, 0).applyQuaternion(qk1), ft1 = new T.Vector3(0, 0, 1).applyQuaternion(footQuat(f.yaw, f.lift, f.tilt));
         var df1 = 90 - sh1.angleTo(ft1) / D2R, dfs = soft(df1, ROM.cheville.dorsiflexion);
         if (Math.abs(dfs - df1) > 0.2) {   // on tourne le pied vers la jambe (ou à l'opposé) dans leur plan commun
           var nA = new T.Vector3().crossVectors(ft1, sh1).normalize();
-          localize(g.ankle, new T.Quaternion().setFromAxisAngle(nA, (dfs - df1) * D2R).multiply(footQuat(f.yaw, f.lift)));
+          localize(g.ankle, new T.Quaternion().setFromAxisAngle(nA, (dfs - df1) * D2R).multiply(footQuat(f.yaw, f.lift, f.tilt)));
         }
       } else {
         var a = L.ang || [0, 0, 0, 0, 0];
@@ -3783,7 +3789,7 @@
     ["L", "R", "LA", "RA"].forEach(function (k) {
       var e = m[k]; if (!e) return;
       var t = e.foot || e.hand;
-      if (t) { if (t.pivot) t.pivot[0] *= -1; t.at[0] = -t.at[0]; if (t.pole) t.pole[0] = -t.pole[0]; if (e.foot) t.yaw = -(t.yaw || 0); }
+      if (t) { if (t.pivot) t.pivot[0] *= -1; t.at[0] = -t.at[0]; if (t.pole) t.pole[0] = -t.pole[0]; if (e.foot) { t.yaw = -(t.yaw || 0); if (t.tilt) t.tilt = -t.tilt; } }
     });
     return m;
   }
@@ -3865,6 +3871,11 @@
     var fc = d && d.floorCross; if (R.props.floorCross && fc) R.props.floorCross.position.set((fc.x || 0) * sgn, 0, fc.z || 0);
     var ft = (d && d.floorTowel) || { x: 0, z: 0.3 }; if (R.props.floorTowel) { R.props.floorTowel.position.set((ft.x || 0) * sgn, 0.006, ft.z || 0); R.props.floorTowel.scale.set(ft.w || 0.36, 1, ft.l || 0.6); }
     var pq = R.props.planche, pz = d && d.planche; if (pq && pz) { pq.position.set((pz.x || 0) * sgn, 0, pz.z || 0); pq.scale.x = pz.w || 0.2; }
+    var pi = R.props.pente, pt = d && d.pente;
+    if (pi && pt) {   // le bord bas touche le sol ; la cale tient le bord haut
+      var pa = (pt.a || 12) * D2R, hb = 0.15 * Math.sin(pa) + 0.02 * Math.cos(pa), cx = -0.11 * Math.cos(pa), ch = hb + 0.11 * Math.sin(pa) - 0.022;
+      pi.position.set((pt.x || 0) * sgn, 0, pt.z || 0); pi.scale.x = sgn; pi.userData.plan.position.y = hb; pi.userData.plan.rotation.z = -pa; pi.userData.cale.scale.y = ch; pi.userData.cale.position.set(cx, ch / 2, 0);
+    }
     if (be) { be.position.set((bc.x || 0) * sgn, 0, bc.z || 0); be.rotation.set(0, bc.along === "x" ? Math.PI / 2 : 0, 0); }
     var stp = d && d.stepAt; R.props.step.position.set(stp ? (stp.x || 0) * sgn : 0, 0.09, stp ? stp.z || 0 : 0.42); R.props.step.rotation.set(0, stp && stp.along === "z" ? Math.PI / 2 : 0, 0);
   }
@@ -3913,16 +3924,22 @@
     ["L", "R"].forEach(function (s) { var ks = R.arms[s].load.userData.kinds; if (ks) for (var k in ks) ks[k].visible = k === kind; });
   }
   /* Zone qui travaille, colorée sur la peau de l'avant-bras : muscles extenseurs, de l'extérieur du coude au dos du poignet (avant-bras paume vers le sol) */
-  // Arrière de la cuisse (ischio-jambiers) : du pli de la fesse au creux du genou
+  // Muscles de la jambe en rouge (zone.m) : [angle du centre (0 devant, 90 dehors, 180 derrière), demi-largeur pleine, demi-largeur fondue, début, début plein, fin pleine, fin]
+  var JZONE = { ischios: [180, 42, 82, 0.06, 0.2, 0.8, 0.98], quadriceps: [8, 48, 88, 0.1, 0.24, 0.86, 1.0], mollets: [180, 40, 80, 1.04, 1.14, 1.5, 1.72], releveurs: [22, 16, 40, 1.12, 1.22, 1.62, 1.84], fibulaires: [88, 18, 42, 1.08, 1.2, 1.68, 1.9] };
+  // Arrière de la cuisse (ischio-jambiers) par défaut : du pli de la fesse au creux du genou
   function legPaint(d, side) {
     ["L", "R"].forEach(function (s) {
       var K = R.legsk && R.legsk[s]; if (!K) return;
       var Z = d && d.zone && d.zone.leg, on = !!Z && (Z === "both" || (s === (side === "R" ? "R" : "L")) === (Z !== "other"));   // work : la jambe du côté annoncé ; other : l'autre (exercices animés avec la jambe libre)
       if (!on && !K.k) return; K.k = on ? 1 : 0;
       var c = K.mesh.geometry.attributes.color, n = 29, rows = c.count / n, len = 0.035 + LEN.thigh + LEN.shank - 0.02;
+      var MZ = (d && d.zone && d.zone.m) || ["ischios"], sd = s === "L" ? 1 : -1;
       for (var j = 0; j < rows; j++) for (var i = 0; i < n; i++) {
-        var u = (len * j / (rows - 1) - 0.035) / LEN.thigh, df = Math.abs(i / (n - 1) * 360 - 180), w = 0;
-        if (on) w = (1 - sstepA(42, 82, df)) * sstepA(0.06, 0.2, u) * (1 - sstepA(0.8, 0.98, u));
+        var u = (len * j / (rows - 1) - 0.035) / LEN.thigh, w = 0; if (u > 1) u = 1 + (u - 1) * LEN.thigh / LEN.shank;   // 0 hanche, 1 genou, 2 cheville
+        if (on) for (var q = 0; q < MZ.length; q++) {
+          var z = JZONE[MZ[q]]; if (!z) continue; var df = Math.abs(((i / (n - 1) * 360 * sd - z[0]) % 360 + 540) % 360 - 180);
+          w = Math.max(w, (1 - sstepA(z[1], z[2], df)) * sstepA(z[3], z[4], u) * (1 - sstepA(z[5], z[6], u)));
+        }
         c.setXYZ(j * n + i, 1 + 19 * w, 1 + 1.9 * w, 1 - 0.1 * w);   // le jogging est presque noir : on multiplie pour obtenir l'orange
       }
       c.needsUpdate = true;
