@@ -202,6 +202,8 @@ var KineParcours = (function () {
     hickey22: "Hickey JT et al. Hamstring strain injury rehabilitation. J Athl Train 2022.",
     martinIschio: "Martin RL et al. Hamstring strain injury in athletes: clinical practice guidelines. J Orthop Sports Phys Ther 2022.",
     vandyk19: "van Dyk N et al. Including the Nordic hamstring exercise in injury prevention programmes halves the rate of hamstring injuries: a systematic review and meta-analysis of 8459 athletes. Br J Sports Med 2019.",
+    serner20: "Serner A et al. Return to sport after criteria-based rehabilitation of acute adductor injuries in male athletes: a prospective cohort study. Orthop J Sports Med 2020.",
+    thorborg23: "Thorborg K. Current clinical concepts: exercise and load management of adductor strains, adductor ruptures, and long-standing adductor-related groin pain. J Athl Train 2023.",
     haroy: "Harøy J et al. The Adductor Strengthening Programme prevents groin problems among male football players: a cluster-randomised controlled trial. Br J Sports Med 2019.",
     has19: "Haute Autorité de santé. Prise en charge du patient présentant une lombalgie commune. Recommandation de bonne pratique, 2019.",
     nice59: "NICE guideline NG59. Low back pain and sciatica in over 16s: assessment and management. 2016, mise à jour 2020.",
@@ -940,7 +942,7 @@ var KineParcours = (function () {
         obj: [
           { id: "fre90", t: "Force des rotateurs externes : au moins 90 % du côté sain", p: "Ton épaule a retrouvé sa force", a: { m: "fRE", lsi: 90 } },
           { id: "activ", t: "Activités reprises sans douleur gênante", p: "Tu as repris tes activités" }],
-        exos: ["Rotation externe à 90° à l'élastique", "Élévation en Y", "Pompes inclinées", "Lancer de balle contre le mur", "Le cow-boy au lasso", "Porté d'une bouteille bras tendu en l'air", "Diagonale vers le haut à l'élastique", "Diagonale vers le bas à l'élastique", "Haut les mains à l'élastique", "L'oiseau, buste penché", "Démarrer la tondeuse à l'élastique", "Élévation latérale", "Élévation des bras en diagonale", "Ciseaux rapides des bras à l'élastique", "Coups de poing alternés à l'élastique", "Rotations rapides, coude levé, à l'élastique", "Toucher l'épaule, genoux décollés"] }
+        exos: ["Rotation externe à 90° à l'élastique", "Élévation en Y", "Pompes inclinées", "Lancer de balle contre le mur", "Le cow-boy au lasso", "Porté d'une bouteille bras tendu en l'air", "Diagonale vers le haut à l'élastique", "Diagonale vers le bas à l'élastique", "Haut les mains à l'élastique", "L'oiseau, buste penché", "Démarrer la tondeuse à l'élastique", "Élévation latérale", "Élévation des bras en diagonale", "Ciseaux rapides des bras à l'élastique", "Coups de poing alternés à l'élastique", "Rotations rapides, coude levé, à l'élastique", "Toucher l'épaule, genoux décollés", "Haut les mains avec deux haltères", "Diagonale vers le haut avec un haltère", "La tondeuse avec une kettlebell", "Lever le bras sur le côté, couché, avec un haltère", "Pompes, mains sur une marche", "Pousser un haltère au plafond, un genou au sol"] }
     ],
     alertes: ALERTES_EPAULE, q: QE,
     src: ["diercks", "littlewood", "lewis16"]
@@ -971,7 +973,7 @@ var KineParcours = (function () {
           { id: "fre90", t: "Force des rotateurs externes : au moins 90 % du côté sain", p: "Ton épaule a retrouvé sa force", a: { m: "fRE", lsi: 90 } },
           { id: "felev90", t: "Force en élévation : au moins 90 % du côté sain", p: "Tu soulèves aussi bien des deux côtés", a: { m: "fElev", lsi: 90 } },
           { id: "activ", t: "Gestes au-dessus de la tête sans douleur gênante", p: "Tu lèves les bras sans douleur gênante" }],
-        exos: ["Rotation externe à 90° à l'élastique", "Élévation en Y", "Développé épaules assis", "Pompes inclinées", "Lancer de balle contre le mur", "Le cow-boy au lasso", "Porté d'une bouteille bras tendu en l'air", "Diagonale vers le haut à l'élastique", "Diagonale vers le bas à l'élastique", "Haut les mains à l'élastique", "Rotation interne à 90° à l'élastique", "Dribbler contre le mur, bras levé", "Démarrer la tondeuse à l'élastique", "Élévation latérale", "Superman en Y et en W", "Ciseaux rapides des bras à l'élastique", "Coups de poing alternés à l'élastique", "Rotations rapides, coude levé, à l'élastique"] }
+        exos: ["Rotation externe à 90° à l'élastique", "Élévation en Y", "Développé épaules assis", "Pompes inclinées", "Lancer de balle contre le mur", "Le cow-boy au lasso", "Porté d'une bouteille bras tendu en l'air", "Diagonale vers le haut à l'élastique", "Diagonale vers le bas à l'élastique", "Haut les mains à l'élastique", "Rotation interne à 90° à l'élastique", "Dribbler contre le mur, bras levé", "Démarrer la tondeuse à l'élastique", "Élévation latérale", "Superman en Y et en W", "Ciseaux rapides des bras à l'élastique", "Coups de poing alternés à l'élastique", "Rotations rapides, coude levé, à l'élastique", "Haut les mains avec deux haltères", "Diagonale vers le haut avec un haltère", "La tondeuse avec une kettlebell", "Lever le bras sur le côté, couché, avec un haltère", "Pompes, mains sur une marche", "Pousser un haltère au plafond, un genou au sol"] }
     ],
     alertes: ALERTES_EPAULE, q: QE,
     src: ["diercks", "littlewood", "beard", "kuhn13", "park05"]
@@ -1264,7 +1266,7 @@ var KineParcours = (function () {
         obj: [
           { id: "dou3", t: "Douleur à l'effort de 3/10 au maximum", p: "Peu ou pas de douleur à l'effort", a: { m: "dou", max: 3 } },
           { id: "grip70", t: "Préhension sans douleur : au moins 70 % du côté sain", p: "Ta main serre à 70 % de l'autre sans douleur", a: { m: "pfgs", lsi: 70 } }],
-        exos: ["Extension du poignet avec élastique", "Excentrique du poignet avec une bouteille", "Torsion de serviette", "Rotation de l'avant-bras avec un marteau", "Rotation de l'avant-bras avec élastique", "Ouverture des doigts contre un élastique", "Main dans le riz", "Bras levés avec élastique, dos appuyé", "Tirage horizontal à l'élastique"] },
+        exos: ["Extension du poignet avec élastique", "Excentrique du poignet avec une bouteille", "Torsion de serviette", "Rotation de l'avant-bras avec un marteau", "Rotation de l'avant-bras avec élastique", "Ouverture des doigts contre un élastique", "Main dans le riz", "Bras levés avec élastique, dos appuyé", "Tirage horizontal à l'élastique", "Excentrique du poignet avec un haltère"] },
       { nom: "Endurance et retour aux gestes", but: "Tenir longtemps, serrer fort, retrouver le travail manuel ou le sport.",
         obj: [
           { id: "grip90", t: "Préhension sans douleur : au moins 90 % du côté sain", p: "Ta main a presque retrouvé sa force", a: { m: "pfgs", lsi: 90 } },
@@ -1388,19 +1390,19 @@ var KineParcours = (function () {
           { id: "dou", t: "Douleur de 3/10 au maximum aux 3 dernières séances", p: "Peu ou pas de douleur pendant tes séances", a: { dou: 3 } },
           { id: "slr90", t: "Jambe tendue levée : au moins 90 % du côté sain", p: "Ta jambe se lève presque comme l'autre", a: { m: "slr", lsi: 90 } },
           { id: "footing", t: "Footing sans douleur", p: "Tu trottines sans douleur" }],
-        exos: ["Balancé de jambe, main sur une chaise", "Jambe levée à plat ventre, au bord d'une table", "Petits pas de boxeur", "Jambe au mur, l'autre descend tendue", "Plongeon sur une jambe", "Pont, les talons s'éloignent pas à pas", "Descente de jambe tendue à l'élastique", "Pont des ischios, talons loin", "Pont ischio-jambiers talons sur chaise", "Pont fessier unilatéral", "Good morning debout", "Good morning au bâton", "Soulevé de terre roumain unipodal", "Leg curl assis"] },
+        exos: ["Balancé de jambe, main sur une chaise", "Jambe levée à plat ventre, au bord d'une table", "Petits pas de boxeur", "Jambe au mur, l'autre descend tendue", "Plongeon sur une jambe", "Pont, les talons s'éloignent pas à pas", "Descente de jambe tendue à l'élastique", "Pont des ischios, talons loin", "Pont ischio-jambiers talons sur chaise", "Pont fessier unilatéral", "Good morning debout", "Good morning au bâton", "Soulevé de terre roumain unipodal", "Leg curl assis", "Pont des ischios, talons sur une marche"] },
       { nom: "Charger et accélérer", but: "Force en freinage, sur une jambe. La vitesse de course augmente peu à peu.",
         obj: [
           { id: "isch80", t: "Force des ischio-jambiers : au moins 80 % du côté sain", p: "L'arrière de ta cuisse a retrouvé 80 % de sa force", a: { m: "ischio", lsi: 80 } },
           { id: "course80", t: "Course à 80 % de la vitesse maximale sans douleur", p: "Tu cours vite sans douleur" }],
-        exos: ["Glissé arrière, poids sur le talon avant", "Leg curl couché à l'élastique, jambes alternées", "Leg curl serviette au sol", "Leg curl sur gros ballon, une jambe", "Leg curl serviette sur une jambe", "Pont des ischios sur une jambe, talon sur la chaise", "Pont, appuis alternés rapides", "Leg curl assis, retour en 4 secondes", "Soulevé de terre roumain avec charge", "Soulevé de terre roumain unipodal lesté", "Soulevé de terre roumain à la barre", "Nordic curl assisté", "Montées de genoux"] },
+        exos: ["Glissé arrière, poids sur le talon avant", "Leg curl couché à l'élastique, jambes alternées", "Leg curl serviette au sol", "Leg curl sur gros ballon, une jambe", "Leg curl serviette sur une jambe", "Pont des ischios sur une jambe, talon sur la chaise", "Pont, appuis alternés rapides", "Leg curl assis, retour en 4 secondes", "Soulevé de terre roumain avec charge", "Soulevé de terre roumain unipodal lesté", "Soulevé de terre roumain à la barre", "Nordic curl assisté", "Montées de genoux", "Soulevé de terre, un pied en appui derrière", "Glissé arrière avec une kettlebell"] },
       { nom: "Sprinter et reprendre le sport", but: "Sprint, changements de rythme, puis entraînement complet. Prévention à garder.",
         obj: [
           { id: "isch90", t: "Force des ischio-jambiers : au moins 90 % du côté sain", p: "L'arrière de ta cuisse a retrouvé sa force", a: { m: "ischio", lsi: 90 } },
           { id: "htest", t: "H-test d'Askling (jambe tendue lancée vite) sans douleur ni appréhension", p: "Tu lances ta jambe vite, sans douleur et sans crainte" },
           { id: "sprint", t: "Sprint à pleine vitesse sans douleur", p: "Tu sprintes sans douleur" },
           { id: "entr", t: "Entraînement complet repris", p: "Tu as repris l'entraînement complet" }],
-        exos: ["Pont sur une jambe, talon sur la chaise, montée rapide", "Jambe lâchée puis rattrapée", "Jambe lancée puis freinée, dos au mur", "Nordic curl avec repoussée sur un banc", "Nordic curl complet", "Leg curl serviette, retour en 5 secondes", "Hip thrust sur une jambe", "Sauts sur une jambe", "Bonds du patineur"] }
+        exos: ["Pont sur une jambe, talon sur la chaise, montée rapide", "Jambe lâchée puis rattrapée", "Jambe lancée puis freinée, dos au mur", "Nordic curl avec repoussée sur un banc", "Nordic curl complet", "Leg curl serviette, retour en 5 secondes", "Hip thrust sur une jambe", "Sauts sur une jambe", "Bonds du patineur", "Balancer une kettlebell à deux mains"] }
     ],
     alertes: ["Claquement ressenti, douleur vive sous la fesse, gros hématome, creux au toucher ou grande faiblesse : arrachement du tendon possible, avis médical et imagerie rapides.",
               "Mollet ou cuisse gonflé, chaud et douloureux sans choc récent : suspicion de phlébite, avis médical le jour même.",
@@ -1416,25 +1418,27 @@ var KineParcours = (function () {
     ref: "Planche Copenhague genou",
     notes: ["Le renforcement actif des adducteurs et du tronc est le traitement de référence (programme d'Hölmich).",
             "Le programme Copenhague (adducteurs) réduit nettement les douleurs de l'aine chez les footballeurs : à garder en prévention.",
+            "Repère de douleur pendant les exercices : 0 à 2 sur 10. Au-delà de 5 sur 10 au serrage de ballon, on calme d'abord avant de renforcer (Thorborg, 2023).",
+            "Pas d'étirement des adducteurs au début : on commence par serrer et bouger, les étirements viennent à l'étape 2.",
             "Toux ou éternuement douloureux, boule à l'aine : penser à une hernie."],
     etapes: [
       { nom: "Calmer et réveiller", but: "Contractions statiques des adducteurs, gainage, adapter le sport.",
         obj: [
           { id: "squeeze", t: "Serrage des genoux (squeeze) à 4/10 de douleur au maximum", p: "Serrer les genoux fait peu mal" },
           { id: "dou4", t: "Douleur à l'effort de 4/10 au maximum", p: "La douleur à l'effort a baissé", a: { m: "dou", max: 4 } }],
-        exos: ["Serrage de ballon entre les genoux", "Pont avec ballon entre les genoux", "Dead bug", "Side plank sur genoux", "Vélo d'appartement"] },
+        exos: ["Serrage de ballon entre les genoux", "Pont avec ballon entre les genoux", "Dead bug", "Side plank sur genoux", "Vélo d'appartement", "Serrer le ballon entre les chevilles", "Serrer le ballon, jambes en l'air", "Adduction couché sur le côté, jambe du dessous", "Balancer la jambe sur le côté, face au mur", "Grands cercles de hanche, debout", "Genou qui s'ouvre, couché", "Marche couchée sur le dos", "Pont de hanche"] },
       { nom: "Renforcer les adducteurs", but: "Programme Copenhague progressif, gainage, contrôle sur une jambe.",
         obj: [
           { id: "add80", t: "Force des adducteurs : au moins 80 % du côté sain", p: "L'intérieur de ta cuisse a retrouvé 80 % de sa force", a: { m: "fAdd", lsi: 80 } }],
-        exos: ["Planche Copenhague genou", "Copenhague dynamique genou", "Fente latérale", "Avion sur une jambe", "Pallof press", "La porte du saloon"] },
+        exos: ["Planche Copenhague genou", "Copenhague dynamique genou", "Fente latérale", "Avion sur une jambe", "Pallof press", "La porte du saloon", "Ramener la jambe contre l'élastique, debout", "À genoux, les genoux glissent", "Lever les deux jambes sur le côté, ballon serré", "Fente, élastique au genou", "Squat sumo", "Fente latérale glissée", "Monter le genou contre l'élastique, debout", "Marche couchée, élastique aux pieds", "Abdos en diagonale, coude vers le genou", "Le couteau plié, ballon entre les genoux", "Tourner le buste contre l'élastique", "Ski de fond sur une jambe", "Bascule à quatre pattes, une jambe sur le côté", "Hanches d'un côté à l'autre, assis", "Genou au sol, le bassin glisse sur le côté", "Papillon assis, plantes de pieds collées", "La grenouille", "Fente basse, étirement du psoas", "Adduction couchée, cheville lestée", "Monter le genou sur une marche, cheville lestée", "Abdos en diagonale avec deux haltères"] },
       { nom: "Reprendre le sport", but: "Course, frappes, changements de direction, sur critères.",
         obj: [
           { id: "add90", t: "Force des adducteurs : au moins 90 % du côté sain", p: "L'intérieur de ta cuisse a retrouvé sa force", a: { m: "fAdd", lsi: 90 } },
           { id: "sport", t: "Sprints et frappes sans douleur", p: "Tu sprintes et frappes sans douleur" }],
-        exos: ["Planche Copenhague", "Copenhague dynamique", "Bonds du patineur", "Fentes sautées", "Le pas du crabe"] }
+        exos: ["Planche Copenhague", "Copenhague dynamique", "Bonds du patineur", "Fentes sautées", "Le pas du crabe", "L'arc tendu, bras et jambe à l'élastique", "Passe de l'intérieur du pied, sans ballon", "Grand pas de côté, freine et repousse", "Le squat du cosaque", "Fente latérale lestée", "Montées de genoux", "Pas croisés sur le côté", "Pas chassés réactifs", "Copenhague dynamique, descente en 4 secondes", "Grand pas de côté sur une marche", "Grand pas de côté avec une kettlebell", "Le squat du cosaque avec une kettlebell", "Genou au sol, le bassin glisse avec une kettlebell", "Passe de l'intérieur du pied, sur un coussin", "Passe de l'intérieur du pied, à l'élastique", "Ski de fond sur une marche", "Ski de fond avec deux haltères", "Tourner le buste assis, avec une kettlebell", "Le couteau plié avec deux haltères"] }
     ],
     alertes: ALERTES_HANCHE,
-    src: ["weir15", "holmich", "haroy"]
+    src: ["weir15", "holmich", "haroy", "serner20", "thorborg23"]
   };
 
   /* ═══════════════════════ RACHIS ═══════════════════════ */

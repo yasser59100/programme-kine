@@ -538,13 +538,36 @@
     "Pas réactifs": ["mollets", "moyen_fessier"],
     "Réaction assis": ["quadriceps"],
     "Réception sur signal": ["quadriceps", "fessiers", "mollets"],
-    "Pas réactifs aux flèches": ["mollets", "moyen_fessier"]
+    "Pas réactifs aux flèches": ["mollets", "moyen_fessier"],
+    "Bascule à quatre pattes, une jambe sur le côté": ["adducteurs"],
+    "La grenouille": ["adducteurs"],
+    "Papillon assis, plantes de pieds collées": ["adducteurs"],
+    "Hanches d'un côté à l'autre, assis": ["adducteurs", "moyen_fessier"],
+    "Balancer la jambe sur le côté, face au mur": ["adducteurs"],
+    "Grands cercles de hanche, debout": ["flechisseurs_hanche", "adducteurs"],
+    "Genou au sol, le bassin glisse sur le côté": ["adducteurs"],
+    "Serrer le ballon entre les chevilles": ["adducteurs"],
+    "Serrer le ballon, jambes en l'air": ["adducteurs"],
+    "Lever les deux jambes sur le côté, ballon serré": ["adducteurs", "obliques"],
+    "Ramener la jambe contre l'élastique, debout": ["adducteurs"],
+    "À genoux, les genoux glissent": ["adducteurs"],
+    "Fente, élastique au genou": ["adducteurs", "quadriceps"],
+    "Le couteau plié, ballon entre les genoux": ["adducteurs", "flechisseurs_hanche", "abdominaux"],
+    "Abdos en diagonale, coude vers le genou": ["abdominaux", "obliques"],
+    "Monter le genou contre l'élastique, debout": ["flechisseurs_hanche"],
+    "Marche couchée, élastique aux pieds": ["flechisseurs_hanche", "abdominaux"],
+    "L'arc tendu, bras et jambe à l'élastique": ["flechisseurs_hanche", "adducteurs", "abdominaux", "obliques"],
+    "Tourner le buste contre l'élastique": ["obliques", "abdominaux"],
+    "Ski de fond sur une jambe": ["quadriceps", "moyen_fessier", "fessiers"],
+    "Passe de l'intérieur du pied, sans ballon": ["adducteurs", "flechisseurs_hanche"],
+    "Grand pas de côté, freine et repousse": ["adducteurs", "quadriceps"]
   };
   window.KineMuscles = {
     labels: LABELS,
     of: function (name) { return EX[name] ? EX[name].slice() : null; },
     text: function (name) { var g = EX[name]; return g ? g.map(function (k) { return LABELS[k]; }).join(", ") : ""; },
     plus: function (name, l) { if (EX[name]) l.forEach(function (k) { if (LABELS[k] && EX[name].indexOf(k) < 0) EX[name].push(k); }); },
+    pose: function (name, l) { if (!EX[name]) EX[name] = l.filter(function (k) { return LABELS[k]; }); },   // variantes : mêmes muscles que l'exercice de base
     all: function () { return JSON.parse(JSON.stringify(EX)); }
   };
 })();

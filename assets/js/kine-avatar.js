@@ -1587,6 +1587,7 @@
       bloc(base,M.white,1.2,.009,.052,0,-.96,0);
       [-1,1].forEach(function(k){bloc(base,M.white,.009,2,.051,k*.55,.05,0);});
     }
+    function construireBrique(g) { arrondir(bloc(g,indigo,.15,.15,.23,0,.075,0),.014); arrondir(bloc(g,menthe,.153,.012,.233,0,.075,0),.005); }
     function construireCoussin(m) {
       arrondir(m,.038);m.material=indigo;
       arrondir(bloc(m,menthe,.415,.009,.358,0,0,0),.004);
@@ -2216,6 +2217,7 @@
       table: new T.Group(),
       cushion: mesh(new T.BoxGeometry(0.42, 0.08, 0.36), M.prop, scene),
       roller: new T.Group(),
+      brique: new T.Group(),   // brique de yoga posée debout, sous un genou
       bench: new T.Group(),
       floorTowel: null   // serviette posée au sol (créée plus bas, avec la texture éponge)
     };
@@ -2226,6 +2228,7 @@
     construireMarche(props.step);
     construireRouleau(props.roller);
     construireCoussin(props.cushion);
+    scene.add(props.brique); construireBrique(props.brique);
     construireMur(props.wall,false);
     construireMur(props.wallBack,false);
     construireMur(props.wallSide,true);
@@ -2792,7 +2795,7 @@
     var T = R.T, v = new T.Vector3(), q = new T.Quaternion(), s0 = R.spine.rotation.x, h0 = R.head.rotation.x, f = 0, u = 0;
     // u : le menton rentre et le cou avance (les épaules restent au sol) ; f : ensuite seulement, le haut du dos s'enroule
     function pose() {
-      var a = 34 * D2R * u; R.spine.rotation.x = s0 + f; R.head.rotation.x = h0 - f + a;
+      var a = (R.nuqueMax || 34) * D2R * u; R.spine.rotation.x = s0 + f; R.head.rotation.x = h0 - f + a;
       R.head.position.set(0, 0.592 + 0.128 * Math.cos(a), 0.128 * Math.sin(a));
       var n = a * 0.85; R.neck.position.set(0, 0.545 + 0.04 * Math.cos(n), 0.004 + 0.04 * Math.sin(n)); R.neck.rotation.x = 0.06 + n;
     }
@@ -2814,7 +2817,7 @@
   }
   function applyPose(p) {
     if (p.L && p.L.cale) { caler(p.L); caler(p.R); }
-    var T = R.T, py = p.pelvis.p[1];
+    var T = R.T, py = p.pelvis.p[1]; R.nuqueMax = p.nuque || 34;   // nuque : flexion du cou permise couché (pont haut, épaules au sol)
     R.vol = p.vol || 0;   // ballon lancé : 0 dans les mains, 1 contre le mur
     if (p.passe != null && bandDef && bandDef.load) { var gm = (p.passe < 0.5) !== (bandSide === "R"); R.arms.L.load.visible = gm; R.arms.R.load.visible = !gm; }   // charge qui change de main
     if (p.roule != null && bandDef && bandDef.gymball && bandDef.gymball.z == null) { var gb = gymAt(p.roule), wl = p[bandSide === "R" ? "R" : "L"]; if (wl && wl.foot) { wl.foot.at[1] = gb.y; wl.foot.at[2] = gb.fz; } }
@@ -3014,9 +3017,14 @@
     var towel = bandDef && bandDef.floorTowel;
     if (towel && towel.follow && R.props.floorTowel) {
       var leg = R.legs[bandSide === "R" ? (towel.follow === "L" ? "R" : "L") : towel.follow];
-      var mid = leg.ankle.localToWorld(new R.T.Vector3(0, -0.09, 0.045));
+      var mid = towel.joint === "knee" ? leg.knee.localToWorld(new R.T.Vector3(0, -0.02, 0.05)) : leg.ankle.localToWorld(new R.T.Vector3(0, -0.09, 0.045));
       R.props.floorTowel.position.set(mid.x, 0.006, mid.z);
       R.props.floorTowel.scale.set(towel.w, 1, towel.l);
+    }
+    if (towel && towel.deux && !R.floorTowel2) { R.floorTowel2 = R.props.floorTowel.clone(); R.scene.add(R.floorTowel2); }   // une serviette sous chaque genou
+    if (R.floorTowel2) {
+      R.floorTowel2.visible = !!(towel && towel.deux);
+      if (R.floorTowel2.visible) { var g2 = R.legs[leg === R.legs.L ? "R" : "L"].knee.localToWorld(new R.T.Vector3(0, -0.02, 0.05)); R.floorTowel2.position.set(g2.x, 0.006, g2.z); R.floorTowel2.scale.set(towel.w, 1, towel.l); }
     }
     slideCloth(p);
     updateBands();
@@ -3531,8 +3539,8 @@
       var foot = new T.Vector3(cH.x, 0, cH.z + 0.1), cd = cH.clone().sub(foot), cl = Math.max(0.1, cd.length()), cs = R.tools.stick;
       cs.position.copy(cH.clone().add(foot).multiplyScalar(0.5)); cs.scale.set(1.4, cl, 1.4); cs.quaternion.setFromUnitVectors(Y, cd.normalize()); cs.visible = true; return;
     }
-    if (tool === "ballKnees") {
-      var b = R.tools.ball, kL = w(R.legs.L.knee), kR = w(R.legs.R.knee);
+    if (tool === "ballKnees" || tool === "ballAnkles") {   // ballon tenu entre les genoux ou entre les chevilles
+      var bj = tool === "ballAnkles" ? "ankle" : "knee", b = R.tools.ball, kL = w(R.legs.L[bj]), kR = w(R.legs.R[bj]);
       b.visible = true; b.position.copy(kL.add(kR).multiplyScalar(0.5)); b.scale.set(0.8, 0.8, 0.8);
       return;
     }
@@ -3878,6 +3886,7 @@
     R.props.chair.rotation.y = c.turn ? Math.PI : c.quart ? -c.quart * Math.PI / 2 * (curSideSign || 1) : 0; R.props.chair.position.set((c.x || 0) * (curSideSign || 1), 0, c.z || 0);   // quart : chaise de profil, à côté de soi
     var ro = R.props.roller, rc = d && d.roller;
     if (ro) { if (rc) { var rp = rc.p || [0, 0.075, 0]; ro.position.set(rp[0] * (curSideSign || 1), rp[1] == null ? 0.075 : rp[1], rp[2]); ro.rotation.set(0, rc.along === "z" ? Math.PI / 2 : (rc.yaw || 0) * D2R * (curSideSign || 1), 0); } }
+    var bq = d && d.brique; if (R.props.brique && bq) { R.props.brique.position.set((bq.x || 0) * (curSideSign || 1), 0, bq.z || 0); R.props.brique.scale.y = (bq.h || 0.15) / 0.15; R.props.brique.rotation.y = (bq.yaw || 0) * D2R * (curSideSign || 1); }
     // banc et marche placés par l'exercice (créateur) : { x, z, along: "x" pour un banc en travers }
     var sgn = curSideSign || 1, bc = (d && d.bench) || { x: 0, z: -0.2 }, be = R.props.bench;
     var pu = R.props.pulley, pc = d && d.pulley;
@@ -3959,7 +3968,8 @@
   }
   /* Zone qui travaille, colorée sur la peau de l'avant-bras : muscles extenseurs, de l'extérieur du coude au dos du poignet (avant-bras paume vers le sol) */
   // Muscles de la jambe en rouge (zone.m) : [angle du centre (0 devant, 90 dehors, 180 derrière), demi-largeur pleine, demi-largeur fondue, début, début plein, fin pleine, fin]
-  var JZONE = { ischios: [180, 42, 82, 0.06, 0.2, 0.8, 0.98], quadriceps: [8, 48, 88, 0.1, 0.24, 0.86, 1.0], mollets: [180, 40, 80, 1.04, 1.14, 1.5, 1.72], releveurs: [22, 16, 40, 1.12, 1.22, 1.62, 1.84], fibulaires: [88, 18, 42, 1.08, 1.2, 1.68, 1.9] };
+  var JZONE = { ischios: [180, 42, 82, 0.06, 0.2, 0.8, 0.98], quadriceps: [8, 48, 88, 0.1, 0.24, 0.86, 1.0], mollets: [180, 40, 80, 1.04, 1.14, 1.5, 1.72], releveurs: [22, 16, 40, 1.12, 1.22, 1.62, 1.84], fibulaires: [88, 18, 42, 1.08, 1.2, 1.68, 1.9],
+    adducteurs: [-84, 42, 84, -0.06, 0.06, 0.62, 0.92], flechisseurs_hanche: [-12, 46, 86, -0.08, 0.0, 0.24, 0.46], moyen_fessier: [98, 44, 86, -0.08, 0.0, 0.2, 0.4], fessiers: [172, 50, 88, -0.08, 0.0, 0.14, 0.34], rotateurs_hanche: [135, 46, 84, -0.08, 0.0, 0.14, 0.32] };
   // Arrière de la cuisse (ischio-jambiers) par défaut : du pli de la fesse au creux du genou
   function legPaint(d, side) {
     ["L", "R"].forEach(function (s) {
@@ -4019,15 +4029,17 @@
       w = Math.max(w, 1 - sstepA(0.45, 1.05, Math.hypot(((q[0] ? Math.abs(x) : z) - q[1]) / q[3], (y - q[2]) / q[4]))); }); return w * 0.95;
   }
   // Bas du dos, en couleur sur le t-shirt (zone: { dos: true })
+  // sansOurlet : à plat ventre, cuisses écartées, vu de dos, on verrait l'intérieur du t-shirt entre les jambes : on l'assombrit
   function dosPaint(d, side) {
     var ep = !!(d && d.zone && d.zone.ep), cle = ep ? d.zone.ep.join() + (d.zone.cote || "") + side : ""; if (ep && R.trunk.userData.cle === cle) return; R.trunk.userData.cle = cle;
-    var S = R.trunk, on = !!(d && d.zone && (d.zone.dos || ep)), g = S.geometry, b = S.userData.base, n = b.length / 3; if (!on && !S.userData.dos) return; S.userData.dos = on;
+    var S = R.trunk, sb = !!(d && d.sansOurlet), on = !!(sb || (d && d.zone && (d.zone.dos || ep))), g = S.geometry, b = S.userData.base, n = b.length / 3; if (!on && !S.userData.dos) return; S.userData.dos = on;
     if (!g.attributes.color) { g.setAttribute("color", new R.T.BufferAttribute(new Float32Array(n * 3).fill(1), 3)); S.material[0].vertexColors = true; S.material[0].needsUpdate = true; }
     var c = g.attributes.color, hot = new R.T.Color(ep ? "#E8492A" : "#F0603A").convertSRGBToLinear();
     for (var i = 0; i < n; i++) {
       var x = b[i * 3], y = b[i * 3 + 1], z = b[i * 3 + 2];   // tache ovale, fondue sur les bords
-      var w = ep ? poidsTronc(d, side, x, y, z) : on && z < 0 ? (1 - sstepA(0.3, 1, Math.hypot(x / 0.165, (y - 0.095) / (y > 0.095 ? 0.17 : 0.15)))) * 0.95 : 0;
+      var w = ep ? poidsTronc(d, side, x, y, z) : on && !sb && z < 0 ? (1 - sstepA(0.3, 1, Math.hypot(x / 0.165, (y - 0.095) / (y > 0.095 ? 0.17 : 0.15)))) * 0.95 : 0;
       c.setXYZ(i, 1 - w * (1 - hot.r), 1 - w * (1 - hot.g), 1 - w * (1 - hot.b));
+      if (sb && z > 0.03 && y < 0.15 && y > -0.02) c.setXYZ(i, 0.018, 0.022, 0.03);
     }
     c.needsUpdate = true;
   }
