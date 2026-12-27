@@ -49,7 +49,7 @@
   reg("Planche, le bassin tourne", {
     noIso: true, camera: { yaw: 1.15, pitch: 0.3, dist: 3.9, ty: 0.25, tz: -0.1 }, zone: OBL, start: "milieu", thumb: "gauche",
     arc: tourne, poses: lib.arcs(tourne, { milieu: 0, gauche: 24, droite: -24 }),
-    steps: [step("gauche", 1.4, "Tourne le bassin d'un côté", null, "up"), step("droite", 2.4, "Puis de l'autre", null, "up"), step("milieu", 1.2, "Reviens au milieu", null, "down")]
+    steps: [step("gauche", 1.4, "Tourne le bassin d'un côté", null, "up"), step("droite", 2.4, "Tourne de l'autre côté", null, "up"), step("milieu", 1.2, "Reviens au milieu", null, "down")]
   });
 
   /* 6. Planche, le corps avance et recule sur une serviette */
