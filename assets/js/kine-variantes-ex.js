@@ -46,13 +46,13 @@
   function cote(x, y, z, lean, fx, fy, yaw, B, lr) { return merge({ pelvis: { p: [x, y, z], r: [lean, 0, 0] }, spine: [lean * 0.5, 0, 0], head: -lean * 0.6, L: { foot: { at: [fx, fy, 0.12], yaw: yaw, sol: fy < 0.01, pole: [0.35, 0.05, 1] } }, R: { foot: { at: [-0.12, 0, 0.12], yaw: -5, lift: lr || 0, pole: [-0.12, 0.05, 1] } } }, B); }
   function br(l, r) { return { LA: { ang: [l, 16, 0, 46] }, RA: { ang: [r, 16, 0, 46] } }; }
   va("Grand pas de côté sur une marche", "Grand pas de côté, freine et repousse", {
-    def: { props: ["step"], stepAt: { x: 0.74, z: 0.06, along: "z" } },
+    def: { props: ["step"], stepAt: { x: 0.74, z: 0.06, along: "z" }, camera: { yaw: 0.28, pitch: 0.14, dist: 5, ty: 0.7, tx: 0.32, keep: true } },
     K: [
       { p: cote(0, 0.86, -0.03, 10, 0.13, 0, 6, br(22, 22)), n: "pret", fin: "fin", d: 0.6, l: "Reviens au départ", k: "up" },
       { p: cote(0.1, 0.85, -0.05, 13, 0.34, 0.24, 9, br(10, 34)), d: 0.4 },
       { p: cote(0.26, 0.84, -0.08, 17, 0.62, 0.29, 13, br(24, 30)), d: 0.3 },
       { p: cote(0.38, 0.79, -0.12, 23, 0.72, 0.181, 14, br(38, 38)), d: 0.3 },
-      { p: cote(0.45, 0.74, -0.17, 30, 0.72, 0.18, 14, br(48, 48)), n: "frein", d: 0.4, l: "Pied sur la marche, freine", k: "down" },
+      { p: cote(0.45, 0.74, -0.17, 30, 0.72, 0.18, 14, br(48, 48)), n: "frein", d: 0.4, l: "Pose le pied, freine", k: "down" },
       { p: cote(0.45, 0.745, -0.165, 29, 0.72, 0.18, 14, br(47, 47)), n: "tenu", d: 0.6, l: "Stable une seconde", k: "hold" },
       { p: cote(0.3, 0.83, -0.1, 18, 0.64, 0.29, 12, br(20, 34)), d: 0.4, l: "Repousse", k: "up" },
       { p: cote(0.12, 0.85, -0.05, 12, 0.34, 0.24, 8, br(16, 30)), d: 0.3 }],
@@ -138,7 +138,7 @@
   /* ═════ ARRIÈRE DE CUISSE ═════ */
   function swing(y, z, lean, hy, hz, k) { return { pelvis: { p: [0, y, z], r: [lean, 0, 0] }, spine: [2, 0, 0], head: -lean * 0.45, L: { foot: { at: [0.24, 0, 0.12], yaw: 14, pole: [0.28, 0.05, 1] } }, R: { foot: { at: [-0.24, 0, 0.12], yaw: -14, pole: [-0.28, 0.05, 1] } }, LA: saisie(deux(0.04, hy, hz, [1, k, 0]), F2).LA, RA: saisie(deux(0.04, hy, hz, [1, k, 0]), F2).RA }; }
   va("Balancer une kettlebell à deux mains", "Soulevé de terre avec deux sacs", {
-    def: Object.assign({ zone: { leg: "both", m: ["ischios", "fessiers"] }, noIso: true, thumb: "haut", camera: { yaw: 0.85, pitch: 0.12, dist: 4.5, ty: 0.9, tz: 0.12 } }, KB), m: ["ischios", "fessiers"],
+    def: Object.assign({ zone: { leg: "both", m: ["ischios", "fessiers"] }, noIso: true, thumb: "haut", camera: { yaw: 1.2, pitch: 0.12, dist: 4.4, ty: 0.86, tz: 0.12 } }, KB), m: ["ischios", "fessiers"],
     K: [
       { p: swing(0.76, -0.24, 60, 0.58, 0.06, 0), n: "bas", fin: "fin", d: 0.8, l: "Fesses en arrière", k: "down" },
       { p: swing(0.835, -0.11, 32, 0.8, 0.33, 0), d: 0.34 },
@@ -162,7 +162,7 @@
   function decale(y, z, lean, hy, hz) { return merge({ pelvis: { p: [0.03, y, z], r: [lean, 0, 0] }, spine: [lean ? 6 : 2, 0, 0], head: -lean * 0.35, L: { foot: { at: [0.11, 0, 0.14], yaw: 3, pole: [0.05, 0.05, 1] } }, R: { foot: { at: [-0.13, 0, -0.12], yaw: 0, lift: 34, pole: [-0.05, 0.05, 1] } } }, deux(0.34, hy, hz, [0.9, 0, -0.8])); }
   va("Soulevé de terre, un pied en appui derrière", "Soulevé de terre avec deux sacs", {
     def: Object.assign({ sides: "blocks", sideWord: "jambe", labelSwap: true, noIso: true, camera: { yaw: 1.25, dist: 4.3, ty: 0.86 }, zone: { leg: "work", m: ["ischios", "fessiers"] },
-      steps: [step("down", 2.5, "Fesses en arrière", null, "down"), step("up", 1.8, "Remonte, hanches en avant", null, "up")] }, HA2), m: ["ischios", "fessiers", "lombaires"],
+      steps: [step("down", 2.5, "Fesses en arrière", null, "down"), step("up", 1.8, "Remonte, pousse fort", null, "up")] }, HA2), m: ["ischios", "fessiers", "lombaires"],
     neuf: { up: decale(0.885, 0, 0, 0.9, 0.06), down: decale(0.79, -0.2, 54, 0.52, 0.17) },
     g: "ischio", c: 2, kit: ["deux haltères ou deux bouteilles"], reps: "8 répétitions par jambe", gear: "charge",
     desc: "Debout, un pied devant à plat, l'autre juste derrière sur la pointe pour l'équilibre. Une charge dans chaque main. Recule les fesses, dos droit, puis remonte en poussant dans le pied avant.",
