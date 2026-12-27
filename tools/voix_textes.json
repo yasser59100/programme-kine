@@ -11942,5 +11942,109 @@
  {
   "t": "Seuls les pieds bougent, aussi loin que possible.",
   "g": "seance"
+ },
+ {
+  "t": "Glissement du pied sur le mur, couché",
+  "g": "seance"
+ },
+ {
+  "t": "C'est le poids de la jambe qui plie le genou.",
+  "g": "seance"
+ },
+ {
+  "t": "Flexion du genou, pied sur une chaise",
+  "g": "seance"
+ },
+ {
+  "t": "Le talon reste posé sur la chaise.",
+  "g": "seance"
+ },
+ {
+  "t": "Jambe tendue par-dessus un objet, assis",
+  "g": "seance"
+ },
+ {
+  "t": "Le genou reste tendu tout le long.",
+  "g": "seance"
+ },
+ {
+  "t": "Descente de marche, élastique au genou",
+  "g": "seance"
+ },
+ {
+  "t": "Le genou d'appui reste au-dessus du pied.",
+  "g": "seance"
+ },
+ {
+  "t": "Traîneau tiré en marche arrière",
+  "g": "seance"
+ },
+ {
+  "t": "Ce sont les cuisses qui poussent, les bras restent tendus.",
+  "g": "seance"
+ },
+ {
+  "t": "Squat du patineur",
+  "g": "seance"
+ },
+ {
+  "t": "Le genou avant suit la pointe du pied.",
+  "g": "seance"
+ },
+ {
+  "t": "Monte",
+  "g": "seance"
+ },
+ {
+  "t": "Montée de marche, genou haut",
+  "g": "seance"
+ },
+ {
+  "t": "La jambe sur la marche fait le travail.",
+  "g": "seance"
+ },
+ {
+  "t": "Descends",
+  "g": "seance"
+ },
+ {
+  "t": "Stop",
+  "g": "seance"
+ },
+ {
+  "t": "Remonte",
+  "g": "seance"
+ },
+ {
+  "t": "Descente éclair et stop",
+  "g": "seance"
+ },
+ {
+  "t": "On freine vite et sans bruit, genoux dans l'axe.",
+  "g": "seance"
+ },
+ {
+  "t": "Freine",
+  "g": "seance"
+ },
+ {
+  "t": "Fente avant freinée",
+  "g": "seance"
+ },
+ {
+  "t": "Le pied se pose, le genou plie et bloque.",
+  "g": "seance"
+ },
+ {
+  "t": "Saute",
+  "g": "seance"
+ },
+ {
+  "t": "Saut avec un quart de tour",
+  "g": "seance"
+ },
+ {
+  "t": "Tout le corps tourne en l'air, avant de toucher le sol.",
+  "g": "seance"
  }
 ]

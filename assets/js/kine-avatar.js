@@ -3876,7 +3876,7 @@
     var tr = d && d.towelRoll; if (R.props.towelRoll && tr) R.props.towelRoll.position.set((tr.x || 0) * sgn, tr.y || 0.024, tr.z || 0);
     var fc = d && d.floorCross; if (R.props.floorCross && fc) R.props.floorCross.position.set((fc.x || 0) * sgn, 0, fc.z || 0);
     var ft = (d && d.floorTowel) || { x: 0, z: 0.3 }; if (R.props.floorTowel) { R.props.floorTowel.position.set((ft.x || 0) * sgn, 0.006, ft.z || 0); R.props.floorTowel.scale.set(ft.w || 0.36, 1, ft.l || 0.6); }
-    var pq = R.props.planche, pz = d && d.planche; if (pq && pz) { pq.position.set((pz.x || 0) * sgn, 0, pz.z || 0); pq.scale.x = pz.w || 0.2; }
+    var pq = R.props.planche, pz = d && d.planche; if (pq && pz) { pq.position.set((pz.x || 0) * sgn, 0, pz.z || 0); pq.scale.set(pz.w || 0.2, (pz.h || 0.045) / 0.045, pz.d || 1); }
     var pi = R.props.pente, pt = d && d.pente;
     if (pi && pt) {   // le bord bas touche le sol ; la cale tient le bord haut
       var pa = (pt.a || 12) * D2R, hb = 0.15 * Math.sin(pa) + 0.02 * Math.cos(pa), cx = -0.11 * Math.cos(pa), ch = hb + 0.11 * Math.sin(pa) - 0.022;
@@ -3908,7 +3908,7 @@
     syncCones(d);
     curSideSign = side === "R" ? -1 : 1; placeProps(d);
     R.props.wallSide.position.x = d && d.wallSideX != null ? d.wallSideX * (side === "R" ? -1 : 1) : side === "R" ? 0.62 : -0.62;
-    if (R.props.cushion) R.props.cushion.position.x = side === "R" ? 0.1 : -0.1;
+    if (R.props.cushion) { var cu = d && d.cushion || { x: -0.1, z: 0.05 }; R.props.cushion.position.x = side === "R" ? -cu.x : cu.x; R.props.cushion.position.z = cu.z; }
     bandDef = d; bandSide = side === "R" ? "R" : "L";
     var both = d && d.load === "both";
     var arm = d && d.load && !both ? (side === "R" ? (d.load === "R" ? "L" : "R") : d.load) : null;
