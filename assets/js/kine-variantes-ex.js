@@ -98,7 +98,7 @@
     desc: "Allongé, genoux pliés, un haltère léger dans chaque main, contre la poitrine. Enroule le buste en diagonale vers le genou opposé, qui monte. Repose lentement, puis change de côté.",
     cue: "C'est le ventre qui tire, on souffle en montant.", err: "On ne donne pas d'élan avec les haltères.", tip: "Plus facile : sans haltères. Plus dur : tiens 3 s en haut." });
   va("Le couteau plié avec deux haltères", "Le couteau plié, ballon entre les genoux", {
-    def: Object.assign({ tool: null, camera: { yaw: 1.0, pitch: 0.28, dist: 4.5, ty: 0.36, tz: 0.02 }, zone: { leg: "both", m: ["flechisseurs_hanche"], ep: ["abdominaux"], cote: "both" } }, HA2), m: ["flechisseurs_hanche", "abdominaux"],
+    def: Object.assign({ tool: null, steps: [step("plie", 1.4, "Buste et genoux se rejoignent", null, "up"), step("plie", 0.6, "Souffle", null, "hold"), step("long", 2.4, "Allonge-toi lentement", null, "down")], camera: { yaw: 1.0, pitch: 0.28, dist: 4.5, ty: 0.36, tz: 0.02 }, zone: { leg: "both", m: ["flechisseurs_hanche"], ep: ["abdominaux"], cote: "both" } }, HA2), m: ["flechisseurs_hanche", "abdominaux"],
     poses: function () { return { plie: { LA: { ang: [68, 38, 0, 6] }, RA: { ang: [68, 38, 0, 6] } } }; },
     g: "gainage", c: 3, kit: ["un tapis", "deux haltères légers ou deux bouteilles"], reps: "8 répétitions", gear: "charge",
     desc: "Allongé, bras derrière la tête, un haltère léger dans chaque main. Rapproche en même temps le buste et les genoux, puis allonge-toi lentement.",
