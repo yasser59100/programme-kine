@@ -16,7 +16,7 @@ async function shot(page, info, name) { await page.screenshot({ path: `${SHOTS}/
 async function navOk(page) {
   const nav = page.locator(".bottom-nav"); await expect(nav).toBeVisible();
   const b = await nav.boundingBox(), vh = page.viewportSize().height;
-  expect(b.y + b.height).toBeGreaterThan(vh - 4);   // collée en bas de l'écran
+  const ecart = vh - b.y - b.height; expect(ecart).toBeGreaterThanOrEqual(0); expect(ecart).toBeLessThan(24);   // barre flottante : posée juste au-dessus du bas de l'écran, jamais coupée
 }
 async function clean(errs) { const real = errs.filter(e => !IGNORE.test(e)); expect(real, real.join("\n")).toEqual([]); }
 
