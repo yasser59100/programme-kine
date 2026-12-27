@@ -2231,6 +2231,8 @@
     // Téléphone posé pour la caméra (tutoriel d'installation) : sur un tabouret à hauteur de taille, ou au sol calé contre un livre,
     // avec le champ de vision de la caméra (pyramide transparente) dirigé vers Yass
     // Presse à cuisses inclinée : assise, dossier incliné et rails (le plateau suit les pieds)
+    // Planche sous le talon : def.planche { x, z, w }
+    props.planche = new T.Group(); scene.add(props.planche); mesh(new T.BoxGeometry(1, 0.045, 0.14), M.prop, props.planche).position.y = 0.0225;
     props.legPress = new T.Group(); scene.add(props.legPress);
     mesh(new T.BoxGeometry(0.5, 0.08, 0.42), M.pad, props.legPress).position.set(0, 0.36, -0.22);
     var lpBack = mesh(new T.BoxGeometry(0.5, 0.8, 0.08), M.pad, props.legPress); lpBack.position.set(0, 0.47, -0.62); lpBack.rotation.x = -1.08;
@@ -3862,6 +3864,7 @@
     var tr = d && d.towelRoll; if (R.props.towelRoll && tr) R.props.towelRoll.position.set((tr.x || 0) * sgn, tr.y || 0.024, tr.z || 0);
     var fc = d && d.floorCross; if (R.props.floorCross && fc) R.props.floorCross.position.set((fc.x || 0) * sgn, 0, fc.z || 0);
     var ft = (d && d.floorTowel) || { x: 0, z: 0.3 }; if (R.props.floorTowel) { R.props.floorTowel.position.set((ft.x || 0) * sgn, 0.006, ft.z || 0); R.props.floorTowel.scale.set(ft.w || 0.36, 1, ft.l || 0.6); }
+    var pq = R.props.planche, pz = d && d.planche; if (pq && pz) { pq.position.set((pz.x || 0) * sgn, 0, pz.z || 0); pq.scale.x = pz.w || 0.2; }
     if (be) { be.position.set((bc.x || 0) * sgn, 0, bc.z || 0); be.rotation.set(0, bc.along === "x" ? Math.PI / 2 : 0, 0); }
     var stp = d && d.stepAt; R.props.step.position.set(stp ? (stp.x || 0) * sgn : 0, 0.09, stp ? stp.z || 0 : 0.42); R.props.step.rotation.set(0, stp && stp.along === "z" ? Math.PI / 2 : 0, 0);
   }
@@ -4422,6 +4425,7 @@
     var mg = bandSide === "R" ? -1 : 1;
     if (h === "gym") {
       var gt = P.roule || 0, G = bandDef.gymball;
+      if (G.mur != null) { var gs = G.s || 1, sz = 1 - 0.18 * (P.presse || 0); HT.gym.scale.set(gs, gs, gs * sz); HT.gym.position.set(0, G.y || GYM.r * gs, G.mur + GYM.r * gs * sz); HT.gym.rotation.x = 0; return; }   // coincé contre le mur, il s'écrase quand le genou pousse
       if (G.z != null) { var gr = GYM.r * (G.s || 1); HT.gym.scale.set((G.s || 1) * 1.03, (G.s || 1) * (G.ecrase || 1), (G.s || 1) * 1.03); HT.gym.position.set(0, gr * (G.ecrase || 1), G.z - gr * gt); HT.gym.rotation.x = -gt; return; }   // assis dessus : il s'écrase un peu et roule avec le bassin
       var go = gymAt(gt); HT.gym.scale.set(1, 1, 1); HT.gym.position.set(0.1 * mg, GYM.r, go.cz); HT.gym.rotation.x = -gt; return;
     }
