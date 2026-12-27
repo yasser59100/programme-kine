@@ -212,13 +212,14 @@
   /* Muscles en rouge, aussi sur les exercices du mollet déjà dans l'appli */
   var M = { "Marche genoux pliés, talons décollés": ["mollets", "quadriceps"], "Montée de marche, finis sur la pointe": ["mollets", "quadriceps", "fessiers"], "Fente tenue, talon avant décollé": ["mollets", "quadriceps"], "Fente tenue, talon décollé, avec deux haltères": ["mollets", "quadriceps"], "Talons levés, ballon entre les chevilles": ["mollets", "adducteurs"], "Rebonds rapides sur la pointe d'un pied": ["mollets", "pied"], "Petits pas rapides sur la marche": ["mollets", "pied"] };
   var DEJA = {
-    both: ["Pointes de pieds tenues", "Talons levés assis", "Élévation des talons", "Mollet assis avec charge", "Élévation des talons genoux fléchis", "Élévation des talons sur une marche", "Marche sur la pointe des pieds", "Petits sauts sur place", "Sauts avant-arrière par-dessus une ligne", "Sauts latéraux par-dessus une ligne", "Le ninja", "Sauts latéraux sur une jambe réactifs"],
+    both: ["Pointes de pieds tenues", "Talons levés assis", "Élévation des talons", "Mollet assis avec charge", "Élévation des talons genoux fléchis", "Élévation des talons sur une marche", "Marche sur la pointe des pieds", "Petits sauts sur place", "Sauts avant-arrière par-dessus une ligne", "Sauts latéraux par-dessus une ligne", "Le ninja", "Mollet assis lourd, descente en 3 secondes", "Marche sur la pointe des pieds lestée"],
     other: ["Élévation des talons unipodale", "Élévation du talon sur une jambe, genou plié", "Excentrique mollet sur marche", "Élévation du talon lestée sur une marche", "Pointe d'un pied tenue", "Sauts sur une jambe", "Sauts répétés sur une jambe (pogo)", "Fente de cheville au mur"],
-    work: ["Sauts en croix sur une jambe"]
+    work: ["Sauts en croix sur une jambe", "Corde à sauter sur une jambe", "Sauts latéraux sur une jambe réactifs"]
   };
   function finir() {
     F.forEach(function (f) { if (window.KineMuscles && KineMuscles.pose) KineMuscles.pose(f.name, M[f.name] || MOL); });
     Object.keys(DEJA).forEach(function (c) { DEJA[c].forEach(function (n) { var d = KineAvatar._def(n); if (d && !d.zone) d.zone = { leg: c, m: MOL }; }); });
+    [["Marche sur les talons lestée", "both", "releveurs"], ["Éversion à l'élastique, retour en 4 secondes", "other", "fibulaires"]].forEach(function (x) { var d = KineAvatar._def(x[0]); if (d && !d.zone) d.zone = { leg: x[1], m: [x[2]] }; });
     if (window.KineIdees && KineIdees.USAGE) for (var k in USE) if (!KineIdees.USAGE[k]) KineIdees.USAGE[k] = USE[k];
   }
   finir(); document.addEventListener("DOMContentLoaded", finir);

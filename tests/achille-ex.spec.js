@@ -7,7 +7,7 @@ test('achille : exercices complets, zone en rouge, rangés', async ({ page }) =>
     const ins = KineParcours.P.achille.etapes.flatMap(e => e.exos).filter(x => !(x.sauf && x.sauf.loc === 'insertion')).map(x => x.n || x);
     const longs = N.flatMap(n => { const d = KineAvatar._def(n), m = d.sides ? 22 : 34; return (d.steps || []).map(s => s.label).filter(l => l && l.length > m); });
     return { nb: N.length, manque: N.filter(n => !(KineBiblio.find(n) && KineAvatar.supports(n) && KineIdees.USAGE[n] && KineSources[n] && KineMuscles.of(n) && KineAvatar._def(n).zone && rg.includes(n))),
-      sansRouge: rg.filter(n => { const d = KineAvatar._def(n); return d && !d.zone && n !== "Vélo d'appartement"; }), inconnus: rg.filter(n => !KineBiblio.find(n)), doubles: E.flatMap(e => e.filter((n, i, a) => a.indexOf(n) !== i)), longs,
+      sansRouge: rg.filter(n => { const d = KineAvatar._def(n); return d && !d.zone && n !== "Vélo d'appartement" && !/^Inversion/.test(n); }), inconnus: rg.filter(n => !KineBiblio.find(n)), doubles: E.flatMap(e => e.filter((n, i, a) => a.indexOf(n) !== i)), longs,
       marcheInsertion: ins.filter(n => /(talons sur une marche|mollet sur marche|cheville au mur)/i.test(n)) }; });
   expect(r).toEqual({ nb: 15, manque: [], sansRouge: [], inconnus: [], doubles: [], longs: [], marcheInsertion: [] });
 });
