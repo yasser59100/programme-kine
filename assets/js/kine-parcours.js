@@ -202,6 +202,8 @@ var KineParcours = (function () {
     hickey22: "Hickey JT et al. Hamstring strain injury rehabilitation. J Athl Train 2022.",
     martinIschio: "Martin RL et al. Hamstring strain injury in athletes: clinical practice guidelines. J Orthop Sports Phys Ther 2022.",
     vandyk19: "van Dyk N et al. Including the Nordic hamstring exercise in injury prevention programmes halves the rate of hamstring injuries: a systematic review and meta-analysis of 8459 athletes. Br J Sports Med 2019.",
+    serner20: "Serner A et al. Return to sport after criteria-based rehabilitation of acute adductor injuries in male athletes: a prospective cohort study. Orthop J Sports Med 2020.",
+    thorborg23: "Thorborg K. Current clinical concepts: exercise and load management of adductor strains, adductor ruptures, and long-standing adductor-related groin pain. J Athl Train 2023.",
     haroy: "Harøy J et al. The Adductor Strengthening Programme prevents groin problems among male football players: a cluster-randomised controlled trial. Br J Sports Med 2019.",
     has19: "Haute Autorité de santé. Prise en charge du patient présentant une lombalgie commune. Recommandation de bonne pratique, 2019.",
     nice59: "NICE guideline NG59. Low back pain and sciatica in over 16s: assessment and management. 2016, mise à jour 2020.",
@@ -1416,25 +1418,27 @@ var KineParcours = (function () {
     ref: "Planche Copenhague genou",
     notes: ["Le renforcement actif des adducteurs et du tronc est le traitement de référence (programme d'Hölmich).",
             "Le programme Copenhague (adducteurs) réduit nettement les douleurs de l'aine chez les footballeurs : à garder en prévention.",
+            "Repère de douleur pendant les exercices : 0 à 2 sur 10. Au-delà de 5 sur 10 au serrage de ballon, on calme d'abord avant de renforcer (Thorborg, 2023).",
+            "Pas d'étirement des adducteurs au début : on commence par serrer et bouger, les étirements viennent à l'étape 2.",
             "Toux ou éternuement douloureux, boule à l'aine : penser à une hernie."],
     etapes: [
       { nom: "Calmer et réveiller", but: "Contractions statiques des adducteurs, gainage, adapter le sport.",
         obj: [
           { id: "squeeze", t: "Serrage des genoux (squeeze) à 4/10 de douleur au maximum", p: "Serrer les genoux fait peu mal" },
           { id: "dou4", t: "Douleur à l'effort de 4/10 au maximum", p: "La douleur à l'effort a baissé", a: { m: "dou", max: 4 } }],
-        exos: ["Serrage de ballon entre les genoux", "Pont avec ballon entre les genoux", "Dead bug", "Side plank sur genoux", "Vélo d'appartement"] },
+        exos: ["Serrage de ballon entre les genoux", "Pont avec ballon entre les genoux", "Dead bug", "Side plank sur genoux", "Vélo d'appartement", "Serrer le ballon entre les chevilles", "Serrer le ballon, jambes en l'air", "Adduction couché sur le côté, jambe du dessous", "Balancer la jambe sur le côté, face au mur", "Grands cercles de hanche, debout", "Genou qui s'ouvre, couché", "Marche couchée sur le dos", "Pont de hanche"] },
       { nom: "Renforcer les adducteurs", but: "Programme Copenhague progressif, gainage, contrôle sur une jambe.",
         obj: [
           { id: "add80", t: "Force des adducteurs : au moins 80 % du côté sain", p: "L'intérieur de ta cuisse a retrouvé 80 % de sa force", a: { m: "fAdd", lsi: 80 } }],
-        exos: ["Planche Copenhague genou", "Copenhague dynamique genou", "Fente latérale", "Avion sur une jambe", "Pallof press", "La porte du saloon"] },
+        exos: ["Planche Copenhague genou", "Copenhague dynamique genou", "Fente latérale", "Avion sur une jambe", "Pallof press", "La porte du saloon", "Ramener la jambe contre l'élastique, debout", "À genoux, les genoux glissent", "Lever les deux jambes sur le côté, ballon serré", "Fente, élastique au genou", "Squat sumo", "Fente latérale glissée", "Monter le genou contre l'élastique, debout", "Marche couchée, élastique aux pieds", "Abdos en diagonale, coude vers le genou", "Le couteau plié, ballon entre les genoux", "Tourner le buste contre l'élastique", "Ski de fond sur une jambe", "Bascule à quatre pattes, une jambe sur le côté", "Hanches d'un côté à l'autre, assis", "Genou au sol, le bassin glisse sur le côté", "Papillon assis, plantes de pieds collées", "La grenouille", "Fente basse, étirement du psoas"] },
       { nom: "Reprendre le sport", but: "Course, frappes, changements de direction, sur critères.",
         obj: [
           { id: "add90", t: "Force des adducteurs : au moins 90 % du côté sain", p: "L'intérieur de ta cuisse a retrouvé sa force", a: { m: "fAdd", lsi: 90 } },
           { id: "sport", t: "Sprints et frappes sans douleur", p: "Tu sprintes et frappes sans douleur" }],
-        exos: ["Planche Copenhague", "Copenhague dynamique", "Bonds du patineur", "Fentes sautées", "Le pas du crabe"] }
+        exos: ["Planche Copenhague", "Copenhague dynamique", "Bonds du patineur", "Fentes sautées", "Le pas du crabe", "L'arc tendu, bras et jambe à l'élastique", "Passe de l'intérieur du pied, sans ballon", "Grand pas de côté, freine et repousse", "Le squat du cosaque", "Fente latérale lestée", "Montées de genoux", "Pas croisés sur le côté", "Pas chassés réactifs", "Copenhague dynamique, descente en 4 secondes"] }
     ],
     alertes: ALERTES_HANCHE,
-    src: ["weir15", "holmich", "haroy"]
+    src: ["weir15", "holmich", "haroy", "serner20", "thorborg23"]
   };
 
   /* ═══════════════════════ RACHIS ═══════════════════════ */

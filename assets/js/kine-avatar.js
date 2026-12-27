@@ -3012,9 +3012,14 @@
     var towel = bandDef && bandDef.floorTowel;
     if (towel && towel.follow && R.props.floorTowel) {
       var leg = R.legs[bandSide === "R" ? (towel.follow === "L" ? "R" : "L") : towel.follow];
-      var mid = leg.ankle.localToWorld(new R.T.Vector3(0, -0.09, 0.045));
+      var mid = towel.joint === "knee" ? leg.knee.localToWorld(new R.T.Vector3(0, -0.02, 0.05)) : leg.ankle.localToWorld(new R.T.Vector3(0, -0.09, 0.045));
       R.props.floorTowel.position.set(mid.x, 0.006, mid.z);
       R.props.floorTowel.scale.set(towel.w, 1, towel.l);
+    }
+    if (towel && towel.deux && !R.floorTowel2) { R.floorTowel2 = R.props.floorTowel.clone(); R.scene.add(R.floorTowel2); }   // une serviette sous chaque genou
+    if (R.floorTowel2) {
+      R.floorTowel2.visible = !!(towel && towel.deux);
+      if (R.floorTowel2.visible) { var g2 = R.legs[leg === R.legs.L ? "R" : "L"].knee.localToWorld(new R.T.Vector3(0, -0.02, 0.05)); R.floorTowel2.position.set(g2.x, 0.006, g2.z); R.floorTowel2.scale.set(towel.w, 1, towel.l); }
     }
     slideCloth(p);
     updateBands();
@@ -3529,8 +3534,8 @@
       var foot = new T.Vector3(cH.x, 0, cH.z + 0.1), cd = cH.clone().sub(foot), cl = Math.max(0.1, cd.length()), cs = R.tools.stick;
       cs.position.copy(cH.clone().add(foot).multiplyScalar(0.5)); cs.scale.set(1.4, cl, 1.4); cs.quaternion.setFromUnitVectors(Y, cd.normalize()); cs.visible = true; return;
     }
-    if (tool === "ballKnees") {
-      var b = R.tools.ball, kL = w(R.legs.L.knee), kR = w(R.legs.R.knee);
+    if (tool === "ballKnees" || tool === "ballAnkles") {   // ballon tenu entre les genoux ou entre les chevilles
+      var bj = tool === "ballAnkles" ? "ankle" : "knee", b = R.tools.ball, kL = w(R.legs.L[bj]), kR = w(R.legs.R[bj]);
       b.visible = true; b.position.copy(kL.add(kR).multiplyScalar(0.5)); b.scale.set(0.8, 0.8, 0.8);
       return;
     }
@@ -3957,7 +3962,8 @@
   }
   /* Zone qui travaille, colorée sur la peau de l'avant-bras : muscles extenseurs, de l'extérieur du coude au dos du poignet (avant-bras paume vers le sol) */
   // Muscles de la jambe en rouge (zone.m) : [angle du centre (0 devant, 90 dehors, 180 derrière), demi-largeur pleine, demi-largeur fondue, début, début plein, fin pleine, fin]
-  var JZONE = { ischios: [180, 42, 82, 0.06, 0.2, 0.8, 0.98], quadriceps: [8, 48, 88, 0.1, 0.24, 0.86, 1.0], mollets: [180, 40, 80, 1.04, 1.14, 1.5, 1.72], releveurs: [22, 16, 40, 1.12, 1.22, 1.62, 1.84], fibulaires: [88, 18, 42, 1.08, 1.2, 1.68, 1.9] };
+  var JZONE = { ischios: [180, 42, 82, 0.06, 0.2, 0.8, 0.98], quadriceps: [8, 48, 88, 0.1, 0.24, 0.86, 1.0], mollets: [180, 40, 80, 1.04, 1.14, 1.5, 1.72], releveurs: [22, 16, 40, 1.12, 1.22, 1.62, 1.84], fibulaires: [88, 18, 42, 1.08, 1.2, 1.68, 1.9],
+    adducteurs: [-84, 42, 84, -0.06, 0.06, 0.62, 0.92], flechisseurs_hanche: [-12, 46, 86, -0.08, 0.0, 0.24, 0.46], moyen_fessier: [98, 44, 86, -0.08, 0.0, 0.2, 0.4], fessiers: [172, 50, 88, -0.08, 0.0, 0.14, 0.34], rotateurs_hanche: [135, 46, 84, -0.08, 0.0, 0.14, 0.32] };
   // Arrière de la cuisse (ischio-jambiers) par défaut : du pli de la fesse au creux du genou
   function legPaint(d, side) {
     ["L", "R"].forEach(function (s) {
@@ -4017,15 +4023,17 @@
       w = Math.max(w, 1 - sstepA(0.45, 1.05, Math.hypot(((q[0] ? Math.abs(x) : z) - q[1]) / q[3], (y - q[2]) / q[4]))); }); return w * 0.95;
   }
   // Bas du dos, en couleur sur le t-shirt (zone: { dos: true })
+  // sansOurlet : à plat ventre, cuisses écartées, vu de dos, on verrait l'intérieur du t-shirt entre les jambes : on l'assombrit
   function dosPaint(d, side) {
     var ep = !!(d && d.zone && d.zone.ep), cle = ep ? d.zone.ep.join() + (d.zone.cote || "") + side : ""; if (ep && R.trunk.userData.cle === cle) return; R.trunk.userData.cle = cle;
-    var S = R.trunk, on = !!(d && d.zone && (d.zone.dos || ep)), g = S.geometry, b = S.userData.base, n = b.length / 3; if (!on && !S.userData.dos) return; S.userData.dos = on;
+    var S = R.trunk, sb = !!(d && d.sansOurlet), on = !!(sb || (d && d.zone && (d.zone.dos || ep))), g = S.geometry, b = S.userData.base, n = b.length / 3; if (!on && !S.userData.dos) return; S.userData.dos = on;
     if (!g.attributes.color) { g.setAttribute("color", new R.T.BufferAttribute(new Float32Array(n * 3).fill(1), 3)); S.material[0].vertexColors = true; S.material[0].needsUpdate = true; }
     var c = g.attributes.color, hot = new R.T.Color(ep ? "#E8492A" : "#F0603A").convertSRGBToLinear();
     for (var i = 0; i < n; i++) {
       var x = b[i * 3], y = b[i * 3 + 1], z = b[i * 3 + 2];   // tache ovale, fondue sur les bords
-      var w = ep ? poidsTronc(d, side, x, y, z) : on && z < 0 ? (1 - sstepA(0.3, 1, Math.hypot(x / 0.165, (y - 0.095) / (y > 0.095 ? 0.17 : 0.15)))) * 0.95 : 0;
+      var w = ep ? poidsTronc(d, side, x, y, z) : on && !sb && z < 0 ? (1 - sstepA(0.3, 1, Math.hypot(x / 0.165, (y - 0.095) / (y > 0.095 ? 0.17 : 0.15)))) * 0.95 : 0;
       c.setXYZ(i, 1 - w * (1 - hot.r), 1 - w * (1 - hot.g), 1 - w * (1 - hot.b));
+      if (sb && z > 0.03 && y < 0.15 && y > -0.02) c.setXYZ(i, 0.018, 0.022, 0.03);
     }
     c.needsUpdate = true;
   }
