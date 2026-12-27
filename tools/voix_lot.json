@@ -1,18 +1,30 @@
 [
  {
-  "t": "Genou devant les orteils, un genou au sol",
+  "t": "Le genou reste au-dessus du deuxième orteil.",
   "g": "seance"
  },
  {
-  "t": "Passer une bouteille d'une main à l'autre, sur un pied",
+  "t": "Genoux tendus contre un ballon",
   "g": "seance"
  },
  {
-  "t": "Ballon contre le mur, sur un pied",
+  "t": "Les cuisses se serrent, les talons restent au sol.",
   "g": "seance"
  },
  {
-  "t": "Saut sur un pied, stabilise puis touche devant",
+  "t": "Équilibre sur un pied, élastique qui tire le genou",
+  "g": "seance"
+ },
+ {
+  "t": "Tiens, le genou avance au-dessus des orteils",
+  "g": "seance"
+ },
+ {
+  "t": "Fente tenue, talon avant sur une planche",
+  "g": "seance"
+ },
+ {
+  "t": "Le poids reste surtout sur la jambe avant.",
   "g": "seance"
  }
 ]
