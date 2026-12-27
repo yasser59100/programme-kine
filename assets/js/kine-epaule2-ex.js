@@ -48,12 +48,17 @@
     steps: [step("loin", 2, "Glisse vers le côté", null, "up"), step("loin", 2, "Tiens", null, "hold"), step("pres", 2, "Reviens", null, "down")]
   }));
 
+  // Rotation pure : le coude ne bouge pas (E), l'avant-bras tourne autour du bras. d0 : avant-bras à 0 degré, d1 : à 90 degrés vers l'extérieur
+  function pivot(S, E, d0, d1, t) {
+    var a = t * Math.PI / 180, c = Math.cos(a), k = Math.sin(a), h = E.map(function (e, i) { return e + 0.258 * (c * d0[i] + k * d1[i]); });
+    return H(h, E.map(function (e, i) { return (e - (S[i] + h[i]) / 2) * 8; }));
+  }
   // 5. Rotation, coude posé sur la table
-  function essuie(h) { return merge(ASSIS, { spine: [2, -9, 0], head: 0, headZ: 4, LA: H(h, [0.35, -1, -0.1]), RA: CUISSE(-1) }); }
+  function essuie(t) { return merge(ASSIS, { spine: [2, 0, 0], head: 0, LA: merge(pivot([0.205, 1.03, -0.335], [0.378, 0.845, -0.235], [-0.5, 0, 0.866], [0.596, 0.724, 0.344], t), { fing: [8, 12, 8, -14, 8, 4, 0] }), RA: CUISSE(-1) }); }
   reg("Tourner le bras, coude sur la table", UN({
-    props: ["chair", "table"], tablePos: { x: 0.8, z: -0.54, h: 0.72, turn: true }, camera: { yaw: 0.5, pitch: 0.2, dist: 3.5, ty: 0.85, tx: 0.2 }, start: "bas", thumb: "haut", rythme: "monte en 2 s, redescends en 2 s",
-    poses: { bas: essuie([0.45, 0.815, -0.05]), mi: essuie([0.46, 0.99, -0.12]), haut: essuie([0.46, 1.065, -0.32]) },
-    steps: [step("mi", 1, "La main monte", null, "up"), step("haut", 1, "Main vers le plafond", null, "up"), step("haut", 1, "Tiens", null, "hold"), step("mi", 1, "Redescends", null, "down"), step("bas", 1, "Jusqu'à la table", null, "down")]
+    props: ["chair", "table"], tablePos: { x: 0.8, z: -0.54, h: 0.8, turn: true }, camera: { yaw: 0.55, pitch: 0.2, dist: 3.1, ty: 0.9, tx: 0.2 }, start: "bas", thumb: "haut", rythme: "monte en 2 s, redescends en 2 s",
+    poses: { bas: essuie(4), q1: essuie(35), q2: essuie(65), haut: essuie(95) },
+    steps: [step("q1", 0.7, "Le coude reste posé", null, "up"), step("q2", 0.6, "La main monte", null, "up"), step("haut", 0.7, "La main monte", null, "up"), step("haut", 1, "Tiens", null, "hold"), step("q2", 0.7, "Redescends doucement", null, "down"), step("q1", 0.6, "Redescends doucement", null, "down"), step("bas", 0.7, "Redescends doucement", null, "down")]
   }));
 
   // 6. La serviette dans le dos
@@ -72,12 +77,15 @@
     steps: [step("haut", 2, "Éloigne le bâton", null, "up"), step("haut", 1, "Tiens", null, "hold"), step("bas", 2, "Reviens", null, "down")]
   });
 
-  // 8. Rotation au bâton, couché, bras un peu écarté
-  function tourne(l, r) { return merge(DOS, FEET, { LA: H(l, [0.5, -1, 0.5]), RA: H(r, [-1, 0.5, 0.2]) }); }
+  // 8. Rotation au bâton, couché : le coude reste au sol, l'autre main pousse le bâton (écart des mains constant)
+  function tourne(t) {
+    var g = pivot([0.204, 0.135, -0.495], [0.39, 0.05, -0.309], [0.218, 0.951, 0.218], [0.708, 0, -0.708], t), h = g.hand.at, u = (t + 35) / 90, d = [-0.482, 0.03 + 0.09 * u, -0.05 + 0.17 * u], n = 0.56 / Math.hypot(d[0], d[1], d[2]);
+    return merge(DOS, FEET, { LA: g, RA: H([h[0] + d[0] * n, h[1] + d[1] * n, h[2] + d[2] * n], [-1, -0.25 + 1.4 * u, 0.3]) });
+  }
   reg("Tourner le bras avec un bâton, couché", UN({
-    tool: "stick", camera: { yaw: 0.9, pitch: 0.55, dist: 3.2, ty: 0.25, tz: -0.25 }, start: "droit", thumb: "ouvert", rythme: "ouvre en 2 s, tiens, reviens",
-    poses: { droit: tourne([0.4, 0.325, -0.29], [-0.06, 0.37, -0.24]), ouvert: tourne([0.54, 0.275, -0.425], [0.09, 0.37, -0.36]) },
-    steps: [step("ouvert", 2, "Le bâton pousse la main", null, "up"), step("ouvert", 2, "Tiens", null, "hold"), step("droit", 2, "Reviens", null, "down")]
+    tool: "stick", camera: { yaw: 2.5, pitch: 0.6, dist: 3.0, ty: 0.2, tz: -0.2, tx: 0.08 }, start: "droit", thumb: "ouvert", rythme: "ouvre en 2 s, tiens, reviens",
+    poses: { droit: tourne(-35), q1: tourne(-5), q2: tourne(25), ouvert: tourne(55) },
+    steps: [step("q1", 0.7, "L'autre main pousse le bâton", null, "up"), step("q2", 0.6, "Le coude reste au sol", null, "up"), step("ouvert", 0.7, "Le coude reste au sol", null, "up"), step("ouvert", 2, "Tiens", null, "hold"), step("q2", 0.7, "Reviens doucement", null, "down"), step("q1", 0.6, "Reviens doucement", null, "down"), step("droit", 0.7, "Reviens doucement", null, "down")]
   }));
 
   // 9. Le bâton passe par-dessus la tête : les mains suivent un arc de cercle, bras tendus (t : 0 en bas, 90 devant, 180 au-dessus, 330 derrière)
