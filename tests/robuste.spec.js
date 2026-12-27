@@ -123,3 +123,17 @@ test("épaule : dès que l'épaule travaille, elle est en rouge, et le mode Musc
   });
   expect(r).toEqual([]);
 });
+
+test("séance : Yass, Muscles ou Squelette, le choix tient à l'exercice suivant puis repart sur Yass", async ({ page }) => {
+  await page.addInitScript(() => { for (const k of ["kf-masc-off", "kf-install-never", "kf-onboarded", "kf-tour-v2"]) localStorage.setItem(k, "1"); sessionStorage.setItem("kf-ressenti-later", "1"); });
+  await page.goto("/index.html"); await expect(page.locator("#kf-splash")).toBeHidden({ timeout: 12000 });
+  const lance = (nom, i) => page.evaluate(([n, k]) => { closeRepGuide(); seqExIdx = k; launchRepGuide(n, "10 répétitions", 1, 3, () => {}); repGuideStart(); }, [nom, i]);
+  const actif = page.locator(".ka2-vues [aria-pressed=true]");
+  await lance("Squat bilatéral", 0); await expect(actif).toHaveText("Yass");
+  await page.locator(".ka2-vues button", { hasText: "Muscles" }).click();
+  await expect(actif).toHaveText("Muscles"); await expect(page.locator(".ka2-anat small")).toBeVisible();
+  await page.evaluate(() => closeRepGuide()); await expect(page.locator(".ka2-reader")).toHaveCount(0);
+  await lance("Pompes contre le mur", 1); await expect(actif).toHaveText("Muscles");
+  await page.evaluate(() => closeRepGuide()); await expect(page.locator(".ka2-reader")).toHaveCount(0);
+  await lance("Squat bilatéral", 0); await expect(actif).toHaveText("Yass");
+});

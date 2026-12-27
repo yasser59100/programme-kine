@@ -12118,5 +12118,321 @@
  {
   "t": "Le buste reste de face, l'élastique ne le fait pas tourner.",
   "g": "seance"
+ },
+ {
+  "t": "Lever le bras seul, couché",
+  "g": "seance"
+ },
+ {
+  "t": "Coude plié d'abord : le bras est plus léger.",
+  "g": "seance"
+ },
+ {
+  "t": "Écarter le bras avec un bâton",
+  "g": "seance"
+ },
+ {
+  "t": "C'est la bonne main qui travaille.",
+  "g": "seance"
+ },
+ {
+  "t": "Reculer le bassin, mains sur la table",
+  "g": "seance"
+ },
+ {
+  "t": "Les mains restent collées à la table.",
+  "g": "seance"
+ },
+ {
+  "t": "Glisser la main sur le côté, sur la table",
+  "g": "seance"
+ },
+ {
+  "t": "La table porte le bras.",
+  "g": "seance"
+ },
+ {
+  "t": "Tourner le bras, coude sur la table",
+  "g": "seance"
+ },
+ {
+  "t": "Le coude ne bouge pas.",
+  "g": "seance"
+ },
+ {
+  "t": "La serviette dans le dos",
+  "g": "seance"
+ },
+ {
+  "t": "Une tension, jamais un pincement.",
+  "g": "seance"
+ },
+ {
+  "t": "Le bâton dans le dos",
+  "g": "seance"
+ },
+ {
+  "t": "Le buste reste droit.",
+  "g": "seance"
+ },
+ {
+  "t": "Tourner le bras avec un bâton, couché",
+  "g": "seance"
+ },
+ {
+  "t": "Le coude reste au sol.",
+  "g": "seance"
+ },
+ {
+  "t": "Le bâton passe par-dessus la tête",
+  "g": "seance"
+ },
+ {
+  "t": "Plus les mains sont écartées, plus c'est facile.",
+  "g": "seance"
+ },
+ {
+  "t": "Le grand cercle lent",
+  "g": "seance"
+ },
+ {
+  "t": "Imagine que l'air est épais.",
+  "g": "seance"
+ },
+ {
+  "t": "L'ange au sol",
+  "g": "seance"
+ },
+ {
+  "t": "Les bras restent près du sol.",
+  "g": "seance"
+ },
+ {
+  "t": "Lever le bras sur le côté, couché",
+  "g": "seance"
+ },
+ {
+  "t": "Lève le coude, pas l'épaule.",
+  "g": "seance"
+ },
+ {
+  "t": "Grimper avec la main sur le mur, de côté",
+  "g": "seance"
+ },
+ {
+  "t": "L'épaule reste loin de l'oreille.",
+  "g": "seance"
+ },
+ {
+  "t": "Le W à l'élastique",
+  "g": "seance"
+ },
+ {
+  "t": "Les coudes restent près du corps.",
+  "g": "seance"
+ },
+ {
+  "t": "Pas de côté, coude collé",
+  "g": "seance"
+ },
+ {
+  "t": "Les jambes bougent, le bras tient.",
+  "g": "seance"
+ },
+ {
+  "t": "Rotations couché, bras en croix",
+  "g": "seance"
+ },
+ {
+  "t": "Rotation interne à 90° à l'élastique",
+  "g": "seance"
+ },
+ {
+  "t": "Le coude reste à la même hauteur.",
+  "g": "seance"
+ },
+ {
+  "t": "Diagonale vers le haut à l'élastique",
+  "g": "seance"
+ },
+ {
+  "t": "Diagonale vers le bas à l'élastique",
+  "g": "seance"
+ },
+ {
+  "t": "Le ventre reste gainé.",
+  "g": "seance"
+ },
+ {
+  "t": "Haut les mains à l'élastique",
+  "g": "seance"
+ },
+ {
+  "t": "Les jambes lancent le mouvement.",
+  "g": "seance"
+ },
+ {
+  "t": "L'oiseau, buste penché",
+  "g": "seance"
+ },
+ {
+  "t": "Écarte, ne tire pas.",
+  "g": "seance"
+ },
+ {
+  "t": "Bras tendus vers les hanches à l'élastique",
+  "g": "seance"
+ },
+ {
+  "t": "Épaules basses, poitrine ouverte.",
+  "g": "seance"
+ },
+ {
+  "t": "Le grand câlin à l'élastique",
+  "g": "seance"
+ },
+ {
+  "t": "Un arbre très large.",
+  "g": "seance"
+ },
+ {
+  "t": "Avant-bras qui montent sur le mur",
+  "g": "seance"
+ },
+ {
+  "t": "Pousse un peu dans le mur.",
+  "g": "seance"
+ },
+ {
+  "t": "L'horloge au mur",
+  "g": "seance"
+ },
+ {
+  "t": "La main qui reste travaille autant.",
+  "g": "seance"
+ },
+ {
+  "t": "Démarrer la tondeuse à l'élastique",
+  "g": "seance"
+ },
+ {
+  "t": "Les jambes et le buste lancent le bras.",
+  "g": "seance"
+ },
+ {
+  "t": "À quatre pattes, la main glisse",
+  "g": "seance"
+ },
+ {
+  "t": "Repousse le sol avec le bras qui porte.",
+  "g": "seance"
+ },
+ {
+  "t": "L'ange en planche latérale",
+  "g": "seance"
+ },
+ {
+  "t": "L'épaule du dessous repousse le sol.",
+  "g": "seance"
+ },
+ {
+  "t": "Dribbler contre le mur, bras levé",
+  "g": "seance"
+ },
+ {
+  "t": "La balle revient toujours dans la paume.",
+  "g": "seance"
+ },
+ {
+  "t": "Pompe explosive contre le mur",
+  "g": "seance"
+ },
+ {
+  "t": "Atterris en silence.",
+  "g": "seance"
+ },
+ {
+  "t": "Planche, la main glisse sur le côté",
+  "g": "seance"
+ },
+ {
+  "t": "Pousser le dos de la main contre le mur",
+  "g": "seance"
+ },
+ {
+  "t": "Pousse à un tiers de ta force.",
+  "g": "seance"
+ },
+ {
+  "t": "Pousser le coude contre le mur, sur le côté",
+  "g": "seance"
+ },
+ {
+  "t": "Pousser le coude contre le mur, derrière",
+  "g": "seance"
+ },
+ {
+  "t": "Pousser la main contre le ventre",
+  "g": "seance"
+ },
+ {
+  "t": "Le coude reste devant.",
+  "g": "seance"
+ },
+ {
+  "t": "Tenir le bras à mi-hauteur",
+  "g": "seance"
+ },
+ {
+  "t": "Petites rotations rapides à l'élastique",
+  "g": "seance"
+ },
+ {
+  "t": "Petit, rapide et toujours contrôlé.",
+  "g": "seance"
+ },
+ {
+  "t": "Rotations rapides, coude levé, à l'élastique",
+  "g": "seance"
+ },
+ {
+  "t": "Petits gestes rapides, bras vers le plafond",
+  "g": "seance"
+ },
+ {
+  "t": "Comme si tu dessinais une petite croix.",
+  "g": "seance"
+ },
+ {
+  "t": "Ciseaux rapides des bras à l'élastique",
+  "g": "seance"
+ },
+ {
+  "t": "L'élastique reste tendu.",
+  "g": "seance"
+ },
+ {
+  "t": "Ouvrir un bras puis l'autre à l'élastique",
+  "g": "seance"
+ },
+ {
+  "t": "Un bras bouge, l'autre résiste.",
+  "g": "seance"
+ },
+ {
+  "t": "Coups de poing alternés à l'élastique",
+  "g": "seance"
+ },
+ {
+  "t": "Au bout, l'omoplate avance un peu.",
+  "g": "seance"
+ },
+ {
+  "t": "Toucher l'épaule, genoux décollés",
+  "g": "seance"
+ },
+ {
+  "t": "Le bassin ne balance pas.",
+  "g": "seance"
  }
 ]
