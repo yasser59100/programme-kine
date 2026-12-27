@@ -121,3 +121,4 @@ except Exception:
 # lot 6 du 26/12
 # lot 7 du 26/12
 # relance 2026-12-27 avant du genou
+# relance 2026-12-27 cheville et arthrose

@@ -1,30 +1,42 @@
 [
  {
-  "t": "Le genou reste au-dessus du deuxième orteil.",
+  "t": "Pompe de cheville, jambes surélevées",
   "g": "seance"
  },
  {
-  "t": "Genoux tendus contre un ballon",
+  "t": "Les deux pieds bougent ensemble, aussi loin que possible.",
   "g": "seance"
  },
  {
-  "t": "Les cuisses se serrent, les talons restent au sol.",
+  "t": "Pointes de pieds levées, dos au mur",
   "g": "seance"
  },
  {
-  "t": "Équilibre sur un pied, élastique qui tire le genou",
+  "t": "Les fesses et le dos restent contre le mur.",
   "g": "seance"
  },
  {
-  "t": "Tiens, le genou avance au-dessus des orteils",
+  "t": "Équilibre sur une planche inclinée",
   "g": "seance"
  },
  {
-  "t": "Fente tenue, talon avant sur une planche",
+  "t": "La cheville reste solide, l'appui est réparti sous tout le pied.",
   "g": "seance"
  },
  {
-  "t": "Le poids reste surtout sur la jambe avant.",
+  "t": "Assis-debout, un pied devant l'autre",
+  "g": "seance"
+ },
+ {
+  "t": "Le genou arrière reste au-dessus du pied.",
+  "g": "seance"
+ },
+ {
+  "t": "Extension de genou assis à l'élastique",
+  "g": "seance"
+ },
+ {
+  "t": "La cuisse reste posée sur la chaise.",
   "g": "seance"
  }
 ]
