@@ -25,7 +25,7 @@ const APP_FILES = [
   'assets/kine-apercu.css',
   'assets/kine-decor.css',
   'assets/js/kine-pro.js',
-  'assets/kine-pro.css', 'assets/kine-style.css',
+  'assets/kine-pro.css', 'assets/kine-style.css', 'assets/kine-verre.css',
   'assets/js/kine-routines.js',
   'assets/js/kine-suivi.js',
   'assets/js/kine-programme.js',
