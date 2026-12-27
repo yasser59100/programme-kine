@@ -20,6 +20,7 @@
 - [ ] Dosage : « 10 répétitions par jambe », « tiens 5 s ». Le même partout sur la fiche.
 - [ ] Source sur chaque exercice (lien). S'il n'y a pas d'étude sur l'exercice seul, l'écrire.
 - [ ] Une variante garde le même mouvement et les mêmes muscles.
+- [ ] Pour chaque exercice, penser aux variantes sans qu'on le demande : marche, coussin, kettlebell, haltères, lest de cheville, élastique, une jambe ou un bras, tempo lent ou rapide. Les ranger dans CHAINS (`kine-variantes.js`), du plus facile au plus dur.
 - [ ] Fiche complète : consigne, erreur à éviter, plus facile / plus dur, « à quoi ça sert », arrêt, voix, parcours.
 
 ## 4. Contrôler et montrer
