@@ -28,8 +28,9 @@
   }
   function hanche(s) { return { hand: { at: [s * 0.26, 0.97, -0.02], pole: [s, -0.1, -0.7] }, touche: { peau: { x: s * 0.186, y: 0.085, z: 0.0 }, h: 0.004, f: [-s * 0.25, -0.1, 1], k: 0 }, fing: [6, 8, 6, -6, 6, 4, 0] }; }
   var HANCHES = { LA: hanche(1), RA: hanche(-1) }, ADD = ["adducteurs"], PSO = ["flechisseurs_hanche"], VERT = "#2FD08A";
-  function jointe(s) { return { hand: { at: [s * 0.045, 0.3, 0.3], sp: true, pole: [s, -0.7, -0.1] } }; }
-  var JOINTES = { LA: jointe(1), RA: jointe(-1) };   // mains jointes devant la poitrine
+  function jointe(s) { return { hand: { at: [s * 0.1, 0.3, 0.3], sp: true, pole: [s, -0.7, -0.1] } }; }
+  function couvre(o, f) { o.LA.fing = [34, 40, 26, -16, 26, 2, 0]; o.RA.fing = [30, 24, 14, -16, 22, 1, 0]; o.RA.hold = { p: [0, -0.056, -0.017], n: [0, 0, 1], f: f, gap: 0 }; o.RA.holdK = 1; return o; }
+  var JOINTES = couvre({ LA: jointe(1), RA: jointe(-1) }, [-1, 0.6, 0]);   // mains jointes devant la poitrine
   function pel(x, y, z, r) { return { p: [x, y, z], r: r || [0, 0, 0] }; }
   function deux(P, f) { return { pelvis: P, L: f(1), R: f(-1) }; }
 
@@ -61,19 +62,28 @@
   function papillon(h, sp) {   // pieds posés sur leur bord externe, plantes l'une contre l'autre, tenus par les mains
     var P = pel(0, 0.13, -0.14, [-4 + sp * 0.5, 0, 0]);
     function f(s) { return { foot: { at: [s * 0.004, 0.052, 0.3], yaw: s * 6, lift: 0, tilt: -s * 82, libre: true, pole: [s * Math.cos(h * D), Math.sin(h * D) * 1.25, 0.1] } }; }
-    return { pelvis: P, spine: [sp, 0, 0], head: -sp * 0.3, L: f(1), R: f(-1), LA: { hand: { at: [0.1, 0.118, 0.26], pole: [1, 0.35, -0.3] } }, RA: { hand: { at: [-0.1, 0.118, 0.26], pole: [-1, 0.35, -0.3] } } };
+    return { pelvis: P, spine: [sp, 0, 0], head: -sp * 0.3, L: f(1), R: f(-1), LA: { hand: { at: [0.085, 0.135, 0.31], pole: [h > 24 ? 0.25 : 1, h > 24 ? 0.5 : 0.2, h > 24 ? -1 : -0.5] } }, RA: { hand: { at: [-0.085, 0.135, 0.31], pole: [h > 24 ? -0.25 : -1, h > 24 ? 0.5 : 0.2, h > 24 ? -1 : -0.5] } } };
   }
   reg("Papillon assis, plantes de pieds collées", {
     noIso: true, camera: { yaw: 0.35, pitch: 0.24, dist: 3.1, ty: 0.36, tz: 0.05 }, zone: { leg: "both", m: ADD }, start: "ferme", thumb: "ouvert",
-    poses: { ferme: papillon(60, 2), ouvert: papillon(8, 16) },
+    poses: { ferme: papillon(40, 2), ouvert: papillon(8, 16) },
     steps: [step("ouvert", 2.5, "Laisse descendre les genoux", null, "down"), step("ouvert", 15, "Tiens, sans rebondir", null, "hold"), step("ferme", 2, "Remonte les genoux", null, "up")]
   });
 
   /* 4. Hanches 90/90 : les genoux passent d'un côté à l'autre, talons au sol */
   function essuie(t) {   // t : -1 (genoux à droite) à 1 (genoux à gauche)
     var P = pel(0, 0.13, -0.16, [-14, 0, 0]), A = 62 * t;
-    function g(s) { var a = A * D, F = [s * 0.27, 0.075, 0.3], H = [s * 0.095, 0.13, -0.16], m = [(F[0] + H[0]) / 2, 0, 0], v = moins(F, H), L = Math.sqrt(sc(v, v)), u = un(v), k = (CU * CU - JA * JA + L * L) / (2 * L), h = Math.sqrt(CU * CU - k * k), c = plus(H, u, k);
-      var hx = [Math.sin(a), Math.cos(a), 0]; hx = un(plus(hx, u, -sc(hx, u))); return jambe(P, s, plus(c, hx, h), F, 0); }
+    // Le pied roule sur son talon : on cherche la hauteur de cheville qui pose juste la semelle, sans la faire entrer dans le sol
+    var SEM = [[-0.04, -0.092, -0.087], [0.04, -0.092, -0.087], [-0.045, -0.092, 0.12], [0.045, -0.092, 0.12], [-0.03, -0.088, 0.18], [0.03, -0.088, 0.18]], CH = 14;
+    function g(s) {
+      var a = A * D, F = [s * 0.27, 0.1, 0.3], H = [s * 0.095, 0.13, -0.16], K, n;
+      for (n = 0; n < 8; n++) {
+        var v = moins(F, H), L = Math.sqrt(sc(v, v)), u = un(v), k = (CU * CU - JA * JA + L * L) / (2 * L), h = Math.sqrt(CU * CU - k * k), c = plus(H, u, k), hx = [Math.sin(a), Math.cos(a), 0]; hx = un(plus(hx, u, -sc(hx, u))); K = plus(c, hx, h);
+        var th = un(moins(K, H)), ti = un(moins(F, K)), z = un(plus(th, ti, -sc(th, ti))), y = [-ti[0], -ti[1], -ti[2]], x = vec(y, z), cc = Math.cos(CH * D), ss = Math.sin(CH * D), f = plus([z[0] * cc, z[1] * cc, z[2] * cc], y, ss), m = plus([y[0] * cc, y[1] * cc, y[2] * cc], z, -ss);
+        var bas = Math.min.apply(null, SEM.map(function (q) { return F[1] + q[0] * x[1] + q[1] * m[1] + q[2] * f[1]; })); F[1] += 0.001 - bas;
+      }
+      return jambe(P, s, K, F, CH);
+    }
     return { pelvis: P, spine: [2, 0, 0], head: 6, L: g(1), R: g(-1), LA: { hand: { at: [0.27, 0.05, -0.5], pole: [1, 0, -0.4] } }, RA: { hand: { at: [-0.27, 0.05, -0.5], pole: [-1, 0, -0.4] } } };
   }
   reg("Hanches d'un côté à l'autre, assis", {
@@ -86,7 +96,7 @@
   function pendule(ab, fl) { return merge(lib.WALL_HANDS, { pelvis: { p: [-0.05, "auto", 0], r: [3, 0, 0] }, spine: [2, 0, 0], head: 0, R: { foot: { at: [-0.09, 0, 0.12], yaw: -4 } }, L: { ang: [fl, ab, 0, 6, 8] } }); }
   reg("Balancer la jambe sur le côté, face au mur", {
     sides: "blocks", sideWord: "jambe", noIso: true, props: ["wall"], camera: { yaw: 2.75, pitch: 0.12, dist: 4.2, ty: 0.88 }, zone: { leg: "work", m: ADD }, start: "dedans", thumb: "dehors",
-    poses: { dehors: pendule(42, 8), dedans: pendule(-15, 36) },
+    poses: { dehors: pendule(42, 8), dedans: pendule(-12, 42) },
     steps: [step("dehors", 0.9, "La jambe part dehors", null, "up"), step("dedans", 0.9, "Puis passe devant", null, "down")]
   });
 
@@ -213,8 +223,8 @@
 
   /* 19. Tourner le buste contre l'élastique */
   function tourne(t) {
-    var a = t * D, x = 0.53 * Math.sin(a), z = 0.53 * Math.cos(a), c = Math.cos(a), s = Math.sin(a), m = function (k) { return { hand: { at: [x + k * 0.035 * c, 1.16, z - k * 0.035 * s], pole: [k * c, -0.8, -k * s] } }; };
-    return merge(STAND(0.17, 8), { pelvis: { p: [0, 0.88, 0], r: [3, t * 0.14, 0] }, spine: [2, 0, t * 0.62], head: 0, LA: m(1), RA: m(-1) });
+    var a = t * D, x = 0.53 * Math.sin(a), z = 0.53 * Math.cos(a), c = Math.cos(a), s = Math.sin(a), m = function (k) { return { hand: { at: [x + (k * 0.045 + 0.02) * c, 1.16, z - (k * 0.045 + 0.02) * s], pole: [k * c, -0.8, -k * s] } }; };
+    return merge(STAND(0.17, 8), { pelvis: { p: [0, 0.88, 0], r: [3, t * 0.14, 0] }, spine: [2, 0, t * 0.62], head: 0, LA: m(1), RA: Object.assign(m(-1), { fing: [30, 24, 14, -16, 22, 1, 0], hold: { p: [0, -0.095, -0.012], n: [0, 0, 1], f: [-1, -0.45, 0], gap: 0 }, holdK: 1 }) });
   }
   reg("Tourner le buste contre l'élastique", {
     sides: "blocks", sideWord: "côté", labelSwap: true, noIso: true, gripBand: true, bands: [["LH", [1.25, 1.16, 0.25]]], camera: { yaw: 0.35, pitch: 0.16, dist: 4.4, ty: 1.02, tx: 0.2 }, zone: { ep: ["obliques", "abdominaux"], cote: "both" }, start: "pret", thumb: "fin",
@@ -223,7 +233,7 @@
   });
 
   /* ═════ CONTRÔLE ET RETOUR AU SPORT ═════ */
-  function pasBras(l, r) { return { LA: { ang: [l, 21, 0, 40] }, RA: { ang: [r, 21, 0, 40] } }; }
+  function pasBras(l, r) { return { LA: { ang: [l, 30, 0, 36] }, RA: { ang: [r, 30, 0, 36] } }; }
   /* 20. Ski de fond sur une jambe */
   function ski(y, z, lean, l, r, L) { return merge({ pelvis: { p: [-0.05, y, z], r: [lean, 0, 0] }, spine: [lean * 0.5, 0, 0], head: -lean * 0.7, R: { foot: { at: [-0.09, 0, 0.12], yaw: 0, pole: [0, 0.05, 1] } }, L: { ang: L } }, pasBras(l, r)); }
   dyn("Ski de fond sur une jambe", { sides: "blocks", sideWord: "jambe", labelSwap: true, camera: { yaw: 1.15, pitch: 0.12, dist: 4.4, ty: 0.85 }, zone: { leg: "other", m: ["quadriceps", "moyen_fessier", "fessiers"] }, thumb: "arriere" }, [
@@ -234,7 +244,7 @@
   ]);
 
   /* 21. Passe de l'intérieur du pied, sans ballon */
-  function passe(P, sp, tw, F, l, r) { return { pelvis: P, spine: [sp, 0, tw], head: -sp * 0.6, R: { foot: { at: [-0.1, 0, 0.12], yaw: -6, pole: [0, 0.05, 1] } }, L: { foot: { at: [F[0], F[1], F[2]], yaw: F[3], lift: F[4], sol: false, pole: [0.45, 0.05, 1] } }, LA: { ang: [l, 26, 0, 24] }, RA: { ang: [r, 38, 0, 24] } }; }
+  function passe(P, sp, tw, F, l, r) { return { pelvis: P, spine: [sp, 0, tw], head: -sp * 0.6, R: { foot: { at: [-0.1, 0, 0.12], yaw: -6, pole: [0, 0.05, 1] } }, L: { foot: { at: [F[0], F[1], F[2]], yaw: F[3], lift: F[4], sol: false, pole: [0.45, 0.05, 1] } }, LA: { ang: [l, 38, 0, 24] }, RA: { ang: [r, 40, 0, 24] } }; }
   dyn("Passe de l'intérieur du pied, sans ballon", { sides: "blocks", sideWord: "jambe", camera: { yaw: 0.6, pitch: 0.14, dist: 4.4, ty: 0.86 }, zone: { leg: "work", m: ["adducteurs", "flechisseurs_hanche"] }, thumb: "passe" }, [
     { p: passe({ p: [-0.05, 0.89, 0.01], r: [2, 0, 0] }, 4, 0, [0.12, 0.07, 0.02, 20, 14], 4, 14), n: "pret", fin: "fin", d: 1.2, l: "Reviens en équilibre", k: "down" },
     { p: passe({ p: [-0.05, 0.875, 0.01], r: [6, 0, 0] }, 8, -9, [0.16, 0.24, -0.4, 44, 42], 34, -18), n: "arme", d: 0.85, l: "Arme, pied ouvert", k: "down" },
@@ -244,7 +254,7 @@
   ]);
 
   /* 22. Grand pas de côté, freine, repousse */
-  function cote(x, y, z, lean, inc, fx, fy, yaw, l, r, lr) { return { pelvis: { p: [x, y, z], r: [lean, 0, inc] }, spine: [lean * 0.5, 0, -inc], head: -lean * 0.6, L: { foot: { at: [fx, fy, 0.12], yaw: yaw, sol: fy < 0.01, pole: [0.35, 0.05, 1] } }, R: { foot: { at: [-0.12, 0, 0.12], yaw: -5, lift: lr || 0, pole: [-0.12, 0.05, 1] } }, LA: { ang: [l, 16, 0, 46] }, RA: { ang: [r, 16, 0, 46] } }; }
+  function cote(x, y, z, lean, inc, fx, fy, yaw, l, r, lr) { return { pelvis: { p: [x, y, z], r: [lean, 0, inc] }, spine: [lean * 0.5, 0, -inc], head: -lean * 0.6, L: { foot: { at: [fx, fy, 0.12], yaw: yaw, sol: fy < 0.01, pole: [0.35, 0.05, 1] } }, R: { foot: { at: [-0.12, 0, 0.12], yaw: -5, lift: lr || 0, pole: [-0.12, 0.05, 1] } }, LA: { ang: [l, 30, 0, 40] }, RA: { ang: [r, 30, 0, 40] } }; }
   dyn("Grand pas de côté, freine et repousse", { sides: "blocks", sideWord: "jambe", camera: { yaw: 0.28, pitch: 0.12, dist: 4.6, ty: 0.82, tx: 0.25 }, zone: { leg: "both", m: ["adducteurs", "quadriceps"] }, thumb: "frein" }, [
     { p: cote(0, 0.86, -0.03, 10, 0, 0.13, 0, 6, 22, 22), n: "pret", fin: "fin", d: 0.55, l: "Reviens au départ", k: "up" },
     { p: cote(0.14, 0.82, -0.05, 14, 0, 0.42, 0.1, 10, 10, 34), d: 0.34 },

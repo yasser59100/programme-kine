@@ -9,3 +9,9 @@ test('variantes : fiche, animation, usage, source, muscles, zone en rouge, parco
       longs: V.names.flatMap(n => { return KineAvatar.plan(n, 1, {}, 1).steps.filter(s => s.label && s.label.length > (KineAvatar._def(n).sideWord && !KineAvatar._def(n).inset ? 22 : 34)).map(s => n + ' : ' + s.label); }) }; });
   expect(r).toEqual({ nb: 25, base: [], manque: [], longs: [] });
 });
+test('brique sous le genou et prise à deux mains', async ({ page }) => {
+  await page.goto('/index.html'); await page.waitForFunction(() => window.KineVariantesEx);
+  const r = await page.evaluate(() => { const d = n => KineAvatar._def(n), t = d('Balancer une kettlebell à deux mains');
+    return [d('Adduction couchée, cheville lestée').props, d('Adduction couché sur le côté, jambe du dessous').props, ['Le squat du cosaque avec une kettlebell', 'Goblet squat'].every(n => Object.values(d(n).poses).every(p => p.RA.hold)), !!t]; });
+  expect(r).toEqual([['brique'], ['brique'], true, true]);
+});

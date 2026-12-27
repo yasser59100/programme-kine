@@ -1585,6 +1585,7 @@
       bloc(base,M.white,1.2,.009,.052,0,-.96,0);
       [-1,1].forEach(function(k){bloc(base,M.white,.009,2,.051,k*.55,.05,0);});
     }
+    function construireBrique(g) { arrondir(bloc(g,indigo,.15,.15,.23,0,.075,0),.014); arrondir(bloc(g,menthe,.153,.012,.233,0,.075,0),.005); }
     function construireCoussin(m) {
       arrondir(m,.038);m.material=indigo;
       arrondir(bloc(m,menthe,.415,.009,.358,0,0,0),.004);
@@ -2214,6 +2215,7 @@
       table: new T.Group(),
       cushion: mesh(new T.BoxGeometry(0.42, 0.08, 0.36), M.prop, scene),
       roller: new T.Group(),
+      brique: new T.Group(),   // brique de yoga posée debout, sous un genou
       bench: new T.Group(),
       floorTowel: null   // serviette posée au sol (créée plus bas, avec la texture éponge)
     };
@@ -2224,6 +2226,7 @@
     construireMarche(props.step);
     construireRouleau(props.roller);
     construireCoussin(props.cushion);
+    scene.add(props.brique); construireBrique(props.brique);
     construireMur(props.wall,false);
     construireMur(props.wallBack,false);
     construireMur(props.wallSide,true);
@@ -3881,6 +3884,7 @@
     R.props.chair.rotation.y = c.turn ? Math.PI : c.quart ? -c.quart * Math.PI / 2 * (curSideSign || 1) : 0; R.props.chair.position.set((c.x || 0) * (curSideSign || 1), 0, c.z || 0);   // quart : chaise de profil, à côté de soi
     var ro = R.props.roller, rc = d && d.roller;
     if (ro) { if (rc) { var rp = rc.p || [0, 0.075, 0]; ro.position.set(rp[0] * (curSideSign || 1), rp[1] == null ? 0.075 : rp[1], rp[2]); ro.rotation.set(0, rc.along === "z" ? Math.PI / 2 : (rc.yaw || 0) * D2R * (curSideSign || 1), 0); } }
+    var bq = d && d.brique; if (R.props.brique && bq) { R.props.brique.position.set((bq.x || 0) * (curSideSign || 1), 0, bq.z || 0); R.props.brique.scale.y = (bq.h || 0.15) / 0.15; R.props.brique.rotation.y = (bq.yaw || 0) * D2R * (curSideSign || 1); }
     // banc et marche placés par l'exercice (créateur) : { x, z, along: "x" pour un banc en travers }
     var sgn = curSideSign || 1, bc = (d && d.bench) || { x: 0, z: -0.2 }, be = R.props.bench;
     var pu = R.props.pulley, pc = d && d.pulley;

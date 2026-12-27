@@ -10,7 +10,7 @@
   function deux(x, y, z, p, sp) { function f(s) { var h = { at: [s * x, y, z], pole: [s * p[0], p[1], p[2]] }; if (sp) h.sp = true; return { hand: h }; } return { LA: f(1), RA: f(-1) }; }
   // La main droite se referme sur la gauche, qui tient la charge : elle la suit exactement
   function saisie(o, f) { o.RA.fing = [30, 24, 14, -16, 22, 1, 0]; o.RA.hold = { p: [0, -0.056, -0.017], n: [0, 0, 1], f: f, gap: 0 }; o.RA.holdK = 1; return o; }
-  var F1 = [-1, 0.6, 0], F2 = [-1, -0.45, 0], GOB = saisie(deux(0.12, 0.3, 0.3, [1, -0.7, -0.1], true), F1);   // charge tenue à deux mains devant la poitrine
+  var F1 = [-1, 0.6, 0], F2 = [-1, -0.45, 0], GOB = saisie(deux(0.12, 0.4, 0.31, [1, -0.7, -0.1], true), F1);   // charge tenue à deux mains devant la poitrine
   var KB = { load: "L", loadKind: "kettlebell" }, HA = { load: "L", loadKind: "dumbbell" }, HA2 = { load: "both", loadKind: "dumbbell" };
   /* v : nom, exercice de base, propriétés changées (def), poses, muscles et fiche. K : clés d'un mouvement continu */
   function va(n, base, o) {
@@ -19,7 +19,7 @@
     for (var k in o.def || {}) { if (o.def[k] === null) delete d[k]; else d[k] = o.def[k]; }
     if (o.arc) { d.arc = o.arc(B.arc); d.poses = lib.arcs(d.arc, o.t); }
     if (o.poses) { var np = o.poses(d.poses); Object.keys(np).forEach(function (k) { d.poses[k] = fond(d.poses[k], np[k]); }); }
-    if (o.bar) Object.keys(d.poses).forEach(function (k) { var h = d.poses[k].LA; h.tient = 13; h.out = 0.003; });   // les doigts se referment sur une barre fine
+    if (o.bar) Object.keys(d.poses).forEach(function (k) { var h = d.poses[k].LA; h.tient = 13; h.out = 0.003; var q = d.poses[k].RA; if (q && q.hold) q.hold.f = o.bar; });   // les doigts se referment sur une barre fine
     if (o.neuf) d.poses = o.neuf;
     if (o.K) { d.poses = { x: o.K[0].p }; d.steps = [step("x", 1, "x", null, "up")]; d.start = "x"; }
     KineAvatar.register(n, d); if (o.K) KineAvatar.flux(n, o.K);
@@ -27,8 +27,8 @@
   }
 
   /* ═════ AINE ═════ */
-  var MARCHE = { props: ["step"], stepAt: { x: -0.2, z: 0.05, along: "z" } };
-  function monte(fl, ab, kn, an) { return { pelvis: { p: [-0.08, "auto", 0], r: [2, 0, 0] }, spine: [3, 0, 0], head: 0, R: { foot: { at: [-0.14, 0.18, 0.12], yaw: -2 } }, L: { ang: [fl, ab, 0, kn, an] }, LA: { ang: [4, 24, 0, 20] }, RA: { ang: [4, 24, 0, 20] } }; }
+  var MARCHE = { props: ["step"], stepAt: { x: -0.25, z: 0.05, along: "z" } };
+  function monte(fl, ab, kn, an) { return { pelvis: { p: [-0.09, "auto", 0], r: [2, 0, 0] }, spine: [3, 0, 0], head: 0, R: { foot: { at: [-0.16, 0.18, 0.12], yaw: -2 } }, L: { ang: [fl, ab, 0, kn, an] }, LA: { ang: [4, 24, 0, 20] }, RA: { ang: [4, 24, 0, 20] } }; }
   va("Monter le genou sur une marche, cheville lestée", "Monter le genou contre l'élastique, debout", {
     def: Object.assign({ bands: null, lest: true, camera: { yaw: 0.95, pitch: 0.12, dist: 4.7, ty: 0.98 } }, MARCHE), poses: function () { return { bas: monte(-12, 7, 8, 0), haut: monte(88, 5, 94, 4) }; },
     g: "hanche", c: 3, kit: ["une marche solide", "un lest de cheville"], reps: "10 répétitions par jambe",
@@ -36,15 +36,17 @@
     cue: "Le dos reste droit et le bassin à plat.", err: "On ne se penche pas en arrière pour monter le genou.", tip: "Plus facile : sans lest, une main au mur. Plus dur : tiens 3 s en haut." });
 
   // Le bras du dessous reste posé au sol, sans le traverser (corrigé aussi sur l'exercice de base)
-  var BRAS_SOL = ["down", "up"].reduce(function (r, k) { r[k] = { pelvis: { p: [0, 0.222, 0], r: [0, 0, -90] }, LA: { ang: [170, -15, 0, 6] } }; return r; }, {}), AC = KineAvatar._def("Adduction couché sur le côté, jambe du dessous");
-  if (AC) ["down", "up"].forEach(function (k) { AC.poses[k].pelvis = copie(BRAS_SOL[k].pelvis); AC.poses[k].LA = copie(BRAS_SOL[k].LA); });
+  var BRIQUE = { x: -0.2, z: 0.4 }, CAM_AC = { yaw: 0.05, pitch: 0.35, dist: 4.5, ty: 0.32, tx: 0.02 };
+  var BRAS_SOL = ["down", "up"].reduce(function (r, k) { r[k] = { pelvis: { p: [0, 0.222, 0], r: [0, 0, -90] }, LA: { ang: [170, -15, 0, 6] }, R: { ang: [62, -11, 12, 90, 0] } }; return r; }, {}), AC = KineAvatar._def("Adduction couché sur le côté, jambe du dessous");
+  if (AC) ["down", "up"].forEach(function (k) { AC.poses[k].pelvis = copie(BRAS_SOL[k].pelvis); AC.poses[k].LA = copie(BRAS_SOL[k].LA); AC.poses[k].R = copie(BRAS_SOL[k].R); });
+  if (AC) { AC.props = ["brique"]; AC.brique = BRIQUE; AC.camera = Object.assign({}, CAM_AC); }
   va("Adduction couchée, cheville lestée", "Adduction couché sur le côté, jambe du dessous", {
-    poses: function () { return BRAS_SOL; }, def: { lest: true, camera: { yaw: 0.05, pitch: 0.35, dist: 4.5, ty: 0.32, tx: 0.02 } }, g: "hanche", c: 3, kit: ["un tapis", "un lest de cheville"], reps: "10 répétitions par jambe",
-    desc: "Couché sur le côté, un lest à la cheville du dessous, la jambe du dessus pliée devant toi. Monte la jambe du dessous tendue, tiens, puis redescends en 3 secondes.",
+    poses: function () { return BRAS_SOL; }, def: { lest: true }, g: "hanche", c: 3, kit: ["un tapis", "un lest de cheville", "une brique de yoga ou un coussin épais"], reps: "10 répétitions par jambe",
+    desc: "Couché sur le côté, un lest à la cheville du dessous, la jambe du dessus pliée devant toi, le genou posé sur une brique. Monte la jambe du dessous tendue, tiens, puis redescends en 3 secondes.",
     cue: "La jambe reste tendue, le genou regarde devant.", err: "Le bassin ne roule pas en arrière.", tip: "Plus facile : sans lest. Plus dur : pose à peine le pied entre deux répétitions." });
 
   function cote(x, y, z, lean, fx, fy, yaw, B, lr) { return merge({ pelvis: { p: [x, y, z], r: [lean, 0, 0] }, spine: [lean * 0.5, 0, 0], head: -lean * 0.6, L: { foot: { at: [fx, fy, 0.12], yaw: yaw, sol: fy < 0.01, pole: [0.35, 0.05, 1] } }, R: { foot: { at: [-0.12, 0, 0.12], yaw: -5, lift: lr || 0, pole: [-0.12, 0.05, 1] } } }, B); }
-  function br(l, r) { return { LA: { ang: [l, 16, 0, 46] }, RA: { ang: [r, 16, 0, 46] } }; }
+  function br(l, r) { return { LA: { ang: [l, 30, 0, 40] }, RA: { ang: [r, 30, 0, 40] } }; }
   va("Grand pas de côté sur une marche", "Grand pas de côté, freine et repousse", {
     def: { props: ["step"], stepAt: { x: 0.74, z: 0.06, along: "z" }, camera: { yaw: 0.28, pitch: 0.14, dist: 5, ty: 0.7, tx: 0.32, keep: true } },
     K: [
@@ -83,7 +85,7 @@
     desc: "Un genou au sol, l'autre pied posé sur le côté, une kettlebell devant la poitrine. Glisse le bassin vers ce pied, buste droit, tiens 1 s, puis reviens.",
     cue: "Le poids t'aide à descendre, l'intérieur de la cuisse freine.", err: "Le buste ne penche pas sur le côté.", tip: "Plus facile : sans charge. Mets un coussin sous le genou." });
 
-  function assis(t) { return merge({ pelvis: { p: [0, 0.13, -0.2], r: [-32, 0, 0] }, spine: [14, 0, t], head: 6, L: { foot: { at: [0.13, 0, 0.56], yaw: 4, pole: [0.05, 1, 0.3] } }, R: { foot: { at: [-0.13, 0, 0.56], yaw: -4, pole: [-0.05, 1, 0.3] } } }, saisie(deux(0.12, 0.4, 0.43, [1, -0.7, 0.2], true), F1)); }
+  function assis(t) { return merge({ pelvis: { p: [0, 0.13, -0.2], r: [-32, 0, 0] }, spine: [14, 0, t], head: 6, L: { foot: { at: [0.13, 0, 0.56], yaw: 4, pole: [0.05, 1, 0.3] } }, R: { foot: { at: [-0.13, 0, 0.56], yaw: -4, pole: [-0.05, 1, 0.3] } } }, saisie(deux(0.12, 0.45, 0.42, [1, -0.7, 0.2], true), F1)); }
   va("Tourner le buste assis, avec une kettlebell", "Tourner le buste contre l'élastique", {
     def: Object.assign({ bands: null, gripBand: null, sides: null, sideWord: null, labelSwap: null, arc: null, camera: { yaw: 0.5, pitch: 0.2, dist: 3.5, ty: 0.45 }, start: "face", thumb: "gauche",
       steps: [step("gauche", 1.3, "Tourne à gauche", null, "up"), step("gauche", 0.4, "Souffle", null, "hold"), step("droite", 2.2, "Puis à droite", null, "up"), step("droite", 0.4, "Souffle", null, "hold")] }, KB),
@@ -104,7 +106,7 @@
     desc: "Allongé, bras derrière la tête, un haltère léger dans chaque main. Rapproche en même temps le buste et les genoux, puis allonge-toi lentement.",
     cue: "On souffle en se pliant, on freine en s'allongeant.", err: "Le bas du dos ne se creuse pas quand tu t'allonges.", tip: "Plus facile : sans haltères, avec le ballon. Plus dur : freine le retour pendant 4 s." });
 
-  function ski(h, x, y, z, lean, l, r, L) { return { pelvis: { p: [x, y + h, z], r: [lean, 0, 0] }, spine: [lean * 0.5, 0, 0], head: -lean * 0.7, R: { foot: { at: [h ? -0.14 : -0.09, h, 0.12], yaw: 0, pole: [0, 0.05, 1] } }, L: { ang: L }, LA: { ang: [l, 21, 0, 40] }, RA: { ang: [r, 21, 0, 40] } }; }
+  function ski(h, x, y, z, lean, l, r, L) { return { pelvis: { p: [x, y + h, z], r: [lean, 0, 0] }, spine: [lean * 0.5, 0, 0], head: -lean * 0.7, R: { foot: { at: [h ? -0.16 : -0.09, h, 0.12], yaw: 0, pole: [0, 0.05, 1] } }, L: { ang: L }, LA: { ang: [l, h ? 30 : 38, 0, 34] }, RA: { ang: [r, h ? 30 : 38, 0, 34] } }; }
   function skiK(h, x, k) { return [
     { p: ski(h, x, 0.92, 0.02, 8, -30 * k, 48 * k, [50, 5, 0, h ? 24 : 50, 8]), n: "avant", fin: "fin", d: 0.85, l: "La jambe passe devant", k: "up" },
     { p: ski(h, x, 0.82, -0.04, 20, 14, 8, [12, 6, 0, h ? 34 : 62, 8]), d: 0.45 },
@@ -119,7 +121,7 @@
     desc: "Debout sur une jambe, un haltère léger dans chaque main. L'autre jambe balance d'avant en arrière avec les bras, comme en ski de fond.",
     cue: "Le buste reste solide pendant que les bras balancent.", err: "On ne se laisse pas entraîner par les haltères.", tip: "Plus facile : sans haltères. Plus dur : plus vite, en restant stable." });
 
-  function passe(h, P, sp, tw, F, l, r) { return { pelvis: { p: [P[0], P[1] + h, P[2]], r: [P[3], 0, 0] }, spine: [sp, 0, tw], head: -sp * 0.6, R: { foot: { at: [-0.1, h, 0.12], yaw: -6, pole: [0, 0.05, 1] } }, L: { foot: { at: [F[0], F[1] + h, F[2]], yaw: F[3], lift: F[4], sol: false, pole: [0.45, 0.05, 1] } }, LA: { ang: [l, 26, 0, 24] }, RA: { ang: [r, 38, 0, 24] } }; }
+  function passe(h, P, sp, tw, F, l, r) { return { pelvis: { p: [P[0], P[1] + h, P[2]], r: [P[3], 0, 0] }, spine: [sp, 0, tw], head: -sp * 0.6, R: { foot: { at: [-0.1, h, 0.12], yaw: -6, pole: [0, 0.05, 1] } }, L: { foot: { at: [F[0], F[1] + h, F[2]], yaw: F[3], lift: F[4], sol: false, pole: [0.45, 0.05, 1] } }, LA: { ang: [l, 38, 0, 24] }, RA: { ang: [r, 40, 0, 24] } }; }
   function passeK(h, v) { return [
     { p: passe(h, [-0.05, 0.89, 0.01, 2], 4, 0, [0.12, 0.07, 0.02, 20, 14], 4, 14), n: "pret", fin: "fin", d: 1.2 * v, l: "Reviens en équilibre", k: "down" },
     { p: passe(h, [-0.05, 0.875, 0.01, 6], 8, -9, [0.16, 0.24, -0.4, 44, 42], 34, -18), n: "arme", d: 0.85 * v, l: "Arme, pied ouvert", k: "down" },
@@ -136,14 +138,21 @@
     cue: "Regarde un point fixe devant toi.", err: "Le genou d'appui ne rentre pas vers l'intérieur.", tip: "Plus facile : au sol. Reste près d'un mur ou d'une chaise." });
 
   /* ═════ ARRIÈRE DE CUISSE ═════ */
-  function swing(y, z, lean, hy, hz, k) { return { pelvis: { p: [0, y, z], r: [lean, 0, 0] }, spine: [2, 0, 0], head: -lean * 0.45, L: { foot: { at: [0.24, 0, 0.12], yaw: 14, pole: [0.28, 0.05, 1] } }, R: { foot: { at: [-0.24, 0, 0.12], yaw: -14, pole: [-0.28, 0.05, 1] } }, LA: saisie(deux(0.04, hy, hz, [1, k, 0]), F2).LA, RA: saisie(deux(0.04, hy, hz, [1, k, 0]), F2).RA }; }
+  /* u : 0 en bas (charge entre les cuisses), 1 en haut (hauteur de poitrine). Les mains décrivent un arc autour des épaules : tout part des hanches */
+  function swing(u) {
+    var w = 1 - u, A = Math.PI / 180, le = 60 * w, y = 0.89 - 0.125 * w, z = 0.01 - 0.25 * w, sy = y + 0.53 * Math.cos(le * A), sz = z + 0.53 * Math.sin(le * A), f = (-16 + 94 * u) * A, m = saisie(deux(0.05, sy - 0.49 * Math.cos(f), sz + 0.49 * Math.sin(f), [1, 0, 0]), F2);
+    return { pelvis: { p: [0, y, z], r: [le, 0, 0] }, spine: [2, 0, 0], head: -le * 0.45, L: { foot: { at: [0.25, 0, 0.12], yaw: 14, pole: [0.28, 0.05, 1] } }, R: { foot: { at: [-0.25, 0, 0.12], yaw: -14, pole: [-0.28, 0.05, 1] } }, LA: m.LA, RA: m.RA };
+  }
+  function swingK() {   // montée en 0,85 s, descente en 1,05 s, sans arrêt ni à-coup
+    var K = [], N = 8, i, UP = 0.85, DN = 1.05;
+    for (i = 0; i < N; i++) K.push({ p: swing((1 - Math.cos(Math.PI * i / N)) / 2), d: i ? UP / N : DN / N });
+    for (i = 0; i < N; i++) K.push({ p: swing((1 + Math.cos(Math.PI * i / N)) / 2), d: i ? DN / N : UP / N });
+    Object.assign(K[0], { n: "bas", fin: "fin", l: "Fesses en arrière", k: "down" }); Object.assign(K[N], { n: "haut", l: "Hanches en avant", k: "up" });
+    return K;
+  }
   va("Balancer une kettlebell à deux mains", "Soulevé de terre avec deux sacs", {
     def: Object.assign({ zone: { leg: "both", m: ["ischios", "fessiers"] }, noIso: true, thumb: "haut", camera: { yaw: 1.2, pitch: 0.12, dist: 4.4, ty: 0.86, tz: 0.12 } }, KB), m: ["ischios", "fessiers"],
-    K: [
-      { p: swing(0.76, -0.24, 60, 0.58, 0.06, 0), n: "bas", fin: "fin", d: 0.8, l: "Fesses en arrière", k: "down" },
-      { p: swing(0.835, -0.11, 32, 0.8, 0.33, 0), d: 0.34 },
-      { p: swing(0.885, 0.01, 0, 1.25, 0.52, 0), n: "haut", d: 0.48, l: "Hanches en avant", k: "up" },
-      { p: swing(0.835, -0.11, 32, 0.8, 0.33, 0), d: 0.55 }],
+    K: swingK(),
     g: "ischio", c: 3, kit: ["une kettlebell"], reps: "12 répétitions", gear: "charge",
     desc: "Debout, pieds écartés, la kettlebell tenue à deux mains. Recule les fesses, dos droit, la charge passe entre les cuisses. Puis pousse les hanches en avant d'un coup : elle monte à hauteur de poitrine.",
     cue: "Ce sont les hanches qui lancent, pas les bras.", err: "Le dos ne s'arrondit pas en bas.", tip: "Plus facile : commence par le soulevé de terre, lentement. À faire en fin de rééducation.",
@@ -156,10 +165,10 @@
     desc: "Allongé sur le dos, les talons posés sur une marche, genoux à peine pliés. Pousse dans les talons pour décoller les fesses, tiens, puis redescends lentement.",
     cue: "On pousse dans les talons, pointes de pied levées.", err: "Le bas du dos ne se creuse pas en haut.", tip: "Plus facile : talons au sol. Plus dur : une seule jambe." });
   va("Glissé arrière avec une kettlebell", "Glissé arrière, poids sur le talon avant", {
-    def: KB, poses: function () { return { haut: { LA: { ang: [6, 20, 0, 4] } }, loin: { LA: { ang: [22, 20, 0, 4] } } }; }, g: "ischio", c: 3, kit: ["une chaise", "une chaussette ou un disque de glisse", "une kettlebell ou un haltère"], reps: "6 répétitions par jambe", gear: "charge",
+    def: KB, poses: function () { return { haut: { LA: { ang: [6, 27, 0, 4] } }, loin: { LA: { ang: [22, 27, 0, 4] } } }; }, g: "ischio", c: 3, kit: ["une chaise", "une chaussette ou un disque de glisse", "une kettlebell ou un haltère"], reps: "6 répétitions par jambe", gear: "charge",
     desc: "Debout, une main sur une chaise, la charge dans l'autre main, tout le poids sur le talon avant. L'autre pied glisse lentement loin derrière. Arrête-toi juste avant la douleur, puis reviens.",
     cue: "Le genou avant reste à peine plié.", err: "On ne glisse pas plus loin que la limite de douleur.", tip: "Plus facile : sans charge. Augmente la charge avant d'aller plus vite." });
-  function decale(y, z, lean, hy, hz) { return merge({ pelvis: { p: [0.03, y, z], r: [lean, 0, 0] }, spine: [lean ? 6 : 2, 0, 0], head: -lean * 0.35, L: { foot: { at: [0.11, 0, 0.14], yaw: 3, pole: [0.05, 0.05, 1] } }, R: { foot: { at: [-0.13, 0, -0.12], yaw: 0, lift: 34, pole: [-0.05, 0.05, 1] } } }, deux(0.34, hy, hz, [0.9, 0, -0.8])); }
+  function decale(y, z, lean, hy, hz) { return merge({ pelvis: { p: [0.03, y, z], r: [lean, 0, 0] }, spine: [lean ? 6 : 2, 0, 0], head: -lean * 0.35, L: { foot: { at: [0.11, 0, 0.14], yaw: 3, pole: [0.05, 0.05, 1] } }, R: { foot: { at: [-0.13, 0, -0.12], yaw: 0, lift: 34, pole: [-0.05, 0.05, 1] } } }, deux(0.39, hy, hz, [0.9, 0, -0.8])); }
   va("Soulevé de terre, un pied en appui derrière", "Soulevé de terre avec deux sacs", {
     def: Object.assign({ sides: "blocks", sideWord: "jambe", labelSwap: true, noIso: true, camera: { yaw: 1.25, dist: 4.3, ty: 0.86 }, zone: { leg: "work", m: ["ischios", "fessiers"] },
       steps: [step("down", 2.5, "Fesses en arrière", null, "down"), step("up", 1.8, "Remonte, pousse fort", null, "up")] }, HA2), m: ["ischios", "fessiers", "lombaires"],
@@ -172,7 +181,7 @@
   function penche(A) { return merge({ pelvis: { p: [0, 0.8, -0.16], r: [54, 0, 0] }, spine: [2, 0, 0], head: -14, L: { foot: { at: [0.14, 0, 0.12], yaw: 6 } }, R: { foot: { at: [-0.14, 0, 0.12], yaw: -6 } } }, A); }
   va("Haut les mains avec deux haltères", "Haut les mains à l'élastique", {
     def: Object.assign({ bands: null, gripBand: null, camera: { yaw: 0.8, pitch: 0.16, dist: 4.1, ty: 0.92, tz: 0.12 }, steps: [step("haut", 1.4, "Coudes pliés, mains hautes", null, "up"), step("haut", 1.2, "Omoplates serrées", null, "hold"), step("bas", 2.8, "Retour lent", null, "down")] }, HA2),
-    neuf: { bas: penche(deux(0.35, 0.22, 0.46, [1, 0.1, 0.2], true)), haut: penche(deux(0.47, 0.56, 0.04, [0.6, -1, -0.35], true)) },
+    neuf: { bas: penche(deux(0.38, 0.22, 0.46, [1, 0.1, 0.2], true)), haut: penche(deux(0.47, 0.56, 0.04, [0.6, -1, -0.35], true)) },
     g: "epaule", c: 3, kit: ["deux haltères légers ou deux petites bouteilles"], reps: "10 répétitions", gear: "charge",
     desc: "Penché en avant, dos plat, un haltère léger dans chaque main. Monte les coudes sur les côtés puis les mains à hauteur de tête, omoplates serrées. Reviens lentement.",
     cue: "Le dos reste plat, seuls les bras bougent.", err: "On ne hausse pas les épaules vers les oreilles.", tip: "Plus facile : sans charge. Commence léger : 0,5 à 1 kg suffit." });
@@ -199,18 +208,18 @@
   va("Pousser un haltère au plafond, un genou au sol", "Développé épaules assis", {
     def: Object.assign({ props: null, sides: "blocks", sideWord: "bras", camFlip: true, noIso: true, camera: { yaw: 0.6, pitch: 0.12, dist: 4.2, ty: 0.85 }, start: "bas", thumb: "haut", zone: { ep: ["deltoide_ant", "deltoide_moy", "triceps"], cote: "work" },
       steps: [step("haut", 1.6, "Pousse vers le plafond", null, "up"), step("haut", 0.8, "Tiens, ventre serré", null, "hold"), step("bas", 2.6, "Redescends lentement", null, "down")] }, HA),
-    neuf: { bas: genou([0.31, 1.03, 0.1]), haut: genou([0.2, 1.57, 0.03]) }, m: ["deltoide_ant", "deltoide_moy", "triceps"],
+    neuf: { bas: genou([0.37, 1.05, 0.12]), haut: genou([0.31, 1.54, 0.04]) }, m: ["deltoide_ant", "deltoide_moy", "triceps"],
     g: "epaule", c: 3, kit: ["un tapis", "un haltère ou une bouteille"], reps: "8 répétitions par bras", gear: "charge",
     desc: "Un genou au sol, un haltère à hauteur d'épaule. Pousse-le vers le plafond, tiens, puis redescends lentement. Le ventre reste serré.",
     cue: "Le bras finit à côté de l'oreille.", err: "Le dos ne se cambre pas pour finir le geste.", tip: "Plus facile : une charge légère, ou arrête-toi à hauteur des yeux.", src: { t: "Lever le bras avec une charge et pousser font partie des exercices de base pour l'omoplate, Moseley et coll., 1992 (pas d'étude sur cette variante)", u: "https://pubmed.ncbi.nlm.nih.gov/1558238/" } });
 
   /* ═════ COUDE ═════ */
   va("Excentrique du poignet avec un haltère", "Excentrique du poignet avec une bouteille", {
-    def: { loadKind: "dumbbell", loadScale: [0.72, 0.72, 0.72] }, bar: 1, g: "main", c: 3, kit: ["un haltère de 1 à 2 kg", "une chaise", "une table"], reps: "15 répétitions par poignet", gear: "charge",
+    def: { loadKind: "dumbbell", loadScale: [0.72, 0.72, 0.72] }, bar: [-0.3, -1, 0], g: "main", c: 3, kit: ["un haltère de 1 à 2 kg", "une chaise", "une table"], reps: "15 répétitions par poignet", gear: "charge",
     desc: "Assis, l'avant-bras sur la table, la main dans le vide, paume vers le bas. L'autre main aide à monter l'haltère. Lâche l'aide, puis laisse-le redescendre en 4 secondes.",
     cue: "C'est la descente lente qui soigne.", err: "L'avant-bras ne décolle pas de la table.", tip: "Plus facile : la bouteille à moitié pleine. Augmente de 0,5 kg quand 15 répétitions sont faciles." });
   va("Excentrique du poignet paume en haut, avec un haltère", "Excentrique du poignet paume vers le haut", {
-    def: { loadKind: "dumbbell", loadScale: [0.72, 0.72, 0.72] }, bar: 1, g: "main", c: 3, kit: ["un haltère de 1 à 2 kg", "une chaise", "une table"], reps: "15 répétitions par poignet", gear: "charge",
+    def: { loadKind: "dumbbell", loadScale: [0.72, 0.72, 0.72] }, bar: [0.3, -1, 0], g: "main", c: 3, kit: ["un haltère de 1 à 2 kg", "une chaise", "une table"], reps: "15 répétitions par poignet", gear: "charge",
     desc: "Assis, l'avant-bras sur la table, la main dans le vide, paume vers le plafond. L'autre main aide à monter l'haltère. Lâche l'aide, puis laisse-le redescendre en 4 secondes.",
     cue: "C'est la descente lente qui soigne.", err: "L'avant-bras ne décolle pas de la table.", tip: "Plus facile : la bouteille à moitié pleine. Augmente de 0,5 kg quand 15 répétitions sont faciles." });
 
