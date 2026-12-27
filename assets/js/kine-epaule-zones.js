@@ -79,11 +79,56 @@
     B.steps = [st("out", 2, "Pousse le bâton", "La bonne main pousse le bâton : l'autre main part vers l'extérieur, coude collé", "up"), st("out", 1.5, "On tient", null, "hold"), st("in", 2, "On revient", null, "down")];
     B.camera = { yaw: 0.25, pitch: 0.22, dist: 2.9, ty: 1.2, keep: true };
   }
+  // Rowing appui chaise : vu du côté du bras qui tire
+  var RC = KineAvatar._def("Rowing un bras appui chaise"); if (RC && RC.camera && RC.camera.yaw > 0) { RC.camera = m(RC.camera, { yaw: -RC.camera.yaw }); RC.camFlip = true; }
   // Pompe explosive : un seul élan continu, de l'amorti jusqu'au décollage des mains
   var PE = KineAvatar._def("Pompe explosive contre le mur");
   if (PE) PE.camera = { yaw: 1.43, pitch: 0.08, dist: 3.6, ty: 1.0, tz: 0.05 };   // dans l'axe du mur : on voit les mains décoller
   if (PE && KineAvatar.flux && PE.poses.vol) KineAvatar.flux("Pompe explosive contre le mur", [
     { p: PE.poses.haut, n: "haut", fin: "contact", d: 0.38, l: "Reprends contact", k: "down" }, { p: PE.poses.bas, n: "bas", d: 0.7, l: "Amortis avec les bras", k: "down" },
     { p: PE.poses.haut, n: "pousse", d: 0.32 }, { p: PE.poses.vol, n: "vol", d: 0.28, l: "Pousse fort, les mains décollent", k: "up" }]);
-  Z.forEach(function (z) { z[2].forEach(function (n) { var d = KineAvatar._def(n); if (d && !d.zone) d.zone = { ep: z[1].split(" "), cote: z[0] }; }); });
+  // L'épaule est en rouge dès qu'elle travaille, même quand le muscle principal est à côté (omoplate, pectoraux, dos)
+  var PLUS = {
+    deltoide_ant: ["Pompes contre le mur", "Pompes inclinées", "Pompes complètes", "Pompe avec rotation en T", "Pompe explosive contre le mur", "Chute contrôlée sur les mains contre le mur", "Toucher d'épaule en planche",
+      "Toucher l'épaule, genoux décollés", "Pompe au mur avec poussée des omoplates", "Pompe des omoplates sur les genoux", "Coup de poing vers le plafond", "Le grand câlin à l'élastique", "Coups de poing alternés à l'élastique",
+      "À quatre pattes, la main glisse", "Planche, la main glisse sur le côté"],
+    deltoide_moy: ["Wall slides", "L'ange au sol", "L'ange en planche latérale", "Haussement et enroulement des épaules"],
+    deltoide_post: ["Superman en Y et en W", "T au sol", "Rowing un bras appui chaise", "Serrage des omoplates", "Reculer le bassin, mains sur la table", "Diagonale vers le bas à l'élastique", "Démarrer la tondeuse à l'élastique"],
+    coiffe: ["Avant-bras qui montent sur le mur"]
+  };
+  // Exercices du reste de l'appli où l'épaule travaille
+  Z = Z.concat([
+    ["both", "pectoraux triceps deltoide_ant", ["Pompes sur genoux", "Pompes avec pause en bas", "Pompes, descente en 4 secondes", "Pompes plyométriques", "Pompes diamant", "Inchworm et pompes", "Dips sur chaise", "Dips sur chaise, descente en 4 secondes", "Développé couché aux haltères"]],
+    ["both", "deltoide_ant deltoide_moy triceps", ["Pike push-up", "Développé épaules aux haltères", "Développé épaules, descente en 4 secondes", "Squat et développé avec bouteilles"]],
+    ["both", "deltoide_ant", ["Squat + élévation bras", "Le boxeur", "Le grimpeur debout", "Le cueilleur de pommes", "Bras levés avec élastique, dos appuyé"]],
+    ["both", "deltoide_moy", ["Jumping jack sans saut", "L'hélicoptère"]],
+    ["both", "deltoide_moy coiffe", ["Élévation latérale, descente en 4 secondes"]],
+    ["both", "grand_dorsal rhomboides deltoide_post", ["Rowing deux bras penché", "Tirage horizontal à l'élastique", "Tirage horizontal à la poulie", "Tirage inversé sous une table", "Tirage inversé, descente en 4 secondes"]],
+    ["both", "grand_dorsal deltoide_post", ["Tirage bras tendus à la poulie", "Tirage vertical", "Tirage serviette au-dessus de la tête"]],
+    ["both", "rhomboides deltoide_post", ["Écartement de serviette bras tendus"]],
+    ["both", "coiffe rhomboides deltoide_post", ["Le papillon"]],
+    ["both", "deltoide_post coiffe", ["Face pull à la poulie"]],
+    ["both", "trapezes rhomboides deltoide_post", ["Y-T-W lestés à plat ventre"]],
+    ["other", "pectoraux deltoide_ant", ["Étirement des pectoraux contre le mur"]],
+    ["other", "deltoide_ant pectoraux triceps", ["Développé landmine à un bras"]],
+    ["work", "deltoide_moy trapezes", ["Marche avec une charge au-dessus de la tête"]],
+    ["other", "coiffe pectoraux", ["Rotation interne à la poulie"]],
+    ["other", "coiffe pectoraux", ["Rotation interne à l'élastique, retour en 4 secondes"]],
+    ["other", "coiffe deltoide_post", ["Rotation externe à la poulie", "Rotation externe d'épaule", "Rotation externe couché sur le côté, retour en 4 secondes"]],
+    ["work", "coiffe deltoide_post", ["Rotation externe à 90°, retour en 4 secondes"]],
+    ["other", "grand_dorsal rhomboides deltoide_post", ["Rowing un bras à l'haltère"]],
+    ["other", "lombaires deltoide_ant", ["Superman quadrupédique en gainage"]]
+  ]);
+  function pose() {
+    var KM = window.KineMuscles;
+    Z.forEach(function (z) {
+      z[2].forEach(function (n) {
+        var d = KineAvatar._def(n); if (!d || (d.zone && !d.zone.dos)) return;
+        var ep = z[1].split(" "); Object.keys(PLUS).forEach(function (k) { if (PLUS[k].indexOf(n) >= 0) ep.push(k); });
+        d.zone = { ep: ep, cote: z[0] };
+        if (KM && KM.plus) KM.plus(n, ep);   // le mode « Muscles » allume les mêmes muscles que le rouge
+      });
+    });
+  }
+  pose(); document.addEventListener("DOMContentLoaded", pose);   // second passage : exercices de la salle et variantes, chargés après
 })();

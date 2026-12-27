@@ -109,3 +109,17 @@ test("épaule : zone rouge, source et fiche sur chaque exercice de la bibliothè
   const r = await page.evaluate(() => KineEpauleBiblio.names.filter(n => !(KineBiblio.find(n) && KineAvatar._def(n).zone && KineIdees.USAGE[n] && KineSources[n] && KineMuscles.of(n))));
   expect(r).toEqual([]);
 });
+
+test("épaule : dès que l'épaule travaille, elle est en rouge, et le mode Muscles montre les mêmes muscles", async ({ page }) => {
+  await page.goto("/index.html"); await page.waitForFunction(() => window.KineEpauleBiblio && window.KineMuscles && document.readyState === "complete");
+  const r = await page.evaluate(() => {
+    const E = ["coiffe", "deltoide_ant", "deltoide_moy", "deltoide_post"], out = [];
+    Object.keys(KineMuscles.all()).forEach(n => {
+      const d = KineAvatar._def(n), m = KineMuscles.of(n), ep = d && d.zone && d.zone.ep; if (!d) return;
+      if (m.some(x => E.includes(x)) && !(ep && ep.some(x => E.includes(x)))) out.push(n + " : pas de rouge");
+      if (ep && ep.some(x => !m.includes(x))) out.push(n + " : muscles différents");
+    });
+    return out;
+  });
+  expect(r).toEqual([]);
+});

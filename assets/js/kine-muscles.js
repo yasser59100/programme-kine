@@ -520,6 +520,7 @@
     labels: LABELS,
     of: function (name) { return EX[name] ? EX[name].slice() : null; },
     text: function (name) { var g = EX[name]; return g ? g.map(function (k) { return LABELS[k]; }).join(", ") : ""; },
+    plus: function (name, l) { if (EX[name]) l.forEach(function (k) { if (LABELS[k] && EX[name].indexOf(k) < 0) EX[name].push(k); }); },
     all: function () { return JSON.parse(JSON.stringify(EX)); }
   };
 })();

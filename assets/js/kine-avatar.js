@@ -3981,7 +3981,8 @@
   function zoneCote(d, side, s) { var c = d.zone.cote || "work"; return c === "both" || (s === (side === "R" ? "R" : "L")) === (c !== "other"); }
   function poidsBras(ep, u, ph) {
     var w = 0; ep.forEach(function (m) { var z = ZB[m]; if (!z) return; var df = Math.abs(((ph - z[0]) % 360 + 540) % 360 - 180);
-      w = Math.max(w, (1 - sstepA(z[1] * 0.7, z[1] * 1.1, df)) * sstepA(z[2], z[2] + 0.12, u) * (1 - sstepA(z[3] - 0.22, z[3], u))); }); return w;
+      w = Math.max(w, (1 - sstepA(z[1] * 0.7, z[1] * 1.1, df)) * sstepA(z[2], z[2] + 0.12, u) * (1 - sstepA(z[3] - 0.22, z[3], u)));
+      if (m === "coiffe" || m.indexOf("deltoide") === 0) w = Math.max(w, 0.95 * sstepA(-0.3, -0.18, u) * (1 - sstepA(0.24, 0.5, u))); }); return w;   // tout le tour de l'épaule reste teinté : bras levé, le rouge se voit encore
   }
   function poidsTronc(d, side, x, y, z) {
     var w = 0; d.zone.ep.forEach(function (m) { var q = ZT[m]; if (!q || (q[0] && z * q[0] <= 0) || (!q[0] && Math.abs(x) < 0.1)) return;
