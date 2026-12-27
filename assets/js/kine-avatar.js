@@ -1217,9 +1217,10 @@
 
   /* ════════════════ 2. RYTHME : répétitions, côtés, durées ════════════════ */
   function info(name, repsLabel, week) {
-    var def = EX[name] || {}, label = repsLabel || "";
+    var def = EX[name] || {}, label = String(repsLabel || "").replace(/^\s*\d+\s*(?:×|fois|séries? de)\s*(?=\d)/i, "");   // « 3 séries de 10 » : 10 par tour
     var n = parseInt((label.match(/\d+/) || ["12"])[0], 10);
-    var perSide = /par (jambe|côté)/i.test(label);
+    if (/^\d+ minutes?\b/i.test(label)) { n *= 60; label = label.replace(/^\d+ minutes?/i, n + " secondes"); }
+    var perSide = /par (jambe|côté|bras|pied|main)/i.test(label);
     if (def.timed || /seconde/i.test(label)) {
       var s = def.timed && def.timed.byWeek ? def.timed.byWeek[Math.min(3, Math.max(0, (week || 1) - 1))]
             : def.timed && def.timed.seconds ? def.timed.seconds : n;

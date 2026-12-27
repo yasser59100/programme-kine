@@ -607,7 +607,15 @@ var KineBiblio = (function () {
     return withHidden ? FULL : FULL.filter(function (e) { return !(window.KineOfficiel && KineOfficiel.hidden(e.name)); });
   }
   // Exercices ajoutés par d'autres modules (ex. exercices réactifs) : ils rejoignent la bibliothèque et « Ma séance »
-  function extend(list) { list.forEach(function (e) { if (!NEW.some(function (x) { return x.name === e.name; })) NEW.push(e); }); FULL = null; }
+  // Le nombre de séries vient de la semaine (« tours ») : on ne garde ici que la dose d'un tour, lisible par la séance guidée
+  // « 3 × 10 par bras » : 10 répétitions par bras ; « 8 répétitions, tiens 5 secondes » reste un exercice compté, pas un chrono
+  function dose(e) {
+    if (!e || e.gym || !e.repsLabel) return e;
+    var l = String(e.repsLabel).replace(/^\s*\d+\s*(?:×|fois)\s*(?=\d)/, "").replace(/(,\s*tiens? \d+) secondes?/i, "$1 s");
+    if (l !== e.repsLabel && !/répétition|seconde|minute|pas\b|tours?\b/i.test(l)) l = l.replace(/^\d+(?:\s*à\s*\d+)?/, "$& répétitions");
+    e.repsLabel = l; return e;
+  }
+  function extend(list) { list.forEach(function (e) { dose(e); if (!NEW.some(function (x) { return x.name === e.name; })) NEW.push(e); }); FULL = null; }
   function find(name) { var a = all(true); for (var i = 0; i < a.length; i++) if (a[i].name === name) return a[i]; return null; }
 
   // Couleur du moment : la base, +1 si l'exercice est passé en tempo lent (charges progressives)
