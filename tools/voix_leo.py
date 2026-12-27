@@ -127,3 +127,4 @@ except Exception:
 # relance 2026-12-27 gainage bas du dos
 # relance 2026-12-27 epaule
 # relance 2026-12-27 echauffements
+# relance 2026-12-27 pubalgie
