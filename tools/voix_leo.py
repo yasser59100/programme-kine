@@ -126,3 +126,4 @@ except Exception:
 # relance 2026-12-27 genou complet
 # relance 2026-12-27 gainage bas du dos
 # relance 2026-12-27 epaule
+# relance 2026-12-27 echauffements
