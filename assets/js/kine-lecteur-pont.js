@@ -82,6 +82,7 @@
   }
   function sync() {
     if (!ui) return;
+    if (vue) vueText();
     var s = g(), d = day(), ex = exNow(), info = s.info || {};
     var label = txt("rg-phase-label"), cote = "", m = label.match(/,?\s*(jambe|côté|bras|pied|main)\s+(gauche|droite)\s*$/i);
     if (m) { cote = m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase() + " " + m[2].toLowerCase(); label = label.slice(0, m.index).trim(); }
@@ -129,6 +130,39 @@
     } } catch (e) {}
   }
 
+  // Yass, Muscles ou Squelette pendant la séance : le choix tient d'un exercice à l'autre, et repart sur Yass à la séance suivante
+  var vue = "", vues = null;
+  function applyVue() {
+    if (!window.KineAvatar || !KineAvatar.anatomy) return;
+    var KM = window.KineMuscles; KineAvatar.anatomy(vue || null, vue === "muscles" && KM && cur ? KM.of(cur) : null);
+    if (!vues) return;
+    vues.querySelectorAll("[data-vue]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.vue === vue ? "true" : "false"); });
+    vues.querySelector(".ka2-dos").hidden = !vue; vueText();
+  }
+  function vueText() {
+    var box = host && host.querySelector(".ka2-anat"); if (!box) return;
+    var st = vue && KineAvatar.anatomyState ? KineAvatar.anatomyState() : 2, KM = window.KineMuscles;
+    var t = !vue ? "" : st === 1 ? "Chargement…" : st !== 2 ? "Vue indisponible sans connexion" : vue === "muscles" && KM && cur ? KM.text(cur) : "";
+    if (box.hidden !== !vue) box.hidden = !vue;
+    if (box.firstChild.textContent !== t) box.firstChild.textContent = t;
+  }
+  function mountVues() {
+    if (!window.KineAvatar || !KineAvatar.anatomy) return;
+    var arena = host.querySelector(".ka2-arena"); if (!arena) return;
+    if (!(typeof seqExIdx !== "undefined" && seqExIdx > 0) && (g().currentSerie || 1) === 1) vue = "";
+    vues = document.createElement("div"); vues.className = "ka2-vues"; vues.setAttribute("role", "group"); vues.setAttribute("aria-label", "Ce que montre Yass");
+    vues.innerHTML = [["", "Yass"], ["muscles", "Muscles"], ["os", "Squelette"]].map(function (x) { return "<button type='button' data-vue='" + x[0] + "'>" + x[1] + "</button>"; }).join("") + "<button type='button' class='ka2-dos' hidden>De dos</button>";
+    vues.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      if (b.classList.contains("ka2-dos")) { b.textContent = KineAvatar.turn() ? "De face" : "De dos"; return; }
+      vue = b.dataset.vue; applyVue();
+    });
+    arena.appendChild(vues);
+    var box = document.createElement("div"); box.className = "ka2-anat"; box.hidden = true;
+    box.innerHTML = "<b aria-live='polite'></b><small>Anatomie : Z-Anatomy, BodyParts3D (CC BY-SA 4.0)</small>"; arena.appendChild(box);
+    applyVue();
+  }
+
   function mount() {
     if (ui || !window.KineLecteur) return;
     hookStep();
@@ -137,13 +171,14 @@
     document.body.appendChild(host);
     ui = KineLecteur.mount(host, actions);
     cur = g().exName || "";
-    try { if (window.KineAvatar && KineAvatar.show && cur) KineAvatar.show(ui.stage, cur); } catch (e) {}
+    try { if (window.KineAvatar && KineAvatar.show && cur) KineAvatar.show(ui.stage, cur); mountVues(); } catch (e) {}
     loop = setInterval(sync, 80); sync();
   }
   function unmount() {
     if (!ui) return;
     endReview(); cancelCountdown(); clearInterval(loop); loop = null;
-    var name = cur; ui.destroy(); ui = null; if (host) host.remove(); host = null;
+    try { if (vue && window.KineAvatar && KineAvatar.anatomy) KineAvatar.anatomy(null); } catch (e) {}   // le repos et la démonstration suivante montrent Yass
+    vues = null; var name = cur; ui.destroy(); ui = null; if (host) host.remove(); host = null;
     try { var back = $("rg-image-container"); if (g().active && back && window.KineAvatar && KineAvatar.show && name) KineAvatar.show(back, name); } catch (e) {}
   }
   function watch() {
