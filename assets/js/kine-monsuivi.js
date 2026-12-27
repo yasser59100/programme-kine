@@ -149,14 +149,16 @@ var KineMonSuivi = (function () {
   // La séance préparée par le kiné devient une séance de « Ma séance », toujours à jour
   // Séance programmée par le kiné : elle remplace la séance en cours à partir de sa date
   function effEx(d) { return d.exosNext && d.exosFrom && d.exosFrom <= iso() ? d.exosNext : (d.exos || []); }
+  function effR(d) { return (d.exosNext && d.exosFrom && d.exosFrom <= iso() ? d.exosNextR : d.exosR) || {}; }   // dosages changés par le kiné
   function syncSeance(d) {
     var list = jget("kf-custom", []), ex = effEx(d).filter(function (n) { return window.KineBiblio && KineBiblio.find(n); });
     var cur = list.filter(function (x) { return x.id === "kine"; })[0];
     if (!ex.length) { if (cur) { jset("kf-custom", list.filter(function (x) { return x.id !== "kine"; })); try { if (window.KineLayout && KineLayout.render) KineLayout.render(); } catch (e) {} } return; }
     var lk = d.exosLock ? 1 : 0, ech = window.KineEchauf ? KineEchauf.pour(d.parcours, d.etape || 0) : "";
-    if (cur && cur.ex.join("|") === ex.join("|") && (cur.lock || 0) === lk && (cur.ech || "") === ech) return;
+    var dz = effR(d), jz = JSON.stringify(ex.map(function (n) { return dz[n] || 0; }));
+    if (cur && JSON.stringify(cur.ex.map(function (n) { return (cur.dz || {})[n] || 0; })) === jz && cur.ex.join("|") === ex.join("|") && (cur.lock || 0) === lk && (cur.ech || "") === ech) return;
     list = list.filter(function (x) { return x.id !== "kine"; });
-    list.unshift({ id: "kine", name: "La séance de mon kiné", ex: ex, at: Date.now(), kine: 1, lock: lk, ech: ech });
+    list.unshift({ id: "kine", name: "La séance de mon kiné", ex: ex, at: Date.now(), kine: 1, lock: lk, ech: ech, dz: dz });
     jset("kf-custom", list.slice(0, 12));
     try { if (window.KineProgram) KineProgram.render(); if (window.KineCompose) KineCompose.page(); if (window.KineLayout && KineLayout.render) KineLayout.render(); } catch (e) {}
   }
@@ -342,7 +344,7 @@ var KineMonSuivi = (function () {
     if (window.KineReprise && d.course && !PREV) html += KineReprise.patientCard(d);
     // séance du kiné
     var ex = effEx(d).filter(function (n) { return window.KineBiblio && KineBiblio.find(n); });
-    if (ex.length) html += "<div class='su-card'><div class='su-card-h'><b>La séance de ton kiné</b><span>" + ex.length + " exercice" + (ex.length > 1 ? "s" : "") + "</span></div>" + ex.map(function (n) { return "<button type='button' class='kms-ex' data-n='" + esc(n) + "' onclick='KineMonSuivi.demo(this)'>" + (window.KineProg ? "<span class='kms-im'>" + KineProg.image(n) + "</span>" : "") + "<span>" + esc(n) + "<small>" + esc((KineBiblio.find(n) || {}).repsLabel || "") + "</small></span><em>Voir</em></button>"; }).join("") +
+    if (ex.length) html += "<div class='su-card'><div class='su-card-h'><b>La séance de ton kiné</b><span>" + ex.length + " exercice" + (ex.length > 1 ? "s" : "") + "</span></div>" + ex.map(function (n) { return "<button type='button' class='kms-ex' data-n='" + esc(n) + "' onclick='KineMonSuivi.demo(this)'>" + (window.KineProg ? "<span class='kms-im'>" + KineProg.image(n) + "</span>" : "") + "<span>" + esc(n) + "<small>" + esc(window.KineProg ? KineProg.dose(n, effR(d)[n]) : (KineBiblio.find(n) || {}).repsLabel || "") + "</small></span><em>Voir</em></button>"; }).join("") +
       (PREV ? "" : "<button class='seq-btn-main' onclick='KineMonSuivi.go()'>Faire cette séance</button>") + "</div>";
     // patient de l'hôpital : séances toutes prêtes, le savais-tu, vrai ou faux
     if (d.parcours === "hopital" && window.KineHopital) html += PREV ? KineHopital.html(PREV) : (KineHopital.moiHtml ? KineHopital.moiHtml() : "");

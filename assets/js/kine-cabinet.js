@@ -270,7 +270,7 @@ var KineCabinet = (function () {
     });
   }
   function proCompose(host,p,current) {
-    const signature=x=>JSON.stringify([x.exos,x.exosD,x.exosAt,x.exosNext,x.exosFrom,x.exosAtN]);
+    const signature=x=>JSON.stringify([x.exos,x.exosR,x.exosNextR,x.exosD,x.exosAt,x.exosNext,x.exosFrom,x.exosAtN]);
     const original=signature(p);
     const pending=p.exosNext && p.exosFrom>iso();
     const items=(p.exosNext && p.exosFrom<=iso()?p.exosNext:p.exos||[]).map(name=>({name}));
@@ -589,7 +589,7 @@ var KineCabinet = (function () {
   }
   function fiche(pid, go) {
     view = "fiche"; loading(); seenSet(pid);
-    fbCab.get(pid).then(function (p) { if (!p) { open(); return; } C = p; sel = null; exEdit = false; voirE = null; PL = null; PS = 0; PG = ""; dueExos(); if (go === "quest") questView(); else ficheView(); }, fail);
+    fbCab.get(pid).then(function (p) { if (!p) { open(); return; } C = p; sel = null; DZ = {}; OUV = ""; exEdit = false; voirE = null; PL = null; PS = 0; PG = ""; dueExos(); if (go === "quest") questView(); else ficheView(); }, fail);
   }
   function ficheView() {
     var P = KP.get(C.parcours); if (!P) { reglages(); return; }
@@ -694,14 +694,13 @@ var KineCabinet = (function () {
     if (sent.length && !exEdit) {
       // séance déjà envoyée : un résumé, et l'accusé de réception du téléphone du patient
       html += "<div class='su-card kcb-sent'><div class='su-card-h'><b>Séance envoyée</b><span>" + (C.exosD ? "le " + dfr(C.exosD) : "") + "</span></div>" +
-        KineProg.bande(sent) + recu(C.exosAt) +
+        KineProg.bande(sent, C.exosR) + recu(C.exosAt) +
         "<div class='kcb-two'><button class='seq-btn-secondary' onclick='KineCabinet.exEdit(1)'>Modifier</button><button class='seq-btn-main' onclick='KineCabinet.exEdit(0)'>Nouvelle séance</button></div>" +
         "<button class='kcb-link' onclick='KineCabinet.papier()'>Imprimer la fiche d'exercices (papier ou PDF)</button></div>";
     } else {
-      if (!sel) sel = sent.length ? sent.slice() : [];
+      if (!sel) { sel = sent.length ? sent.slice() : []; DZ = Object.assign({}, C.exosR || {}); }
       if (!sel.length) html += prefabHtml();
-      else html += "<div class='su-card kcb-choix'><div class='su-card-h'><b>Ta sélection</b><span>" + sel.length + " sur 10</span></div><div class='kcb-chl'>" + sel.map(function (n) {
-        return "<button type='button' onclick='KineCabinet.pick(" + q(n) + ")' aria-label='" + esc("Retirer " + n).replace(/'/g, "&#39;") + "'>" + KineProg.image(n) + "<span>" + esc(n) + "</span><i aria-hidden='true'>×</i></button>"; }).join("") + "</div></div>";
+      else html += "<div class='su-card kcb-choix'><div class='su-card-h'><b>Ta sélection</b><span>" + sel.length + " sur 10</span></div><div class='kcb-chl'>" + sel.map(rang).join("") + "</div></div>";
       var mr = modRow("maison"); if (sel.length || (MOD && MOD.length)) html += "<div class='su-card'>" + mr + "</div>";
       if (voirE == null || voirE >= P.etapes.length) voirE = E;
       html += "<div class='su-card kcb-grille'><div class='su-card-h'><b>" + (sel.length ? "Ajouter des exercices" : "Ou choisis toi-même") + "</b></div>" +
@@ -727,6 +726,30 @@ var KineCabinet = (function () {
     if (stay) sheet().scrollTop = y;
     var te = sheet().querySelector(".kpg-e"); if (te) te.scrollLeft = xe;
   }
+  /* ── Dosage d'un exercice pour ce patient : le dosage de base reste, l'engrenage permet de le changer ── */
+  var DZ = {}, OUV = "";   // réglages en cours ; exercice dont l'engrenage est ouvert
+  var ROUE = "<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='3.2'/><path d='M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1A1.7 1.7 0 0 0 3 14h-.1a2 2 0 1 1 0-4H3a1.7 1.7 0 0 0 1.2-2.9l-.1-.1A2 2 0 1 1 7 4.1l.1.1A1.7 1.7 0 0 0 10 3v-.1a2 2 0 1 1 4 0V3a1.7 1.7 0 0 0 2.9 1.2l.1-.1A2 2 0 1 1 19.9 7l-.1.1A1.7 1.7 0 0 0 21 10h.1a2 2 0 1 1 0 4H21a1.7 1.7 0 0 0-1.6 1z'/></svg>";
+  function att(t) { return esc(t).replace(/'/g, "&#39;"); }
+  function rang(n) {
+    var b = KineProg.doseBase(n), d = DZ[n] || {}, on = OUV === n && b, ch = DZ[n];
+    var ligne = function (mot, val, k, moins) { return "<div class='kcb-dl'><span>" + mot + "</span><button type='button' aria-label='Moins' onclick='KineCabinet.doser(" + q(n) + "," + q(k) + ",-1)'" + (moins ? "" : " disabled") + ">−</button><b>" + val + "</b><button type='button' aria-label='Plus' onclick='KineCabinet.doser(" + q(n) + "," + q(k) + ",1)'>+</button></div>"; };
+    return "<div class='kcb-chr'><div class='kcb-chx'><button type='button' class='kcb-chi' onclick='KineBiblio.demo(" + q(n) + ")' aria-label='" + att("Voir : " + n) + "'>" + KineProg.image(n) + "</button><p><b>" + esc(n) + "</b><small" + (ch ? " class='mod'" : "") + ">" + esc(KineProg.dose(n, DZ[n])) + "</small></p>" +
+      (b ? "<button type='button' class='kcb-roue" + (on ? " on" : "") + "' aria-expanded='" + !!on + "' aria-label='" + att("Changer le dosage : " + n) + "' onclick='KineCabinet.roue(" + q(n) + ")'>" + ROUE + "</button>" : "") +
+      "<button type='button' class='kcb-chs' onclick='KineCabinet.pick(" + q(n) + ")' aria-label='" + att("Retirer " + n) + "'>×</button></div>" +
+      (on ? "<div class='kcb-dose'>" + ligne(b.mot + (b.cote ? " " + b.cote : ""), (d.n || b.n) + b.u, "n", (d.n || b.n) > b.min) + (b.charge ? ligne("Charge", d.kg ? String(d.kg).replace(".", ",") + " kg" : "Aucune", "kg", d.kg > 0) : "") +
+        (ch ? "<button type='button' class='kcb-link' onclick='KineCabinet.doser(" + q(n) + ")'>Revenir au dosage de base</button>" : "") + "</div>" : "") + "</div>";
+  }
+  function redose() { var y = sheet().scrollTop; reView(); sheet().scrollTop = y; }
+  function roue(n) { OUV = OUV === n ? "" : n; redose(); }
+  function doser(n, k, s) {
+    var b = KineProg.doseBase(n), d = Object.assign({}, DZ[n] || {}); if (!b) return;
+    if (!k) { delete DZ[n]; redose(); return; }
+    if (k === "n") { d.n = Math.max(b.min, Math.min(b.max, (d.n || b.n) + s * b.pas)); if (d.n === b.n) delete d.n; }
+    else { var v = d.kg || 0, p = s > 0 ? (v < 5 ? 0.5 : v < 20 ? 1 : 2.5) : (v <= 5 ? 0.5 : v <= 20 ? 1 : 2.5); d.kg = Math.max(0, Math.min(200, v + s * p)); if (!d.kg) delete d.kg; }
+    if (d.n || d.kg) DZ[n] = d; else delete DZ[n];
+    redose();
+  }
+  function doses(L) { var o = {}; L.forEach(function (n) { if (DZ[n]) o[n] = DZ[n]; }); return o; }
   var voirE = null, PL = null, PS = 0;   // étape regardée dans la grille ; niveau et numéro de la séance conseillée
   function voirEtape(i) { voirE = i; var y = sheet().scrollTop; reView(); sheet().scrollTop = y; }
   /* ── Donner une sélection d'exercices à un patient, depuis la page Progressions ── */
@@ -745,7 +768,7 @@ var KineCabinet = (function () {
   function donnerA(id) {
     $("kcb-qui").classList.remove("open"); if (window.KineProg) KineProg.ferme(); if (window.KineBiblio) KineBiblio.close();
     view = "fiche"; loading(); seenSet(id);
-    fbCab.get(id).then(function (p) { if (!p) { open(); return; } C = p; dueExos(); exEdit = true; sel = QUI.slice(0, 10); voirE = null; PL = null; WHEN = null; if (!KP.get(C.parcours)) { reglages(); return; } maison(); sheet().scrollTop = 0; }, fail);
+    fbCab.get(id).then(function (p) { if (!p) { open(); return; } C = p; dueExos(); exEdit = true; sel = QUI.slice(0, 10); DZ = {}; OUV = ""; voirE = null; PL = null; WHEN = null; if (!KP.get(C.parcours)) { reglages(); return; } maison(); sheet().scrollTop = 0; }, fail);
   }
   /* ── Questionnaires et tests ── */
   function questView() {
@@ -894,7 +917,7 @@ var KineCabinet = (function () {
     C.etape = n; C.hist = hist; sel = null;
     fbCab.save(C.id, { etape: n, hist: hist }).then(function () { if (dir > 0) ping("etape"); reView(); }, fail);
   }
-  function pick(n) { if (!sel) sel = (C.exos || []).slice(); var i = sel.indexOf(n); if (i >= 0) sel.splice(i, 1); else if (sel.length < 10) sel.push(n); else { say("10 exercices au maximum."); return; } var y = sheet().scrollTop; reView(); sheet().scrollTop = y; }
+  function pick(n) { if (!sel) { sel = (C.exos || []).slice(); DZ = Object.assign({}, C.exosR || {}); } var i = sel.indexOf(n); if (i >= 0) sel.splice(i, 1); else if (sel.length < 10) sel.push(n); else { say("10 exercices au maximum."); return; } var y = sheet().scrollTop; reView(); sheet().scrollTop = y; }
   var exEdit = false;
   /* ── Envoi programmé : « à partir du » ── */
   var WHEN = null;   // date d'envoi choisie (null : aujourd'hui)
@@ -908,7 +931,7 @@ var KineCabinet = (function () {
   // Séance programmée dont la date est arrivée : elle devient la séance en cours
   function dueExos() {
     if (!C || !C.exosNext || !C.exosFrom || C.exosFrom > iso()) return;
-    var d = { exos: C.exosNext, exosD: C.exosFrom, exosAt: C.exosAtN || Date.now(), exosNext: null, exosFrom: null };
+    var d = { exos: C.exosNext, exosR: C.exosNextR || {}, exosD: C.exosFrom, exosAt: C.exosAtN || Date.now(), exosNext: null, exosNextR: null, exosFrom: null };
     Object.keys(d).forEach(function (k) { C[k] = d[k]; }); fbCab.save(C.id, d).catch(function () {});
   }
   /* ── Séances toutes faites : par parcours et par niveau (étape précédente, étape en cours, étape suivante) ── */
@@ -968,12 +991,12 @@ var KineCabinet = (function () {
   }
   function prefab(li, si, send) {
     var L = prefabs()[li]; if (!L || !L.ses[si]) return;
-    sel = L.ses[si].slice(); if (send) { sendExos(); return; }
+    sel = L.ses[si].slice(); DZ = {}; if (send) { sendExos(); return; }
     var y = sheet().scrollTop; reView(); sheet().scrollTop = y;
   }
   function sendExos() {
     var y = sheet().scrollTop, later = WHEN && WHEN > iso();
-    var data = later ? { exosNext: sel.slice(), exosFrom: WHEN, exosAtN: Date.parse(WHEN + "T00:00:00") } : { exos: sel.slice(), exosD: iso(), exosAt: Date.now(), exosNext: null, exosFrom: null };
+    var data = later ? { exosNext: sel.slice(), exosNextR: doses(sel), exosFrom: WHEN, exosAtN: Date.parse(WHEN + "T00:00:00") } : { exos: sel.slice(), exosR: doses(sel), exosD: iso(), exosAt: Date.now(), exosNext: null, exosNextR: null, exosFrom: null };
     const patient=C, uid=fbUser.uid, token=closedN;
     return fbCab.save(patient.id, data).then(function () {
       if (C!==patient || !isKine() || fbUser.uid!==uid || closedN!==token) return;
@@ -1010,10 +1033,10 @@ var KineCabinet = (function () {
     el.classList.add("open");
   }
   function modDel(id) { if (!confirm("Supprimer cette séance ?")) return; fbCab.modeleDel(id).then(function () { MOD = (MOD || []).filter(function (m) { return m.id !== id; }); modGerer(); }, fail); }
-  function pickAdd(n) { n = String(n || "").trim(); if (!n || !(window.KineBiblio && KineBiblio.find(n))) return; if (!sel) sel = (C.exos || []).slice(); if (sel.indexOf(n) >= 0) return; if (sel.length >= 10) { say("10 exercices au maximum."); return; } sel.push(n); reView(); }
-  function exUnplan() { fbCab.save(C.id, { exosNext: null, exosFrom: null }).then(function () { C.exosNext = null; C.exosFrom = null; reView(); }, fail); }
+  function pickAdd(n) { n = String(n || "").trim(); if (!n || !(window.KineBiblio && KineBiblio.find(n))) return; if (!sel) { sel = (C.exos || []).slice(); DZ = Object.assign({}, C.exosR || {}); } if (sel.indexOf(n) >= 0) return; if (sel.length >= 10) { say("10 exercices au maximum."); return; } sel.push(n); reView(); }
+  function exUnplan() { fbCab.save(C.id, { exosNext: null, exosNextR: null, exosFrom: null }).then(function () { C.exosNext = null; C.exosNextR = null; C.exosFrom = null; reView(); }, fail); }
   // Modifier la séance envoyée (cases déjà cochées) ou en préparer une nouvelle (cases vides)
-  function exEditGo(keep) { exEdit = true; sel = keep ? (C.exos || []).slice() : []; var y = sheet().scrollTop; reView(); sheet().scrollTop = y; }
+  function exEditGo(keep) { exEdit = true; sel = keep ? (C.exos || []).slice() : []; DZ = keep ? Object.assign({}, C.exosR || {}) : {}; OUV = ""; var y = sheet().scrollTop; reView(); sheet().scrollTop = y; }
   function exCancel() { exEdit = false; sel = null; var y = sheet().scrollTop; reView(); sheet().scrollTop = y; }
   // Accusé de réception : le téléphone du patient a-t-il reçu sa fiche depuis l'envoi ?
   function recu(at) {
@@ -1089,7 +1112,7 @@ var KineCabinet = (function () {
       (C.conseil || (C.msg && C.msg.t) ? "<div class='kpa-mot'><b>Le mot de ton kiné</b><p>" + esc(C.conseil || C.msg.t).replace(/\n/g, "<br>") + "</p></div>" : "") +
       list.map(function (n, i) {
         var e = KineBiblio.find(n), im = window.KineAvatar && KineAvatar.supports(n) && window.THREE ? KineAvatar.snapshot(n, 240) : (e.thumb || null);
-        return "<div class='kpa-ex'>" + (im ? "<img src='" + im + "' alt=''>" : "<div class='kpa-noim'></div>") + "<div><b>" + (i + 1) + ". " + esc(n) + "</b>" + (e.repsLabel ? "<em>" + esc(e.repsLabel) + "</em>" : "") +
+        return "<div class='kpa-ex'>" + (im ? "<img src='" + im + "' alt=''>" : "<div class='kpa-noim'></div>") + "<div><b>" + (i + 1) + ". " + esc(n) + "</b>" + (e.repsLabel ? "<em>" + esc(KineProg.dose(n, (useSel ? DZ : C.exosR || {})[n])) + "</em>" : "") +
           (e.desc ? "<p>" + esc(e.desc) + "</p>" : "") + (e.cue ? "<p class='kpa-cue'>" + esc(e.cue) + "</p>" : "") + (e.stop ? "<p class='kpa-stop'>" + esc(e.stop) + "</p>" : "") + "</div></div>";
       }).join("") +
       "<section><h3>Coche chaque jour où tu as fait ta séance</h3><table class='kpa-grid'><tr>" + ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"].map(function (j) { return "<th>" + j + "</th>"; }).join("") + "</tr>" +
@@ -1862,7 +1885,7 @@ var KineCabinet = (function () {
 
   return {
     service: service, hopital: hopital, acceptHopital: acceptHopital, open: open, close: close, filter: filter, psearch: psearch, setKine: setKine, push: push, journal: journal, varTake: varTake, sv: sv, pfilter: pfilter, codeShare: codeShare, demandes: demandes, accept: accept, refuse: refuse, bilanPick: bilanPick, bilanFor: bilanFor, asPatient: asPatient, nouveau: nouveau, reglages: reglages, set: set, opt: opt, saveForm: saveForm, remove: remove,
-    course: function () { if (window.KineReprise) KineReprise.edit(); }, prefab: prefab, preAutre: preAutre, preNiv: preNiv, preGenre: preGenre, modOublie: modOublie, voirEtape: voirEtape, donner: donner, donnerA: donnerA, mob: mob, mobZone: mobZone, lock: lock, fin: fin, when: whenSet, exUnplan: exUnplan, modUse: modUse, modSave: modSave, modGerer: modGerer, modDel: modDel, pickAdd: pickAdd, ficheP: ficheP, cr: cr, crGo: crGo, crClose: crClose, papier: function (t, s) { papier(t || 0, s); }, fiche: fiche, code: codeView, newCode: newCode, tick: tick, etape: etape, pick: pick, sendExos: sendExos, exEdit: exEditGo, exCancel: exCancel, recu: function (at) { return recu(at); }, saveMsg: saveMsg,
+    course: function () { if (window.KineReprise) KineReprise.edit(); }, prefab: prefab, preAutre: preAutre, preNiv: preNiv, preGenre: preGenre, roue: roue, doser: doser, modOublie: modOublie, voirEtape: voirEtape, donner: donner, donnerA: donnerA, mob: mob, mobZone: mobZone, lock: lock, fin: fin, when: whenSet, exUnplan: exUnplan, modUse: modUse, modSave: modSave, modGerer: modGerer, modDel: modDel, pickAdd: pickAdd, ficheP: ficheP, cr: cr, crGo: crGo, crClose: crClose, papier: function (t, s) { papier(t || 0, s); }, fiche: fiche, code: codeView, newCode: newCode, tick: tick, etape: etape, pick: pick, sendExos: sendExos, exEdit: exEditGo, exCancel: exCancel, recu: function (at) { return recu(at); }, saveMsg: saveMsg,
     bilan: bilan, ch: ch, live: live, saveBilan: saveBilan, delBilan: delBilan, bF: bF, bS: bS, bCheck: bCheck, qOv: qOv,
     proSet: proSet, _proData: function () { return proData((L || []).slice()); },
     etapes: etapes, maison: maison, questView: questView, bilans: bilans, phAdd: phAdd, phDrop: phDrop, phView: phView, phDel: phDel,

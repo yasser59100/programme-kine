@@ -64,7 +64,7 @@ var KineCompose = (function () {
   }
 
   /* ════════ La séance perso devient une séance comme les autres (sans apparaître dans les 5 séances) ════════ */
-  function define(id, name, names, express, ech) {
+  function define(id, name, names, express, ech, dz) {
     var warm = SEQ_DAYS.day4.exercises[0], cool = SEQ_DAYS.day4.exercises[SEQ_DAYS.day4.exercises.length - 1];
     if (ech && window.KineEchauf && KineEchauf.liste[ech]) warm = KineEchauf.fiche(ech);   // séance du kiné : l'échauffement va avec la zone travaillée
     if (express) {
@@ -73,9 +73,12 @@ var KineCompose = (function () {
     }
     var ex = [warm].concat(names.map(function (n) {
       var e = KineBiblio.find(n) || { name: n, repsLabel: "10 répétitions" };
+      var z = dz && dz[e.name] && window.KineProg ? dz[e.name] : null;   // dosage du kiné : suivi tel quel
+      if (z) return { name: e.name, phase: "work", series: 2, repsLabel: KineProg.dose(e.name, z), fixe: !!z.n, restAfter: 60, desc: e.desc, tip: e.tip, stop: e.stop };
       return { name: e.name, phase: "work", series: 2, repsLabel: e.repsLabel, restAfter: 60, desc: e.desc, tip: e.tip, stop: e.stop };
     })).concat([cool]);
     var day = { label: "Ma séance — " + name, color: "var(--blue)", exercises: ex, custom: true };
+    window.KineDoseJour = {}; ex.forEach(function (x) { if (x.fixe) KineDoseJour[x.name] = 1; });
     if (express) { day.tours = 1; day.tourRest = 90; }
     Object.defineProperty(SEQ_DAYS, id, { value: day, enumerable: false, configurable: true, writable: true });
     // express : deux tours si ça tient dans une dizaine de minutes, sinon un seul
@@ -316,7 +319,7 @@ var KineCompose = (function () {
   }
   function start(id) {
     var s = jget(KEY, []).filter(function (x) { return x.id === id; })[0]; if (!s) return;
-    define("perso", s.name, s.ex, s.express, s.ech);
+    define("perso", s.name, s.ex, s.express, s.ech, s.dz);
     if (typeof openPreview === "function") openPreview("perso"); else if (typeof launchSeq === "function") launchSeq("perso");
   }
   function remove(id) {

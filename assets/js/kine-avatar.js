@@ -1221,6 +1221,8 @@
     var n = parseInt((label.match(/\d+/) || ["12"])[0], 10);
     if (/^\d+ minutes?\b/i.test(label)) { n *= 60; label = label.replace(/^\d+ minutes?/i, n + " secondes"); }
     var perSide = /par (jambe|côté|bras|pied|main)/i.test(label);
+    var fixe = window.KineDoseJour && KineDoseJour[name] && /seconde/i.test(label);   // durée choisie par le kiné
+    if (fixe) return { mode: "timed", seconds: n, fromDef: false, cues: def.cues || null, sides: perSide || def.sides === "blocks" ? "blocks" : def.sides === "alternate" ? "alternate" : null };
     if (def.timed || /seconde/i.test(label)) {
       var s = def.timed && def.timed.byWeek ? def.timed.byWeek[Math.min(3, Math.max(0, (week || 1) - 1))]
             : def.timed && def.timed.seconds ? def.timed.seconds : n;

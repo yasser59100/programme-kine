@@ -95,13 +95,14 @@ var KineProgress = (function () {
   // « 12 répétitions », puis « 14 répétitions » en S2 ; « 8 à 12 », puis 8 (+2 en S2, sans dépasser 12)
   function repsLabel(ex) {
     var label = String(ex && ex.repsLabel || "");
+    if (ex && ex.fixe) return label;   // dosage choisi par le kiné : ni bonus de la semaine, ni palier
     if (ex && ex.gym) return label;   // salle de sport : la fourchette reste entière, c'est la charge qui progresse
     // Exercices en durée : durée de la semaine (ex. chaise 30 s, puis 45 s, puis 1 min, planche 20, puis 40 s)
     if (/seconde/i.test(label) && window.KineAvatar) {
       var inf = KineAvatar.info(ex.name, label, loadWeek());
       if (inf.mode === "timed") {
         var sec = inf.fromDef || !window.KineLevel ? inf.seconds : KineLevel.adjSec(ex.name, inf.seconds), txt = sec >= 60 && sec % 60 === 0 ? (sec / 60) + " minute" + (sec > 60 ? "s" : "") : sec + " secondes";
-        return txt + (/par (jambe|côté|bras|pied|main)/i.test(label) ? " par côté" : "");
+        return txt + (/par (jambe|côté|bras|pied|main)/i.test(label) ? " par côté" : "") + (label.match(/ avec [\d,]+ kg/) || [""])[0];
       }
     }
     if (!/répétition/i.test(label)) return label;
@@ -343,6 +344,9 @@ var seqSkipped = 0;       // exercices passés pendant la séance
 
   var baseLaunch = window.launchRepGuide;
   window.launchRepGuide = launchRepGuide = function (exName, repsLabel, serie, totalSeries) {
+    if (window.KineDoseJour && $("seq-overlay").classList.contains("open") && typeof SEQ_DAYS !== "undefined") {   // durée choisie par le kiné, pour cet exercice seulement
+      var xe = SEQ_DAYS[seqCurrentDay] && SEQ_DAYS[seqCurrentDay].exercises[seqExIdx]; window.KineDoseJour = {}; if (xe && xe.fixe) KineDoseJour[xe.name] = 1;
+    }
     baseLaunch.apply(this, arguments);
     guideState("ready");
     rgSyncSound();

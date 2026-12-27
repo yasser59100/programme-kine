@@ -17,20 +17,20 @@
   }
   // Enregistre (ou remplace) un mouvement d'échauffement à partir de ses positions clés
   function geste(k, d, K) {
-    var ex = { camera: d.camera, props: d.props, sides: d.sides, aid: d.aid, zone: d.zone, poings: d.poings, miroir: true, start: "x", poses: { x: K[0].p }, steps: [lib.step("x", 1, "x")] };
+    var ex = { camera: d.camera, props: d.props, sides: d.sides, aid: d.aid, poings: d.poings, miroir: true, start: "x", poses: { x: K[0].p }, steps: [lib.step("x", 1, "x")] };
     Object.keys(ex).forEach(function (i) { if (ex[i] == null) delete ex[i]; });
     KineRoutine.addMove(k, ex); KineAvatar.flux("move:" + k, K);
     ex.loop = ex.steps.map(function (s) { return { pose: s.pose, dur: s.dur }; }); ex.thumb = d.thumb || ex.start; ex.continu = true;
   }
   function double(K) { return K.concat(K.map(function (q) { var o = Object.assign({}, q, { p: miroir(q.p) }); if (o.n) o.n += "2"; return o; })); }   // un côté puis l'autre
-  var AR = lib.surMurCote(1.18, 0.1), JAMBES = { leg: "both", m: ["quadriceps"] };
+  var AR = lib.surMurCote(1.18, 0.1);
 
   /* ── Se réveiller ── */
   function pas(haut, z, y, lift, a, el) { return double([
     { p: pose(-0.035, y, 0, 2, 0, pied(0.1, haut, z, 16), pied(-0.1, 0, 0.12, lift), bras(-a, a + 4, el)), n: "a", l: "Un genou", d: 0.27, k: "up" },
     { p: pose(-0.005, y - 0.018, 0, 3, 0, pied(0.1, 0, 0.12, 18), pied(-0.1, 0, 0.12, 12), bras(2, 2, el - 8)), d: 0.24 }]); }
   geste("march", { camera: { yaw: 0.85, dist: 4.1 }, thumb: "a" }, pas(0.24, 0.24, 0.945, 0, 24, 68));
-  geste("highKnees", { camera: { yaw: 0.85, dist: 4.2 }, thumb: "a", zone: JAMBES }, pas(0.47, 0.4, 0.955, 8, 34, 82));
+  geste("highKnees", { camera: { yaw: 0.85, dist: 4.2 }, thumb: "a" }, pas(0.47, 0.4, 0.955, 8, 34, 82));
   // Un pas sur le côté, les bras montent, retour : sans saut
   function lat(x, xl, ab, y, ll) { return pose(x, y, 0, 2, 0, pied(xl, 0, 0.12, ll, 8), pied(-0.1, 0, 0.12, 0, -6), { LA: { ang: [6, ab, 0, 12] }, RA: { ang: [6, ab, 0, 12] } }); }
   geste("jacks", { camera: { yaw: 0.2, dist: 4.7, ty: 1.0 }, thumb: "ouvert" }, double([
@@ -40,7 +40,7 @@
     { p: merge(lat(0.03, 0.26, 86, 0.935, 0), { L: pied(0.27, 0.07, 0.12, 14, 8) }), d: 0.28 }]));
 
   /* ── Mobiliser ── */
-  geste("ankleSeated", { camera: { yaw: 1.05, dist: 4.1 }, thumb: "pointe", zone: { leg: "both", m: ["mollets"] } }, [
+  geste("ankleSeated", { camera: { yaw: 1.05, dist: 4.1 }, thumb: "pointe" }, [
     { p: pose(0, 0.95, 0.01, 2, 0, pied(0.1, 0, 0.12, 0, 4), pied(-0.1, 0, 0.12, 0, -4), bras(-14, null, 26)), n: "plat", l: "Pose les talons", d: 0.75, k: "down", fin: "fin" },
     { p: pose(0, 1.03, 0.075, 0, 0, pied(0.1, 0, 0.12, 48, 4), pied(-0.1, 0, 0.12, 48, -4), bras(52, null, 26)), n: "pointe", l: "Monte sur la pointe des pieds", d: 0.75, k: "up" }]);
   function balance(h, g, a, b, lean) { return merge(corps(-0.03, 0.948, 0.0, lean, 0), { L: { ang: [h, 3, 0, g, 0] }, R: pied(-0.1, 0, 0.12, 0) }, { LA: { ang: [a, b, 0, 24] } }, AR); }
@@ -51,7 +51,7 @@
   geste("legSwingLat", { sides: true, props: ["wallSide"], camera: { yaw: 0.22, dist: 4.3 }, thumb: "dehors" }, [
     { p: balLat(20, -14, -0.05, 34), n: "dedans", l: "Devant l'autre jambe", d: 0.75, k: "down", fin: "fin" },
     { p: balLat(12, 8, -0.04, 24), d: 0.3 }, { p: balLat(2, 32, -0.03, 12), n: "dehors", l: "Sur le côté", d: 0.45, k: "up" }, { p: balLat(12, 8, -0.04, 24), d: 0.45 }]);
-  geste("abdWall", { sides: true, props: ["wallSide"], camera: { yaw: 0.15, dist: 4.2 }, thumb: "haut", zone: { leg: "work", m: ["moyen_fessier"] } }, [
+  geste("abdWall", { sides: true, props: ["wallSide"], camera: { yaw: 0.15, dist: 4.2 }, thumb: "haut" }, [
     { p: merge(balLat(0, 4, -0.03, 10), { L: { ang: [0, 4, 0, 2, 0] } }), n: "bas", l: "Redescends", d: 0.95, k: "down", fin: "fin" },
     { p: merge(balLat(0, 32, -0.045, 14), { L: { ang: [0, 32, 0, 0, 0] } }), n: "haut", l: "Écarte la jambe", d: 0.75, k: "up" }, { p: merge(balLat(0, 31, -0.045, 14), { L: { ang: [0, 31, 0, 0, 0] } }), d: 0.25 }]);
   // Grands cercles du bassin : huit points sur le cercle, les mains restent sur les hanches
@@ -62,7 +62,7 @@
   geste("hipCircles", { camera: { yaw: 0.55, dist: 4.1 }, thumb: "c0" }, [0, 45, 90, 135, 180, 225, 270, 315].map(function (t, i) { return { p: rond(t), d: 0.3, n: "c" + i, l: i % 4 ? "" : "Grand cercle", fin: "fin" }; }));
   // Buste qui tourne, les bras suivent, le talon opposé se décolle
   function tour(a) { var s = a > 0 ? 1 : -1, l = Math.abs(a) / 42 * 34; return { pelvis: { p: [0.04 * s * Math.abs(a) / 42, 0.925, 0], r: [2, a * 0.45, 0] }, spine: [2, 0, a * 0.75], head: 0, headY: a * 0.3, L: pied(0.17, 0, 0.12, s < 0 ? l : 0, 8), R: pied(-0.17, 0, 0.12, s > 0 ? l : 0, -8), LA: { ang: [48, s > 0 ? 34 : 6, 0, s > 0 ? 24 : 78] }, RA: { ang: [48, s < 0 ? 34 : 6, 0, s < 0 ? 24 : 78] } }; }
-  geste("trunkRot", { camera: { yaw: 0.4, dist: 4.2 }, thumb: "gauche", zone: { ep: ["obliques"], cote: "both" } }, [
+  geste("trunkRot", { camera: { yaw: 0.4, dist: 4.2 }, thumb: "gauche" }, [
     { p: tour(42), n: "gauche", l: "Tourne d'un côté", d: 0.85, k: "up", fin: "fin" }, { p: tour(-42), n: "droite", l: "Puis de l'autre", d: 0.85, k: "up" }]);
   // Grands cercles de bras : montent devant, redescendent sur les côtés
   function cercle(a, ab, y, l) { return pose(0, y, 0, 0, 0, pied(0.12, 0, 0.12, l, 4), pied(-0.12, 0, 0.12, l, -4), { LA: { ang: [a, ab, 0, 8] }, RA: { ang: [a, ab, 0, 8] } }); }
@@ -71,18 +71,18 @@
     { p: cercle(88, 8, 0.938, 0), d: 0.5 }, { p: cercle(168, 10, 0.95, 10), n: "haut", l: "Monte les bras devant toi", d: 0.55, k: "up" },
     { p: cercle(120, 62, 0.945, 5), d: 0.3 }, { p: cercle(30, 82, 0.937, 0), d: 0.4 }]);
   function omo(a, ab, sp) { return merge(corps(0, 0.938, 0, 0, 0, sp > 0 ? 6 : -2), { spine: [sp, 0, 0], L: pied(0.12, 0, 0.12, 0, 4), R: pied(-0.12, 0, 0.12, 0, -4), LA: { ang: [a, ab, 0, 92] }, RA: { ang: [a, ab, 0, 92] } }); }
-  geste("scapula", { camera: { yaw: 2.75, pitch: 0.12, ty: 1.15, dist: 3.3 }, aid: "scapula", thumb: "in", zone: { ep: ["trapezes"], cote: "both" } }, [
+  geste("scapula", { camera: { yaw: 2.75, pitch: 0.12, ty: 1.15, dist: 3.3 }, aid: "scapula", thumb: "in" }, [
     { p: omo(42, 4, 7), n: "out", l: "Relâche vers l'avant", d: 1.1, k: "down", fin: "fin" }, { p: omo(-34, 22, -5), n: "in", l: "Serre les omoplates", d: 0.9, k: "up" }, { p: omo(-32, 21, -5), d: 0.5 }]);
   // Pendule : le corps balance doucement, le bras suit
   function pend(t) { var x = 0.03 * SIN(t), z = 0.025 * COS(t); return { pelvis: { p: [x, 0.9, -0.1 + z], r: [38, 0, 0] }, spine: [22, 0, 0], head: -14, L: pied(0.16, 0, 0.12, 0, 6), R: pied(-0.16, 0, 0.12, 0, -6), LA: { ang: [60 + 16 * COS(t), 6 + 13 * SIN(t), 0, 4] }, RA: { ang: [60 + 16 * COS(t), 6 - 13 * SIN(t), 0, 4] } }; }
   geste("pendulum", { camera: { yaw: 1.0, dist: 4.1, ty: 0.75 }, thumb: "c0" }, [0, 45, 90, 135, 180, 225, 270, 315].map(function (t, i) { return { p: pend(t), d: 0.27, n: "c" + i, l: i % 4 ? "" : "Petits cercles, bras relâchés", fin: "fin" }; }));
 
   /* ── Activer ── */
-  geste("miniSquat", { camera: { yaw: 0.95, dist: 4.4, ty: 0.9 }, thumb: "bas", zone: JAMBES }, [
+  geste("miniSquat", { camera: { yaw: 0.95, dist: 4.4, ty: 0.9 }, thumb: "bas" }, [
     { p: pose(0, 0.945, 0, 2, 0, pied(0.15, 0, 0.12, 0, 8), pied(-0.15, 0, 0.12, 0, -8), bras(160, null, 12, 14)), n: "haut", l: "Monte, bras au ciel", d: 0.8, k: "up", fin: "fin" },
     { p: pose(0, 0.815, -0.095, 21, 0, pied(0.15, 0, 0.12, 0, 8), pied(-0.15, 0, 0.12, 0, -8), bras(-18, null, 16, 14)), n: "bas", l: "Plie les genoux, bras en arrière", d: 0.95, k: "down" }]);
   // Coude vers le genou opposé, debout
-  geste("crossKnee", { camera: { yaw: 0.5, dist: 4.3, ty: 0.95 }, thumb: "croise", zone: { ep: ["abdominaux", "obliques"], cote: "both" } }, double([
+  geste("crossKnee", { camera: { yaw: 0.5, dist: 4.3, ty: 0.95 }, thumb: "croise" }, double([
     { p: pose(-0.035, 0.94, 0, 8, 30, pied(0.06, 0.5, 0.36, 18), pied(-0.1, 0, 0.12, 0), { LA: { ang: [30, 34, 0, 100] }, RA: { ang: [74, -6, 0, 104] } }), n: "croise", l: "Le coude vers le genou opposé", d: 0.5, k: "up" },
     { p: pose(0, 0.932, 0, 1, 0, pied(0.11, 0, 0.12, 8), pied(-0.11, 0, 0.12, 8), { LA: { ang: [62, 58, 0, 112] }, RA: { ang: [62, 58, 0, 112] } }), n: "droit", l: "Redresse-toi", d: 0.5, k: "down" }]));
   // Coups de poing doux, le bassin tourne, le talon arrière se décolle

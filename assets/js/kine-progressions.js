@@ -36,6 +36,23 @@ window.KineProg = (function () {
   // Tout écran qui affiche une case d'image la voit se remplir, sans avoir à le demander
   var tic = 0; function guette() { if (!window.MutationObserver) return; new MutationObserver(function () { if (tic) return; tic = setTimeout(function () { tic = 0; vignettes(document); }, 120); }).observe(document.body, { childList: true, subtree: true }); vignettes(document); }
   if (document.body) guette(); else document.addEventListener("DOMContentLoaded", guette);
+  /* ── Dosage choisi par le kiné : { n: répétitions ou secondes, kg: charge }. Sans réglage, le dosage de base de l'exercice. ── */
+  var RXS = /^\s*\d+\s*(?:×|fois|séries? de)\s*(?=\d)/i, RXN = /(\d+)(?:\s*à\s*\d+)?/;
+  function doseBase(n) {
+    var b = String((bib(n) || {}).repsLabel || ""), s = (b.match(RXS) || [""])[0];
+    var t = b.slice(s.length).replace(/^(\d+) minutes?( \d+)?(?: secondes?)?/i, function (x, m, z) { return (+m * 60 + (+z || 0)) + " secondes"; }), m = t.match(RXN);
+    if (!m) return null;
+    var sec = /seconde/i.test(t), min = /minute/i.test(t), v = +m[1], met = /mètre/i.test(t);
+    return { s: s, t: t, n: v, u: sec ? " s" : min ? " min" : met ? " m" : "", pas: sec ? (v >= 120 ? 30 : 5) : met ? 5 : 1, min: sec || met ? 5 : 1, max: sec ? 900 : met ? 200 : 60,
+      mot: sec || min ? "Durée" : met ? "Distance" : /répétition/i.test(t) || !/[a-z]/i.test(t.replace(RXN, "").replace(/par .*/, "")) ? "Répétitions" : "Nombre",
+      cote: (t.match(/par (jambe|côté|bras|pied|main)/i) || [""])[0], charge: type(n) === "renfo" && !gym(n) };
+  }
+  function dose(n, d) {   // texte affiché, et suivi pendant la séance
+    var b = String((bib(n) || {}).repsLabel || ""), x = doseBase(n); if (!d || !x) return b;
+    var t = d.n ? x.s + x.t.replace(RXN, String(d.n)) : b;
+    if (d.n === 1) t = t.replace(/répétitions/i, "répétition").replace(/minutes/i, "minute");
+    return t + (d.kg ? " avec " + String(d.kg).replace(".", ",") + " kg" : "");
+  }
   /* ── Une carte : l'image montre l'exercice, le bas l'ajoute à la séance ── */
   function carte(n, on, clic) {
     var e = bib(n) || {};
@@ -49,7 +66,7 @@ window.KineProg = (function () {
     bloc("Avec une machine", 0, L.filter(gym));
     return h;
   }
-  function bande(L) { return "<div class='kpg-b'>" + L.map(function (n) { return "<button type='button' onclick='KineBiblio.demo(" + q(n) + ")'><span>" + image(n) + "</span><b>" + esc(n) + "</b></button>"; }).join("") + "</div>"; }
+  function bande(L, D) { return "<div class='kpg-b'>" + L.map(function (n) { return "<button type='button' onclick='KineBiblio.demo(" + q(n) + ")'><span>" + image(n) + "</span><b>" + esc(n) + "</b>" + (D && D[n] ? "<small>" + esc(dose(n, D[n])) + "</small>" : "") + "</button>"; }).join("") + "</div>"; }
 
   /* ── Séances conseillées : 6 exercices par étape, muscles variés, pas deux fois le même geste ──
      L'ordre du parcours compte : les exercices de base passent d'abord, puis la séance est rangée du plus facile au plus dur. */
@@ -220,7 +237,7 @@ window.KineProg = (function () {
       return "<button type='button' data-sc='" + AFF[z][0] + "' onclick='KineProg.open(" + q(z) + ")'><span class='kpg-ai'>" + image(AFF[z][1]) + "</span><b>" + NOM[z] + "</b><small>Étape par étape</small></button>"; }).join("") + "</div>" +
       "<button type='button' class='seq-btn-secondary kpg-tout' onclick='KineProg.open()'>Toutes les pathologies et mes séances</button>";
   }
-  var out = { open: open, ferme: ferme, entree: entree, vue: vue, image: image, vignettes: vignettes, carte: carte, grille: grille, bande: bande, seances: seances, genres: genres, type: type, gym: gym, esc: esc, q: q };
+  var out = { open: open, ferme: ferme, entree: entree, vue: vue, image: image, vignettes: vignettes, carte: carte, grille: grille, bande: bande, seances: seances, genres: genres, type: type, dose: dose, doseBase: doseBase, gym: gym, esc: esc, q: q };
   Object.keys(API).forEach(function (k) { out[k] = API[k]; });
   return out;
 })();

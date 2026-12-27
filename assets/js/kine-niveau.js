@@ -49,6 +49,7 @@ var KineLevel = (function () {
   /* Avis du patient : "f" trop facile, "b" juste bien, "d" trop dur. Renvoie le message à afficher. */
   function vote(ex, v) {
     if (!ex || !ex.name) return "";
+    if (ex.fixe) return v === "b" ? "Noté, merci !" : "Noté. C'est ton kiné qui a choisi ce dosage : dis-lui s'il est trop " + (v === "d" ? "dur." : "facile.");
     var o = all(), r = rec(o, ex.name), today = iso(Date.now()), st = now(ex), msg = "Noté, merci !";
     r.votes.unshift({ v: v, date: today }); r.votes = r.votes.slice(0, 6);
     if (v === "d") {
