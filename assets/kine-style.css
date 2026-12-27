@@ -32,7 +32,7 @@
 .kdz-r[hidden]{display:none}
 
 /* ── Question ou confirmation ── */
-#kpn{z-index:9500;box-sizing:border-box}
+#kpn{z-index:10080;box-sizing:border-box}
 .kpn-c{padding-top:34px;text-align:center;touch-action:auto}
 .kpn-i{display:grid;place-items:center;width:72px;height:72px;margin:0 auto 14px;border-radius:24px;background:var(--st-ind);color:#fff;box-shadow:0 12px 28px #3341e052;transform:scale(.4) rotate(-14deg);opacity:0;transition:transform .55s .12s cubic-bezier(.2,1.5,.4,1),opacity .2s .12s}.kdz-o.open .kpn-i{transform:none;opacity:1}.kpn-i svg{width:34px;height:34px}
 .kpn-c.danger .kpn-i{background:linear-gradient(120deg,#f0625c,#c42b2b);box-shadow:0 12px 28px #c42b2b47}
