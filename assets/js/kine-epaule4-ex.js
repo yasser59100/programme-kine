@@ -101,7 +101,7 @@
   // 12. Toucher l'épaule, genoux décollés
   var OU = KineAvatar._def("Marche de l'ours");
   if (OU) {
-    var hold = merge(OU.poses.hold, { pelvis: { p: [0, 0.545, -0.02], r: [84, 0, 0] }, L: { foot: { at: [0.17, 0, -0.4] } }, R: { foot: { at: [-0.17, 0, -0.4] } } });
+    var hold = merge(OU.poses.hold, { pelvis: { p: [0, 0.545, -0.02], r: [84, 0, 0] }, L: { foot: { at: [0.17, 0, -0.4], yaw: 0, lift: 75, pole: [0.1, 0, 1] } }, R: { foot: { at: [-0.17, 0, -0.4], yaw: 0, lift: 75, pole: [-0.1, 0, 1] } } });
     reg("Toucher l'épaule, genoux décollés", {
       timed: { seconds: 30 }, sides: "alternate", camera: { yaw: 0.8, pitch: 0.22, dist: 3.7, ty: 0.4, tz: 0.1 }, start: "pret", thumb: "touche", rythme: "un bras, puis l'autre, sans balancer",
       poses: { pret: merge(hold, {}), leve: merge(hold, { LA: H([0.1, 0.27, 0.58], [1, -0.2, 0.2]) }), touche: merge(hold, { LA: H([-0.08, 0.475, 0.585], [1, -0.6, 0.5]) }) },
