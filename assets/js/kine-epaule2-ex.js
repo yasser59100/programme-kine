@@ -23,6 +23,12 @@
     return k < 0.5 ? b : c;
   }
   lib.fil = lib.fil || function (L) { return function (t) { var n = L.length - 1, i = Math.max(0, Math.min(n - 1, Math.floor(t))); return cr(L[Math.max(0, i - 1)], L[i], L[i + 1], L[Math.min(n, i + 2)], t - i); }; };
+  // Bras tendu : la main va de a à b en tournant autour de l'épaule S (le coude ne se plie pas en route)
+  lib.arcBras = lib.arcBras || function (S, a, b, k) {
+    var u = a.map(function (v, i) { return v - S[i]; }), w = b.map(function (v, i) { return v - S[i]; }), ru = Math.hypot(u[0], u[1], u[2]), rw = Math.hypot(w[0], w[1], w[2]);
+    var o = Math.acos(Math.max(-1, Math.min(1, (u[0] * w[0] + u[1] * w[1] + u[2] * w[2]) / ru / rw))), s = Math.sin(o) || 1, r = ru + (rw - ru) * k;
+    return S.map(function (v, i) { return v + r * (Math.sin((1 - k) * o) / s * u[i] / ru + Math.sin(k * o) / s * w[i] / rw); });
+  };
   function doux(a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
 
   /* ════════ MOBILITÉ ════════ */
@@ -35,10 +41,12 @@
   }));
 
   // 2. Écarter le bras avec un bâton
-  function ecart(l, r) { return merge(STAND(0.13, 6), { LA: H(l, [0, -1, -0.4]), RA: H(r, [-1, -0.1, 0.35]) }); }
+  function ecart(l, r) { return merge(STAND(0.13, 6), { LA: H(l, [0, -1, -0.4]), RA: H(r, [-1, -0.35, 0.45]) }); }
+  // bras tendu, écart des mains constant sur le bâton
+  function LEVE(k) { var l = lib.arcBras([0.205, 1.43, 0], [0.42, 0.95, 0.13], [0.725, 1.53, 0.07], k), d = [-1 + 0.1 * k, 0.08 - 0.46 * k, 0.28 + 0.2 * k], n = 0.72 / Math.hypot(d[0], d[1], d[2]); return ecart(l, [l[0] + d[0] * n, l[1] + d[1] * n, l[2] + d[2] * n]); }
   reg("Écarter le bras avec un bâton", UN({
     tool: "stick", camera: { yaw: 0.2, pitch: 0.1, dist: 3.2, ty: 1.3, tx: 0.1, keep: true }, start: "bas", thumb: "haut", rythme: "monte en 2 s, tiens, redescends",
-    poses: { bas: ecart([0.42, 0.95, 0.12], [-0.12, 1.0, 0.3]), haut: ecart([0.725, 1.53, 0.07], [-0.02, 1.16, 0.42]) },
+    arc: LEVE, poses: lib.arcs(LEVE, { bas: 0, haut: 1 }),
     steps: [step("haut", 2, "Le bâton pousse le bras", null, "up"), step("haut", 2, "Tiens", null, "hold"), step("bas", 2, "Redescends", null, "down")]
   }));
 

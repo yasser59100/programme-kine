@@ -51,8 +51,13 @@
   }));
 
   // 6. Diagonale vers le haut : dégainer une épée
+  // le bras reste presque tendu : la main garde sa distance à l'épaule
   function diag(h, p, tw) { return deb({ spine: [2, 0, tw], LA: H(h, p), RA: REPOS }); }
-  var DIAG = lib.fil([diag([0.03, 1.08, 0.36], [1, -0.15, 0.15], -8), diag([0.24, 1.42, 0.5], [0.9, -0.7, 0], 0), diag([0.56, 1.86, 0.06], [0.7, -0.5, -0.4], 8)]);
+  var DIAG0 = lib.fil([diag([0.03, 1.08, 0.36], [1, -0.15, 0.15], -8), diag([0.24, 1.42, 0.5], [0.9, -0.7, 0], 0), diag([0.56, 1.86, 0.06], [0.7, -0.5, -0.4], 8)]);
+  function DIAG(t) {
+    var q = DIAG0(t), S = [0.205, 1.42, 0], h = q.LA.hand.at, d = h.map(function (v, i) { return v - S[i]; }), n = 0.522 / Math.hypot(d[0], d[1], d[2]);
+    return merge(q, { LA: H(S.map(function (v, i) { return v + d[i] * n; }), q.LA.hand.pole) });
+  }
   reg("Diagonale vers le haut à l'élastique", UN({
     bands: [["LH", [-0.45, 0.35, 0.75]]], camera: { yaw: 0.35, pitch: 0.1, dist: 3.5, ty: 1.25, tx: 0.05, keep: true }, start: "bas", thumb: "haut", rythme: "monte en 2 s, redescends en 3 s",
     arc: DIAG, poses: lib.arcs(DIAG, { bas: 0, mi: 1, haut: 2 }),
@@ -74,18 +79,20 @@
   });
 
   // 9. L'oiseau, buste penché
-  function oiseau(x, y) { return merge(deb(DEUX(x, y, 0.32, [0.3, 1, -0.3]), 0.14), { pelvis: { p: [0, 0.8, -0.16], r: [58, 0, 0] }, spine: [2, 0, 0], head: -14 }); }
+  function oiseau(x, y, z) { return merge(deb(DEUX(x, y, z, [0.3, 1, -0.3]), 0.14), { pelvis: { p: [0, 0.8, -0.16], r: [58, 0, 0] }, spine: [2, 0, 0], head: -14 }); }
+  function AILES(k) { var h = lib.arcBras([0.2, 1.055, 0.275], [0.24, 0.535, 0.31], [0.7, 1.09, 0.32], k); return oiseau(h[0], h[1], h[2]); }
   reg("L'oiseau, buste penché", {
     load: "both", camera: { yaw: 0.75, pitch: 0.14, dist: 4.3, ty: 0.8 }, start: "bas", thumb: "haut", rythme: "monte en 1 s, redescends en 3 s",
-    poses: { bas: oiseau(0.24, 0.53), haut: oiseau(0.69, 1.08) },
+    arc: AILES, poses: lib.arcs(AILES, { bas: 0, haut: 1 }),
     steps: [step("haut", 1.3, "Ouvre les ailes", null, "up"), step("haut", 0.8, "Tiens", null, "hold"), step("bas", 2.5, "Descente lente", null, "down")]
   });
 
   /* ════════ OMOPLATE ════════ */
   // 10. Tirage bras tendus vers les hanches
+  function TIRE(k) { var h = lib.arcBras([0.205, 1.42, 0], [0.23, 1.33, 0.53], [0.31, 0.91, -0.08], k); return deb(DEUX(h[0], h[1], h[2], [0.6 - 0.1 * k, -1 + k, -k])); }
   reg("Bras tendus vers les hanches à l'élastique", {
     gripBand: true, bands: [["LH", [0.16, 1.5, 1.05]], ["RH", [-0.16, 1.5, 1.05]]], camera: { yaw: 1.15, pitch: 0.1, dist: 3.1, ty: 1.25, tz: 0.1, keep: true }, start: "devant", thumb: "bas", rythme: "tire en 1 s, reviens en 3 s",
-    poses: { devant: deb(DEUX(0.23, 1.33, 0.5, [0.6, -1, 0])), bas: deb(DEUX(0.31, 0.92, -0.06, [0.5, 0, -1])) },
+    arc: TIRE, poses: lib.arcs(TIRE, { devant: 0, bas: 1 }),
     steps: [step("bas", 1.5, "Bras tendus vers les hanches", null, "up"), step("bas", 1.5, "Omoplates en arrière", null, "hold"), step("devant", 2.5, "Retour lent", null, "down")]
   });
 
@@ -115,7 +122,7 @@
 
   // 14. Démarrer la tondeuse
   reg("Démarrer la tondeuse à l'élastique", UN({
-    gripBand: true, bands: [["LH", [-0.35, 0.3, 0.85]]], camera: { yaw: 0.8, pitch: 0.12, dist: 4.5, ty: 0.95 }, start: "bas", thumb: "haut", rythme: "tire en 1 s, reviens en 3 s",
+    gripBand: true, bands: [["LH", [-0.35, 0.3, 0.85]]], camera: { yaw: 1.85, pitch: 0.16, dist: 4.0, ty: 0.95 }, start: "bas", thumb: "haut", rythme: "tire en 1 s, reviens en 3 s",
     poses: { bas: merge(deb({ LA: H([0.02, 0.77, 0.48], [0.8, 0, -0.8]), RA: REPOS }, 0.17), { pelvis: { p: [0, 0.79, -0.15], r: [40, 0, 0] }, spine: [4, 0, -16], head: -10 }), haut: merge(deb({ LA: H([0.33, 1.16, 0.12], [0.3, -0.3, -1]), RA: REPOS }, 0.17), { spine: [0, 0, 18], head: 0 }) },
     steps: [step("haut", 1.2, "Tire et redresse-toi", null, "up"), step("haut", 1, "Omoplate en arrière", null, "hold"), step("bas", 2.5, "Retour lent", null, "down")]
   }));

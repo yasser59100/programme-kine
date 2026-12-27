@@ -67,7 +67,7 @@
   // 7. Petites rotations rapides, bras levé
   function haut(t) { return deb({ LA: tour(SE, [0.468, 1.42, 0.08], [0, 0, 1], [0, 1, 0], t), RA: REPOS }); }
   reg("Rotations rapides, coude levé, à l'élastique", UN({
-    timed: { seconds: 20 }, bands: [["LH", [0.5, 1.4, 0.98]]], camera: { yaw: 1.3, pitch: 0.1, dist: 2.7, ty: 1.4, keep: true }, start: "bas", thumb: "haut", rythme: "petit et rapide",
+    timed: { seconds: 20 }, bands: [["LH", [0.5, 1.4, 0.98]]], camera: { yaw: 1.95, pitch: 0.1, dist: 2.7, ty: 1.4, keep: true }, start: "bas", thumb: "haut", rythme: "petit et rapide",
     arc: haut, poses: lib.arcs(haut, { bas: 48, haut: 82 }), steps: vite("haut", "bas", "Petit et rapide, coude immobile")
   }));
   // 8. Petits gestes rapides, bras vers le plafond

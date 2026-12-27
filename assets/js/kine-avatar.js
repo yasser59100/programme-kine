@@ -3965,7 +3965,7 @@
     coiffe: [-1, 0.115, 0.405, 0.085, 0.09], trapezes: [-1, 0.055, 0.36, 0.065, 0.17], rhomboides: [-1, 0.055, 0.37, 0.055, 0.1], grand_dorsal: [-1, 0.125, 0.24, 0.085, 0.15],
     pectoraux: [1, 0.095, 0.385, 0.095, 0.08], abdominaux: [1, 0, 0.17, 0.085, 0.17], dentele: [0, 0.03, 0.3, 0.1, 0.11], obliques: [0, 0.03, 0.14, 0.11, 0.12], lombaires: [-1, 0, 0.095, 0.165, 0.16] };
   var ZB = {   // angle sur le bras (0 devant, 90 dehors, 180 derrière), demi-largeur, début et fin le long du bras (0 épaule, 1 coude)
-    coiffe: [90, 230, -0.3, 0.42], deltoide_ant: [25, 62, -0.3, 0.55], deltoide_moy: [90, 85, -0.3, 0.55], deltoide_post: [155, 62, -0.3, 0.55], triceps: [180, 75, 0.3, 1], biceps: [0, 70, 0.3, 1] };
+    coiffe: [90, 230, -0.3, 0.42], deltoide_ant: [25, 62, -0.3, 0.55], deltoide_moy: [90, 150, -0.3, 0.55], deltoide_post: [155, 62, -0.3, 0.55], triceps: [180, 75, 0.3, 1], biceps: [0, 70, 0.3, 1] };
   function zoneCote(d, side, s) { var c = d.zone.cote || "work"; return c === "both" || (s === (side === "R" ? "R" : "L")) === (c !== "other"); }
   function poidsBras(ep, u, ph) {
     var w = 0; ep.forEach(function (m) { var z = ZB[m]; if (!z) return; var df = Math.abs(((ph - z[0]) % 360 + 540) % 360 - 180);
