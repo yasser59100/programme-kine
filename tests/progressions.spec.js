@@ -22,7 +22,7 @@ test('progressions : séances conseillées valides, page kiné, sélection donn�
   await page.locator('#kpg-sheet button', { hasText: 'Donner à un patient (6)' }).click();
   await expect(page.locator('#kcb-qui .kcb-quil button').first()).toContainText('Léa M.');
   await page.locator('#kcb-qui .kcb-quil button').first().click();
-  await expect(page.locator('#kcb-sheet .kcb-chr')).toHaveCount(6);
+  await expect(page.locator('#kcb-sheet .kcb-chx')).toHaveCount(6);
   expect(await page.evaluate(i => __db.patients[i].doc.exos, id)).toEqual(['Dead bug']);   // rien n'est envoyé avant la validation
   await page.locator('#kcb-sheet button', { hasText: 'Envoyer au patient (6)' }).click();
   await expect(page.locator('#kcb-sheet .kcb-sent')).toBeVisible();
@@ -50,7 +50,7 @@ test('créer sa séance : filtrer, ranger, enregistrer, retrouver et donner', as
   await expect.poll(() => page.evaluate(() => Object.values(__db.modeles || {}).map(m => m.nom + m.exos.length))).toEqual(['Dos mixte3']); await expect(S.locator('button', { hasText: 'Supprimer cette séance' })).toBeVisible();
   await S.locator('.kf-back').click(); await S.locator('.kpg-p', { hasText: 'Dos mixte' }).click();
   await S.locator('button', { hasText: 'Donner' }).click(); await page.locator('#kcb-qui .kcb-quil button', { hasText: 'Léa M.' }).click();
-  await expect(page.locator('#kcb-sheet .kcb-chr')).toHaveCount(3);
+  await expect(page.locator('#kcb-sheet .kcb-chx')).toHaveCount(3);
   // séance conseillée d'un seul type
   await page.evaluate(() => { KineCabinet.exCancel(); }); await page.evaluate(() => KineCabinet.preGenre('mobilite'));
   expect(await page.evaluate(() => { const b = [...document.querySelectorAll('#kcb-sheet .kcb-pre .kpg-b b')].map(x => x.textContent); return b.length > 2 && b.every(n => KineProg.type(n) === 'mobilite'); })).toBe(true);

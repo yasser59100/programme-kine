@@ -74,7 +74,7 @@ var KineCompose = (function () {
     var ex = [warm].concat(names.map(function (n) {
       var e = KineBiblio.find(n) || { name: n, repsLabel: "10 répétitions" };
       var z = dz && dz[e.name] && window.KineProg ? dz[e.name] : null;   // dosage du kiné : suivi tel quel
-      if (z) return { name: e.name, phase: "work", series: 2, repsLabel: KineProg.dose(e.name, z), fixe: !!z.n, restAfter: 60, desc: e.desc, tip: e.tip, stop: e.stop };
+      if (z) return { name: e.name, phase: "work", series: 2, repsLabel: KineProg.dose(e.name, { n: z.n, kg: z.kg }), fixe: !!z.n, tours: z.s || 0, restAfter: 60, desc: e.desc, tip: e.tip, stop: e.stop };
       return { name: e.name, phase: "work", series: 2, repsLabel: e.repsLabel, restAfter: 60, desc: e.desc, tip: e.tip, stop: e.stop };
     })).concat([cool]);
     var day = { label: "Ma séance — " + name, color: "var(--blue)", exercises: ex, custom: true };

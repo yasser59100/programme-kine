@@ -43,15 +43,16 @@ window.KineProg = (function () {
     var t = b.slice(s.length).replace(/^(\d+) minutes?( \d+)?(?: secondes?)?/i, function (x, m, z) { return (+m * 60 + (+z || 0)) + " secondes"; }), m = t.match(RXN);
     if (!m) return null;
     var sec = /seconde/i.test(t), min = /minute/i.test(t), v = +m[1], met = /mètre/i.test(t);
-    return { s: s, t: t, n: v, u: sec ? " s" : min ? " min" : met ? " m" : "", pas: sec ? (v >= 120 ? 30 : 5) : met ? 5 : 1, min: sec || met ? 5 : 1, max: sec ? 900 : met ? 200 : 60,
+    return { s: s, t: t, n: v, txt: m[0] !== m[1] ? m[0].replace(/\s*à\s*/, "–") : "", u: sec ? " s" : min ? " min" : met ? " m" : "", pas: sec ? (v >= 120 ? 30 : 5) : met ? 5 : 1, min: sec || met ? 5 : 1, max: sec ? 900 : met ? 200 : 60,
       mot: sec || min ? "Durée" : met ? "Distance" : /répétition/i.test(t) || !/[a-z]/i.test(t.replace(RXN, "").replace(/par .*/, "")) ? "Répétitions" : "Nombre",
       cote: (t.match(/par (jambe|côté|bras|pied|main)/i) || [""])[0], charge: type(n) === "renfo" && !gym(n) };
   }
-  function dose(n, d) {   // texte affiché, et suivi pendant la séance
+  // d = { s: séries, n: répétitions ou durée, kg: charge }. court : pour la liste du kiné. Sans d.s, l'appli choisit le nombre de tours.
+  function dose(n, d, court) {
     var b = String((bib(n) || {}).repsLabel || ""), x = doseBase(n); if (!d || !x) return b;
-    var t = d.n ? x.s + x.t.replace(RXN, String(d.n)) : b;
+    var t = d.n ? x.t.replace(RXN, String(d.n)) : d.s ? x.t : b.slice(x.s.length);
     if (d.n === 1) t = t.replace(/répétitions/i, "répétition").replace(/minutes/i, "minute");
-    return t + (d.kg ? " avec " + String(d.kg).replace(".", ",") + " kg" : "");
+    return (d.s ? d.s + (court ? " × " : d.s > 1 ? " séries de " : " série de ") : x.s) + t + (d.kg ? (court ? " · " : " avec ") + String(d.kg).replace(".", ",") + " kg" : "");
   }
   /* ── Une carte : l'image montre l'exercice, le bas l'ajoute à la séance ── */
   function carte(n, on, clic) {

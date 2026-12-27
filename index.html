@@ -1829,6 +1829,15 @@ var KineSon = (function () {
   return { sync: sync };
 })();
 
+// Nombre de tours d'un exercice : celui choisi par le kiné, sinon celui de la semaine. Douleur forte : jamais plus que le volume doux.
+function seqToursDe(day, ex) {
+  var p = window.KineProgress ? KineProgress.plan() : { series: 2 }, b = (day && day.tours) || p.series;
+  return !ex || !ex.tours ? b : p.pain ? Math.min(ex.tours, b) : ex.tours;
+}
+function seqToursMax(day) {
+  var w = day.exercises.filter(function(e) { return e.phase === "work"; });
+  return w.length ? Math.max.apply(null, w.map(function(e) { return seqToursDe(day, e); })) : seqToursDe(day);
+}
 function _launchSeq(dayId) {
   seqStartTime = Date.now();
   preloadVoices();
@@ -1846,6 +1855,7 @@ function _launchSeq(dayId) {
   seqTotalSeries = (lastSem.includes("3")||lastSem.includes("4")) ? 3 : 2;
   if (window.KineProgress) { KineProgress.markStart(); seqTotalSeries = KineProgress.plan().series; }
   if (SEQ_DAYS[dayId] && SEQ_DAYS[dayId].tours) seqTotalSeries = SEQ_DAYS[dayId].tours;
+  if (SEQ_DAYS[dayId] && !SEQ_DAYS[dayId].gym) seqTotalSeries = seqToursMax(SEQ_DAYS[dayId]);
   document.getElementById("seq-overlay").classList.add("open");
   document.body.style.overflow = "hidden";
   renderSeqExercise();
@@ -2906,14 +2916,15 @@ function seqIsCircuitWork() {
 function seqCircuitNext(noRest) {
   var d = SEQ_DAYS[seqCurrentDay], works = [];
   d.exercises.forEach(function(e, i) { if (e.phase === "work") works.push(i); });
-  var pos = works.indexOf(seqExIdx), tour = seqSerieIdx, next, nextTour, rest, title, auto = true;
+  var tourA = function(t) { return works.filter(function(i) { return seqToursDe(d, d.exercises[i]) > t; }); };   // exercices encore au programme de ce tour
+  var reste = tourA(seqSerieIdx).filter(function(i) { return i > seqExIdx; }), suivant = tourA(seqSerieIdx + 1), tour = seqSerieIdx, next, nextTour, rest, title, auto = true;
   var trans = d.circuit ? CIRCUIT_TRANSITION : ROUND_TRANSITION, tourRest = d.tourRest || (d.circuit ? CIRCUIT_TOUR_REST : ROUND_TOUR_REST);
   var hasCool = works.length && works[works.length - 1] + 1 < d.exercises.length;
-  var lastTour = tour >= seqTotalSeries - 1, done = seqExIdx;
-  if (pos < works.length - 1) {
-    next = works[pos + 1]; nextTour = tour; rest = trans; title = "Récupération";
+  var lastTour = !suivant.length, done = seqExIdx;
+  if (reste.length) {
+    next = reste[0]; nextTour = tour; rest = trans; title = "Récupération";
   } else if (!lastTour) {
-    next = works[0]; nextTour = tour + 1; rest = tourRest; title = "Fin du tour " + (tour + 1) + ", récupération";
+    next = suivant[0]; nextTour = tour + 1; rest = tourRest; title = "Fin du tour " + (tour + 1) + ", récupération";
     speak("Fin du tour " + (tour + 1) + ". " + (tourRest >= 120 ? "Deux minutes" : "Une minute trente") + " de récupération.");
   } else {
     next = works[works.length - 1] + 1; nextTour = 0; auto = false;
@@ -3055,6 +3066,7 @@ window.kfNeed = function (g) {
 try { if (localStorage.getItem("kf-role") === "kine") window.kfNeed("suivi"); } catch (e) {}
 </script>
 <script src="assets/js/kine-progressions.js" defer></script>
+<script src="assets/js/kine-dosage.js" defer></script>
 <script src="assets/js/kine-monsuivi.js" defer></script>
 <script src="assets/js/kine-role.js" defer></script>
 </body>

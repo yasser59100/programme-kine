@@ -10,24 +10,35 @@ test('dosage changé par le kiné, suivi dans la séance du patient', async ({ p
   const id = await page.evaluate(async L => { window.fbUser = { uid: 'k1', isAdmin: true, name: 'Kiné' }; const i = await fbCab.create({ alias: 'Léa M.', parcours: 'gonarthrose', etape: 1 }); await fbCab.save(i, { exos: L }); KineCabinet.open(); return i; }, L);
   await page.waitForTimeout(400); await page.evaluate(i => KineCabinet.fiche(i), id); await page.waitForTimeout(400);
   await page.evaluate(() => { KineCabinet.maison(); KineCabinet.exEdit(1); });
-  const S = page.locator('#kcb-sheet'), R = S.locator('.kcb-chr'); await expect(R).toHaveCount(3);
-  const base = await R.nth(0).locator('small').textContent();
-  await expect(S.locator('.kcb-dose')).toHaveCount(0);                       // rien d'ouvert : l'écran reste simple
-  await R.nth(0).locator('.kcb-roue').click(); await expect(S.locator('.kcb-dose')).toHaveCount(1);
-  const plus = i => S.locator('.kcb-dl').nth(i).locator('button').nth(1);
-  await plus(0).click(); await plus(0).click(); await plus(1).click(); await plus(1).click();
-  const n = parseInt(base.match(/\d+/)[0], 10) + 2; await expect(R.nth(0).locator('small')).toContainText(n + ' répétitions'); await expect(R.nth(0).locator('small')).toContainText('avec 1 kg');
-  await R.nth(1).locator('.kcb-roue').click(); await expect(S.locator('.kcb-dose')).toHaveCount(1); await plus(0).click();
-  await S.locator('button', { hasText: 'Revenir au dosage de base' }).click(); await expect(R.nth(1).locator('small')).not.toHaveClass(/mod/);
-  await R.nth(2).locator('.kcb-roue').click(); await plus(0).click(); const sec = parseInt(await R.nth(2).locator('small').textContent(), 10);
+  const S = page.locator('#kcb-sheet'), R = S.locator('.kcb-chx'), D = page.locator('#kdz'); await expect(R).toHaveCount(3);
+  const num = i => R.nth(i).locator('em'), ouvre = async i => { await R.nth(i).locator('.kcb-dos').click(); await expect(D).toHaveClass(/open/); await page.waitForTimeout(1200); };
+  const tourne = async (i, k, d) => { await D.locator('.kdz-w').nth(i).focus(); for (let j = 0; j < k; j++) await page.keyboard.press(d || 'ArrowDown'); await page.waitForTimeout(350); };
+  const base = await num(0).textContent(), n = parseInt(base.match(/\d+/)[0], 10) + 2; await expect(num(0)).not.toContainText('×');
+  // séries, répétitions, charge
+  await ouvre(0); await expect(D.locator('.kdz-w')).toHaveCount(3); await expect(D.locator('.kdz-i.on').first()).toContainText('Auto');
+  await tourne(0, 4); await tourne(1, 2); await tourne(2, 2); expect(await D.evaluate(e => { const c = e.querySelector('.kdz-c').getBoundingClientRect(); return c.top >= 0 && c.bottom <= innerHeight + 1 && c.width <= innerWidth; })).toBe(true);
+  await D.locator('.kdz-ok').click(); await expect(num(0)).toContainText('4 × ' + n + ' répétitions'); await expect(num(0)).toContainText('1 kg');
+  // retour au dosage de base
+  await ouvre(1); await tourne(1, 1); await D.locator('.kdz-r').click(); await page.waitForTimeout(900); await D.locator('.kdz-ok').click(); await expect(R.nth(1).locator('.kcb-dos')).not.toHaveClass(/mod/);
+  // exercice en durée
+  await ouvre(2); await tourne(1, 1); await D.locator('.kdz-ok').click(); await expect(R.nth(2).locator('.kcb-dos')).toHaveClass(/mod/); const sec = parseInt(await num(2).textContent(), 10);
   expect(await S.evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
   await S.locator('button', { hasText: 'Envoyer au patient (3)' }).click(); await expect(S.locator('.kcb-sent')).toBeVisible();
-  const dz = await page.evaluate(i => __db.patients[i].doc.exosR, id); expect(Object.keys(dz)).toEqual([L[0], L[2]]); expect(dz[L[0]]).toEqual({ n, kg: 1 });
+  const dz = await page.evaluate(i => __db.patients[i].doc.exosR, id); expect(Object.keys(dz)).toEqual([L[0], L[2]]); expect(dz[L[0]]).toEqual({ s: 4, n, kg: 1 });
   // chez le patient : même dosage, sans le bonus de la semaine ni le palier automatique
   const vu = await page.evaluate(({ L, dz }) => {
     const d = new Date(); d.setDate(d.getDate() - 8); const p = x => String(x).padStart(2, '0'); localStorage.setItem('kf-start', d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()));
     localStorage.setItem('kf-custom', JSON.stringify([{ id: 'kine', name: 'La séance de mon kiné', ex: L, at: 1, kine: 1, lock: 0, ech: '', dz }])); KineCompose.start('kine');
-    const w = SEQ_DAYS.perso.exercises.filter(e => e.phase === 'work'), g = w[2], t = KineProgress.repsLabel(g); return { a: KineProgress.repsLabel(w[0]), t, s: KineAvatar.info(g.name, t, 2).seconds, b: w[1].fixe };
+    const w = SEQ_DAYS.perso.exercises.filter(e => e.phase === 'work'), g = w[2], t = KineProgress.repsLabel(g); return { a: KineProgress.repsLabel(w[0]), t, s: KineAvatar.info(g.name, t, 2).seconds, b: w[1].fixe, tours: w.map(e => e.tours || 0), max: seqToursMax(SEQ_DAYS.perso), auto: KineProgress.plan().series };
   }, { L, dz });
-  expect(vu.a).toContain(n + ' répétitions'); expect(vu.a).toContain('1 kg'); expect(vu.s).toBe(sec); expect(vu.b).toBeFalsy();
+  expect(vu.a).toContain(n + ' répétitions'); expect(vu.a).toContain('1 kg'); expect(vu.s).toBe(sec); expect(vu.b).toBeFalsy(); expect(vu.tours).toEqual([4, 0, 0]); expect(vu.max).toBe(4);
+  // l'enchaînement : les exercices en auto s'arrêtent à leur nombre de tours, l'exercice à 4 séries continue seul, puis les étirements
+  const suite = await page.evaluate(() => {
+    const o = [], day = SEQ_DAYS.perso; seqCurrentDay = 'perso'; seqTotalSeries = seqToursMax(day); seqExIdx = 1; seqSerieIdx = 0;
+    const r0 = renderSeqExercise, s0 = speak; renderSeqExercise = () => {}; speak = () => {}; window.renderSeqExercise = renderSeqExercise;
+    for (let i = 0; i < 20 && day.exercises[seqExIdx].phase === 'work'; i++) { o.push(seqExIdx + ':' + seqSerieIdx); seqCircuitNext(true); }
+    renderSeqExercise = r0; speak = s0; return { o, fin: day.exercises[seqExIdx].phase };
+  });
+  const att = []; for (let t = 0; t < 4; t++) for (let e = 1; e <= 3; e++) if (e === 1 || t < vu.auto) att.push(e + ':' + t);
+  expect(suite.o).toEqual(att); expect(suite.fin).toBe('cool');
 });

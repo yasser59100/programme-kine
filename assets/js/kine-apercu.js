@@ -11,11 +11,11 @@
       }
       var tempo = work && window.KF ? KF.tempoText(ex) : "";
       return {name:ex.name, block:block, index:index, dose:work ?
-        (d.circuit ? "40 s · 20 s de transition" : KineProgress.repsLabel(ex))+" par tour" : ex.repsLabel,
+        (d.circuit ? "40 s · 20 s de transition" : KineProgress.repsLabel(ex))+(ex.tours ? " · "+seqToursDe(d,ex)+(seqToursDe(d,ex)>1 ? " séries" : " série") : " par tour") : ex.repsLabel,
         detail:(tempo || "").replace(/isométrique de/gi,"Maintien de"), variant:work && KineProgress.variant(id,index)};
     });
     parts[1] = Math.max(0,seconds-parts[0]-parts[2]);
-    return {title:d.label, parts:parts, rounds:plan.series, items:items, kit:window.KF ? KF.kitFor(d) : []};
+    return {title:d.label, parts:parts, rounds:d.gym ? plan.series : seqToursMax(d), rmin:d.gym ? 0 : Math.min.apply(null, d.exercises.filter(function (e) { return e.phase === "work"; }).map(function (e) { return seqToursDe(d,e); })), items:items, kit:window.KF ? KF.kitFor(d) : []};
   }
   function mount(host, data, actions) {
     function add(parent,tag,cls,value) {
@@ -40,7 +40,7 @@
     var scroll=add(box,"div","prevscroll"), hero=add(scroll,"div","prevhero");
     add(hero,"strong",null,data.title);
     add(hero,"h2",null,"≈ "+Math.ceil(total/60)+" min");
-    add(hero,"div",null,list.length+" exercice"+(list.length>1?"s":"")+" · "+data.rounds+" tour"+(data.rounds>1?"s":""));
+    add(hero,"div",null,list.length+" exercice"+(list.length>1?"s":"")+" · "+(data.rmin && data.rmin < data.rounds ? data.rmin+" à " : "")+data.rounds+" tour"+(data.rounds>1?"s":""));
     var stage=add(hero,"div","mini"), name=add(hero,"div","mini-title");
     var notice=add(hero,"div","no-preview","Aperçu 3D indisponible");
     notice.hidden=true;
