@@ -45,7 +45,7 @@
   // 5. Rotation interne à 90 degrés
   function arme(t) { return deb({ LA: pivot([0.205, 1.43, 0], [0.475, 1.43, 0.05], [0, 0, 1], [0, 1, 0], t), RA: REPOS }); }
   reg("Rotation interne à 90° à l'élastique", UN({
-    bands: [["LH", [0.5, 1.75, -0.95]]], camera: { yaw: 1.3, pitch: 0.12, dist: 2.7, ty: 1.4, tz: 0, keep: true }, start: "haut", thumb: "bas", rythme: "descends en 1 s, remonte en 3 s",
+    bands: [["LH", [0.5, 1.75, -0.95]]], camera: { yaw: 0.7, pitch: 0.12, dist: 2.7, ty: 1.4, tz: 0, keep: true }, start: "haut", thumb: "bas", rythme: "descends en 1 s, remonte en 3 s",
     arc: arme, poses: lib.arcs(arme, { haut: 88, bas: 0 }),
     steps: [step("bas", 1.2, "L'avant-bras descend", null, "up"), step("bas", 1, "Tiens", null, "hold"), step("haut", 2.5, "Retour lent", null, "down")]
   }));
