@@ -35,13 +35,14 @@ test("kiné : séance de mobilité envoyée en un geste, selon la pathologie", a
   await expect(card).toBeVisible();
   await expect(card).toContainText("Sciatique : mobilité et glissement du nerf");
   await expect(card).toContainText("Pas d'étirement des ischio-jambiers");
+  await card.locator("summary").dispatchEvent("click");
   await card.scrollIntoViewIfNeeded(); await page.screenshot({ path: "/tmp/mob-fiche.png" });
   await card.locator("button", { hasText: "Scoliose" }).count();   // les autres pathologies se choisissent par zone
   await card.locator(".kf-chips button", { hasText: "Autres" }).dispatchEvent("click");
   await expect(page.locator("#kcb-sheet .kcb-mob")).toContainText("Scoliose : souplesse et posture");
   await page.locator("#kcb-sheet .kcb-mob .kcb-pre-l").last().scrollIntoViewIfNeeded(); await page.locator("#kcb-sheet .kcb-mob .kcb-pre-l").last().screenshot({ path: "/tmp/mob-autres.png" });
   // envoi tel quel de la séance du patient
-  await page.locator("#kcb-sheet .kcb-mob .kcb-pre-l.now .kcb-pre-s button", { hasText: "Envoyer tel quel" }).first().dispatchEvent("click");
+  await page.locator("#kcb-sheet .kcb-mob .kcb-pre-l.now .kcb-pre-s button", { hasText: "Envoyer" }).first().dispatchEvent("click");
   await page.waitForTimeout(600);
   const sent = await page.evaluate(() => KineCabinet._C().exos);
   expect(sent).toEqual(await page.evaluate(() => KineMob.get("sciatique_mobilite").ex));
