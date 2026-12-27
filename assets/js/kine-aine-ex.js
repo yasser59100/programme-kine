@@ -36,35 +36,36 @@
   /* ═════ MOBILITÉ ═════ */
   /* 1. À quatre pattes, une jambe tendue sur le côté : le bassin recule */
   function bascule(a) {
-    var s = Math.sin(a * D), P = pel(0, 0.066 + CU * Math.cos(a * D), -CU * s, [80 - a * 0.28, 0, 0]);
+    var s = Math.sin(a * D), P = pel(0, 0.066 + CU * Math.cos(a * D), -CU * s, [80 + a * 0.4, 0, 0]);
     return { pelvis: P, spine: [0, 0, 0], head: 0, R: jambe(P, -1, [-0.1, 0.066, 0], [-0.1, 0.06, -0.42], -50), L: { foot: { at: [0.74, 0, 0.3], yaw: 14, pole: [0.2, 1, 0.6] } },
       LA: { hand: { at: [0.2, 0.047, 0.42], pole: [0.6, 0.1, -1] } }, RA: { hand: { at: [-0.2, 0.047, 0.42], pole: [-0.6, 0.1, -1] } } };
   }
   reg("Bascule à quatre pattes, une jambe sur le côté", {
     sides: "blocks", sideWord: "jambe", noIso: true, camera: { yaw: 0.62, pitch: 0.3, dist: 4.1, ty: 0.32, tx: 0.2 }, zone: { leg: "work", m: ADD }, start: "avant", thumb: "arriere",
-    arc: bascule, poses: lib.arcs(bascule, { avant: -4, arriere: 27 }),
+    arc: bascule, poses: lib.arcs(bascule, { avant: -8, arriere: 44 }),
     steps: [step("arriere", 2.2, "Recule le bassin", null, "down"), step("arriere", 1, "Sens l'étirement", null, "hold"), step("avant", 1.8, "Reviens", null, "up")]
   });
 
   /* 2. La grenouille */
   function grenouille(a) {
-    var o = 0.3, zf = Math.sin(a * D) * CU, y = 0.066 + Math.sqrt(CU * CU - o * o - zf * zf), P = pel(0, y, -zf, [84 + a * 0.12, 0, 0]);
+    var o = 0.3, zf = Math.sin(a * D) * CU, y = 0.066 + Math.sqrt(CU * CU - o * o - zf * zf), P = pel(0, y, -zf, [84 + a * 0.3, 0, 0]);
     return merge({ spine: [0, 0, 0], head: -8, LA: { hand: { at: [0.17, 0.047, 0.7], pole: [0.5, -1, -0.4] } }, RA: { hand: { at: [-0.17, 0.047, 0.7], pole: [-0.5, -1, -0.4] } } }, deux(P, function (s) { return jambe(P, s, [s * (0.095 + o), 0.066, 0], [s * (0.095 + o + 0.02), 0.06, -0.42], 10); }));
   }
   reg("La grenouille", {
     noIso: true, camera: { yaw: 2.85, pitch: 0.34, dist: 3.7, ty: 0.24, tz: 0.05 }, sansOurlet: true, zone: { leg: "both", m: ADD }, start: "avant", thumb: "arriere",
-    arc: grenouille, poses: lib.arcs(grenouille, { avant: -4, arriere: 28 }),
+    arc: grenouille, poses: lib.arcs(grenouille, { avant: -10, arriere: 38 }),
     steps: [step("arriere", 2.5, "Recule vers tes talons", null, "down"), step("arriere", 2, "Respire", null, "hold"), step("avant", 2, "Reviens", null, "up")]
   });
 
   /* 3. Papillon assis */
-  function papillon(h, sp) {
-    var P = pel(0, 0.13, -0.12, [-4, 0, 0]);
-    return merge({ spine: [sp, 0, 0], head: -sp * 0.3, LA: { hand: { at: [0.05, 0.12, 0.35], pole: [1, 0.4, -0.2] } }, RA: { hand: { at: [-0.05, 0.12, 0.35], pole: [-1, 0.4, -0.2] } } }, deux(P, function (s) { return jambe(P, s, [s * (0.095 + 0.36 * Math.cos(h * D)), 0.13 + 0.36 * Math.sin(h * D), 0.13], [s * 0.05, 0.075, 0.23], 0); }));
+  function papillon(h, sp) {   // pieds posés sur leur bord externe, plantes l'une contre l'autre, tenus par les mains
+    var P = pel(0, 0.13, -0.14, [-4 + sp * 0.5, 0, 0]);
+    function f(s) { return { foot: { at: [s * 0.004, 0.052, 0.3], yaw: s * 6, lift: 0, tilt: -s * 82, libre: true, pole: [s * Math.cos(h * D), Math.sin(h * D) * 1.25, 0.1] } }; }
+    return { pelvis: P, spine: [sp, 0, 0], head: -sp * 0.3, L: f(1), R: f(-1), LA: { hand: { at: [0.1, 0.118, 0.26], pole: [1, 0.35, -0.3] } }, RA: { hand: { at: [-0.1, 0.118, 0.26], pole: [-1, 0.35, -0.3] } } };
   }
   reg("Papillon assis, plantes de pieds collées", {
     noIso: true, camera: { yaw: 0.35, pitch: 0.24, dist: 3.1, ty: 0.36, tz: 0.05 }, zone: { leg: "both", m: ADD }, start: "ferme", thumb: "ouvert",
-    poses: { ferme: papillon(42, 4), ouvert: papillon(14, 8) },
+    poses: { ferme: papillon(60, 2), ouvert: papillon(8, 16) },
     steps: [step("ouvert", 2.5, "Laisse descendre les genoux", null, "down"), step("ouvert", 15, "Tiens, sans rebondir", null, "hold"), step("ferme", 2, "Remonte les genoux", null, "up")]
   });
 
@@ -77,7 +78,7 @@
   }
   reg("Hanches d'un côté à l'autre, assis", {
     noIso: true, camera: { yaw: 0.3, pitch: 0.34, dist: 3.4, ty: 0.32 }, zone: { leg: "both", m: ["adducteurs", "moyen_fessier"] }, start: "milieu", thumb: "gauche",
-    arc: essuie, poses: lib.arcs(essuie, { milieu: 0, gauche: 1, droite: -1 }),
+    arc: essuie, poses: lib.arcs(essuie, { milieu: 0, gauche: 1.14, droite: -1.14 }),
     steps: [step("gauche", 2, "Les genoux tombent à gauche", null, "down"), step("gauche", 0.8, "Respire", null, "hold"), step("droite", 3, "Puis à droite", null, "down"), step("droite", 0.8, "Respire", null, "hold")]
   });
 
@@ -85,14 +86,14 @@
   function pendule(ab, fl) { return merge(lib.WALL_HANDS, { pelvis: { p: [-0.05, "auto", 0], r: [3, 0, 0] }, spine: [2, 0, 0], head: 0, R: { foot: { at: [-0.09, 0, 0.12], yaw: -4 } }, L: { ang: [fl, ab, 0, 6, 8] } }); }
   reg("Balancer la jambe sur le côté, face au mur", {
     sides: "blocks", sideWord: "jambe", noIso: true, props: ["wall"], camera: { yaw: 2.75, pitch: 0.12, dist: 4.2, ty: 0.88 }, zone: { leg: "work", m: ADD }, start: "dedans", thumb: "dehors",
-    poses: { dehors: pendule(33, 6), dedans: pendule(-11, 30) },
+    poses: { dehors: pendule(42, 8), dedans: pendule(-15, 36) },
     steps: [step("dehors", 0.9, "La jambe part dehors", null, "up"), step("dedans", 0.9, "Puis passe devant", null, "down")]
   });
 
   /* 6. Grands cercles de hanche, debout */
   function cercle(t) {
     var a = t * D, c = Math.cos(a), s = Math.sin(a);
-    return { pelvis: { p: [-0.05, "auto", 0], r: [0, 0, 0] }, spine: [2, 0, 0], head: 0, R: { foot: { at: [-0.1, 0, 0.12], yaw: -3 } }, L: { ang: [48 + 40 * c, 24 + 19 * s, 0, 72 + 20 * c, 6] }, RA: lib.surMurCote(1.18, 0.1), LA: { ang: [6, 38, 0, 22] } };
+    return { pelvis: { p: [-0.05, "auto", 0], r: [0, 0, 0] }, spine: [2, 0, 0], head: 0, R: { foot: { at: [-0.1, 0, 0.12], yaw: -3 } }, L: { ang: [52 + 44 * c, 24 + 22 * s, 0, 78 + 20 * c, 6] }, RA: lib.surMurCote(1.18, 0.1), LA: { ang: [6, 38, 0, 22] } };
   }
   reg("Grands cercles de hanche, debout", {
     sides: "blocks", sideWord: "jambe", noIso: true, props: ["wallSide"], camera: { yaw: 0.5, pitch: 0.12, dist: 4.1, ty: 0.88 }, zone: { leg: "work", m: ["flechisseurs_hanche", "adducteurs"] }, start: "haut", thumb: "cote", rythme: "un tour en 4 s",
@@ -107,7 +108,7 @@
   }
   reg("Genou au sol, le bassin glisse sur le côté", {
     sides: "blocks", sideWord: "jambe", noIso: true, camera: { yaw: 0.3, pitch: 0.16, dist: 4.0, ty: 0.55, tx: 0.2 }, zone: { leg: "other", m: ADD }, start: "droit", thumb: "cote",
-    arc: glisse, poses: lib.arcs(glisse, { droit: 0, cote: 0.24 }),
+    arc: glisse, poses: lib.arcs(glisse, { droit: -0.02, cote: 0.3 }),
     steps: [step("cote", 2.2, "Glisse vers le pied", null, "down"), step("cote", 1.2, "Le buste reste droit", null, "hold"), step("droit", 1.8, "Reviens", null, "up")]
   });
 
@@ -233,13 +234,13 @@
   ]);
 
   /* 21. Passe de l'intérieur du pied, sans ballon */
-  function passe(P, sp, tw, L, l, r) { return { pelvis: P, spine: [sp, 0, tw], head: -sp * 0.6, R: { foot: { at: [-0.1, 0, 0.12], yaw: -6, pole: [0, 0.05, 1] } }, L: { ang: L }, LA: { ang: [l, 26, 0, 24] }, RA: { ang: [r, 38, 0, 24] } }; }
+  function passe(P, sp, tw, F, l, r) { return { pelvis: P, spine: [sp, 0, tw], head: -sp * 0.6, R: { foot: { at: [-0.1, 0, 0.12], yaw: -6, pole: [0, 0.05, 1] } }, L: { foot: { at: [F[0], F[1], F[2]], yaw: F[3], lift: F[4], sol: false, pole: [0.45, 0.05, 1] } }, LA: { ang: [l, 26, 0, 24] }, RA: { ang: [r, 38, 0, 24] } }; }
   dyn("Passe de l'intérieur du pied, sans ballon", { sides: "blocks", sideWord: "jambe", camera: { yaw: 0.6, pitch: 0.14, dist: 4.4, ty: 0.86 }, zone: { leg: "work", m: ["adducteurs", "flechisseurs_hanche"] }, thumb: "passe" }, [
-    { p: passe({ p: [-0.055, 0.905, 0], r: [2, 0, 0] }, 4, 0, [8, 6, 8, 26, 6], 4, 14), n: "pret", fin: "fin", d: 1, l: "Reviens en équilibre", k: "down" },
-    { p: passe({ p: [-0.055, 0.88, 0.0], r: [4, 0, 0] }, 8, -10, [-20, 16, 34, 48, 14], 34, -18), n: "arme", d: 0.7, l: "Arme, pied ouvert", k: "down" },
-    { p: passe({ p: [-0.055, 0.87, 0.02], r: [2, 0, 0] }, 8, 4, [16, 8, 42, 22, 16], 0, 14), d: 0.34 },
-    { p: passe({ p: [-0.055, 0.895, 0.03], r: [-2, 0, 0] }, 6, 12, [44, 0, 40, 10, 16], -20, 40), n: "passe", d: 0.3, l: "Passe devant toi", k: "up" },
-    { p: passe({ p: [-0.055, 0.895, 0.03], r: [-2, 0, 0] }, 6, 12, [43, 0, 38, 12, 16], -18, 38), n: "tenu", d: 0.7, l: "Tiens l'équilibre", k: "hold" }
+    { p: passe({ p: [-0.05, 0.89, 0.01], r: [2, 0, 0] }, 4, 0, [0.12, 0.07, 0.02, 20, 14], 4, 14), n: "pret", fin: "fin", d: 1.2, l: "Reviens en équilibre", k: "down" },
+    { p: passe({ p: [-0.05, 0.875, 0.01], r: [6, 0, 0] }, 8, -9, [0.16, 0.24, -0.4, 44, 42], 34, -18), n: "arme", d: 0.85, l: "Arme, pied ouvert", k: "down" },
+    { p: passe({ p: [-0.05, 0.868, 0.02], r: [3, 0, 0] }, 8, 3, [0.11, 0.075, 0.14, 58, 8], 4, 10), d: 0.42 },
+    { p: passe({ p: [-0.05, 0.89, 0.03], r: [-3, 0, 0] }, 6, 12, [0.02, 0.24, 0.66, 56, -16], -20, 40), n: "passe", d: 0.42, l: "Passe devant toi", k: "up" },
+    { p: passe({ p: [-0.05, 0.89, 0.03], r: [-3, 0, 0] }, 6, 12, [0.022, 0.235, 0.65, 55, -15], -19, 39), n: "tenu", d: 0.7, l: "Tiens l'équilibre", k: "hold" }
   ]);
 
   /* 22. Grand pas de côté, freine, repousse */
