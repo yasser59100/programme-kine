@@ -139,6 +139,7 @@ var KineParcours = (function () {
     caffrey: "Caffrey E et al. The ability of 4 single-limb hopping tests to detect functional performance deficits in individuals with functional ankle instability. J Orthop Sports Phys Ther 2009.",
     croy: "Croy T et al. Anterior talocrural joint laxity: diagnostic accuracy of the anterior drawer test of the ankle. J Orthop Sports Phys Ther 2013.",
     sman: "Sman AD et al. Diagnostic accuracy of clinical tests for diagnosis of ankle syndesmosis injury: a systematic review. Br J Sports Med 2013.",
+    chimenti: "Chimenti RL et al. Achilles pain, stiffness, and muscle power deficits: midportion Achilles tendinopathy, revision 2024. J Orthop Sports Phys Ther 2024.",
     martinAch: "Martin RL et al. Achilles pain, stiffness, and muscle power deficits: midportion Achilles tendinopathy, revision 2018. J Orthop Sports Phys Ther 2018.",
     beyer: "Beyer R et al. Heavy slow resistance versus eccentric training as treatment for Achilles tendinopathy: a randomized controlled trial. Am J Sports Med 2015.",
     alfredson: "Alfredson H et al. Heavy-load eccentric calf muscle training for the treatment of chronic Achilles tendinosis. Am J Sports Med 1998.",
@@ -751,26 +752,26 @@ var KineParcours = (function () {
           { id: "edu", t: "Le patient applique le suivi de la douleur", p: "Tu sais doser tes séances avec la douleur" },
           { id: "dou5", t: "Douleur de 5/10 au maximum aux 3 dernières séances", p: "La douleur reste raisonnable pendant tes séances", a: { dou: 5 } },
           { id: "matin", t: "Raideur du matin en baisse", p: "Ton tendon est moins raide le matin" }],
-        exos: ["Pointes de pieds tenues", "Talons levés assis", "Élévation des talons", "Mollet assis avec charge", "Élévation des talons genoux fléchis", "Vélo d'appartement", "Fente de cheville au mur"] },
+        exos: ["Pointes de pieds tenues", "Talons levés assis", "Élévation des talons", "Mollet assis avec charge", "Élévation des talons genoux fléchis", "Pousser la pointe du pied dans l'élastique", "Talon tenu en l'air, une charge sur le genou", "Talons levés, ballon entre les chevilles", { n: "Élévation des talons, une cale sous les talons", sauf: { loc: "corps" } }, "Monter à deux pieds, redescendre sur un", "Vélo d'appartement", { n: "Fente de cheville au mur", sauf: { loc: "insertion" } }] },
       { nom: "Renforcer lourd et lent", but: "Élévations du talon sur une jambe, lentes et chargées, mollet tendu et genou plié.",
         obj: [
           { id: "heel80", t: "Élévations du talon : au moins 80 % du côté sain", p: "Ton mollet a retrouvé 80 % de son endurance", a: { m: "heel", lsi: 80 } },
           { id: "visa", t: "VISA-A en hausse d'au moins 10 points", p: "Ton tendon te gêne nettement moins", a: { m: "visaa", gain: 10 } }],
-        exos: ["Élévation des talons unipodale", "Élévation du talon sur une jambe, genou plié", { n: "Élévation des talons sur une marche", sauf: { loc: "insertion" } }, { n: "Excentrique mollet sur marche", sauf: { loc: "insertion" } }, "Mollet assis avec charge", "Marche sur la pointe des pieds", "Le cueilleur de pommes"] },
+        exos: ["Élévation des talons unipodale", "Élévation du talon sur une jambe, genou plié", { n: "Élévation des talons sur une marche", sauf: { loc: "insertion" } }, { n: "Excentrique mollet sur marche", sauf: { loc: "insertion" } }, "Mollet assis avec charge", "Élévation du talon sur une jambe, avec un haltère", "Élévation du talon genou plié, avec une kettlebell", "Fente tenue, talon avant décollé", "Fente tenue, talon décollé, avec deux haltères", "Marche sur la pointe des pieds", "Marche genoux pliés, talons décollés", "Montée de marche, finis sur la pointe", "Le cueilleur de pommes"] },
       { nom: "Ressort et course", but: "Sauts sur deux pieds puis un pied, reprise progressive de la course.",
         obj: [
           { id: "heel90", t: "Élévations du talon : au moins 90 % du côté sain", p: "Ton mollet a retrouvé 90 % de son endurance", a: { m: "heel", lsi: 90 } },
           { id: "heel25", t: "Au moins 25 élévations du talon sur une jambe", p: "Tu fais 25 montées sur la pointe d'un pied", a: { m: "heel", min: 25 } },
           { id: "course", t: "Course de 30 min sans douleur le lendemain matin", p: "Tu cours 30 minutes sans douleur le lendemain" }],
-        exos: ["Petits sauts sur place", "Sauts avant-arrière par-dessus une ligne", "Sauts latéraux par-dessus une ligne", "Sauts sur une jambe", "Le ninja", "Skater latéral sans saut"] },
+        exos: ["Rebonds rapides sur la pointe des pieds", "Rebonds rapides sur la pointe d'un pied", "Pas sautés, genou haut", "Petits sauts sur place", "Sauts avant-arrière par-dessus une ligne", "Sauts latéraux par-dessus une ligne", "Sauts sur une jambe", "Le ninja", "Skater latéral sans saut"] },
       { nom: "Retour au sport", but: "Sauts réactifs, accélérations et sport complet.",
         obj: [
           { id: "visa80", t: "VISA-A d'au moins 80", p: "Ton tendon ne te gêne presque plus", a: { m: "visaa", min: 80 } },
           { id: "entr", t: "Entraînement complet sans réaction du tendon", p: "Tu as repris l'entraînement complet" }],
-        exos: ["Sauts en croix sur une jambe", "Bonds du patineur", "Sauts latéraux sur une jambe réactifs", "Fentes sautées", "Élévation des talons unipodale"] }
+        exos: ["Sauts en croix sur une jambe", "Bonds du patineur", "Sauts latéraux sur une jambe réactifs", "Fentes sautées", "Petits pas rapides sur la marche", "Élévation du talon sur une jambe, avec un haltère"] }
     ],
     alertes: ALERTES_CHEVILLE,
-    src: ["martinAch", "silber", "beyer", "alfredson", "robinson"]
+    src: ["chimenti", "silber", "beyer", "alfredson", "robinson"]
   };
 
   P.rupt_achille = {
@@ -804,13 +805,13 @@ var KineParcours = (function () {
           { id: "heel60", t: "Élévations du talon : au moins 60 % du côté sain", p: "Ton mollet a retrouvé 60 % de son endurance", a: { m: "heel", lsi: 60 } },
           { id: "heelh80", t: "Hauteur du talon : au moins 80 % du côté sain", p: "Ton talon monte presque aussi haut que l'autre", a: { m: "heelh", lsi: 80 } },
           { id: "chir3", t: "Autorisé par le chirurgien pour passer à l'étape suivante", p: "Ton chirurgien autorise la suite" }],
-        exos: ["Élévation des talons unipodale", "Élévation du talon sur une jambe, genou plié", "Élévation des talons genoux fléchis", "Marche sur la pointe des pieds", "Unipodal sur coussin", "Le flamant rose", "Le cueilleur de pommes", "Élévation des talons sur une marche"] },
+        exos: ["Monter à deux pieds, redescendre sur un", "Élévation des talons unipodale", "Élévation du talon sur une jambe, avec un haltère", "Élévation du talon sur une jambe, genou plié", "Élévation des talons genoux fléchis", "Marche sur la pointe des pieds", "Unipodal sur coussin", "Le flamant rose", "Le cueilleur de pommes", "Élévation des talons sur une marche"] },
       { nom: "Courir et sauter", but: "Reprise de la course, puis sauts et sport, selon la force du mollet.",
         obj: [
           { id: "heel80", t: "Élévations du talon : au moins 80 % du côté sain", p: "Ton mollet a retrouvé 80 % de son endurance", a: { m: "heel", lsi: 80 } },
           { id: "heelh90", t: "Hauteur du talon : au moins 90 % du côté sain", p: "Ton talon monte aussi haut que l'autre", a: { m: "heelh", lsi: 90 } },
           { id: "atrs", t: "ATRS d'au moins 80", p: "Ton tendon ne te gêne presque plus", a: { m: "atrs", min: 80 } }],
-        exos: ["Petits sauts sur place", "Sauts avant-arrière par-dessus une ligne", "Sauts sur une jambe", "Sauts latéraux par-dessus une ligne", "Réception sur une jambe depuis la marche", "Le ninja"] }
+        exos: ["Rebonds rapides sur la pointe des pieds", "Rebonds rapides sur la pointe d'un pied", "Pas sautés, genou haut", "Petits sauts sur place", "Sauts avant-arrière par-dessus une ligne", "Sauts sur une jambe", "Sauts latéraux par-dessus une ligne", "Réception sur une jambe depuis la marche", "Le ninja"] }
     ],
     alertes: ALERTES_CHEVILLE,
     src: ["willits", "ochen", "carmont", "nilsson", "hebert"]
