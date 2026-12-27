@@ -1,106 +1,74 @@
 [
  {
-  "t": "Glissement du pied sur le mur, couché",
+  "t": "Genou qui s'ouvre, couché",
   "g": "seance"
  },
  {
-  "t": "C'est le poids de la jambe qui plie le genou.",
+  "t": "Le bassin reste immobile.",
   "g": "seance"
  },
  {
-  "t": "Flexion du genou, pied sur une chaise",
+  "t": "Marche couchée sur le dos",
   "g": "seance"
  },
  {
-  "t": "Le talon reste posé sur la chaise.",
+  "t": "Le bas du dos ne bouge pas.",
   "g": "seance"
  },
  {
-  "t": "Jambe tendue par-dessus un objet, assis",
+  "t": "À quatre pattes, une jambe s'allonge",
   "g": "seance"
  },
  {
-  "t": "Le genou reste tendu tout le long.",
+  "t": "Le dos reste plat, comme une table.",
   "g": "seance"
  },
  {
-  "t": "Descente de marche, élastique au genou",
+  "t": "À quatre pattes, coude vers le genou",
   "g": "seance"
  },
  {
-  "t": "Le genou d'appui reste au-dessus du pied.",
+  "t": "Le bassin ne bascule pas d'un côté.",
   "g": "seance"
  },
  {
-  "t": "Traîneau tiré en marche arrière",
+  "t": "Planche, le bassin tourne",
   "g": "seance"
  },
  {
-  "t": "Ce sont les cuisses qui poussent, les bras restent tendus.",
+  "t": "C'est le bassin qui tourne, pas les épaules.",
   "g": "seance"
  },
  {
-  "t": "Squat du patineur",
+  "t": "Planche, le corps avance et recule",
   "g": "seance"
  },
  {
-  "t": "Le genou avant suit la pointe du pied.",
+  "t": "Le corps bouge d'un seul bloc.",
   "g": "seance"
  },
  {
-  "t": "Monte",
+  "t": "Planche sur un gros ballon, petits cercles",
   "g": "seance"
  },
  {
-  "t": "Montée de marche, genou haut",
+  "t": "Seuls les bras bougent, le bassin reste immobile.",
   "g": "seance"
  },
  {
-  "t": "La jambe sur la marche fait le travail.",
+  "t": "Buste dans le vide, tenu",
   "g": "seance"
  },
  {
-  "t": "Descends",
+  "t": "Le buste reste dans la ligne des jambes, pas plus haut.",
   "g": "seance"
  },
  {
-  "t": "Stop",
+  "t": "Pallof press, un genou au sol",
   "g": "seance"
  },
  {
-  "t": "Remonte",
-  "g": "seance"
- },
- {
-  "t": "Descente éclair et stop",
-  "g": "seance"
- },
- {
-  "t": "On freine vite et sans bruit, genoux dans l'axe.",
-  "g": "seance"
- },
- {
-  "t": "Freine",
-  "g": "seance"
- },
- {
-  "t": "Fente avant freinée",
-  "g": "seance"
- },
- {
-  "t": "Le pied se pose, le genou plie et bloque.",
-  "g": "seance"
- },
- {
-  "t": "Saute",
-  "g": "seance"
- },
- {
-  "t": "Saut avec un quart de tour",
-  "g": "seance"
- },
- {
-  "t": "Tout le corps tourne en l'air, avant de toucher le sol.",
+  "t": "Le buste reste de face, l'élastique ne le fait pas tourner.",
   "g": "seance"
  }
 ]
