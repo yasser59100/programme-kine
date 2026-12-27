@@ -150,8 +150,10 @@ var KineReprise = (function () {
     fbCab.save(C.id, data).then(function () { C.course = CFG; KineCabinet._ping("course"); $("krp-ed").classList.remove("open"); KineCabinet._re(); KineCabinet._say("Reprise de course envoyée au patient"); }, function () { KineCabinet._say("Connexion impossible : réessaie."); });
   }
   function stop() {
-    if (!confirm("Arrêter la reprise de course ? Le patient ne la verra plus.")) return;
-    var C = KineCabinet._C(); fbCab.save(C.id, { course: null }).then(function () { C.course = null; KineCabinet._re(); });
+    KinePanneau.demander({ t: "Arrêter la reprise de course ?", p: "Le patient ne la verra plus.", oui: "Arrêter", danger: 1 }).then(function (ok) {
+      if (!ok) return;
+      var C = KineCabinet._C(); fbCab.save(C.id, { course: null }).then(function () { C.course = null; KineCabinet._re(); });
+    });
   }
 
   /* ════════ Côté patient : la carte dans Mon kiné, l'allure, et la séance avec Yass ════════ */
@@ -466,7 +468,8 @@ var KineReprise = (function () {
     else { RUN.pausedMs += Date.now() - RUN.ps; try { if (RUN.au && RUN.auOk) RUN.au.play(); } catch (e) {} say("On reprend."); }
     paint();
   }
-  function quit() { if (!RUN) return; if (RUN.i >= 0 && pos() > 120 && confirm("Arrêter la séance ? Tu pourras noter ta douleur pour que ton kiné le sache.")) { RUN.partial = true; endRun(); return; } close(); }
+  function quit() { if (!RUN) return; if (RUN.i < 0 || pos() <= 120) { close(); return; }
+    KinePanneau.demander({ t: "Arrêter la séance ?", p: "Tu pourras noter ta douleur, pour que ton kiné le sache.", oui: "Arrêter", non: "Continuer" }).then(function (ok) { if (ok && RUN) { RUN.partial = true; endRun(); } }); }
   function endRun() {
     clearInterval(RUN.tm); clearTimeout(RUN.pk); gpsStop(); clearTimeout(PT); var pk0 = $("krp-poche"); if (pk0) pk0.classList.remove("open"); try { if (RUN.au) RUN.au.pause(); } catch (e) {} say(RUN.partial ? "Séance arrêtée." : "Séance terminée, bravo !");
     var el = screen(); el.style.background = "#0E141F";

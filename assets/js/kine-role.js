@@ -124,10 +124,12 @@ var KineRole = (function () {
   // Se déconnecter : on revient au portail « Kiné ou patient ». Le suivi du patient reste relié à ce téléphone.
   function logout() {
     var k = role() === "kine";
-    if (!confirm(k ? "Se déconnecter de l'espace kiné ? Tu reviendras à l'écran « Kiné ou patient »." : "Changer de profil ? Tu reviendras à l'écran « Kiné ou patient ». Ton suivi reste sur ce téléphone.")) return;
-    hubClose();
-    if (k) { if (window.KineCabinet) KineCabinet.close(true); if (window.fbSignOut && window.fbUser) try { fbSignOut(); } catch (e) {} }
-    choose();
+    KinePanneau.demander({ t: k ? "Se déconnecter ?" : "Changer de profil ?", p: "Tu reviendras à l'écran « Kiné ou patient »." + (k ? "" : " Ton suivi reste sur ce téléphone."), oui: k ? "Se déconnecter" : "Changer", icone: "quitter" }).then(function (ok) {
+      if (!ok) return;
+      hubClose();
+      if (k) { if (window.KineCabinet) KineCabinet.close(true); if (window.fbSignOut && window.fbUser) try { fbSignOut(); } catch (e) {} }
+      choose();
+    });
   }
 
   /* ════════ Mon espace : le bouton toujours visible en haut à droite ════════

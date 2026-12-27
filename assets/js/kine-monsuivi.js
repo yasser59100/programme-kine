@@ -40,9 +40,11 @@ var KineMonSuivi = (function () {
     }, function () { return s; });
   }
   function cancelRequest() {
-    if (!confirm("Annuler ta demande d'accès ?")) return;
-    var done = function () { try { localStorage.removeItem(KEY); } catch (e) {} slot(); };
-    if (window.fbPat && fbPat.cancel) fbPat.cancel().then(done, done); else done();
+    KinePanneau.demander({ t: "Annuler ta demande ?", p: "Ton kiné ne la verra plus.", oui: "Annuler la demande", non: "Garder", danger: 1 }).then(function (ok) {
+      if (!ok) return;
+      var done = function () { try { localStorage.removeItem(KEY); } catch (e) {} slot(); };
+      if (window.fbPat && fbPat.cancel) fbPat.cancel().then(done, done); else done();
+    });
   }
   var again = false;
   function refresh(force) {
@@ -399,11 +401,13 @@ var KineMonSuivi = (function () {
     if (window.KineCompose) KineCompose.start("kine");
   }
   function unlink() {
-    if (!confirm("Délier ce téléphone de ta fiche au cabinet ? Ton kiné devra te donner un nouveau code pour la relier.")) return;
-    if (window.KineNotifs && KineNotifs.kineOff) KineNotifs.kineOff();
-    jset(KEY, null); try { localStorage.removeItem(KEY); localStorage.removeItem(PUSHKEY); localStorage.removeItem(JH); } catch (e) {}
-    jset("kf-custom", jget("kf-custom", []).filter(function (x) { return x.id !== "kine"; }));
-    close(); slot();
+    KinePanneau.demander({ t: "Délier ce téléphone ?", p: "Ton kiné devra te donner un nouveau code pour le relier à ta fiche.", oui: "Délier", danger: 1, icone: "quitter" }).then(function (ok) {
+      if (!ok) return;
+      if (window.KineNotifs && KineNotifs.kineOff) KineNotifs.kineOff();
+      jset(KEY, null); try { localStorage.removeItem(KEY); localStorage.removeItem(PUSHKEY); localStorage.removeItem(JH); } catch (e) {}
+      jset("kf-custom", jget("kf-custom", []).filter(function (x) { return x.id !== "kine"; }));
+      close(); slot();
+    });
   }
   function notifOn() {
     var s0 = state(); if (!s0 || !s0.pid) return;

@@ -414,6 +414,7 @@ window.dispatchEvent(new Event("kf-fb-ready"));
 <link rel="stylesheet" href="assets/kine-decor.css">
 <link rel="stylesheet" href="assets/kine-navigation.css">
 <link rel="stylesheet" href="assets/kine-pro.css">
+<link rel="stylesheet" href="assets/kine-style.css">
 <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 </head>
@@ -830,7 +831,7 @@ var sessions=[],borgVal=null;
 var borgLabels=['','Très facile','Facile','Modéré','Difficile','Épuisant'];
 function loadSessions(){try{var s=localStorage.getItem('kf-sessions');if(s)sessions=JSON.parse(s);}catch(e){}}
 function saveSessions(){try{localStorage.setItem('kf-sessions',JSON.stringify(sessions));}catch(e){}}
-function clearSessions(){if(confirm('Effacer toutes les séances enregistrées ?')){sessions=[];saveSessions();renderAll();}}
+function clearSessions(){KinePanneau.demander({t:'Effacer ton historique ?',p:'Toutes tes séances enregistrées seront perdues.',oui:'Effacer',danger:1}).then(function(ok){if(ok){sessions=[];saveSessions();renderAll();}});}
 function fmtDate(d){try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});}catch(e){return d;}}
 
 function renderSessions(){
@@ -2957,6 +2958,7 @@ seqSkipExercise = function() {
 
 <div class="kf-sheet" id="seq-preview" role="dialog" aria-modal="true" aria-label="Aperçu de la séance"></div>
 <div class="kf-sheet" id="seq-bilan" role="dialog" aria-modal="true" aria-label="Bilan de séance"></div>
+<script src="assets/js/kine-panneau.js" defer></script>
 <script src="assets/js/kine-demo.js" defer></script>
 <script src="assets/js/kine-niveau.js" defer></script>
 <script src="assets/js/kine-flow.js" defer></script>

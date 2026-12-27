@@ -1,0 +1,109 @@
+/* ═══════════ Style commun de KinéForce (choix de Yasser, 27/12) ═══════════
+   Né du panneau de dosage et de « Mes séances » : images de Yass sur fond ciel, tuiles rondes sans contour dur,
+   dégradé indigo pour ce qui est choisi, panneaux qui montent avec un léger rebond. Chargé en dernier. */
+:root{--st-ciel:linear-gradient(180deg,#dfe7ff,#f3f6ff);--st-ind:linear-gradient(120deg,#4B5BFF,#3341E0);--st-doux:#f0f3fb;--st-ombre:0 10px 26px -18px #21308466;--st-r:22px;--st-rebond:cubic-bezier(.18,1.05,.3,1)}
+
+/* ── Cartes ── */
+:root:root .kf-sheet .su-card,:root:root .page .su-card,:root:root #page-monkine .kmk-fiche,:root:root .kss-ex,:root:root .kcb-when,:root:root .kcb-lock,:root:root .kgd-q{border:0!important;border-radius:var(--st-r)!important;background:#fff!important;box-shadow:inset 0 0 0 1px #e6ebf7,var(--st-ombre)!important}
+.kpg-p{border-radius:var(--st-r)}.kpg-p em,.kf-chev{color:#8b95ab}
+.kpg-p .kpg-pi{border-radius:18px;background:var(--st-ciel)}
+
+/* ── Champs ── */
+:root:root .kcb-in,:root:root .kf-sheet :is(input[type=text],input[type=search],input[type=date],input[type=number],input[type=password],textarea):not(.kf-search *){min-height:54px;padding:0 16px;border:2px solid #dfe5f5;border-radius:18px;background:#f7f9ff;color:var(--lu-ink);font:600 1rem var(--font);outline:0;transition:border-color .2s,background .2s;box-shadow:none}
+:root:root .kf-sheet textarea,:root:root textarea.kcb-in{padding:14px 16px}
+:root:root .kcb-in:focus,:root:root .kf-sheet :is(input,textarea):focus{border-color:#4B5BFF;background:#fff}
+:root:root .kcb-in::placeholder,.kf-sheet :is(input,textarea)::placeholder{color:#66718a;font-weight:500}
+:root:root .kf-search input[type=search]{min-height:50px;padding:0;border:0;background:none}
+.kcb-lab{color:#55617a}
+
+/* ── Choix : le dégradé indigo dit « choisi », partout ── */
+:root:root:root :is(.kf-chips,.kr-chips) button{border:0!important;border-radius:15px;background:var(--st-doux);color:#33405a;box-shadow:none}
+:root:root:root .kf-chips button.sel,:root:root:root .kr-chips button[aria-pressed="true"],:root:root:root .kcb-pain button.sel,:root:root:root .kf-scale button.sel{border:0!important;background:var(--st-ind)!important;color:#fff!important;box-shadow:0 6px 16px -6px #3341e080!important}
+.kcb-pain button,:root:root:root .kf-scale button{border:0;border-radius:14px;background:var(--st-doux)}
+.kcb-seg{background:var(--st-doux)}.kcb-seg button.on{color:#3341E0;font-weight:700;box-shadow:0 3px 10px -3px #21308440}
+.kcb-lock i{background:#d5dbea}.kcb-lock.on i{background:var(--st-ind)!important}
+
+/* ── Panneaux qui montent du bas ── */
+.kcb-incl-ov{background:rgba(12,20,44,.58)}
+.kcb-incl-card{position:relative;border-radius:32px 32px 0 0;background:#fff;box-shadow:0 -18px 60px #0c142c40}
+.kcb-incl-ov.open{animation:stFond .3s}.kcb-incl-ov.open .kcb-incl-card{animation:stMonte .52s var(--st-rebond)}
+@keyframes stFond{from{background:rgba(12,20,44,0)}}@keyframes stMonte{from{transform:translateY(60%);opacity:.4}}
+#kdz,#kms{z-index:3800}
+.kdz-r[hidden]{display:none}
+
+/* ── Question ou confirmation ── */
+#kpn{z-index:9500;box-sizing:border-box}
+.kpn-c{padding-top:34px;text-align:center;touch-action:auto}
+.kpn-i{display:grid;place-items:center;width:72px;height:72px;margin:0 auto 14px;border-radius:24px;background:var(--st-ind);color:#fff;box-shadow:0 12px 28px #3341e052;transform:scale(.4) rotate(-14deg);opacity:0;transition:transform .55s .12s cubic-bezier(.2,1.5,.4,1),opacity .2s .12s}.kdz-o.open .kpn-i{transform:none;opacity:1}.kpn-i svg{width:34px;height:34px}
+.kpn-c.danger .kpn-i{background:linear-gradient(120deg,#f0625c,#c42b2b);box-shadow:0 12px 28px #c42b2b47}
+.kpn-t{display:block;font:800 1.34rem/1.2 var(--font);text-wrap:balance}.kpn-c p{margin:8px auto 0;max-width:32ch;font:500 .98rem/1.45 var(--font);color:#55617a;text-wrap:pretty}
+.kpn-c .kms-n{display:block;margin-top:16px;text-align:left}.kpn-x{width:100%;box-sizing:border-box;margin-top:14px}
+.kpn-b{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin-top:24px}
+:root:root:root .kpn-c.danger .seq-btn-main{background:#c42b2b!important;box-shadow:0 14px 26px -16px #c42b2bb0!important}
+
+/* ── Choisir un parcours : la zone, puis Yass en image ── */
+.kst-z{display:flex;gap:8px;margin:2px -18px 0;padding:2px 18px 6px;overflow-x:auto;scrollbar-width:none}.kst-z::-webkit-scrollbar{display:none}
+.kst-z button{flex:none;min-height:46px;padding:0 17px;border:0;border-radius:16px;background:var(--st-doux);color:#33405a;font:700 .92rem var(--font);transition:background .25s,color .25s}
+.kst-z button[aria-selected=true]{background:var(--st-ind);color:#fff;box-shadow:0 6px 16px -6px #3341e080}
+.kst-pl .kpg-p{margin-bottom:8px}.kst-pl .kpg-p[hidden]{display:none}
+.kst-pc{margin:0;box-shadow:inset 0 0 0 2px #4B5BFF,var(--st-ombre)}.kst-pc button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:14px;background:var(--st-doux);color:#3341E0;font:700 .88rem var(--font)}
+:root:root .kcb-hop{border:0;border-radius:var(--st-r);background:#fff;box-shadow:inset 0 0 0 1px #e6ebf7,var(--st-ombre)}.kcb-hop.sel{box-shadow:inset 0 0 0 2px #4B5BFF!important}
+
+/* ── Choisir un patient ── */
+.kst-av{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:16px;background:var(--st-ciel);color:#3341E0;font:800 .92rem var(--font);font-style:normal}
+.kcb-qui{padding-top:34px}.kcb-quil button{min-height:68px;border-radius:var(--st-r)}
+
+/* ── Séance au cabinet ── */
+.kss-im{width:76px;height:76px;border-radius:20px;background:var(--st-ciel)}.kss-im img{object-fit:contain}
+.kss-im>i{background:#fff;box-shadow:0 2px 6px #21308430}
+.kst-d{display:flex;align-items:center;gap:6px;width:100%;min-height:60px;padding:8px 16px 8px 8px;border:0;border-radius:18px;background:var(--st-doux);color:var(--text);cursor:pointer}
+.kst-d span{flex:1;display:flex;align-items:baseline;justify-content:center;gap:5px;font:600 .84rem var(--font);color:#55617a}.kst-d span+span{box-shadow:-1px 0 0 #d8dff0}.kst-d b{font:800 1.3rem var(--font);color:var(--lu-ink);font-variant-numeric:tabular-nums}.kst-d svg{flex:none;color:#3341E0;width:20px;height:20px}
+.kss-r button{border:0;border-radius:14px;background:var(--st-doux);min-height:46px}
+
+/* ── Lignes d'appel ── */
+:root:root .kcb-relier{border:0;border-radius:var(--st-r);background:linear-gradient(120deg,#fff1dc,#ffe6c9);box-shadow:none}
+:root:root .ky-plus{border:0;border-radius:var(--st-r);background:var(--st-doux);box-shadow:none}
+:root:root .kf-note,:root:root .kf-kit,:root:root .pg-cue{border:0;border-radius:18px;padding:14px 16px}
+:root:root .pg-cue{background:var(--st-doux)}
+
+/* ── Aperçu et explications de la séance ── */
+.ka2-preview .ka2-back{display:grid;place-items:center;width:44px;padding:0;border-radius:14px;box-shadow:inset 0 0 0 1px var(--border)}
+.ka2-preview :focus-visible{outline-color:#4B5BFF}
+.ka2-prevhead strong{font:800 1.12rem var(--font)}
+.ka2-prevhero{border-radius:28px}
+.ka2-preview .ka2-motion{border-radius:14px;background:#ffffff2b}
+.ka2-segments .ka2-block0{background:#19C3A0}
+.ka2-preview .ka2-prevrow{padding:12px 14px;border-radius:var(--st-r);box-shadow:inset 0 0 0 1px #e6ebf7,var(--st-ombre)}
+.ka2-preview .ka2-prevrow.ka2-avecim{min-height:104px;padding-left:108px}
+.ka2-prevrow .ka2-previm{left:12px;top:12px;width:80px;height:80px;border-radius:20px;background:var(--st-ciel)}
+.ka2-prevrow b{display:block;font:700 1rem/1.25 var(--font)}
+.ka2-prevrow>span:not(.ka2-previm){display:inline-block;padding:5px 11px;border-radius:12px;background:var(--st-doux);color:#3341E0;font:700 .84rem/1.3 var(--font)}
+.ka2-preview .ka2-begin{border-radius:28px;min-height:58px;font-size:1.02rem}
+.kf-ex{border:0!important;border-radius:var(--st-r)!important;box-shadow:inset 0 0 0 1px #e6ebf7,var(--st-ombre)!important}
+.kf-ex .kf-ex-n.thumb{width:72px;height:72px;flex:none;border-radius:20px;background:var(--st-ciel);overflow:hidden}
+
+@media (prefers-reduced-motion:reduce){.kcb-incl-ov.open,.kcb-incl-ov.open .kcb-incl-card{animation:none}}
+
+/* ── Retouches écran par écran ── */
+:root:root:root .kf-sheet .kf-search input,:root:root:root .kf-search input{min-height:46px;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+:root:root .kf-search{height:56px;border:2px solid #dfe5f5;background:#f7f9ff;box-shadow:none}:root:root .kf-search:focus-within{border-color:#4B5BFF;background:#fff}
+:root:root :is(.kcb-filt,.kf-fchips,.kb-hist,.kcb-fam) button{border:0;border-radius:15px;background:#fff;box-shadow:inset 0 0 0 1px #e6ebf7}
+:root:root :is(.kcb-filt,.kf-fchips,.kb-hist,.kcb-fam) button.on,:root:root .kh-filt button.on,:root:root .krp-mods button.on{border:0;background:var(--st-ind);color:#fff;box-shadow:0 6px 16px -6px #3341e080}
+:root:root .krp-mods button{border:0;border-radius:16px;background:var(--st-doux);min-height:50px}
+:root:root .lu-tabs{background:var(--st-doux)}:root:root .lu-tabs button:is(.on,[aria-pressed=true]){background:var(--st-ind)!important;color:#fff!important;box-shadow:0 6px 16px -6px #3341e080}
+:root:root .kcb-num{height:52px;border:2px solid #dfe5f5;border-radius:16px;background:#f7f9ff}:root:root .kcb-num:focus{border-color:#4B5BFF;background:#fff}
+:root:root .kcb-incl{height:52px;border:0;border-radius:16px;background:var(--st-doux)}
+:root:root .kcb-pain button{background:var(--st-doux);border:0}
+:root:root .kf-note[style*="248,113,113"]{background:#fdecec;box-shadow:inset 0 0 0 1px #f5c2c0;color:#7a1c15}
+:root:root .kf-ex img,:root:root .kf-ex .kf-ex-n.thumb img{object-fit:contain}
+:root:root .pg-ex{border:0;border-radius:var(--st-r);box-shadow:inset 0 0 0 1px #e6ebf7,var(--st-ombre)}:root:root .pg-ex img,:root:root .pg-fig{width:72px;height:72px;border-radius:20px;background:var(--st-ciel);object-fit:contain}
+:root:root .pg-chip{background:var(--st-ind)!important;color:#fff!important}
+:root:root .krl-row.dash{border-style:solid;border-color:#e6ebf7;background:#fff}
+:root:root .kcb-whend input{width:auto;min-height:46px;padding:0 12px;border-radius:15px;font-size:.9rem}
+:root:root .kss-rc .kss-im{width:100%;height:auto}
+:root:root .ky-seg button{border:0;border-radius:18px;box-shadow:inset 0 0 0 1px #e6ebf7;background:#fff}
+:root:root .ky-seg button.on{background:var(--st-ind)!important;color:#fff!important;box-shadow:0 6px 16px -6px #3341e080!important}:root:root .ky-seg button.on *{color:#fff!important}
+:root:root .kq-item{border:0;border-radius:var(--st-r);background:#fff;box-shadow:inset 0 0 0 1px #e6ebf7,var(--st-ombre)}:root:root .kq-item.sug{box-shadow:inset 0 0 0 2px #4B5BFF,var(--st-ombre)}
+:root:root .kcb-pat>i{width:48px;height:48px;border-radius:16px;background:var(--st-ciel);color:#3341E0}:root:root .kcb-pat{border-radius:var(--st-r)}
+:root:root .khi-th[aria-pressed="true"]{background:var(--st-ind);color:#fff}
+.kdz-a:empty{min-height:14px;margin:0}

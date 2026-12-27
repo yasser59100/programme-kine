@@ -43,8 +43,9 @@ test("kiné : séances toutes faites, fin de parcours, reprise de course, guide"
   await page.evaluate(i => KineCabinet.fiche(i), id2); await page.waitForTimeout(500);
   await page.evaluate(() => KineCabinet.etapes()); await page.waitForTimeout(500);
   await expect(page.locator("#kcb-sheet button", { hasText: "Valider la fin du parcours" })).toBeVisible();
-  page.once("dialog", d => d.accept());
+  // la question passe par le panneau de l'appli
   await page.locator("#kcb-sheet button", { hasText: "Valider la fin du parcours" }).click();
+  await page.locator("#kpn .kdz-ok").click();
   await expect(page.locator("#kcb-sheet")).toContainText("Parcours validé le", { timeout: 8000 });
   await page.screenshot({ path: "/tmp/kl-fin.png" });
   // guide

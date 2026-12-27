@@ -433,11 +433,11 @@ var KineCabinet = (function () {
   function accept(uid) {
     var d = D.filter(function (x) { return x.id === uid; })[0]; if (!d) { demandes(); return; }
     draft = { alias: (d.prenom + " " + String(d.nom || "").charAt(0).toUpperCase() + ".").slice(0, 24), parcours: "", cote: "D", date0: iso(), opts: {}, uid: uid, full: d.prenom + " " + d.nom, msg: d.msg };
+    PO = false; PZ = "";
     form(null);
   }
   function refuse(uid) {
-    if (!confirm("Refuser cette demande ? Le patient verra qu'elle n'a pas été acceptée.")) return;
-    loading(); fbCab.refuse(uid).then(demandes, fail);
+    KinePanneau.demander({ t: "Refuser cette demande ?", p: "Le patient verra qu'elle n'a pas été acceptée.", oui: "Refuser", danger: 1 }).then(function (ok) { if (ok) { loading(); fbCab.refuse(uid).then(demandes, fail); } });
   }
 
   /* ════════ Bilan rapide : choisir le patient ════════ */
@@ -457,16 +457,23 @@ var KineCabinet = (function () {
   /* ════════ Nouveau patient / réglages ════════ */
   function nouveau(fromGuide) {
     draft = draft && fromGuide ? draft : { alias: "", parcours: fromGuide || "", cote: "D", date0: iso(), opts: {} };
-    if (fromGuide) draft.parcours = fromGuide;
+    if (fromGuide) draft.parcours = fromGuide; PO = false; PZ = "";
     form(null);
   }
-  function reglages() { draft = { alias: C.alias, parcours: C.parcours, cote: C.cote || "D", date0: C.date0 || iso(), opts: Object.assign({}, C.opts || {}), ref: C.ref || "" }; form(C.id); }
+  function reglages() { draft = { alias: C.alias, parcours: C.parcours, cote: C.cote || "D", date0: C.date0 || iso(), opts: Object.assign({}, C.opts || {}), ref: C.ref || "" }; PO = false; PZ = ""; form(C.id); }
+  var PZ = "", PO = false;   // zone du corps regardée ; liste des parcours rouverte
+  function pzone(z) { PZ = z; var i = sheet().querySelector(".kcb-psearch"); if (i) i.value = ""; pfilter(""); }
+  function pautre() { PO = true; formVue(); }
+  function formVue() { var y = sheet().scrollTop; form(formPid); sheet().scrollTop = y; }
   function form(pid) {
     formPid = pid;
     var d = draft, P = KP.get(d.parcours);
-    var chips = KP.ZONES.map(function (z) {
-      return "<span class='kcb-zone'>" + esc(z[1]) + "</span><div class='kf-chips kcb-pchips'>" + KP.ORDER.filter(function (id) { return KP.P[id].zone === z[0]; }).map(function (id) { return "<button type='button' data-z='" + esc(z[1]) + "' class='" + (d.parcours === id ? "sel" : "") + "' onclick='KineCabinet.set(\"parcours\"," + q(id) + ")'>" + esc(KP.P[id].nom) + "</button>"; }).join("") + "</div>";
-    }).join("");
+    if (!PZ) PZ = P && P.zone !== "hopital" ? P.zone : "genou";
+    var rangP = function (id) { var X = KP.P[id]; return "<button type='button' class='kpg-p' data-zi='" + X.zone + "' data-z='" + esc((KP.ZONES.filter(function (z) { return z[0] === X.zone; })[0] || ["", ""])[1]) + "'" + (X.zone === PZ ? "" : " hidden") + " onclick='KineCabinet.set(\"parcours\"," + q(id) + ")'><span class='kpg-pi'>" + KineProg.image(X.ref) + "</span><span><b>" + esc(X.nom) + "</b><small>" + X.etapes.length + " étapes</small></span><em aria-hidden='true'>›</em></button>"; };
+    var choix = "<input class='kcb-in kcb-psearch' type='search' placeholder='Chercher : lombalgie, épaule, LCA…' oninput='KineCabinet.pfilter(this.value)' aria-label='Chercher un parcours'>" +
+      "<div class='kst-z' role='tablist' aria-label='Zone du corps'>" + KP.ZONES.filter(function (z) { return z[0] !== "hopital"; }).map(function (z) { return "<button type='button' role='tab' aria-selected='" + (z[0] === PZ) + "' data-zi='" + z[0] + "' onclick='KineCabinet.pzone(" + q(z[0]) + ")'>" + esc(z[1]) + "</button>"; }).join("") + "</div>" +
+      "<div class='kst-pl'>" + KP.ORDER.filter(function (id) { return KP.P[id].zone !== "hopital"; }).map(rangP).join("") + "</div><p class='kcb-hint kst-0' hidden>Aucun parcours avec ce mot. Essaie la zone du corps.</p>" +
+      "<button type='button' class='kcb-link' onclick='KineCabinet.guide(\"new\")'>Pas de diagnostic ? Ouvrir le guide d'orientation</button>";
     var opts = P && P.opts ? P.opts.map(function (o) {
       return "<div class='kcb-field'><span class='kcb-lab'>" + esc(o.l) + "</span><div class='kf-chips'>" + o.ch.map(function (c) {
         return "<button type='button' class='" + (d.opts[o.id] === c[0] ? "sel" : "") + "' onclick='KineCabinet.opt(" + q(o.id) + "," + q(c[0]) + ")'>" + esc(c[1]) + "</button>"; }).join("") + "</div></div>";
@@ -477,9 +484,7 @@ var KineCabinet = (function () {
       "<label class='kcb-field'><span class='kcb-lab'>Pseudonyme ou initiales</span><input class='kcb-in' id='kcb-alias' maxlength='24' value='" + esc(d.alias) + "' placeholder='Par exemple : Samir B.' oninput='KineCabinet.set(\"alias\",this.value,1)'></label>" +
       "<p class='kcb-hint'>" + (dem ? "Le nom complet est effacé dès que tu acceptes : la fiche reste pseudonyme." : "Pas de nom complet : la fiche reste pseudonyme.") + "</p>" +
       "<div class='kcb-field'><span class='kcb-lab'>Patient de l'hôpital ?</span><button type='button' class='kcb-hop" + (d.parcours === "hopital" ? " sel" : "") + "' onclick='KineCabinet.hopital()'><b>Mode hôpital</b><span>Sport adapté, sans bilan articulaire ni côté à choisir</span></button></div>" +
-      "<div class='kcb-field'><span class='kcb-lab'>Parcours</span>" + (P ? "<div class='kcb-pnow'>" + ICON.ok + "<b>" + esc(P.nom) + "</b></div>" : "") +
-      "<input class='kcb-in kcb-psearch' type='search' placeholder='Chercher : lombalgie, épaule, LCA…' oninput='KineCabinet.pfilter(this.value)' aria-label='Chercher un parcours'>" + chips +
-      "<button type='button' class='kcb-link' onclick='KineCabinet.guide(\"new\")'>Pas de diagnostic ? Ouvrir le guide d'orientation</button></div>" +
+      (P && P.zone === "hopital" ? "" : "<div class='kcb-field'><span class='kcb-lab'>Parcours</span>" + (P && !PO ? "<div class='kpg-p kst-pc'><span class='kpg-pi'>" + KineProg.image(P.ref) + "</span><span><b>" + esc(P.nom) + "</b><small>" + P.etapes.length + " étapes</small></span><button type='button' onclick='KineCabinet.pautre()'>Changer</button></div>" : choix) + "</div>") +
       (P && P.nocote ? "" : "<div class='kcb-field'><span class='kcb-lab'>Côté atteint</span><div class='kf-chips'>" +
         [["D", "Droit"], ["G", "Gauche"], ["2", "Les deux"]].map(function (c) { return "<button type='button' class='" + (d.cote === c[0] ? "sel" : "") + "' onclick='KineCabinet.set(\"cote\"," + q(c[0]) + ")'>" + c[1] + "</button>"; }).join("") + "</div></div>") +
       "<label class='kcb-field' id='kcb-d0f'><span class='kcb-lab'>" + (P && P.d0 ? P.d0 : P && P.op ? "Date de l'opération" : "Date de début") + "</span><input class='kcb-in' type='date' value='" + esc(d.date0) + "' onchange='KineCabinet.set(\"date0\",this.value,1);KineCabinet.set(\"d0ok\",1,1)'></label>" +
@@ -500,15 +505,14 @@ var KineCabinet = (function () {
   // Mode hôpital : un geste règle le parcours « sport adapté » ; pas de côté ni de date d'opération à renseigner
   function hopital() { draft.parcours = "hopital"; draft.opts = {}; draft.cote = "2"; reForm(); }
   function acceptHopital(uid) { accept(uid); if (draft) { draft.parcours = "hopital"; draft.cote = "2"; saveForm(null); } }
-  function set(k, v, quiet) { draft[k] = v; if (k === "parcours") draft.opts = {}; if (!quiet) reForm(); }
+  function set(k, v, quiet) { draft[k] = v; if (k === "parcours") { draft.opts = {}; PO = false; } if (!quiet) reForm(); }
   function opt(k, v) { draft.opts[k] = v; reForm(); }
   // Filtre des parcours (35) : on tape « lomb », « épaule », « LCA »…
-  function pfilter(t) {
-    t = nrm(t).trim();
-    [].forEach.call(sheet().querySelectorAll(".kcb-pchips"), function (box) {
-      var n = 0; [].forEach.call(box.querySelectorAll("button"), function (b) { var ok = !t || nrm(b.textContent + " " + (b.getAttribute("data-z") || "")).indexOf(t) >= 0; b.style.display = ok ? "" : "none"; if (ok) n++; });
-      box.style.display = n ? "" : "none"; var z = box.previousElementSibling; if (z && z.classList.contains("kcb-zone")) z.style.display = n ? "" : "none";
-    });
+  function pfilter(t) {   // sans mot : la zone choisie ; avec un mot : toutes les zones
+    t = nrm(t).trim(); var n = 0;
+    [].forEach.call(sheet().querySelectorAll(".kst-pl .kpg-p"), function (b) { var ok = t ? nrm(b.querySelector("b").textContent + " " + b.getAttribute("data-z")).indexOf(t) >= 0 : b.getAttribute("data-zi") === PZ; b.hidden = !ok; if (ok) n++; });
+    [].forEach.call(sheet().querySelectorAll(".kst-z button"), function (b) { b.setAttribute("aria-selected", !t && b.getAttribute("data-zi") === PZ ? "true" : "false"); });
+    var v = sheet().querySelector(".kst-0"); if (v) v.hidden = !!n;
   }
   function saveForm(pid) {
     var d = draft;
@@ -530,9 +534,7 @@ var KineCabinet = (function () {
     }
   }
   function remove(pid) {
-    if (!confirm("Supprimer définitivement ce patient, ses bilans et ses séances ?")) return;
-    loading("Suppression…");
-    fbCab.remove(pid).then(open, fail);
+    KinePanneau.demander({ t: "Supprimer ce patient ?", p: "Ses bilans et ses séances seront effacés pour toujours.", oui: "Supprimer", danger: 1 }).then(function (ok) { if (ok) { loading("Suppression…"); fbCab.remove(pid).then(open, fail); } });
   }
 
   /* ════════ Code du patient ════════ */
@@ -563,8 +565,8 @@ var KineCabinet = (function () {
     var t = "Bonjour, voici ton code pour relier KinéForce à ton suivi au cabinet : " + c + " (valable jusqu'au " + until + ", une seule fois).\nTouche ce lien, le code est déjà rempli, il n'y a plus qu'à valider : " + url + "#code=" + c + "\nSi le lien ne s'ouvre pas : ouvre KinéForce (" + url + "), onglet « Mon kiné », « J'ai un code de mon kiné », et tape le code.";
     if (navigator.share) { navigator.share({ title: "Code KinéForce", text: t }).catch(function () {}); return; }
     var done = function () { say("Message copié : colle-le dans un SMS ou un mail."); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { prompt("Copie ce message :", t); });
-    else prompt("Copie ce message :", t);
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { KinePanneau.demander({ t: "Copie ce message", copie: t, oui: "Fermer" }); });
+    else KinePanneau.demander({ t: "Copie ce message", copie: t, oui: "Fermer" });
   }
   function newCode(pid) { loading("Nouveau code…"); fbCab.code(pid).then(function () { codeView(pid); }, fail); }
 
@@ -755,8 +757,8 @@ var KineCabinet = (function () {
     fbCab.list().then(function (r) {
       L = r; var X = r.filter(function (p) { return !p.fin; }).sort(function (a, b) { return (b.parcours === pid ? 1 : 0) - (a.parcours === pid ? 1 : 0) || String(a.alias).localeCompare(String(b.alias)); });
       QUI = liste; QUIR = regl || {};
-      el.innerHTML = "<div class='kcb-incl-card kcb-qui'><div class='kf-h1'>Pour quel patient ?</div><div class='kf-sub'>" + liste.length + " exercices. Tu vérifies avant l'envoi.</div>" +
-        (X.length ? "<div class='kcb-quil'>" + X.map(function (p) { var P = KP.get(p.parcours); return "<button type='button' onclick='KineCabinet.donnerA(" + q(p.id) + ")'><span><b>" + esc(p.alias) + "</b><small>" + (P ? esc(P.nom) + " · étape " + ((p.etape || 0) + 1) : "Sans parcours") + "</small></span>" + (p.parcours === pid ? "<em>même parcours</em>" : "") + "</button>"; }).join("") + "</div>" : "<p class='kf-sub'>Aucun patient pour l'instant.</p>") +
+      el.innerHTML = "<div class='kcb-incl-card kcb-qui'><i class='kdz-g' aria-hidden='true'></i><div class='kf-h1'>Pour quel patient ?</div><div class='kf-sub'>" + liste.length + " exercices. Tu vérifies avant l'envoi.</div>" +
+        (X.length ? "<div class='kcb-quil'>" + X.map(function (p) { var P = KP.get(p.parcours); return "<button type='button' onclick='KineCabinet.donnerA(" + q(p.id) + ")'><i class='kst-av' aria-hidden='true'>" + esc(String(p.alias || "").split(/\s+/).map(function (x) { return x.charAt(0); }).join("").slice(0, 2).toUpperCase()) + "</i><span><b>" + esc(p.alias) + "</b><small>" + (P ? esc(P.nom) + " · étape " + ((p.etape || 0) + 1) : "Sans parcours") + "</small></span>" + (p.parcours === pid ? "<em>même parcours</em>" : "") + "</button>"; }).join("") + "</div>" : "<p class='kf-sub'>Aucun patient pour l'instant.</p>") +
         "<button type='button' class='seq-btn-secondary' onclick='document.getElementById(\"kcb-qui\").classList.remove(\"open\")'>Fermer</button></div>";
     }, function (e) { el.classList.remove("open"); fail(e); });
   }
@@ -901,17 +903,23 @@ var KineCabinet = (function () {
   // Dernière étape : valider (ou rouvrir) la fin du parcours
   function fin(on) {
     var P = KP.get(C.parcours), n = P.etapes.length - 1;
-    if (on && !confirm("Valider la fin du parcours « " + P.nom + " » ? Le patient le verra sur son téléphone.")) return;
-    var hist = (C.hist || []).concat([{ e: n, d: iso(), fin: on ? 1 : 0 }]), f = on ? iso() : null;
-    C.fin = f; C.hist = hist;
-    fbCab.save(C.id, { fin: f, hist: hist }).then(function () { if (on) ping("etape"); reView(); }, fail);
+    var va = function () {
+      var hist = (C.hist || []).concat([{ e: n, d: iso(), fin: on ? 1 : 0 }]), f = on ? iso() : null;
+      C.fin = f; C.hist = hist;
+      fbCab.save(C.id, { fin: f, hist: hist }).then(function () { if (on) ping("etape"); reView(); }, fail);
+    };
+    if (!on) { va(); return; }
+    KinePanneau.demander({ t: "Parcours terminé ?", p: P.nom + ". Le patient le verra sur son téléphone.", oui: "Valider la fin" }).then(function (ok) { if (ok) va(); });
   }
   function etape(dir) {
     var P = KP.get(C.parcours), n = Math.max(0, Math.min(P.etapes.length - 1, (C.etape || 0) + dir));
-    if (dir > 0 && !confirm("Débloquer l'étape " + (n + 1) + " : " + P.etapes[n].nom + " ? Le patient le verra sur son téléphone.")) return;
-    var hist = (C.hist || []).concat([{ e: n, d: iso() }]);
-    C.etape = n; C.hist = hist; sel = null;
-    fbCab.save(C.id, { etape: n, hist: hist }).then(function () { if (dir > 0) ping("etape"); reView(); }, fail);
+    var va = function () {
+      var hist = (C.hist || []).concat([{ e: n, d: iso() }]);
+      C.etape = n; C.hist = hist; sel = null;
+      fbCab.save(C.id, { etape: n, hist: hist }).then(function () { if (dir > 0) ping("etape"); reView(); }, fail);
+    };
+    if (dir <= 0) { va(); return; }
+    KinePanneau.demander({ t: "Débloquer l'étape " + (n + 1) + " ?", p: P.etapes[n].nom + ". Le patient le verra sur son téléphone.", oui: "Débloquer", icone: "porte" }).then(function (ok) { if (ok) va(); });
   }
   function pick(n) { if (!sel) { sel = (C.exos || []).slice(); DZ = Object.assign({}, C.exosR || {}); } var i = sel.indexOf(n); if (i >= 0) sel.splice(i, 1); else if (sel.length < 10) sel.push(n); else { say("10 exercices au maximum."); return; } var y = sheet().scrollTop; reView(); sheet().scrollTop = y; }
   var exEdit = false;
@@ -1342,9 +1350,11 @@ var KineCabinet = (function () {
     }, fail);
   }
   function qCancel(docId) {
-    if (!confirm("Annuler ce questionnaire ? Le patient ne le verra plus.")) return;
-    var inBilan = !!sheet().querySelector("#kcb-bd");
-    fbCab.questDel(C.id, docId).then(function () { return fbCab.get(C.id).then(function (p) { C = p; if (qOpen()) qOv(); else if (inBilan) bilan(); else reView(); }); }, fail);
+    KinePanneau.demander({ t: "Annuler ce questionnaire ?", p: "Le patient ne le verra plus.", oui: "Annuler l'envoi", non: "Garder", danger: 1 }).then(function (ok) {
+      if (!ok) return;
+      var inBilan = !!sheet().querySelector("#kcb-bd");
+      fbCab.questDel(C.id, docId).then(function () { return fbCab.get(C.id).then(function (p) { C = p; if (qOpen()) qOv(); else if (inBilan) bilan(); else reView(); }); }, fail);
+    });
   }
   function qOpen() { var e = $("kcb-qov"); return !!(e && e.classList.contains("open"));
   }
@@ -1354,7 +1364,7 @@ var KineCabinet = (function () {
     show(top("KineCabinet.fiche(" + q(C.id) + ")", C.alias) + "<div><div class='kf-h1 kcb-h1'>" + esc(KineQuest.Q[x.q] ? KineQuest.Q[x.q].nom : x.q) + "</div><div class='kf-sub'>Réponses du patient, telles qu'il les a données.</div></div>" + KineQuest.detail(x, P.zone),
       "<button class='seq-btn-main' onclick='KineCabinet.qSend(" + q(x.q) + ")'>Le renvoyer</button>");
   }
-  function delBilan() { if (!confirm("Supprimer ce bilan ?")) return; fbCab.bilanDel(C.id, bilanEdit.id).then(function () { fiche(C.id); }, fail); }
+  function delBilan() { KinePanneau.demander({ t: "Supprimer ce bilan ?", p: "Ses mesures disparaîtront des courbes.", oui: "Supprimer", danger: 1 }).then(function (ok) { if (ok) fbCab.bilanDel(C.id, bilanEdit.id).then(function () { fiche(C.id); }, fail); }); }
 
   /* ════════ Séance au cabinet ════════ */
   var S = null;
@@ -1392,7 +1402,6 @@ var KineCabinet = (function () {
     sub = "seance";
     var P = KP.get(C.parcours), E = Math.min(C.etape || 0, P.etapes.length - 1), inL = S.list.map(function (e) { return e.ex; });
     var reco = [C.ref || P.ref].concat(KP.exos(C.parcours, E, C.opts)).filter(function (n, i, a) { return a.indexOf(n) === i && inL.indexOf(n) < 0; });
-    var stp = function (i, k, lab) { var v = S.list[i][k]; return "<div class='kss-st'><span>" + lab + "</span><div><button onclick='KineCabinet.sl(" + i + "," + q(k) + ",-1)' aria-label='Moins'>−</button><input class='kss-v' inputmode='decimal' aria-label='" + lab + "' value='" + KP.fmt(v) + "' onfocus='this.select()' onchange='KineCabinet.sv(" + i + "," + q(k) + ",this.value)'><button onclick='KineCabinet.sl(" + i + "," + q(k) + ",1)' aria-label='Plus'>+</button></div></div>"; };
     var html = top("KineCabinet.fiche(" + q(C.id) + ")", C.alias) + "<div><div class='kf-h1 kcb-h1'>Séance du jour</div><div class='kf-sub'>Étape " + (E + 1) + " : " + esc(P.etapes[E].nom) + "</div></div>";
     // les exercices de la séance
     html += "<div class='kcb-v2h'>Exercices de la séance" + (S.list.length ? " · " + S.list.length : "") + "</div>";
@@ -1402,12 +1411,12 @@ var KineCabinet = (function () {
       return "<div class='kss-ex'><div class='kss-h'><button class='kss-im' onclick='KineBiblio.demo(" + q(e.ex) + ")' aria-label='Voir Yass faire l&#39;exercice'>" + imgOf(e.ex) + "<i>" + ICON.play + "</i></button>" +
         "<div class='kss-t'><b>" + esc(e.ex) + "</b>" + (pv ? "<span>Dernière fois : " + (pv.series || "") + " × " + (pv.reps || "") + (pv.kg ? " à " + KP.fmt(pv.kg) + " kg" : "") + (pv.r ? ", " + esc((RATE.filter(function (r) { return r[0] === pv.r; })[0] || ["", ""])[1].toLowerCase()) : "") + "</span>" : "") +
         (e.sug ? "<em>" + esc(e.sug) + "</em>" : "") + (e.alt ? "<button class='kss-alt' onclick='KineCabinet.sswap(" + i + ")'>" + (e.alt.up ? "Plus dur : " : "Plus facile : ") + esc(e.alt.n) + " ›</button>" : "") + "</div><button class='kss-x' onclick='KineCabinet.srm(" + i + ")' aria-label='Retirer'>×</button></div>" +
-        "<div class='kss-sts'>" + stp(i, "series", "Séries") + stp(i, "reps", "Répét.") + stp(i, "kg", "Charge kg") + "</div>" +
+        "<button type='button' class='kst-d' onclick='KineCabinet.sdose(" + i + ")' aria-label='" + att("Régler " + e.ex + " : " + e.series + " séries, " + e.reps + " répétitions, " + KP.fmt(e.kg || 0) + " kg") + "'><span><b>" + e.series + "</b>série" + (e.series > 1 ? "s" : "") + "</span><span><b>" + e.reps + "</b>répét.</span><span><b>" + KP.fmt(e.kg || 0) + "</b>kg</span>" + REGL + "</button>" +
         "<div class='kss-r' role='group' aria-label='Comment ça s&#39;est passé'>" + RATE.map(function (r) { return "<button class='" + r[0] + (e.r === r[0] ? " on" : "") + "' aria-pressed='" + (e.r === r[0]) + "' onclick='KineCabinet.sr(" + i + "," + q(r[0]) + ")'>" + r[1] + "</button>"; }).join("") + "</div></div>";
     }).join("");
     // ajouter : les exercices recommandés pour l'étape, avec Yass
     var shown = S.all ? reco : reco.slice(0, 6);
-    html += "<div class='su-card'><div class='su-card-h'><b>Recommandés pour l'étape " + (E + 1) + "</b><span>touche l'image : Yass le fait</span></div><div class='kss-reco'>" +
+    html += "<div class='su-card'><div class='su-card-h'><b>Recommandés pour l'étape " + (E + 1) + "</b></div><div class='kss-reco'>" +
       shown.map(function (n) { return "<div class='kss-rc'><button class='kss-im' onclick='KineBiblio.demo(" + q(n) + ")' aria-label='Voir Yass faire " + esc(n) + "'>" + imgOf(n) + "<i>" + ICON.play + "</i></button><span>" + esc(n) + "</span><button class='kss-add' onclick='KineCabinet.sadd(" + q(n) + ")' aria-label='Ajouter " + esc(n) + "'>+</button></div>"; }).join("") + "</div>" +
       (reco.length > 6 ? "<button class='kcb-link' onclick='KineCabinet.sall()'>" + (S.all ? "Moins d'exercices" : "Voir les " + reco.length + " exercices de l'étape") + "</button>" : "") +
       "<input class='kcb-in' list='kcb-allex' placeholder='Chercher un autre exercice…' onchange='KineCabinet.sadd(this.value);this.value=\"\"'>" + datalist() + modRow("cab") + modPied("cab") + "</div>";
@@ -1428,6 +1437,13 @@ var KineCabinet = (function () {
     sheet().scrollTop = y; snapLater(0);
   }
   function sl(i, k, d) { var e = S.list[i], st0 = k === "kg" ? kgStep(e.kg + (d < 0 ? -0.01 : 0)) : 1; e[k] = Math.max(k === "kg" ? 0 : 1, Math.round((e[k] + d * st0) * 10) / 10); e.sug = null; seanceView(); }
+  function sdose(i) {
+    var e = S.list[i], pv = e.prev, im = sheet().querySelectorAll(".kss-ex .kss-im")[i];
+    KineDosage.open(e.ex, { s: e.series, n: e.reps, kg: e.kg || 0 }, function (o) {
+      if (o.s === e.series && o.n === e.reps && o.kg === (e.kg || 0)) return;
+      e.series = o.s; e.reps = o.n; e.kg = o.kg; e.sug = null; var y = sheet().scrollTop; seanceView(); sheet().scrollTop = y;
+    }, im, { note: pv ? "Dernière fois : " + (pv.series || "") + " × " + (pv.reps || "") + (pv.kg ? " à " + KP.fmt(pv.kg) + " kg" : "") : "" });
+  }
   // Valeur tapée directement (20 kg sans toucher quarante fois « + »)
   function sv(i, k, t) { var e = S.list[i], v = parseFloat(String(t).replace(",", ".")); if (!e || isNaN(v)) { seanceView(); return; } e[k] = Math.max(k === "kg" ? 0 : 1, Math.min(k === "kg" ? 400 : 100, Math.round(v * (k === "kg" ? 10 : 1)) / (k === "kg" ? 10 : 1))); e.sug = null; seanceView(); }
   function sr(i, r) { S.list[i].r = S.list[i].r === r ? null : r; seanceView(); }
@@ -1646,8 +1662,8 @@ var KineCabinet = (function () {
   function phAdd() {
     var inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.setAttribute("capture", "environment");
     inp.onchange = function () { var f = inp.files && inp.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { var im = new Image(); im.onload = function () {
-      var img = annotated({ img: im, w: im.naturalWidth, h: im.naturalHeight, pts: null }, null), cap = (prompt("Légende de la photo (facultatif)", "") || "").slice(0, 60);
-      if (img) { PHOTOS.push({ m: null, img: img, cap: cap || "Photo" }); phPending(); } }; im.src = r.result; }; r.readAsDataURL(f); };
+      var img = annotated({ img: im, w: im.naturalWidth, h: im.naturalHeight, pts: null }, null);
+      if (img) KinePanneau.demander({ t: "Ajouter cette photo", saisie: "Légende (facultatif)", oui: "Ajouter", non: "Sans légende" }).then(function (cap) { PHOTOS.push({ m: null, img: img, cap: (cap || "").slice(0, 60) || "Photo" }); phPending(); }); }; im.src = r.result; }; r.readAsDataURL(f); };
     inp.click();
   }
   function phDrop(i) { PHOTOS.splice(i, 1); phPending(); }
@@ -1674,8 +1690,9 @@ var KineCabinet = (function () {
     el.classList.add("open");
   }
   function phDel(id) {
-    if (!confirm("Supprimer cette photo ?")) return;
-    fbCab.photoDel(C.id, id).then(function () { PHC.list = (PHC.list || []).filter(function (p) { return p.id !== id; }); var el = $("kcb-phv"); if (el) el.classList.remove("open"); reView(); }, fail);
+    KinePanneau.demander({ t: "Supprimer cette photo ?", oui: "Supprimer", danger: 1 }).then(function (ok) { if (!ok) return;
+      fbCab.photoDel(C.id, id).then(function () { PHC.list = (PHC.list || []).filter(function (p) { return p.id !== id; }); var el = $("kcb-phv"); if (el) el.classList.remove("open"); reView(); }, fail);
+    });
   }
   function photoClose() { var el = $("kcb-photo"); if (el) { el.classList.remove("open"); el.innerHTML = ""; } PH = null; }
 
@@ -1873,7 +1890,7 @@ var KineCabinet = (function () {
   }
 
   return {
-    service: service, hopital: hopital, acceptHopital: acceptHopital, open: open, close: close, filter: filter, psearch: psearch, setKine: setKine, push: push, journal: journal, varTake: varTake, sv: sv, pfilter: pfilter, codeShare: codeShare, demandes: demandes, accept: accept, refuse: refuse, bilanPick: bilanPick, bilanFor: bilanFor, asPatient: asPatient, nouveau: nouveau, reglages: reglages, set: set, opt: opt, saveForm: saveForm, remove: remove,
+    service: service, hopital: hopital, acceptHopital: acceptHopital, open: open, close: close, filter: filter, psearch: psearch, setKine: setKine, push: push, journal: journal, varTake: varTake, sv: sv, pfilter: pfilter, pzone: pzone, pautre: pautre, sdose: sdose, codeShare: codeShare, demandes: demandes, accept: accept, refuse: refuse, bilanPick: bilanPick, bilanFor: bilanFor, asPatient: asPatient, nouveau: nouveau, reglages: reglages, set: set, opt: opt, saveForm: saveForm, remove: remove,
     course: function () { if (window.KineReprise) KineReprise.edit(); }, prefab: prefab, preAutre: preAutre, preNiv: preNiv, preGenre: preGenre, roue: roue, modOublie: modOublie, voirEtape: voirEtape, donner: donner, donnerA: donnerA, mob: mob, mobZone: mobZone, lock: lock, fin: fin, when: whenSet, exUnplan: exUnplan, modUse: modUse, modSave: modSave, modGerer: modGerer, pickAdd: pickAdd, ficheP: ficheP, cr: cr, crGo: crGo, crClose: crClose, papier: function (t, s) { papier(t || 0, s); }, fiche: fiche, code: codeView, newCode: newCode, tick: tick, etape: etape, pick: pick, sendExos: sendExos, exEdit: exEditGo, exCancel: exCancel, recu: function (at) { return recu(at); }, saveMsg: saveMsg,
     bilan: bilan, ch: ch, live: live, saveBilan: saveBilan, delBilan: delBilan, bF: bF, bS: bS, bCheck: bCheck, qOv: qOv,
     proSet: proSet, _proData: function () { return proData((L || []).slice()); },

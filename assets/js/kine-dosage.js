@@ -7,6 +7,12 @@ var KineDosage = (function () {
   function fr(v) { return String(v).replace(".", ","); }
   function calme() { return window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; }
   function kilos() { var L = [0], v; for (v = 0.5; v < 5; v += 0.5) L.push(v); for (v = 5; v < 20; v++) L.push(v); for (v = 20; v <= 100; v += 2.5) L.push(v); return L; }
+  function absolues(v) {   // séance au cabinet : on note ce qui est fait, sans dosage de base
+    var S1 = [], N = [], K = kilos(), i; for (i = 1; i <= 10; i++) S1.push(i); for (i = 1; i <= 60; i++) N.push(i); for (i = 105; i <= 250; i += 5) K.push(i);
+    [[S1, v.s], [N, v.n], [K, v.kg]].forEach(function (x) { if (x[0].indexOf(x[1]) < 0) { x[0].push(x[1]); x[0].sort(function (a, c) { return a - c; }); } });
+    var l = function (L, u) { return L.map(function (y) { return { v: y, l: fr(y), u: u || "" }; }); };
+    return [{ k: "s", t: "Séries", L: l(S1) }, { k: "n", t: "Répétitions", L: l(N) }, { k: "kg", t: "Charge", L: l(K, "kg") }];
+  }
   function colonnes(b) {
     var C = [{ k: "s", t: "Séries", base: 0, L: [0, 1, 2, 3, 4, 5, 6].map(function (v) { return { v: v, l: v ? String(v) : "Auto" }; }) }], N = [], v;
     for (v = b.min; v <= b.max; v += b.pas) N.push(v);
@@ -46,7 +52,7 @@ var KineDosage = (function () {
     var o = {}; S.C.forEach(function (c) { var v = c.L[c.auto ? c.but : Math.max(0, c.i)].v; if (v !== c.base) o[c.k] = v; }); return o;
   }
   function etat() {
-    if (!S || !el) return; var o = lire(), mod = Object.keys(o).length > 0, r = el.querySelector(".kdz-r"), a = el.querySelector(".kdz-a");
+    if (!S || !el || S.abs) return; var o = lire(), mod = Object.keys(o).length > 0, r = el.querySelector(".kdz-r"), a = el.querySelector(".kdz-a");
     r.classList.toggle("vu", mod); r.tabIndex = mod ? 0 : -1; r.setAttribute("aria-hidden", mod ? "false" : "true");
     a.textContent = o.s ? (o.s > 1 ? o.s + " séries, une à chaque tour de la séance." : "Une seule série, au premier tour de la séance.") : "Séries en auto : l'appli adapte selon l'effort du patient.";
   }
@@ -81,25 +87,25 @@ var KineDosage = (function () {
     try { if (f.foyer && f.foyer.isConnected) f.foyer.focus({ preventScroll: true }); } catch (x) {}
   }
   function clavier(e) { if (e.key === "Escape") { e.stopPropagation(); fermer(); } }
-  function open(nom, reglage, rendu, vignette) {
-    var b = window.KineProg && KineProg.doseBase(nom); if (!b) return;
+  function open(nom, reglage, rendu, vignette, abs) {
+    var b = abs ? {} : window.KineProg && KineProg.doseBase(nom); if (!b) return;
     if (!el) { el = document.createElement("div"); el.id = "kdz"; el.className = "kdz-o"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); document.body.appendChild(el); el.addEventListener("click", function (e) { if (e.target === el) fermer(); }); }
-    var d = reglage || {}, C = colonnes(b), im = window.KineAvatar && KineAvatar.snapshot ? KineAvatar.snapshot(nom, 320) : null;
-    S = { C: C, rendu: rendu, foyer: document.activeElement };
+    var d = reglage || {}, C = abs ? absolues(reglage) : colonnes(b), im = window.KineAvatar && KineAvatar.snapshot ? KineAvatar.snapshot(nom, 320) : null;
+    S = { C: C, abs: abs, rendu: rendu, foyer: document.activeElement };
     el.setAttribute("aria-label", "Dosage : " + nom);
     el.innerHTML = "<div class='kdz-c'><i class='kdz-g' aria-hidden='true'></i><div class='kdz-h'><div class='kdz-y'>" + (im ? "<img alt='' src='" + im + "'>" : "") + "</div></div>" +
-      "<div class='kdz-t'><b>" + esc(nom) + "</b><button type='button' class='kdz-r'>Dosage de base</button></div>" +
+      "<div class='kdz-t'><b>" + esc(nom) + "</b><button type='button' class='kdz-r'" + (abs ? " hidden" : "") + ">Dosage de base</button></div>" +
       "<div class='kdz-m n" + C.length + "'><i class='kdz-b' aria-hidden='true'></i>" + C.map(function (c) {
         return "<div class='kdz-k'><span>" + esc(c.t) + (c.u ? "<small>" + esc(c.u) + "</small>" : "") + "</span><div class='kdz-w' tabindex='0' role='spinbutton' aria-label='" + esc(c.t + (c.u ? " " + c.u : "")) + "' aria-valuemin='" + c.L[0].v + "' aria-valuemax='" + c.L[c.L.length - 1].v + "'>" +
           c.L.map(function (x) { return "<div class='kdz-i'><b>" + esc(x.l) + "</b>" + (x.u ? "<small>" + esc(x.u) + "</small>" : "") + "</div>"; }).join("") + "</div></div>"; }).join("") + "</div>" +
-      "<p class='kdz-a' aria-live='polite'></p><button type='button' class='seq-btn-main kdz-ok'>Valider</button></div>";
+      "<p class='kdz-a' aria-live='polite'>" + esc(abs && abs.note || "") + "</p><button type='button' class='seq-btn-main kdz-ok'>Valider</button></div>";
     el.querySelector(".kdz-ok").onclick = fermer;
     el.querySelector(".kdz-r").onclick = function () { S.C.forEach(function (c, i) { rouler(c, rang(c, c.base), 520, i * 60); }); };
     var W = el.querySelectorAll(".kdz-w"); C.forEach(function (c, i) { brancher(c, W[i]); });
     glisser(el.querySelector(".kdz-c"));
     void el.offsetWidth; el.classList.add("open");
     C.forEach(function (c, i) {   // les molettes arrivent en roulant, l'une après l'autre
-      var k = rang(c, d[c.k] || c.base); if (!calme()) { c.auto = true; c.el.style.scrollSnapType = "none"; c.el.scrollTop = Math.max(0, k > 6 ? k - 7 : k + 5) * H; peindre(c); }
+      var k = rang(c, d[c.k] == null ? c.base : d[c.k]); if (!calme()) { c.auto = true; c.el.style.scrollSnapType = "none"; c.el.scrollTop = Math.max(0, k > 6 ? k - 7 : k + 5) * H; peindre(c); }
       rouler(c, k, 760, 170 + i * 90);
     });
     // la vignette de la liste grandit jusqu'à l'en-tête

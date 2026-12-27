@@ -35,7 +35,7 @@
     var motion=matchMedia("(prefers-reduced-motion: reduce)"), paused=motion.matches;
     var timer, index=0, av=window.KineAvatar, destroyed=false;
     function leave(fn) {return function () {destroy();fn();};}
-    button(head,"back","Retour",leave(actions.back));
+    var bk=button(head,"back","",leave(actions.back)); bk.setAttribute("aria-label","Retour"); bk.innerHTML="<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='m15 5-7 7 7 7'/></svg>";
     add(head,"strong",null,"Aperçu de séance");
     var scroll=add(box,"div","prevscroll"), hero=add(scroll,"div","prevhero");
     add(hero,"strong",null,data.title);

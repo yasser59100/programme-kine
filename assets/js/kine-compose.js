@@ -324,9 +324,10 @@ var KineCompose = (function () {
   }
   function remove(id) {
     if (jget(KEY, []).some(function (x) { return x.id === id && x.lock; })) return;
-    if (!confirm("Supprimer cette séance ?")) return;
-    jset(KEY, jget(KEY, []).filter(function (x) { return x.id !== id; }));
-    if (window.KineProgram) KineProgram.render(); if (window.KineLayout) KineLayout.render(); page();
+    KinePanneau.demander({ t: "Supprimer cette séance ?", oui: "Supprimer", non: "Garder", danger: 1 }).then(function (ok) {
+      if (!ok) return; jset(KEY, jget(KEY, []).filter(function (x) { return x.id !== id; }));
+      if (window.KineProgram) KineProgram.render(); if (window.KineLayout) KineLayout.render(); page();
+    });
   }
   function close() { var el = $("kc-sheet"); if (el) el.classList.remove("open"); }
 

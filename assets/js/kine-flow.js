@@ -595,8 +595,7 @@ var seqSkipped = 0;       // exercices passés pendant la séance
     focusBilanTitle();
   };
   window.discardSeqBilan = function () {
-    if (!confirm("Cette séance ne sera pas enregistrée dans ton suivi, et ton kiné ne la verra pas. Continuer ?")) return;
-    closeSeqBilan();
+    KinePanneau.demander({ t: "Ne pas enregistrer la séance ?", p: "Elle n'ira pas dans ton suivi, et ton kiné ne la verra pas.", oui: "Ne pas enregistrer", non: "Revenir", danger: 1 }).then(function (ok) { if (ok) closeSeqBilan(); });
   };
   window.closeSeqBilan = function () {
     $("seq-bilan").classList.remove("open");
