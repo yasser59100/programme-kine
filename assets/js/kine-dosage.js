@@ -83,7 +83,7 @@ var KineDosage = (function () {
   function clavier(e) { if (e.key === "Escape") { e.stopPropagation(); fermer(); } }
   function open(nom, reglage, rendu, vignette) {
     var b = window.KineProg && KineProg.doseBase(nom); if (!b) return;
-    if (!el) { el = document.createElement("div"); el.id = "kdz"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); document.body.appendChild(el); el.addEventListener("click", function (e) { if (e.target === el) fermer(); }); }
+    if (!el) { el = document.createElement("div"); el.id = "kdz"; el.className = "kdz-o"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); document.body.appendChild(el); el.addEventListener("click", function (e) { if (e.target === el) fermer(); }); }
     var d = reglage || {}, C = colonnes(b), im = window.KineAvatar && KineAvatar.snapshot ? KineAvatar.snapshot(nom, 320) : null;
     S = { C: C, rendu: rendu, foyer: document.activeElement };
     el.setAttribute("aria-label", "Dosage : " + nom);

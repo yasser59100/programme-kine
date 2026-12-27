@@ -138,7 +138,7 @@ window.KineProg = (function () {
   function genres(on, f) { return "<div class='kcb-seg' role='group' aria-label='Type de séance'>" + GEN.map(function (g) { return "<button type='button' class='" + (on === g[0] ? "on" : "") + "' aria-pressed='" + (on === g[0]) + "' onclick='" + f + "(" + q(g[0]) + ")'>" + g[1] + "</button>"; }).join("") + "</div>"; }
 
   /* ── Créer sa séance : choisir parmi tous les exercices, ranger, nommer, garder ── */
-  var CREE = "", FT = "", FZ = "", NOMS = "", MID = "", MES = null, PLUSN = 24;
+  var CREE = "", FT = "", FZ = "", NOMS = "", MID = "", REG = {}, MES = null, PLUSN = 24;
   var TYPES = [["", "Tout"], ["mobilite", "Mobilité"], ["renfo", "Renforcement"], ["equilibre", "Équilibre"], ["souffle", "Souffle"]];
   var ZG = [["", "Tout le corps"], ["genou ischio mollet", "Jambes"], ["hanche", "Hanche"], ["dos gainage", "Dos et ventre"], ["epaule poussee tirage bras", "Épaule et bras"], ["cou", "Cou"], ["main", "Main"], ["salle", "Machines"]];
   function puces(L, on, f) { return "<div class='kpg-pu'>" + L.map(function (x) { return "<button type='button' class='" + (on === x[0] ? "on" : "") + "' aria-pressed='" + (on === x[0]) + "' onclick='" + f + "(" + q(x[0]) + ")'>" + x[1] + "</button>"; }).join("") + "</div>"; }
@@ -179,8 +179,8 @@ window.KineProg = (function () {
   function cherche(ph, f) { return "<div class='kf-find'><label class='kf-search'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' aria-hidden='true'><circle cx='11' cy='11' r='7'/><path d='m20 20-3.5-3.5'/></svg><input type='search' autocomplete='off' placeholder='" + ph + "' aria-label='" + ph + "' value='" + esc(Q) + "' oninput='" + f + "(this.value)'></label></div>"; }
   function garde() {
     var nom = NOMS.trim().slice(0, 40); if (!nom) { if (window.showToast) showToast("Donne un nom à ta séance."); var i = document.querySelector("#kpg-sheet .kcb-in"); if (i) i.focus(); return; }
-    var vieux = MID; fbCab.modeleSave({ nom: nom, exos: SEL.slice() }).then(function (id) {
-      MES = (MES || []).filter(function (m) { return m.id !== vieux; }).concat([{ id: id, nom: nom, exos: SEL.slice() }]); MID = id; if (window.KineCabinet && KineCabinet.modOublie) KineCabinet.modOublie();
+    var vieux = MID; var rg = {}; SEL.forEach(function (n) { if (REG[n]) rg[n] = REG[n]; }); fbCab.modeleSave({ nom: nom, exos: SEL.slice(), exosR: rg }).then(function (id) {
+      MES = (MES || []).filter(function (m) { return m.id !== vieux; }).concat([{ id: id, nom: nom, exos: SEL.slice(), exosR: rg }]); MID = id; if (window.KineCabinet && KineCabinet.modOublie) KineCabinet.modOublie();
       if (vieux) fbCab.modeleDel(vieux).catch(function () {}); if (window.showToast) showToast("Séance enregistrée : " + nom); dessinePage();
     }, function () { if (window.showToast) showToast("Pas enregistrée : vérifie ta connexion, puis réessaie."); });
   }
@@ -222,15 +222,16 @@ window.KineProg = (function () {
     seance: function () { var T = seances(PID, ET, {}, GENRE), s = T[TOUR % T.length] || []; s.forEach(function (n) { if (SEL.indexOf(n) < 0 && SEL.length < 10) SEL.push(n); }); dessinePage(); },
     vide: function () { SEL = []; dessinePage(); },
     genre: function (g) { GENRE = g; TOUR = 0; dessinePage(); },
-    creer: function (garder) { if (!garder) { SEL = []; NOMS = ""; MID = ""; FT = ""; FZ = ""; } Q = ""; PLUSN = 24; PID = ""; CREE = "choix"; dessinePage(true); },
+    creer: function (garder) { if (!garder) { SEL = []; REG = {}; NOMS = ""; MID = ""; FT = ""; FZ = ""; } Q = ""; PLUSN = 24; PID = ""; CREE = "choix"; dessinePage(true); },
     range: function () { CREE = "range"; dessinePage(true); },
-    ouvre: function (id) { var m = (MES || []).filter(function (x) { return x.id === id; })[0]; if (!m) return; SEL = (m.exos || []).filter(bib).slice(0, 10); NOMS = m.nom; MID = id; CREE = "range"; dessinePage(true); },
+    ouvre: function (id) { var m = (MES || []).filter(function (x) { return x.id === id; })[0]; if (!m) return; SEL = (m.exos || []).filter(bib).slice(0, 10); NOMS = m.nom; MID = id; REG = m.exosR || {}; CREE = "range"; dessinePage(true); },
     typeF: function (t) { FT = t; PLUSN = 24; dessinePage(); }, zoneF: function (z) { FZ = z; PLUSN = 24; dessinePage(); }, suite: function () { PLUSN += 24; dessinePage(); },
     chercheEx: function (t) { Q = t; PLUSN = 24; var b = document.getElementById("kpg-l"); if (b) { b.innerHTML = listeCree(); vignettes(b); } },
     nom: function (t) { NOMS = t; }, bouge: function (i, d) { var x = SEL.splice(i, 1)[0]; SEL.splice(i + d, 0, x); dessinePage(); }, garde: garde,
     jette: function () { if (!confirm("Supprimer cette séance ?")) return; var id = MID; fbCab.modeleDel(id).then(function () { MES = (MES || []).filter(function (m) { return m.id !== id; }); if (window.KineCabinet && KineCabinet.modOublie) KineCabinet.modOublie(); CREE = ""; SEL = []; MID = ""; Q = ""; dessinePage(true); }, function () { if (window.showToast) showToast("Pas supprimée : vérifie ta connexion."); }); },
+    oublie: function () { MES = null; },
     retour: function () { if (CREE === "range" && !MID && SEL.length) { CREE = "choix"; dessinePage(true); } else if (CREE) { CREE = ""; SEL = []; Q = ""; dessinePage(true); } else if (PID) { PID = ""; SEL = []; dessinePage(true); } else ferme(); },
-    envoyer: function () { if (SEL.length && window.KineCabinet && KineCabinet.donner) KineCabinet.donner(SEL.slice(), PID); }
+    envoyer: function () { if (SEL.length && window.KineCabinet && KineCabinet.donner) KineCabinet.donner(SEL.slice(), PID, MID ? REG : null); }
   };
   // En haut de la bibliothèque du kiné : une zone, un appui
   function entree() {

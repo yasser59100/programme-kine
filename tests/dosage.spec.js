@@ -42,3 +42,24 @@ test('dosage changé par le kiné, suivi dans la séance du patient', async ({ p
   const att = []; for (let t = 0; t < 4; t++) for (let e = 1; e <= 3; e++) if (e === 1 || t < vu.auto) att.push(e + ':' + t);
   expect(suite.o).toEqual(att); expect(suite.fin).toBe('cool');
 });
+test('garder une séance avec ses dosages, la reprendre, la supprimer', async ({ page }) => {
+  await page.addInitScript(() => { localStorage.setItem('kf-install-never', '1'); localStorage.setItem('kf-masc-off', '1'); localStorage.setItem('kf-onboarded', '1'); localStorage.setItem('kf-role', 'kine'); });
+  await page.route(/firebase|gstatic|googleapis/, r => r.abort());
+  await page.goto('/index.html'); await expect(page.locator('#kf-splash')).toBeHidden({ timeout: 12000 }); await page.evaluate(() => kfNeed('suivi'));
+  await page.addScriptTag({ path: require('path').join(__dirname, 'cabinet-mock.js') });
+  await page.addStyleTag({ content: '#kf-role,#kf-hub,.krl:not(#kcb-sheet){display:none!important}' });
+  const L = ['Squat bilatéral', 'Pont de hanche'], R = { 'Squat bilatéral': { s: 3, n: 15, kg: 5 } };
+  const [a, b] = await page.evaluate(async ([L, R]) => { window.fbUser = { uid: 'k1', isAdmin: true, name: 'Kiné' }; const i = await fbCab.create({ alias: 'Léa M.', parcours: 'gonarthrose', etape: 1 }), j = await fbCab.create({ alias: 'Paul D.', parcours: 'gonarthrose', etape: 0 }); await fbCab.save(i, { exos: L, exosR: R }); KineCabinet.open(); return [i, j]; }, [L, R]);
+  const va = async (id, k) => { await page.evaluate(i => KineCabinet.fiche(i), id); await page.waitForTimeout(500); await page.evaluate(k => { KineCabinet.maison(); if (k) KineCabinet.exEdit(1); }, k); };
+  await page.waitForTimeout(400); await va(a, 1);
+  const S = page.locator('#kcb-sheet'), K = page.locator('#kms');
+  await S.locator('button.kms-p').click(); await expect(K).toHaveClass(/open/); await expect(K.locator('input')).toHaveValue(/étape 2$/);
+  await page.waitForTimeout(700); expect(await K.locator('.kdz-c').evaluate(e => { const c = e.getBoundingClientRect(); return c.top >= 0 && c.bottom <= innerHeight + 1 && c.right <= innerWidth + 1; })).toBe(true);
+  await K.locator('input').fill('Genou fort'); await K.locator('.kdz-ok').click();
+  await expect(S.locator('.kms-p.ok')).toContainText('Genou fort'); await expect(K).not.toHaveClass(/open/);
+  expect(await page.evaluate(() => Object.values(__db.modeles)[0].exosR)).toEqual(R);
+  // un autre patient : la séance revient avec ses dosages
+  await va(b, 0); await S.locator('.kms-c', { hasText: 'Genou fort' }).click(); await expect(S.locator('.kcb-chx')).toHaveCount(2); await expect(S.locator('.kcb-chx em').first()).toContainText('3 × 15 répétitions · 5 kg');
+  await S.locator('.kms-b button', { hasText: 'Gérer' }).click(); const x = K.locator('.kms-r button'); await x.click(); await expect(x).toHaveText('Supprimer'); await page.waitForTimeout(400); await x.click();
+  await expect(S.locator('.kms-c')).toHaveCount(0); expect(await page.evaluate(() => Object.keys(__db.modeles).length)).toBe(0);
+});
