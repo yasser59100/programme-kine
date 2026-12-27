@@ -2234,6 +2234,9 @@
     // Presse à cuisses inclinée : assise, dossier incliné et rails (le plateau suit les pieds)
     // Planche sous le talon : def.planche { x, z, w }
     props.planche = new T.Group(); scene.add(props.planche); mesh(new T.BoxGeometry(1, 0.045, 0.14), M.prop, props.planche).position.y = 0.0225;
+    // Sangle qui tient les jambes sur une table : def.sangle { y, z }
+    props.sangle = new T.Group(); scene.add(props.sangle); mesh(new T.BoxGeometry(0.512, 0.012, 0.07), M.iron, props.sangle);
+    [-1, 1].forEach(function (k) { var b = mesh(new T.BoxGeometry(0.012, 0.19, 0.07), M.iron, props.sangle); b.position.set(k * 0.25, -0.094, 0); });
     // Planche inclinée sur le côté, posée sur une cale : def.pente { x, z, a }
     props.pente = new T.Group(); scene.add(props.pente);
     props.pente.userData.plan = new T.Group(); props.pente.add(props.pente.userData.plan);
@@ -3442,13 +3445,13 @@
     var T = R.T, side = bandSide === "R" ? "R" : "L";
     var point = function (s) {
       if (mode === "hands") return R.arms[s].hand.getWorldPosition(new T.Vector3());
-      if (mode === "toes") return R.legs[s].toe.localToWorld(new T.Vector3(0, -0.012, 0.07));
+      if (mode === "toes" || mode === "pieds") return R.legs[s].toe.localToWorld(new T.Vector3(0, -0.012, 0.07));
       return R.legs[s].ankle.localToWorld(new T.Vector3(0, -0.09, -0.087));
     };
     var one = mode === "toes" || bandDef.sides, center = one ? point(side) : point("L").lerp(point("R"), 0.5);
     var curl = p.gather || 0, toe = mode === "toes";
     m.scale.set(one ? 0.25 : 0.53, 1, toe ? 0.48 - curl * 0.12 : 0.32);
-    m.position.set(center.x, 0.002, center.z + (toe ? m.scale.z * 0.5 - 0.083 : mode === "hands" ? 0.045 : 0));
+    m.position.set(center.x, 0.002, center.z + (toe ? m.scale.z * 0.5 - 0.083 : mode === "hands" ? 0.045 : mode === "pieds" ? -0.03 : 0));
     if (m.userData.gather === curl) return;
     m.userData.gather = curl;
     var pos = m.geometry.attributes.position, base = m.userData.base;
@@ -3898,6 +3901,7 @@
     var tr = d && d.towelRoll; if (R.props.towelRoll && tr) R.props.towelRoll.position.set((tr.x || 0) * sgn, tr.y || 0.024, tr.z || 0);
     var fc = d && d.floorCross; if (R.props.floorCross && fc) R.props.floorCross.position.set((fc.x || 0) * sgn, 0, fc.z || 0);
     var ft = (d && d.floorTowel) || { x: 0, z: 0.3 }; if (R.props.floorTowel) { R.props.floorTowel.position.set((ft.x || 0) * sgn, 0.006, ft.z || 0); R.props.floorTowel.scale.set(ft.w || 0.36, 1, ft.l || 0.6); }
+    var sq = R.props.sangle, sz = d && d.sangle; if (sq && sz) sq.position.set(0, sz.y, sz.z || 0);
     var pq = R.props.planche, pz = d && d.planche; if (pq && pz) { pq.position.set((pz.x || 0) * sgn, 0, pz.z || 0); pq.scale.set(pz.w || 0.2, (pz.h || 0.045) / 0.045, pz.d || 1); }
     var pi = R.props.pente, pt = d && d.pente;
     if (pi && pt) {   // le bord bas touche le sol ; la cale tient le bord haut
@@ -4501,6 +4505,7 @@
     var mg = bandSide === "R" ? -1 : 1;
     if (h === "gym") {
       var gt = P.roule || 0, G = bandDef.gymball;
+      if (G.libre) { var gl = P.balleAt || [0, 0.5]; HT.gym.scale.set(1, 1, 1); HT.gym.position.set(gl[0] * mg, GYM.r, gl[1]); HT.gym.rotation.set(gl[1] / GYM.r, 0, -gl[0] * mg / GYM.r); return; }   // avant-bras posés dessus : il roule avec eux
       if (G.mur != null) { var gs = G.s || 1, sz = 1 - 0.18 * (P.presse || 0); HT.gym.scale.set(gs, gs, gs * sz); HT.gym.position.set(0, G.y || GYM.r * gs, G.mur + GYM.r * gs * sz); HT.gym.rotation.x = 0; return; }   // coincé contre le mur, il s'écrase quand le genou pousse
       if (G.z != null) { var gr = GYM.r * (G.s || 1); HT.gym.scale.set((G.s || 1) * 1.03, (G.s || 1) * (G.ecrase || 1), (G.s || 1) * 1.03); HT.gym.position.set(0, gr * (G.ecrase || 1), G.z - gr * gt); HT.gym.rotation.x = -gt; return; }   // assis dessus : il s'écrase un peu et roule avec le bassin
       var go = gymAt(gt); HT.gym.scale.set(1, 1, 1); HT.gym.position.set(0.1 * mg, GYM.r, go.cz); HT.gym.rotation.x = -gt; return;

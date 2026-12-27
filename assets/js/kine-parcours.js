@@ -206,6 +206,7 @@ var KineParcours = (function () {
     has19: "Haute Autorité de santé. Prise en charge du patient présentant une lombalgie commune. Recommandation de bonne pratique, 2019.",
     nice59: "NICE guideline NG59. Low back pain and sciatica in over 16s: assessment and management. 2016, mise à jour 2020.",
     foster18: "Foster NE et al. Prevention and treatment of low back pain: evidence, challenges, and promising directions. Lancet 2018.",
+    fernandez22: "Fernández-Rodríguez R et al. Best exercise options for reducing pain and disability in adults with chronic low back pain: Pilates, strength, core-based, and mind-body. Network meta-analysis (118 essais). J Orthop Sports Phys Ther 2022.",
     hayden21: "Hayden JA et al. Exercise therapy for chronic low back pain. Cochrane Database Syst Rev 2021.",
     finucane: "Finucane LM et al. International framework for red flags for potential serious spinal pathologies. J Orthop Sports Phys Ther 2020.",
     long04: "Long A et al. Does it matter which exercise? A randomized control trial of exercise for low back pain. Spine 2004.",
@@ -1459,20 +1460,20 @@ var KineParcours = (function () {
           { id: "alerte", t: "Signes d'alerte écartés", p: "Ton kiné a vérifié qu'il n'y a pas de signe inquiétant" },
           { id: "edu", t: "Le patient sait que bouger aide son dos", p: "Tu sais que bouger aide ton dos" },
           { id: "dou5", t: "Douleur à l'effort de 5/10 au maximum", p: "La douleur à l'effort a baissé", a: { m: "dou", max: 5 } }],
-        exos: ["Respiration abdominale couché", "Genoux vers la poitrine couché", "Essuie-glace genoux pliés", "Chat-vache", "Bascule du bassin couché", "Extension couché sur les coudes", "Pont de hanche", "L'hélicoptère", "Jambes sur la chaise, dos au repos", "S'affaisser puis se redresser, assis", "Bascule du bassin sur un gros ballon", "Se pencher en avant, assis"] },
+        exos: ["Respiration abdominale couché", "Genoux vers la poitrine couché", "Essuie-glace genoux pliés", "Chat-vache", "Bascule du bassin couché", "Extension couché sur les coudes", "Pont de hanche", "L'hélicoptère", "Jambes sur la chaise, dos au repos", "S'affaisser puis se redresser, assis", "Bascule du bassin sur un gros ballon", "Se pencher en avant, assis", "Genou qui s'ouvre, couché", "Marche couchée sur le dos", "À quatre pattes, une jambe s'allonge", "Position de l'enfant", "Rotation du tronc assis"] },
       { nom: "Renforcer et reprendre", but: "Gainage, force des jambes et du dos, gestes du quotidien.",
         obj: [
           { id: "dou3", t: "Douleur à l'effort de 3/10 au maximum", p: "Peu de douleur à l'effort", a: { m: "dou", max: 3 } },
           { id: "sor", t: "Test de Sorensen en hausse d'au moins 20 s", p: "Ton dos tient bien plus longtemps", a: { m: "sorensen", gain: 20 } }],
-        exos: ["Superman quadrupédique en gainage", "Dead bug", "Curl-up de McGill", "Side plank sur genoux", "Charnière de hanche, fesses au mur", "Ramasser un objet en charnière de hanche", "Squat bilatéral", "Le métronome", "Extension debout, mains sur les reins", "Enroulement du dos, debout", "Enroulement du dos avec une charge"] },
+        exos: ["Superman quadrupédique en gainage", "Dead bug", "Curl-up de McGill", "Side plank sur genoux", "Charnière de hanche, fesses au mur", "Ramasser un objet en charnière de hanche", "Squat bilatéral", "Le métronome", "Extension debout, mains sur les reins", "Enroulement du dos, debout", "Enroulement du dos avec une charge", "Gainage frontal sur genoux", "Bear plank", "Plank — gainage avant-bras", "À quatre pattes, coude vers le genou", "Pont en marche", "Pallof press, un genou au sol"] },
       { nom: "Autonomie et charges", but: "Porter, soulever, sport et travail, programme à garder.",
         obj: [
           { id: "activ", t: "Activités et travail repris", p: "Tu as repris tes activités" },
           { id: "auto", t: "Programme d'exercices fait seul chaque semaine", p: "Tu fais ton programme seul" }],
-        exos: ["Soulevé de terre avec deux sacs", "Marche du fermier sur place", "Pallof press", "Planche latérale complète", "Goblet squat", "Le bûcheron avec ballon", "Soulever une valise d'une main"] }
+        exos: ["Soulevé de terre avec deux sacs", "Marche du fermier sur place", "Pallof press", "Planche latérale complète", "Goblet squat", "Le bûcheron avec ballon", "Soulever une valise d'une main", "Plank — gainage avant-bras", "Planche, le bassin tourne", "Planche, le corps avance et recule", "Planche sur un gros ballon, petits cercles", "Buste dans le vide, tenu", "Toucher d'épaule en planche", "Good morning au bâton", "Marche avec une charge d'un seul côté"] }
     ],
     alertes: ALERTES_RACHIS,
-    src: ["has19", "nice59", "foster18", "hayden21"]
+    src: ["has19", "nice59", "foster18", "hayden21", "fernandez22"]
   };
   P.sciatique = {
     nom: "Sciatique (radiculalgie lombaire)", long: "Douleur qui descend dans la jambe par atteinte d'une racine nerveuse lombaire", zone: "rachis",
@@ -1487,17 +1488,17 @@ var KineParcours = (function () {
         obj: [
           { id: "neuro", t: "Pas de déficit qui s'aggrave", p: "Ta force et ta sensibilité sont surveillées" },
           { id: "dj5", t: "Douleur dans la jambe de 5/10 au maximum", p: "La douleur dans la jambe a baissé", a: { m: "djambe", max: 5 } }],
-        exos: ["Respiration abdominale couché", "Extension couché sur les coudes", "Genoux vers la poitrine couché", "Glissement du nerf sciatique assis", "Bascule du bassin couché", "Marche avec une charge d'un seul côté", "Glissement du bassin vers le mur", "Extension debout, mains sur les reins", "Jambes sur la chaise, dos au repos"] },
+        exos: ["Respiration abdominale couché", "Extension couché sur les coudes", "Genoux vers la poitrine couché", "Glissement du nerf sciatique assis", "Bascule du bassin couché", "Marche avec une charge d'un seul côté", "Glissement du bassin vers le mur", "Extension debout, mains sur les reins", "Jambes sur la chaise, dos au repos", "Genou qui s'ouvre, couché", "Marche couchée sur le dos"] },
       { nom: "Bouger et renforcer", but: "Retrouver la mobilité du dos et du nerf, gainage, marche.",
         obj: [
           { id: "dj2", t: "Douleur dans la jambe de 2/10 au maximum", p: "La jambe ne fait presque plus mal", a: { m: "djambe", max: 2 } },
           { id: "slr", t: "Jambe tendue levée en hausse d'au moins 20°", p: "Tu lèves ta jambe tendue bien plus haut", a: { m: "slr", gain: 20 } }],
-        exos: ["Superman quadrupédique en gainage", "Dead bug", "Pont de hanche", "Chat-vache", "Charnière de hanche, fesses au mur", "Le métronome", "S'affaisser puis se redresser, assis", "Se pencher en avant, assis", "Enroulement du dos, debout", "Enroulement du dos avec une charge"] },
+        exos: ["Superman quadrupédique en gainage", "Dead bug", "Pont de hanche", "Chat-vache", "Charnière de hanche, fesses au mur", "Le métronome", "S'affaisser puis se redresser, assis", "Se pencher en avant, assis", "Enroulement du dos, debout", "Enroulement du dos avec une charge", "À quatre pattes, une jambe s'allonge", "Gainage frontal sur genoux", "Bear plank", "À quatre pattes, coude vers le genou", "Side plank sur genoux"] },
       { nom: "Reprendre les activités", but: "Porter, sport, travail.",
         obj: [
           { id: "neuro3", t: "Examen neurologique stable (force, sensibilité, réflexes)", p: "Ta force et ta sensibilité sont stables" },
           { id: "activ", t: "Activités et travail repris", p: "Tu as repris tes activités" }],
-        exos: ["Ramasser un objet en charnière de hanche", "Soulevé de terre avec deux sacs", "Side plank sur genoux", "Squat bilatéral", "Pallof press", "Soulever une valise d'une main"] }
+        exos: ["Ramasser un objet en charnière de hanche", "Soulevé de terre avec deux sacs", "Side plank sur genoux", "Squat bilatéral", "Pallof press", "Soulever une valise d'une main", "Plank — gainage avant-bras", "Pallof press, un genou au sol", "Planche, le bassin tourne", "Planche, le corps avance et recule", "Buste dans le vide, tenu", "Planche latérale complète"] }
     ],
     alertes: ALERTES_RACHIS,
     src: ["nice59", "has19", "deville", "long04"]
