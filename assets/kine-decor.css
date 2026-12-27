@@ -551,3 +551,29 @@ body:has(#page-cab-today.active .kc-tete) #kf-me{right:16px}
 .kms-ex .kms-im{flex:none;width:56px;height:56px;border-radius:14px;overflow:hidden;background:linear-gradient(140deg,#e3eaff,#d3dffc)}.kms-ex .kms-im img{width:100%;height:100%;object-fit:contain}
 .kms-ex>span:not(.kms-im){flex:1;display:flex;flex-direction:column;gap:2px}.kms-ex small{font:500 .84rem var(--font);color:var(--text2)}
 @media(min-width:760px){.kpg-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* ── Lecteur d'échauffement : Yass en grand, le temps dans un anneau, la suite en image ── */
+#kf-routine .kr-scene{position:relative;flex:1 1 340px;min-height:300px;max-height:460px}
+#kr-stage{position:absolute;inset:0}
+#kr-stage>canvas{width:100%!important;height:100%!important;aspect-ratio:auto!important}
+#kf-routine .rg-phase-label{z-index:2}
+.kr-segs{display:flex;gap:4px;margin-top:7px}.kr-segs i{display:block;height:6px;border-radius:4px;background:#dde3f3;overflow:hidden}.kr-segs u{display:block;height:100%;width:0;border-radius:4px;background:var(--lu-ind,#4B5BFF)}
+.kr-chrono{position:absolute;left:12px;bottom:12px;z-index:2;display:grid;place-items:center;width:86px;height:86px;border-radius:50%;background:#fff;box-shadow:0 4px 16px #21308426}
+.kr-chrono svg{position:absolute;inset:5px;transform:rotate(-90deg)}.kr-chrono circle{fill:none;stroke:#e6eaf7;stroke-width:9}.kr-chrono #kr-ring{stroke:var(--lu-ind,#4B5BFF);stroke-linecap:round}
+.kr-chrono b{position:relative;font:800 1.35rem var(--font);color:#0f1d2e;font-variant-numeric:tabular-nums}
+.kr-suite{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 14px 8px 8px;border-radius:18px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border)}
+.kr-suite>span:first-child{flex:none;width:52px;height:52px;border-radius:13px;overflow:hidden;background:linear-gradient(140deg,#e3eaff,#d3dffc)}.kr-suite>span[hidden]{display:none}.kr-suite img{width:100%;height:100%;object-fit:contain}
+.kr-suite #kr-next{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding-left:4px}.kr-suite small{font:500 .82rem var(--font);color:var(--text2)}.kr-suite b{font:700 .98rem/1.25 var(--font);color:var(--text)}
+.kr-suite em{font:600 .84rem var(--font);font-style:normal;color:var(--text2);white-space:nowrap}
+@media(orientation:landscape) and (max-height:480px){#kf-routine .kr-scene{min-height:200px}}
+/* ── Créer sa séance ── */
+.kpg-new{display:flex;align-items:center;gap:14px;width:100%;min-height:84px;margin:6px 0 4px;padding:14px;border:0;border-radius:22px;background:linear-gradient(120deg,#2834b7,#5264ef);color:#fff;text-align:left;cursor:pointer}
+.kpg-new i{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#fff;color:#3341E0}.kpg-new span{display:flex;flex-direction:column;gap:3px}
+.kpg-new b{font:800 1.08rem var(--font);color:#fff}.kpg-new small{font:500 .86rem/1.35 var(--font);color:#fff}
+.kpg-pu{display:flex;gap:8px;overflow-x:auto;margin:6px -18px 0;padding:0 18px 2px;scrollbar-width:none}.kpg-pu::-webkit-scrollbar{display:none}
+.kpg-pu button{flex:none;min-height:44px;padding:0 16px;border:1px solid var(--border);border-radius:22px;background:var(--surface);color:var(--text);font:600 .9rem var(--font);cursor:pointer}.kpg-pu button.on{background:#3341E0;border-color:#3341E0;color:#fff}
+.kpg-bil{display:flex;flex-direction:column;gap:6px}.kpg-bil b{display:flex;justify-content:space-between;gap:10px;font:700 1rem var(--font)}.kpg-bil em{font-style:normal;color:var(--text2);white-space:nowrap}.kpg-bil span{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:500 .88rem var(--font);color:var(--text2)}
+.kpg-o{padding-block:4px}.kpg-o>div{display:flex;align-items:center;gap:6px;min-height:68px;border-top:1px solid var(--border)}.kpg-o>div:first-child{border-top:0}
+.kpg-o p{flex:1;min-width:0;margin:0 4px;display:flex;flex-direction:column;gap:2px}.kpg-o b{font:700 .92rem/1.25 var(--font)}.kpg-o small{font:500 .8rem var(--font);color:var(--text2)}
+.kpg-oi{flex:none;width:52px;height:52px;border-radius:13px;overflow:hidden;background:linear-gradient(140deg,#e3eaff,#d3dffc)}.kpg-oi img{width:100%;height:100%;object-fit:contain}
+.kpg-o button{flex:none;width:36px;height:44px;border:0;border-radius:12px;background:#eef1fb;color:#3341E0;font:700 1.05rem var(--font);cursor:pointer}.kpg-o button:disabled{opacity:.35}
+#kpg-l{display:flex;flex-direction:column}#kpg-l>*{flex:none}#kpg-l>.kb-h{margin:18px 0 10px}

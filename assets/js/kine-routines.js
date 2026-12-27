@@ -316,14 +316,14 @@
     el.innerHTML =
       "<div class='kf-sheet-body' style='gap:12px'>" +
         "<div class='v2-top'><button class='v2-icon' onclick='KineRoutine.close(false)' aria-label='Quitter'>✕</button>" +
-        "<div class='v2-prog'><div class='v2-prog-txt' id='kr-prog'></div><div class='v2-prog-bar'><i id='kr-prog-fill'></i></div></div></div>" +
+        "<div class='v2-prog'><div class='v2-prog-txt' id='kr-prog'></div><div class='kr-segs' id='kr-segs' aria-hidden='true'></div></div></div>" +
         "<div class='v2-title' id='kr-title'></div>" +
-        "<div class='v2-stage' style='min-height:320px'><div class='rg-phase-label hold' id='kr-label'></div>" +
-          "<div id='kr-stage' style='display:flex;justify-content:center;padding-top:30px'></div>" +
+        "<div class='v2-stage kr-scene'><div class='rg-phase-label hold' id='kr-label'></div>" +
+          "<div id='kr-stage'></div>" +
+          "<div class='kr-chrono'><svg viewBox='0 0 100 100' aria-hidden='true'><circle cx='50' cy='50' r='44'/><circle id='kr-ring' cx='50' cy='50' r='44' pathLength='100' stroke-dasharray='100 100'/></svg><b id='kr-time'>0:00</b></div>" +
           "<div class='kr-aid' id='kr-aid'></div></div>" +
-        "<div class='v2-count'><span class='rg-rep-num' id='kr-time'>0:00</span><span class='rg-rep-total' id='kr-total'></span></div>" +
-        "<div class='v2-cue' id='kr-cue'></div>" +
-        "<div class='kf-sub' id='kr-next'></div>" +
+                "<div class='v2-cue' id='kr-cue'></div>" +
+        "<div class='kr-suite'><span id='kr-next-im'></span><span id='kr-next'></span><em id='kr-total'></em></div>" +
       "</div>" +
       "<div class='kf-sheet-foot'><div class='v2-duo'><button class='v2-btn' id='kr-pause' onclick='KineRoutine.pause()'>Pause</button>" +
         "<button class='v2-btn v2-pain' onclick='KineRoutine.pain()'>J'ai mal</button></div>" +
@@ -335,16 +335,17 @@
   function stepAt(i) { return P.steps[i]; }
   function startStep(i) {
     if (i >= P.steps.length) { finish(); return; }
-    P.i = i; P.t0 = Date.now(); P.pausedFor = 0; P.side = "L"; P.cueIdx = -1; P.breathPhase = null;
+    P.i = i; P.t0 = Date.now(); P.pausedFor = 0; P.side = "L"; P.cueIdx = -1; P.breathPhase = null; P.bip = 0;
     var st = stepAt(i), mv = MOVES[st.move] || {};
     $("kr-title").textContent = st.name;
     $("kr-cue").textContent = st.cue || "";
     $("kr-prog").textContent = P.kind + ", étape " + (i + 1) + " sur " + P.steps.length;
-    $("kr-prog-fill").style.width = Math.round(i / P.steps.length * 100) + "%";
+    $("kr-segs").innerHTML = P.steps.map(function (s, j) { return "<i style='flex:" + s.dur + "'><u" + (j < i ? " style='width:100%'" : j === i ? " id='kr-seg'" : "") + "></u></i>"; }).join("");
     var nx = stepAt(i + 1);
-    $("kr-next").textContent = nx ? "Ensuite : " + nx.name + ", " + fmt(nx.dur) : "Dernière étape";
-    var still = mv.loop && mv.loop.length === 1;
-    $("kr-label").textContent = st.sides ? "Côté gauche" : (st.breath ? "Inspire" : (still ? "Tiens la position" : "En mouvement"));
+    $("kr-next").innerHTML = nx ? "<small>Ensuite</small><b>" + esc(nx.name) + "</b>" : "<small>Dernier geste</small><b>" + (P.kind === "Échauffement" ? "Après, tu es prêt" : "Encore un peu") + "</b>";
+    var im = nx && window.KineProg && KineProg.vue ? KineProg.vue("move:" + nx.move) : ""; $("kr-next-im").innerHTML = im ? "<img src='" + im + "' alt=''>" : ""; $("kr-next-im").hidden = !im;
+    var still = mv.loop && mv.loop.length === 1 && !mv.continu;
+    $("kr-label").textContent = st.sides ? "Côté gauche" : (st.breath ? "Inspire" : (still ? "Tiens la position" : "En rythme"));
     var aidKey = mv.aid || (st.breath ? "breath" : null);
     var aid = $("kr-aid");
     aid.innerHTML = aidKey ? AIDS[aidKey] + "<div class='kr-aid-t' id='kr-aid-t'>" + AID_LABEL[aidKey] + "</div>" : "";
@@ -372,8 +373,10 @@
     if (P.paused) return;
     var st = stepAt(P.i), el = (Date.now() - P.t0 - P.pausedFor) / 1000, left = st.dur - el;
     $("kr-time").textContent = fmt(left);
+    var part = Math.max(0, Math.min(1, el / st.dur)); $("kr-ring").setAttribute("stroke-dasharray", (100 - part * 100).toFixed(1) + " 100"); var sg = $("kr-seg"); if (sg) sg.style.width = (part * 100).toFixed(1) + "%";
+    if (left <= 3.05 && left > 0 && Math.ceil(left) !== P.bip) { P.bip = Math.ceil(left); beep(); }   // trois petits bips : on va changer
     var tot = 0; for (var j = P.i; j < P.steps.length; j++) tot += j === P.i ? Math.max(0, left) : P.steps[j].dur;
-    $("kr-total").textContent = "· reste " + fmt(tot);
+    $("kr-total").textContent = "reste " + fmt(tot);
     if (st.sides && P.side === "L" && el >= st.dur / 2) {
       P.side = "R"; $("kr-label").textContent = "Côté droit"; say("Change de côté"); beep();
       KineAvatar.step({ pose: MOVES[st.move].start, dur: 0.8, side: "R" });
@@ -417,6 +420,7 @@
     open: function (ex, onDone) {
       var steps = R[ex.name]; if (!steps) return false;
       ensureSheet().classList.add("open");
+      if (window.KineProg && KineProg.vue) steps.forEach(function (s, j) { if (j) KineProg.vue("move:" + s.move); });   // images « Ensuite » dessinées avant que Yass bouge
       P0kind = ex.kind || (ex.phase === "cool" ? "Étirements" : "Échauffement");
       P = { steps: steps, onDone: onDone, kind: P0kind, i: 0, paused: false, pausedFor: 0 };
       $("kr-pause").textContent = "Pause";

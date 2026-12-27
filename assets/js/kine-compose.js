@@ -64,8 +64,9 @@ var KineCompose = (function () {
   }
 
   /* ════════ La séance perso devient une séance comme les autres (sans apparaître dans les 5 séances) ════════ */
-  function define(id, name, names, express) {
+  function define(id, name, names, express, ech) {
     var warm = SEQ_DAYS.day4.exercises[0], cool = SEQ_DAYS.day4.exercises[SEQ_DAYS.day4.exercises.length - 1];
+    if (ech && window.KineEchauf && KineEchauf.liste[ech]) warm = KineEchauf.fiche(ech);   // séance du kiné : l'échauffement va avec la zone travaillée
     if (express) {
       warm = { name: "Échauffement court", phase: "warm", series: 1, repsLabel: "1 minute 30", restAfter: 0, desc: "Quelques gestes simples pour te mettre en route." };
       cool = { name: "Étirements courts", phase: "cool", series: 1, repsLabel: "2 minutes", restAfter: 0, desc: "Deux étirements et quelques respirations pour finir." };
@@ -315,7 +316,7 @@ var KineCompose = (function () {
   }
   function start(id) {
     var s = jget(KEY, []).filter(function (x) { return x.id === id; })[0]; if (!s) return;
-    define("perso", s.name, s.ex, s.express);
+    define("perso", s.name, s.ex, s.express, s.ech);
     if (typeof openPreview === "function") openPreview("perso"); else if (typeof launchSeq === "function") launchSeq("perso");
   }
   function remove(id) {
@@ -454,7 +455,7 @@ var KineCompose = (function () {
   document.addEventListener("DOMContentLoaded", function () { setTimeout(page, 800); });
 
   return {
-    page: page, tab: tab,
+    minutes: estimate, page: page, tab: tab,
     retour: retour, change: change, averti: averti, ajout: function () { va("ajout"); }, vaSeance: function () { va("seance"); }, propose: function () { sel = proposer(); va("seance"); }, _proposer: function (c) { CH = c; return proposer(); }, themes: THEMES,
     choix: function (k, v) { CH[k] = v; garde(); },
     theme: function (id) {   // plusieurs zones possibles ; « Tout le corps » les remplace toutes

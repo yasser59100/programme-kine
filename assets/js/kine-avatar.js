@@ -4151,7 +4151,7 @@
       if (a.handle.visible || (bandDef && bandDef.tool === "landmine" && s === landmineSide())) return;
       var g = "ouverte", tgt = null;
       if (a.load.visible) { var ks = a.load.userData.kinds; for (var k in ks) if (ks[k].visible) g = GRIP_KIND[k] || "haltere"; }
-      else if (a.sign.visible) g = "poing";
+      else if (a.sign.visible || (bandDef && bandDef.poings)) g = "poing";
       else {
         a.hand.getWorldPosition(w);
         tgt = handSurface(w);
@@ -4848,7 +4848,7 @@
       if (side === "R") p = mirror(p);
       for (var k0 in R.props) R.props[k0].visible = (d.props || []).indexOf(k0) >= 0;
       var d0 = def; def = d; showLoad(d, side === "R" ? "R" : "L"); applyPose(p); R.pelvis.updateMatrixWorld(true); R.scene.updateMatrixWorld(true);
-      if (d.load || d.floorPalms || d.slide === "hands") handGrips();
+      if (d.load || d.floorPalms || d.poings || d.slide === "hands") handGrips();
       var W = function (g, lx, ly, lz) { var v = new T.Vector3(lx || 0, ly || 0, lz || 0); g.localToWorld(v); return [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)]; };
       var out = { pelvis: W(R.pelvis), chest: W(R.spine, 0, 0.3, 0), neck: W(R.spine, 0, LEN.shY, 0), head: W(R.head, 0, 0.12, 0) };
       ["L", "R"].forEach(function (s2) {

@@ -26,7 +26,7 @@ test("kiné : séances toutes faites, fin de parcours, reprise de course, guide"
   // séances toutes faites
   await page.evaluate(() => KineCabinet.maison()); await page.waitForTimeout(600);
   await expect(page.locator("#kcb-sheet .kcb-pre")).toBeVisible();
-  await expect(page.locator("#kcb-sheet .kcb-pre .kcb-seg button")).toHaveCount(3);   // plus doux, conseillée, plus dur
+  await expect(page.locator("#kcb-sheet .kcb-pre .kcb-seg").first().locator("button")).toHaveCount(3);   // plus doux, conseillée, plus dur
   expect(await page.locator("#kcb-sheet .kcb-pre .kpg-b button").count()).toBeGreaterThanOrEqual(4);
   await page.screenshot({ path: "/tmp/kl-prefab.png" });
   await page.locator("#kcb-sheet .kcb-lock").dispatchEvent("click");

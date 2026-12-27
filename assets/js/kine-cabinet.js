@@ -589,7 +589,7 @@ var KineCabinet = (function () {
   }
   function fiche(pid, go) {
     view = "fiche"; loading(); seenSet(pid);
-    fbCab.get(pid).then(function (p) { if (!p) { open(); return; } C = p; sel = null; exEdit = false; voirE = null; PL = null; PS = 0; dueExos(); if (go === "quest") questView(); else ficheView(); }, fail);
+    fbCab.get(pid).then(function (p) { if (!p) { open(); return; } C = p; sel = null; exEdit = false; voirE = null; PL = null; PS = 0; PG = ""; dueExos(); if (go === "quest") questView(); else ficheView(); }, fail);
   }
   function ficheView() {
     var P = KP.get(C.parcours); if (!P) { reglages(); return; }
@@ -702,13 +702,14 @@ var KineCabinet = (function () {
       if (!sel.length) html += prefabHtml();
       else html += "<div class='su-card kcb-choix'><div class='su-card-h'><b>Ta sélection</b><span>" + sel.length + " sur 10</span></div><div class='kcb-chl'>" + sel.map(function (n) {
         return "<button type='button' onclick='KineCabinet.pick(" + q(n) + ")' aria-label='" + esc("Retirer " + n).replace(/'/g, "&#39;") + "'>" + KineProg.image(n) + "<span>" + esc(n) + "</span><i aria-hidden='true'>×</i></button>"; }).join("") + "</div></div>";
+      var mr = modRow("maison"); if (sel.length || (MOD && MOD.length)) html += "<div class='su-card'>" + mr + "</div>";
       if (voirE == null || voirE >= P.etapes.length) voirE = E;
       html += "<div class='su-card kcb-grille'><div class='su-card-h'><b>" + (sel.length ? "Ajouter des exercices" : "Ou choisis toi-même") + "</b></div>" +
         "<div class='kpg-e' role='tablist'>" + P.etapes.map(function (e, i) { return "<button type='button' role='tab' aria-selected='" + (i === voirE) + "' class='" + (i === voirE ? "on" : "") + "' onclick='KineCabinet.voirEtape(" + i + ")'><i>" + (i + 1) + "</i><b>" + (i === E ? "Son étape" : esc(e.nom)) + "</b></button>"; }).join("") + "</div>" +
         "<p class='kpg-aide'>Touche l'image pour voir le mouvement, le + pour l'ajouter.</p>" +
         KineProg.grille(KP.exos(C.parcours, voirE, C.opts), sel, function (n) { return "KineCabinet.pick(" + q(n) + ")"; }) +
         "<input class='kcb-in' list='kcb-allex' placeholder='Ajouter un autre exercice…' onchange='KineCabinet.pickAdd(this.value);this.value=\"\"'>" + datalist() +
-        modRow("maison") + "</div>";
+        "</div>";
       if (!sel.length) html += mobHtml();
       html += whenPick("maison") + lockHtml();
       if (sent.length) html += "<button class='kcb-link' onclick='KineCabinet.exCancel()'>Annuler, garder la séance envoyée</button>";
@@ -915,19 +916,22 @@ var KineCabinet = (function () {
     var P = KP.get(C.parcours), E = Math.min(C.etape || 0, P.etapes.length - 1), out = [];
     [[E - 1, "Plus doux", "étape précédente"], [E, "Conseillée", "son étape"], [E + 1, "Plus dur", "étape suivante"]].forEach(function (L) {
       var i = L[0]; if (i < 0 || i >= P.etapes.length) return;
-      out.push({ lvl: L[1], hint: L[2], etape: i, nom: P.etapes[i].nom, now: i === E, ses: KineProg.seances(C.parcours, i, C.opts) });
+      out.push({ lvl: L[1], hint: L[2], etape: i, nom: P.etapes[i].nom, now: i === E, ses: KineProg.seances(C.parcours, i, C.opts, PG) });
     });
     return out;
   }
   // Une seule séance à l'écran, en images : on l'envoie, on l'adapte, ou on en demande une autre
   function prefabHtml() {
     var T = prefabs(), now = 0; T.forEach(function (x, i) { if (x.now) now = i; }); if (PL == null || !T[PL]) { PL = now; PS = 0; }
-    var X = T[PL], s = X.ses[PS % (X.ses.length || 1)] || []; if (!s.length) return "";
+    var X = T[PL], s = X.ses[PS % (X.ses.length || 1)] || []; if (!s.length && !PG) return "";
     return "<div class='su-card kcb-pre'><div class='su-card-h'><b>Séance prête à envoyer</b>" + (X.ses.length > 1 ? "<button type='button' class='kpg-autre' onclick='KineCabinet.preAutre()'>En voir une autre</button>" : "") + "</div>" +
       "<div class='kcb-seg' role='group' aria-label='Niveau de la séance'>" + T.map(function (t, i) { return "<button type='button' class='" + (i === PL ? "on" : "") + "' aria-pressed='" + (i === PL) + "' onclick='KineCabinet.preNiv(" + i + ")'>" + t.lvl + "</button>"; }).join("") + "</div>" +
-      "<div class='kcb-pre-l" + (X.now ? " now" : "") + "'><div class='kcb-pre-s'>" + KineProg.bande(s) +
-      "<div class='kcb-two'><button class='seq-btn-secondary' onclick='KineCabinet.prefab(" + PL + "," + (PS % X.ses.length) + ",0)'>Modifier</button><button class='seq-btn-main' onclick='KineCabinet.prefab(" + PL + "," + (PS % X.ses.length) + ",1)'>" + (WHEN && WHEN > iso() ? "Programmer" : "Envoyer") + "</button></div></div></div></div>";
+      KineProg.genres(PG, "KineCabinet.preGenre") + (!s.length ? "<p class='kpg-aide'>Pas d'exercice de ce type à cette étape.</p></div>" : "<div class='kcb-pre-l" + (X.now ? " now" : "") + "'><div class='kcb-pre-s'>" + KineProg.bande(s) +
+      "<div class='kcb-two'><button class='seq-btn-secondary' onclick='KineCabinet.prefab(" + PL + "," + (PS % X.ses.length) + ",0)'>Modifier</button><button class='seq-btn-main' onclick='KineCabinet.prefab(" + PL + "," + (PS % X.ses.length) + ",1)'>" + (WHEN && WHEN > iso() ? "Programmer" : "Envoyer") + "</button></div></div></div></div>");
   }
+  var PG = "";   // type de séance : mixte, mobilité ou renforcement
+  function preGenre(g) { PG = g; PS = 0; voirEtape(voirE); }
+  function modOublie() { MOD = null; }
   function preAutre() { PS++; voirEtape(voirE); }
   function preNiv(i) { PL = i; PS = 0; voirEtape(voirE); }
   function lockHtml() {
@@ -984,10 +988,10 @@ var KineCabinet = (function () {
   function modRow(where) {
     modLoad();
     var cur = where === "cab" ? (S && S.list || []).map(function (e) { return e.ex; }) : (sel || []);
-    return "<div class='kcb-mods'><span class='kcb-lab'>Mes modèles</span><div class='kf-chips'>" + (MOD || []).map(function (m) {
+    return "<div class='kcb-mods'><span class='kcb-lab'>Mes séances</span><div class='kf-chips'>" + (MOD || []).map(function (m) {
         return "<button type='button' onclick='KineCabinet.modUse(" + q(m.id) + "," + q(where) + ")'>" + esc(m.nom) + " <small>· " + (m.exos || []).length + "</small></button>"; }).join("") +
-      (cur.length ? "<button type='button' class='kcb-modadd' onclick='KineCabinet.modSave(" + q(where) + ")'>+ Enregistrer comme modèle</button>" : "") + "</div>" +
-      (MOD && MOD.length ? "<button class='kcb-link' onclick='KineCabinet.modGerer()'>Gérer mes modèles</button>" : "") + "</div>";
+      (cur.length ? "<button type='button' class='kcb-modadd' onclick='KineCabinet.modSave(" + q(where) + ")'>+ Enregistrer cette séance</button>" : "") + "</div>" +
+      (MOD && MOD.length ? "<button class='kcb-link' onclick='KineCabinet.modGerer()'>Gérer mes séances</button>" : "") + "</div>";
   }
   function modUse(id, where) {
     var m = (MOD || []).filter(function (x) { return x.id === id; })[0]; if (!m) return;
@@ -996,16 +1000,16 @@ var KineCabinet = (function () {
   }
   function modSave(where) {
     var ex = where === "cab" ? S.list.map(function (e) { return e.ex; }) : (sel || []).slice(); if (!ex.length) return;
-    var nom = (prompt("Nom du modèle (par exemple : LCA semaine 6, cheville proprioception)", "") || "").trim().slice(0, 40); if (!nom) return;
-    fbCab.modeleSave({ nom: nom, exos: ex.slice(0, 15) }).then(function (id) { MOD = (MOD || []).concat([{ id: id, nom: nom, exos: ex.slice(0, 15) }]); say("Modèle enregistré : " + nom); if (where === "cab") seanceView(); else reView(); }, fail);
+    var nom = (prompt("Nom de la séance (par exemple : LCA semaine 6, cheville proprioception)", "") || "").trim().slice(0, 40); if (!nom) return;
+    fbCab.modeleSave({ nom: nom, exos: ex.slice(0, 15) }).then(function (id) { MOD = (MOD || []).concat([{ id: id, nom: nom, exos: ex.slice(0, 15) }]); say("Séance enregistrée : " + nom); if (where === "cab") seanceView(); else reView(); }, fail);
   }
   function modGerer() {
-    var el = ov("kcb-mod"); el.setAttribute("aria-label", "Mes modèles"); el.onclick = function (e) { if (e.target === el) el.classList.remove("open"); };
-    el.innerHTML = "<div class='kcb-incl-card kcb-qcard'><div class='kcb-mh'><span>Mes modèles de séance</span><button class='kf-back' onclick='document.getElementById(\"kcb-mod\").classList.remove(\"open\")' aria-label='Fermer'>×</button></div>" +
+    var el = ov("kcb-mod"); el.setAttribute("aria-label", "Mes séances"); el.onclick = function (e) { if (e.target === el) el.classList.remove("open"); };
+    el.innerHTML = "<div class='kcb-incl-card kcb-qcard'><div class='kcb-mh'><span>Mes séances</span><button class='kf-back' onclick='document.getElementById(\"kcb-mod\").classList.remove(\"open\")' aria-label='Fermer'>×</button></div>" +
       (MOD || []).map(function (m) { return "<div class='kcb-srow'><b>" + esc(m.nom) + "</b><span>" + esc((m.exos || []).join(", ")) + "<br><button class='kcb-link kcb-danger' onclick='KineCabinet.modDel(" + q(m.id) + ")'>Supprimer</button></span></div>"; }).join("") + "</div>";
     el.classList.add("open");
   }
-  function modDel(id) { if (!confirm("Supprimer ce modèle ?")) return; fbCab.modeleDel(id).then(function () { MOD = (MOD || []).filter(function (m) { return m.id !== id; }); modGerer(); }, fail); }
+  function modDel(id) { if (!confirm("Supprimer cette séance ?")) return; fbCab.modeleDel(id).then(function () { MOD = (MOD || []).filter(function (m) { return m.id !== id; }); modGerer(); }, fail); }
   function pickAdd(n) { n = String(n || "").trim(); if (!n || !(window.KineBiblio && KineBiblio.find(n))) return; if (!sel) sel = (C.exos || []).slice(); if (sel.indexOf(n) >= 0) return; if (sel.length >= 10) { say("10 exercices au maximum."); return; } sel.push(n); reView(); }
   function exUnplan() { fbCab.save(C.id, { exosNext: null, exosFrom: null }).then(function () { C.exosNext = null; C.exosFrom = null; reView(); }, fail); }
   // Modifier la séance envoyée (cases déjà cochées) ou en préparer une nouvelle (cases vides)
@@ -1858,7 +1862,7 @@ var KineCabinet = (function () {
 
   return {
     service: service, hopital: hopital, acceptHopital: acceptHopital, open: open, close: close, filter: filter, psearch: psearch, setKine: setKine, push: push, journal: journal, varTake: varTake, sv: sv, pfilter: pfilter, codeShare: codeShare, demandes: demandes, accept: accept, refuse: refuse, bilanPick: bilanPick, bilanFor: bilanFor, asPatient: asPatient, nouveau: nouveau, reglages: reglages, set: set, opt: opt, saveForm: saveForm, remove: remove,
-    course: function () { if (window.KineReprise) KineReprise.edit(); }, prefab: prefab, preAutre: preAutre, preNiv: preNiv, voirEtape: voirEtape, donner: donner, donnerA: donnerA, mob: mob, mobZone: mobZone, lock: lock, fin: fin, when: whenSet, exUnplan: exUnplan, modUse: modUse, modSave: modSave, modGerer: modGerer, modDel: modDel, pickAdd: pickAdd, ficheP: ficheP, cr: cr, crGo: crGo, crClose: crClose, papier: function (t, s) { papier(t || 0, s); }, fiche: fiche, code: codeView, newCode: newCode, tick: tick, etape: etape, pick: pick, sendExos: sendExos, exEdit: exEditGo, exCancel: exCancel, recu: function (at) { return recu(at); }, saveMsg: saveMsg,
+    course: function () { if (window.KineReprise) KineReprise.edit(); }, prefab: prefab, preAutre: preAutre, preNiv: preNiv, preGenre: preGenre, modOublie: modOublie, voirEtape: voirEtape, donner: donner, donnerA: donnerA, mob: mob, mobZone: mobZone, lock: lock, fin: fin, when: whenSet, exUnplan: exUnplan, modUse: modUse, modSave: modSave, modGerer: modGerer, modDel: modDel, pickAdd: pickAdd, ficheP: ficheP, cr: cr, crGo: crGo, crClose: crClose, papier: function (t, s) { papier(t || 0, s); }, fiche: fiche, code: codeView, newCode: newCode, tick: tick, etape: etape, pick: pick, sendExos: sendExos, exEdit: exEditGo, exCancel: exCancel, recu: function (at) { return recu(at); }, saveMsg: saveMsg,
     bilan: bilan, ch: ch, live: live, saveBilan: saveBilan, delBilan: delBilan, bF: bF, bS: bS, bCheck: bCheck, qOv: qOv,
     proSet: proSet, _proData: function () { return proData((L || []).slice()); },
     etapes: etapes, maison: maison, questView: questView, bilans: bilans, phAdd: phAdd, phDrop: phDrop, phView: phView, phDel: phDel,

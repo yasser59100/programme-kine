@@ -14,6 +14,7 @@ window.KineProg = (function () {
 
   /* ── Vignettes : une à la fois, seulement celles qu'on voit, sans bloquer le doigt ── */
   function image(n) { return VU[n] ? "<img src='" + VU[n] + "' alt=''>" : "<i class='kpg-im' data-yass='" + esc(n) + "'></i>"; }
+  function vue(n) { if (!VU[n]) try { if (window.KineAvatar && KineAvatar.supports(n)) VU[n] = KineAvatar.snapshot(n, 220) || ""; } catch (e) {} return VU[n] || ""; }
   var file = [], enCours = 0, oeil = null;
   function dessine() {
     var el = file.shift(); if (!el) { enCours = 0; return; }
@@ -57,9 +58,19 @@ window.KineProg = (function () {
     [/quatre pattes|quadrupédique/i, "quatre-pattes"], [/dead bug/i, "dead-bug"], [/pallof/i, "pallof"], [/leg extension|extension de genou|extension terminale/i, "extension-genou"], [/nordic|leg curl/i, "curl-ischio"], [/abduction|clamshell|coquillage/i, "abduction"], [/copenhague/i, "copenhague"], [/enroulement/i, "enroulement"], [/pompe/i, "pompe"], [/tirage|rowing/i, "tirage"]];
   var LOURD = /lest[ée]|en \d secondes|lourd|avec une charge/i, FLEX = /genoux vers la poitrine|enroulement|pencher en avant|affaisser/i, EXT = /^extension (couché|en appui|debout|lombaire)|glissement du bassin/i;
   function famille(n) { for (var i = 0; i < FAM.length; i++) if (FAM[i][0].test(n)) return FAM[i][1]; return n; }
-  function seances(pid, i, opts) {
+  /* ── Type d'un exercice : mobilité, renforcement, équilibre ou souffle ── */
+  var MOBI = null, RX_MOB = /étirement|glissement d|chat-vache|pendulaire|aidée, couché|livre ouvert|enfiler l'aiguille|genoux vers la poitrine|position de l'enfant|essuie-glace|bascule du bassin|respiration|rotation du (cou|tronc|buste)|inclinaison du cou|extension couché|extension passive|flexion assise|qui se balance|^alphabet|jambes sur la chaise|s'affaisser|se pencher en avant|^enroulement du dos, debout|extension debout, mains|reculer le bassin|mains? sur (la|le) (table|côté)|dans le dos$|au bâton|du bâton|avec un bâton|grimper avec la main|grand cercle lent|ange au sol|jambe qui descend|pompe de cheville|pied qui glisse|flexion du genou, pied/i;
+  function type(n) {
+    if (!MOBI) { MOBI = {}; if (window.KineMob) KineMob.S.forEach(function (x) { x.ex.forEach(function (m) { if (!/contraction|rentrer le menton/i.test(m)) MOBI[m] = 1; }); }); }
+    var g = (bib(n) || {}).group; if (g === "mobilite" || MOBI[n] || RX_MOB.test(n)) return "mobilite";
+    return g === "equilibre" ? "equilibre" : g === "cardio" || g === "reactif" ? "souffle" : "renfo";
+  }
+  function seances(pid, i, opts, genre) {
     var P = window.KineParcours; if (!P || !P.P[pid]) return [];
     var all = P.exos(pid, i, opts || {}), home = all.filter(function (n) { return !gym(n); }), reste = (home.length >= 4 ? home : all).slice(), out = [], fin = i >= P.P[pid].etapes.length - 1;
+    // séance d'un seul type : on complète la mobilité avec les étirements prévus pour cette pathologie
+    if (genre === "mobilite") { reste = reste.filter(function (n) { return type(n) === "mobilite"; }); if (window.KineMob) KineMob.forParcours(pid).forEach(function (x) { x.ex.forEach(function (n) { if (reste.indexOf(n) < 0 && type(n) === "mobilite" && bib(n)) reste.push(n); }); }); }
+    else if (genre === "renfo") reste = reste.filter(function (n) { return type(n) === "renfo"; });
     // charges, lestés et descentes lentes : après les exercices de base, sauf en fin de parcours
     if (!fin) reste = reste.filter(function (n) { return !LOURD.test(n); }).concat(reste.filter(function (n) { return LOURD.test(n); }));
     while (reste.length && out.length < 4) {
@@ -73,7 +84,7 @@ window.KineProg = (function () {
           S.push(n); fam[f] = (fam[f] || 0) + 1; mus[m] = (mus[m] || 0) + 1;
         });
       });
-      if (S.length < 4 && out.length) break;
+      if (!S.length || (S.length < 4 && out.length)) break;
       reste = reste.filter(function (n) { return S.indexOf(n) < 0; });
       out.push(S.map(function (n, k) { return [n, niveau(n), k]; }).sort(function (a, b) { return a[1] - b[1] || a[2] - b[2]; }).map(function (x) { return x[0]; }));
     }
@@ -100,27 +111,80 @@ window.KineProg = (function () {
     var w = norm(Q).trim(), h = "";
     if (w) { var L = KP.ORDER.filter(function (id) { return KP.P[id].zone !== "hopital" && norm(KP.P[id].nom + " " + KP.P[id].long + " " + NOM[KP.P[id].zone]).indexOf(w) >= 0; }); h = L.length ? L.map(rang).join("") : "<p class='kf-none'>Aucune pathologie trouvée. Essaie « genou », « sciatique » ou « coiffe ».</p>"; }
     else {
-      var V = vues(); if (V.length) h += "<h2 class='kb-h'>Vues récemment</h2><div class='kpg-r'>" + V.map(function (id) { return "<button type='button' onclick='KineProg.patho(" + q(id) + ")'>" + esc(KP.P[id].nom) + "</button>"; }).join("") + "</div>";
+      h += miennes(); var V = vues(); if (V.length) h += "<h2 class='kb-h'>Vues récemment</h2><div class='kpg-r'>" + V.map(function (id) { return "<button type='button' onclick='KineProg.patho(" + q(id) + ")'>" + esc(KP.P[id].nom) + "</button>"; }).join("") + "</div>";
       h += "<div class='kpg-z' role='tablist'>" + ORD.map(function (z) { return "<button type='button' role='tab' aria-selected='" + (z === Z) + "' class='" + (z === Z ? "on" : "") + "' onclick='KineProg.zone(" + q(z) + ")'>" + NOM[z] + "</button>"; }).join("") + "</div>" + liste(Z).map(rang).join("");
     }
     return h;
   }
+  var GENRE = "", GEN = [["", "Mixte"], ["mobilite", "Mobilité"], ["renfo", "Renforcement"]];
+  function genres(on, f) { return "<div class='kcb-seg' role='group' aria-label='Type de séance'>" + GEN.map(function (g) { return "<button type='button' class='" + (on === g[0] ? "on" : "") + "' aria-pressed='" + (on === g[0]) + "' onclick='" + f + "(" + q(g[0]) + ")'>" + g[1] + "</button>"; }).join("") + "</div>"; }
+
+  /* ── Créer sa séance : choisir parmi tous les exercices, ranger, nommer, garder ── */
+  var CREE = "", FT = "", FZ = "", NOMS = "", MID = "", MES = null, PLUSN = 24;
+  var TYPES = [["", "Tout"], ["mobilite", "Mobilité"], ["renfo", "Renforcement"], ["equilibre", "Équilibre"], ["souffle", "Souffle"]];
+  var ZG = [["", "Tout le corps"], ["genou ischio mollet", "Jambes"], ["hanche", "Hanche"], ["dos gainage", "Dos et ventre"], ["epaule poussee tirage bras", "Épaule et bras"], ["cou", "Cou"], ["main", "Main"], ["salle", "Machines"]];
+  function puces(L, on, f) { return "<div class='kpg-pu'>" + L.map(function (x) { return "<button type='button' class='" + (on === x[0] ? "on" : "") + "' aria-pressed='" + (on === x[0]) + "' onclick='" + f + "(" + q(x[0]) + ")'>" + x[1] + "</button>"; }).join("") + "</div>"; }
+  // zone d'un exercice de mobilité, d'équilibre… : d'après ses muscles et les mots de son nom
+  function dansZone(e) {
+    if (!FZ) return true; if (FZ.split(" ").indexOf(e.group) >= 0) return true;
+    if (!/^(mobilite|equilibre|cardio|reactif)$/.test(e.group)) return false;
+    var t = norm(e.name + " " + (window.KineMuscles && KineMuscles.of(e.name) || []).join(" "));
+    return { "genou ischio mollet": /genou|cheville|mollet|talon|ischio|quadri|pied|jambe|squat|fente|releveur/, hanche: /hanche|fess|psoas|adduct|flechisseurs_hanche/, "dos gainage": /dos|lomb|bassin|chat|tronc|buste|abdo|obliq|enfant/, "epaule poussee tirage bras": /epaule|pector|triceps|bras|delto|coiffe|omoplate/, cou: /cou\b|menton|cervic/, main: /poignet|main|doigt/, salle: /machine/ }[FZ].test(t);
+  }
+  function resultats() {
+    var w = norm(Q).trim().split(/\s+/).filter(Boolean);
+    return KineBiblio.all().filter(function (e) { return !(e.reactif || e.group === "reactif") && (!FT || type(e.name) === FT) && dansZone(e) && w.every(function (x) { return norm(e.name).indexOf(x) >= 0; }); }).map(function (e) { return e.name; });
+  }
+  function listeCree() { var L = resultats(); return "<p class='kpg-aide'>" + (L.length ? L.length + " exercices. Touche l'image pour voir le mouvement, le + pour l'ajouter." : "Aucun exercice trouvé. Retire un filtre ou essaie un autre mot.") + "</p>" + grille(L.slice(0, PLUSN), SEL, clic) + (L.length > PLUSN ? "<button type='button' class='seq-btn-secondary' onclick='KineProg.suite()'>Voir la suite</button>" : ""); }
+  function pageCree() {
+    return "<div class='kf-h1 kcb-h1'>" + (MID ? "Modifier ma séance" : "Créer ma séance") + "</div><div class='kf-sub'>Mobilité, renforcement ou les deux : tu mélanges comme tu veux, 10 exercices au plus.</div>" +
+      cherche("Chercher un exercice", "KineProg.chercheEx") + "<div><span class='kcb-lab'>Type</span>" + puces(TYPES, FT, "KineProg.typeF") + "</div><div><span class='kcb-lab'>Zone</span>" + puces(ZG, FZ, "KineProg.zoneF") + "</div><div id='kpg-l'>" + listeCree() + "</div>";
+  }
+  function bilan() {   // ce que contient la séance, d'un coup d'œil
+    var n = {}, c = [0, 0, 0, 0]; SEL.forEach(function (x) { var t = type(x); n[t] = (n[t] || 0) + 1; c[niveau(x)]++; });
+    var T = TYPES.slice(1).filter(function (t) { return n[t[0]]; }).map(function (t) { return n[t[0]] + " " + t[1].toLowerCase(); }), m = window.KineCompose && KineCompose.minutes ? KineCompose.minutes(SEL) : 0;
+    return "<div class='kpg-bil'><b>" + T.join(" · ") + (m ? "<em>≈ " + m + " min</em>" : "") + "</b><span>" + [["Facile", 1], ["Intermédiaire", 2], ["Difficile", 3]].filter(function (x) { return c[x[1]]; }).map(function (x) { return "<i class='kb-dot c" + x[1] + "' aria-hidden='true'></i>" + c[x[1]] + " " + x[0].toLowerCase() + (c[x[1]] > 1 ? "s" : ""); }).join(" ") + "</span></div>";
+  }
+  function pageRange() {
+    return "<div class='kf-h1 kcb-h1'>Ma séance</div>" + bilan() +
+      "<label class='kcb-field'><span class='kcb-lab'>Nom de la séance</span><input class='kcb-in' maxlength='40' placeholder='Par exemple : genou, semaine 3' value='" + esc(NOMS) + "' oninput='KineProg.nom(this.value)'></label>" +
+      "<div class='su-card kpg-o'>" + SEL.map(function (n, i) { var e = bib(n) || {}; return "<div><span class='kpg-oi'>" + image(n) + "</span><p><b>" + esc(n) + "</b><small>" + esc(e.repsLabel || "") + "</small></p>" +
+        "<button type='button' aria-label='" + esc("Monter " + n) + "'" + (i ? "" : " disabled") + " onclick='KineProg.bouge(" + i + ",-1)'>↑</button><button type='button' aria-label='" + esc("Descendre " + n) + "'" + (i < SEL.length - 1 ? "" : " disabled") + " onclick='KineProg.bouge(" + i + ",1)'>↓</button><button type='button' aria-label='" + esc("Retirer " + n) + "' onclick='KineProg.prend(" + q(n) + ")'>×</button></div>"; }).join("") + "</div>" +
+      "<button type='button' class='seq-btn-secondary' onclick='KineProg.creer(1)'>Ajouter un exercice</button>";
+  }
+  function charge() { if (MES || !window.fbCab || !fbCab.modeles) return; MES = []; fbCab.modeles().then(function (l) { MES = l; if (!PID && !CREE) dessinePage(); }, function () { MES = null; }); }
+  function miennes() {
+    charge();
+    return "<button type='button' class='kpg-new' onclick='KineProg.creer()'><i aria-hidden='true'>" + PLUS + "</i><span><b>Créer ma séance</b><small>Tu choisis les exercices, tu la gardes, tu la donnes à qui tu veux</small></span></button>" +
+      (MES && MES.length ? "<h2 class='kb-h'>Mes séances</h2>" + MES.map(function (m) { return "<button type='button' class='kpg-p' onclick='KineProg.ouvre(" + q(m.id) + ")'><span class='kpg-pi'>" + image((m.exos || [])[0] || "") + "</span><span><b>" + esc(m.nom) + "</b><small>" + (m.exos || []).length + " exercices</small></span><em aria-hidden='true'>›</em></button>"; }).join("") : "");
+  }
+  function cherche(ph, f) { return "<div class='kf-find'><label class='kf-search'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' aria-hidden='true'><circle cx='11' cy='11' r='7'/><path d='m20 20-3.5-3.5'/></svg><input type='search' autocomplete='off' placeholder='" + ph + "' aria-label='" + ph + "' value='" + esc(Q) + "' oninput='" + f + "(this.value)'></label></div>"; }
+  function garde() {
+    var nom = NOMS.trim().slice(0, 40); if (!nom) { if (window.showToast) showToast("Donne un nom à ta séance."); var i = document.querySelector("#kpg-sheet .kcb-in"); if (i) i.focus(); return; }
+    var vieux = MID; fbCab.modeleSave({ nom: nom, exos: SEL.slice() }).then(function (id) {
+      MES = (MES || []).filter(function (m) { return m.id !== vieux; }).concat([{ id: id, nom: nom, exos: SEL.slice() }]); MID = id; if (window.KineCabinet && KineCabinet.modOublie) KineCabinet.modOublie();
+      if (vieux) fbCab.modeleDel(vieux).catch(function () {}); if (window.showToast) showToast("Séance enregistrée : " + nom); dessinePage();
+    }, function () { if (window.showToast) showToast("Pas enregistrée : vérifie ta connexion, puis réessaie."); });
+  }
   function clic(n) { return "KineProg.prend(" + q(n) + ")"; }
   function detail() {
-    var P = KP.P[PID], et = P.etapes[ET], T = seances(PID, ET, {}), s = T.length ? T[TOUR % T.length] : [], pris = s.length && s.every(function (n) { return SEL.indexOf(n) >= 0; });
+    var P = KP.P[PID], et = P.etapes[ET], T = seances(PID, ET, {}, GENRE), s = T.length ? T[TOUR % T.length] : [], pris = s.length && s.every(function (n) { return SEL.indexOf(n) >= 0; });
     return "<div class='kpg-e' role='tablist'>" + P.etapes.map(function (e, i) { return "<button type='button' role='tab' aria-selected='" + (i === ET) + "' class='" + (i === ET ? "on" : "") + "' onclick='KineProg.etape(" + i + ")'><i>" + (i + 1) + "</i><b>" + esc(e.nom) + "</b></button>"; }).join("") + "</div>" +
       "<p class='kpg-but'>" + esc(et.but) + "</p>" +
-      (s.length ? "<div class='su-card kpg-s'><div class='su-card-h'><b>Séance conseillée</b>" + (T.length > 1 ? "<button type='button' class='kpg-autre' onclick='KineProg.autre()'>En voir une autre</button>" : "") + "</div>" + bande(s) +
-        "<button type='button' class='seq-btn-main' onclick='KineProg.seance()'" + (pris ? " disabled" : "") + ">" + (pris ? "Séance choisie" : "Prendre ces " + s.length + " exercices") + "</button></div>" : "") +
+      "<div class='su-card kpg-s'><div class='su-card-h'><b>Séance conseillée</b>" + (T.length > 1 ? "<button type='button' class='kpg-autre' onclick='KineProg.autre()'>En voir une autre</button>" : "") + "</div>" + genres(GENRE, "KineProg.genre") +
+        (s.length ? bande(s) +
+        "<button type='button' class='seq-btn-main' onclick='KineProg.seance()'" + (pris ? " disabled" : "") + ">" + (pris ? "Séance choisie" : "Prendre " + (s.length > 1 ? "ces " + s.length + " exercices" : "cet exercice")) + "</button>" : "<p class='kpg-aide'>Pas d'exercice de ce type à cette étape.</p>") + "</div>" +
       "<h2 class='kb-h'>Tous les exercices de l'étape</h2><p class='kpg-aide'>Touche l'image pour voir le mouvement, le + pour l'ajouter.</p>" + grille(KP.exos(PID, ET, {}), SEL, clic);
   }
   function dessinePage(haut) {
     var el = feuille(), y = el.scrollTop, c = el.querySelector(".kpg-e"), x = c ? c.scrollLeft : 0;
     el.innerHTML = "<div class='kf-sheet-body'><button class='kf-back' onclick='KineProg.retour()' aria-label='Retour'>←</button>" +
-      (PID ? "<div class='kf-h1 kcb-h1'>" + esc(KP.P[PID].nom) + "</div>" + detail() :
+      (CREE === "choix" ? pageCree() : CREE === "range" ? pageRange() : PID ? "<div class='kf-h1 kcb-h1'>" + esc(KP.P[PID].nom) + "</div>" + detail() :
         "<div class='kf-h1 kcb-h1'>Progressions</div><div class='kf-sub'>Choisis la pathologie : les exercices sont rangés par étape, du plus facile au plus dur.</div>" +
-        "<div class='kf-find'><label class='kf-search'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' aria-hidden='true'><circle cx='11' cy='11' r='7'/><path d='m20 20-3.5-3.5'/></svg><input type='search' autocomplete='off' placeholder='Chercher une pathologie' aria-label='Chercher une pathologie' value='" + esc(Q) + "' oninput='KineProg.cherche(this.value)'></label></div><div id='kpg-l'>" + accueil() + "</div>") + "</div>" +
-      (SEL.length ? "<div class='kf-sheet-foot kpg-foot'><button type='button' class='seq-btn-main' onclick='KineProg.envoyer()'>Donner à un patient (" + SEL.length + ")</button><button type='button' class='kcb-link' onclick='KineProg.vide()'>Tout retirer</button></div>" : "");
+        cherche("Chercher une pathologie", "KineProg.cherche") + "<div id='kpg-l'>" + accueil() + "</div>") + "</div>" +
+      (!SEL.length ? "" : "<div class='kf-sheet-foot kpg-foot'>" + (CREE === "choix" ? "<button type='button' class='seq-btn-main' onclick='KineProg.range()'>Voir ma séance (" + SEL.length + ")</button>" :
+        CREE === "range" ? "<div class='kcb-two'><button type='button' class='seq-btn-secondary' onclick='KineProg.garde()'>Enregistrer</button><button type='button' class='seq-btn-main' onclick='KineProg.envoyer()'>Donner</button></div>" + (MID ? "<button type='button' class='kcb-link kcb-danger' onclick='KineProg.jette()'>Supprimer cette séance</button>" : "") :
+        "<button type='button' class='seq-btn-main' onclick='KineProg.envoyer()'>Donner à un patient (" + SEL.length + ")</button><button type='button' class='kcb-link' onclick='KineProg.vide()'>Tout retirer</button>") + "</div>");
     el.classList.add("open"); el.scrollTop = haut ? 0 : y;
     var on = el.querySelector(".kpg-e"); if (on) { on.scrollLeft = x; var b = on.querySelector(".on"); if (haut && b) on.scrollLeft = b.offsetLeft - 16; }
     vignettes(el);
@@ -128,7 +192,7 @@ window.KineProg = (function () {
   function open(z, pid, e) {
     return (window.kfNeed ? kfNeed("suivi") : Promise.resolve()).then(function () {
       KP = window.KineParcours; if (!KP) return;
-      if (z) Z = z; PID = pid && KP.P[pid] ? pid : ""; ET = e || 0; TOUR = 0; SEL = []; Q = ""; if (PID) vues(PID); dessinePage(true);
+      if (z) Z = z; PID = pid && KP.P[pid] ? pid : ""; ET = e || 0; TOUR = 0; SEL = []; Q = ""; CREE = ""; GENRE = ""; MES = null; if (PID) vues(PID); dessinePage(true);
     });
   }
   function ferme() { var el = document.getElementById("kpg-sheet"); if (el) el.classList.remove("open"); }
@@ -136,19 +200,27 @@ window.KineProg = (function () {
     zone: function (z) { Z = z; dessinePage(); }, patho: function (id) { PID = id; ET = 0; TOUR = 0; SEL = []; vues(id); dessinePage(true); },
     etape: function (i) { ET = i; TOUR = 0; dessinePage(true); }, autre: function () { TOUR++; dessinePage(); },
     cherche: function (t) { Q = t; var b = document.getElementById("kpg-l"); if (b) { b.innerHTML = accueil(); vignettes(b); } },
-    prend: function (n) { var i = SEL.indexOf(n); if (i >= 0) SEL.splice(i, 1); else if (SEL.length < 10) SEL.push(n); else { if (window.showToast) showToast("10 exercices au maximum."); return; } dessinePage(); },
-    seance: function () { var T = seances(PID, ET, {}), s = T[TOUR % T.length] || []; s.forEach(function (n) { if (SEL.indexOf(n) < 0 && SEL.length < 10) SEL.push(n); }); dessinePage(); },
+    prend: function (n) { var i = SEL.indexOf(n); if (i >= 0 && CREE === "range" && SEL.length === 1) { SEL = []; CREE = "choix"; dessinePage(true); return; } if (i >= 0) SEL.splice(i, 1); else if (SEL.length < 10) SEL.push(n); else { if (window.showToast) showToast("10 exercices au maximum."); return; } dessinePage(); },
+    seance: function () { var T = seances(PID, ET, {}, GENRE), s = T[TOUR % T.length] || []; s.forEach(function (n) { if (SEL.indexOf(n) < 0 && SEL.length < 10) SEL.push(n); }); dessinePage(); },
     vide: function () { SEL = []; dessinePage(); },
-    retour: function () { if (PID) { PID = ""; SEL = []; dessinePage(true); } else ferme(); },
+    genre: function (g) { GENRE = g; TOUR = 0; dessinePage(); },
+    creer: function (garder) { if (!garder) { SEL = []; NOMS = ""; MID = ""; FT = ""; FZ = ""; } Q = ""; PLUSN = 24; PID = ""; CREE = "choix"; dessinePage(true); },
+    range: function () { CREE = "range"; dessinePage(true); },
+    ouvre: function (id) { var m = (MES || []).filter(function (x) { return x.id === id; })[0]; if (!m) return; SEL = (m.exos || []).filter(bib).slice(0, 10); NOMS = m.nom; MID = id; CREE = "range"; dessinePage(true); },
+    typeF: function (t) { FT = t; PLUSN = 24; dessinePage(); }, zoneF: function (z) { FZ = z; PLUSN = 24; dessinePage(); }, suite: function () { PLUSN += 24; dessinePage(); },
+    chercheEx: function (t) { Q = t; PLUSN = 24; var b = document.getElementById("kpg-l"); if (b) { b.innerHTML = listeCree(); vignettes(b); } },
+    nom: function (t) { NOMS = t; }, bouge: function (i, d) { var x = SEL.splice(i, 1)[0]; SEL.splice(i + d, 0, x); dessinePage(); }, garde: garde,
+    jette: function () { if (!confirm("Supprimer cette séance ?")) return; var id = MID; fbCab.modeleDel(id).then(function () { MES = (MES || []).filter(function (m) { return m.id !== id; }); if (window.KineCabinet && KineCabinet.modOublie) KineCabinet.modOublie(); CREE = ""; SEL = []; MID = ""; Q = ""; dessinePage(true); }, function () { if (window.showToast) showToast("Pas supprimée : vérifie ta connexion."); }); },
+    retour: function () { if (CREE === "range" && !MID && SEL.length) { CREE = "choix"; dessinePage(true); } else if (CREE) { CREE = ""; SEL = []; Q = ""; dessinePage(true); } else if (PID) { PID = ""; SEL = []; dessinePage(true); } else ferme(); },
     envoyer: function () { if (SEL.length && window.KineCabinet && KineCabinet.donner) KineCabinet.donner(SEL.slice(), PID); }
   };
   // En haut de la bibliothèque du kiné : une zone, un appui
   function entree() {
     return "<h2 class='kb-h'>Progressions par pathologie</h2><div class='kb-aff kpg-aff'>" + ["genou", "rachis", "epaule", "cheville"].map(function (z) {
       return "<button type='button' data-sc='" + AFF[z][0] + "' onclick='KineProg.open(" + q(z) + ")'><span class='kpg-ai'>" + image(AFF[z][1]) + "</span><b>" + NOM[z] + "</b><small>Étape par étape</small></button>"; }).join("") + "</div>" +
-      "<button type='button' class='seq-btn-secondary kpg-tout' onclick='KineProg.open()'>Toutes les pathologies</button>";
+      "<button type='button' class='seq-btn-secondary kpg-tout' onclick='KineProg.open()'>Toutes les pathologies et mes séances</button>";
   }
-  var out = { open: open, ferme: ferme, entree: entree, image: image, vignettes: vignettes, carte: carte, grille: grille, bande: bande, seances: seances, gym: gym, esc: esc, q: q };
+  var out = { open: open, ferme: ferme, entree: entree, vue: vue, image: image, vignettes: vignettes, carte: carte, grille: grille, bande: bande, seances: seances, genres: genres, type: type, gym: gym, esc: esc, q: q };
   Object.keys(API).forEach(function (k) { out[k] = API[k]; });
   return out;
 })();
