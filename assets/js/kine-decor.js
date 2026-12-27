@@ -16,7 +16,7 @@
   // Relance une mise en scène quand la page se redessine (une seule fois par image)
   function suivre(id, fn, essai) {
     var el = document.getElementById(id);
-    if (!el) { if (essai < 4000) setTimeout(function () { suivre(id, fn, essai + 1); }, 1500); return; }
+    if (!el) { if (essai < 4000) setTimeout(function () { suivre(id, fn, essai + 1); }, essai < 400 ? 250 : 1500); return; }
     var prevu = 0, plus = function () { if (prevu) return; prevu = 1; requestAnimationFrame(function () { prevu = 0; try { fn(); } catch (e) {} }); };
     new MutationObserver(plus).observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] }); window.addEventListener("resize", plus); plus();
   }

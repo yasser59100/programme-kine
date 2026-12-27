@@ -74,6 +74,8 @@ test("cabinet : bulles, histoires, parcours et espace kiné mis en scène", asyn
   await page.waitForTimeout(1200); await page.evaluate(() => { try { KineMonSuivi.consent(0); } catch (e) {} showPage("home"); });
   await expect(page.locator("#page-cab-today #kst-row .kst-b")).toHaveCount(2);
   await expect(page.locator("#page-cab-today #khi-row .khi-c")).toHaveCount(36);
+  // avant même que la marge soit mesurée, la carte d'accueil ne dépasse pas de l'écran
+  expect(await page.evaluate(() => { const p = document.querySelector("#page-cab-today .ka2-home").parentElement, v = p.style.getPropertyValue("--kd-bord"); p.style.removeProperty("--kd-bord"); const l = document.documentElement.scrollWidth - innerWidth; if (v) p.style.setProperty("--kd-bord", v); return l; })).toBeLessThanOrEqual(1);
   for (const height of [664, 844]) {   // la marge de page change avec la hauteur : la rangée reste bord à bord
     await page.setViewportSize({ width: 390, height }); await page.waitForTimeout(700);
     if (await large() > 1) throw new Error("déborde de " + await large() + " px à " + height + " : " + await page.evaluate(() => { const o = []; document.querySelectorAll("body *").forEach(e => { const r = e.getBoundingClientRect(); if (r.width && r.right > innerWidth + 0.6 && r.right < innerWidth + 40) { let p = e.parentElement; while (p && p !== document.body) { if (getComputedStyle(p).overflowX !== "visible") return; p = p.parentElement; } o.push(e.tagName + "#" + e.id + "." + String(e.className.baseVal || e.className).slice(0, 40) + " " + r.left.toFixed(1) + "→" + r.right.toFixed(1)); } }); const h = document.querySelector("#page-cab-today .ka2-home"); return o.slice(0, 10).join(" | ") + " ; marge " + (h && getComputedStyle(h).getPropertyValue("--kd-bord")); }));

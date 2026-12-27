@@ -177,6 +177,7 @@ body.kf-hosp #kf-cele :is(.cele-pluie,.cele-rays){display:none}
 .kc-tete #kst-row{position:absolute;right:0;bottom:0;margin:0;gap:8px}
 body:has(#page-cab-today.active .kc-tete) .kf-snd{display:none!important}
 body:has(#page-cab-today.active .kc-tete) #kf-me{right:16px}
+#page-home,#page-cab-today{overflow-x:clip}   /* la scène ne dépasse jamais, même avant la mesure de la marge */
 #page-cab-today .ka2-home{margin-inline:calc(var(--kd-bord,20px) * -1)}
 #page-cab-today .ka2-card{background:none;box-shadow:none;border-radius:0;overflow:visible}
 #page-cab-today .ka2-hero{background:none!important;min-height:232px;padding:20px calc(41% + 12px) 30px var(--kd-bord,20px)}
