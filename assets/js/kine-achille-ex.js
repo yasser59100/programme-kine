@@ -29,14 +29,14 @@
     return o;
   }
   reg("Talon tenu en l'air, une charge sur le genou", Object.assign({
-    sides: "blocks", sideWord: "jambe", noIso: true, timed: { byWeek: [20, 30, 40, 45] }, props: ["chair"], camera: { yaw: 1.35, pitch: 0.12, dist: 3, ty: 0.46, tz: -0.05 }, zone: Z("work"), start: "pret", thumb: "hold",
+    sides: "blocks", sideWord: "jambe", noIso: true, timed: { byWeek: [20, 30, 40, 45] }, props: ["chair"], camera: { yaw: 1.3, pitch: 0.1, dist: 3.05, ty: 0.6, tz: -0.04, keep: true }, zone: Z("work"), start: "pret", thumb: "hold",
     holdSay: { L: "Tiens le talon haut, sans trembler", R: "Tiens le talon haut" }, poses: { pret: assis(2, 0.8), hold: assis(32, 0.84) }
   }, KB));
 
   /* 3. Deux pieds pour monter, un seul pour descendre */
   function mur(L, R, y) { return merge({ pelvis: { p: [0, "auto", 0], r: [0, 0, 0] }, spine: [2, 0, 0], head: 0, L: L, R: R }, MUR); }
   reg("Monter à deux pieds, redescendre sur un", {
-    sides: "blocks", sideWord: "jambe", labelSwap: true, noIso: true, props: ["wall"], camera: { yaw: -2.2, pitch: 0.12, dist: 4.1, ty: 0.85 }, zone: { leg: "other", m: MOL }, start: "bas", thumb: "un",
+    sides: "blocks", sideWord: "jambe", labelSwap: true, noIso: true, props: ["wall"], camera: { yaw: -2.15, pitch: 0.12, dist: 2.7, ty: 0.48, keep: true }, zone: { leg: "other", m: MOL }, start: "bas", thumb: "un",
     poses: { bas: mur(pied(0.09, 0.12), pied(-0.09, 0.12)), haut: mur(pied(0.09, 0.12, 26), pied(-0.09, 0.12, 26)), un: mur(PLI, pied(-0.09, 0.12, 26)), seul: mur(PLI, pied(-0.09, 0.12, 0)) },
     steps: [step("haut", 1.4, "Monte à deux pieds", null, "up"), step("un", 0.8, "Lève un pied", null, "hold"), step("seul", 4, "Descends en 4 s", null, "down"), step("bas", 0.7, "Repose le pied", null, "down")]
   });
@@ -44,7 +44,7 @@
   /* 4. Cale sous les talons : le tendon n'est jamais étiré (douleur sur l'os du talon) */
   function cale(l) { return mur(pied(0.09, 0.12, l), pied(-0.09, 0.12, l)); }
   reg("Élévation des talons, une cale sous les talons", {
-    noIso: true, props: ["wall", "planche"], planche: { x: 0, z: -0.075, w: 0.4, h: 0.028 }, camera: { yaw: 2.2, pitch: 0.14, dist: 3.9, ty: 0.75 }, zone: Z("both"), start: "bas", thumb: "haut",
+    noIso: true, props: ["wall", "planche"], planche: { x: 0, z: -0.075, w: 0.4, h: 0.028 }, camera: { yaw: 2.1, pitch: 0.14, dist: 2.5, ty: 0.44, keep: true }, zone: Z("both"), start: "bas", thumb: "haut",
     poses: { bas: cale(8), haut: cale(27) },
     steps: [step("haut", 2, "Monte sur la pointe", null, "up"), step("haut", 1, "Tiens", null, "hold"), step("bas", 3, "Pose les talons sur la cale", null, "down")]
   });
@@ -52,7 +52,7 @@
   /* 5. Ballon entre les chevilles : les talons montent bien droit */
   function balle(x, l) { return mur(pied(x, 0.12, l), pied(-x, 0.12, l)); }
   reg("Talons levés, ballon entre les chevilles", {
-    noIso: true, tool: "ballAnkles", props: ["wall"], camera: { yaw: 2.5, pitch: 0.12, dist: 4.1, ty: 0.8 }, zone: Z("both"), start: "bas", thumb: "haut",
+    noIso: true, tool: "ballAnkles", props: ["wall"], camera: { yaw: 2.45, pitch: 0.12, dist: 2.5, ty: 0.44, keep: true }, zone: Z("both"), start: "bas", thumb: "haut",
     poses: { bas: balle(0.155, 0), haut: balle(0.15, 26) },
     steps: [step("haut", 2, "Serre et monte", null, "up"), step("haut", 2, "Tiens, serre le ballon", null, "hold"), step("bas", 3, "Descends lentement", null, "down")]
   });
@@ -60,7 +60,7 @@
   /* ═════ RENFORCER ═════ */
   /* 6 et 7. Fente tenue, le talon avant décolle : le mollet profond travaille */
   function fente(y, l, B) { return merge({ pelvis: { p: [0, y, 0.06], r: [3, 0, 0] }, spine: [2, 0, 0], head: 0, L: { foot: { at: [0.1, 0, 0.44], yaw: 0, lift: l, pole: [0, 0.05, 1] } }, R: { foot: { at: [-0.1, 0, -0.42], yaw: 0, lift: 50, pole: [0, -0.4, 1] } } }, B); }
-  function fenteT(B, x) { return Object.assign({ sides: "blocks", sideWord: "jambe", noIso: true, timed: { byWeek: [20, 30, 30, 45] }, camera: { yaw: 1.25, dist: 4.3, ty: 0.68, tz: 0.04 }, zone: Z("work"), start: "pret", thumb: "hold", holdSay: { L: "Tiens, le talon avant reste décollé", R: "Tiens, le talon avant reste décollé" }, poses: { pret: fente(0.8, 0, B), hold: fente(0.67, 24, B) } }, x); }
+  function fenteT(B, x) { return Object.assign({ sides: "blocks", sideWord: "jambe", noIso: true, timed: { byWeek: [20, 30, 30, 45] }, camera: { yaw: 1.3, pitch: 0.08, dist: 3.5, ty: 0.68, tz: 0.02, keep: true }, zone: Z("work"), start: "pret", thumb: "hold", holdSay: { L: "Tiens, le talon avant reste décollé", R: "Tiens, le talon avant reste décollé" }, poses: { pret: fente(0.8, 0, B), hold: fente(0.67, 24, B) } }, x); }
   reg("Fente tenue, talon avant décollé", fenteT(HANCHES));
   reg("Fente tenue, talon décollé, avec deux haltères", fenteT({ LA: { ang: [3, 19, 0, 6] }, RA: { ang: [3, 19, 0, 6] } }, { load: "both", loadKind: "dumbbell" }));
 
@@ -77,7 +77,7 @@
   function charge(n, base, kind, cam) {
     var B = KineAvatar._def(base); if (!B || KineAvatar.supports(n)) return; var d = copie(B);
     Object.keys(d.poses).forEach(function (k) { d.poses[k].RA = copie(PEND); if (d.poses[k].R.foot.lift) d.poses[k].R.foot.lift = 26; if (typeof d.poses[k].pelvis.p[1] === "number" && d.poses[k].R.foot.lift) d.poses[k].pelvis.p[1] += 0.014; });
-    delete d.support; d.load = "R"; d.loadKind = kind; d.zone = { leg: "other", m: MOL }; d.noIso = true; d.camera = Object.assign({}, d.camera, { yaw: -2.1, dist: 4.1, pitch: 0.12 }, cam || {});
+    delete d.support; d.load = "R"; d.loadKind = kind; d.zone = { leg: "other", m: MOL }; d.noIso = true; d.camera = Object.assign({}, d.camera, { yaw: -2.05, dist: 2.8, pitch: 0.12, ty: 0.52, tz: 0, keep: true }, cam || {});
     d.steps = [step("up", 3, "Monte en 3 s", null, "up"), step("up", 1, "Tiens en haut", null, "hold"), step("down", 3, "Descends en 3 s", null, "down")];
     KineAvatar.register(n, d);
   }
@@ -98,7 +98,7 @@
   /* 12 et 13. Rebonds rapides : les talons montent et redescendent vite, sans décoller du sol */
   function reb(y, l, un) { return merge({ pelvis: { p: [un ? -0.03 : 0, y, 0], r: [2, 0, 0] }, spine: [2, 0, 0], head: 0, L: un ? copie(PLI) : pied(0.09, 0.12, l), R: pied(-0.09, 0.12, l) }, MUR); }
   function rebonds(n, un, dn, up) {
-    dyn(n, { sides: un ? "blocks" : undefined, sideWord: un ? "jambe" : undefined, labelSwap: un ? true : undefined, props: ["wall"], camera: { yaw: un ? -2.2 : 2.2, pitch: 0.12, dist: 4, ty: 0.85 }, zone: un ? { leg: "other", m: MOL } : Z("both"), thumb: "haut" }, [
+    dyn(n, { sides: un ? "blocks" : undefined, sideWord: un ? "jambe" : undefined, labelSwap: un ? true : undefined, props: ["wall"], camera: { yaw: un ? -2.15 : 2.15, pitch: 0.12, dist: 2.7, ty: 0.48, keep: true }, zone: un ? { leg: "other", m: MOL } : Z("both"), thumb: "haut" }, [
       { p: reb(0.938, 2, un), n: "bas", fin: "fin", d: dn, l: "Frôle le sol", k: "down" },
       { p: reb(0.985, 30, un), n: "haut", d: up, l: "Remonte vite", k: "up" }]);
   }
