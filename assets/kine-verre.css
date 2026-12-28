@@ -2,7 +2,7 @@
    Le verre est réservé à ce qui flotte au-dessus du contenu : barre du bas, boutons ronds, pied d'écran, panneaux.
    Les cartes à lire restent blanches et opaques. Fond bleu et violet choisi par Yasser (27/12).
    html.verre-mat : téléphone trop lent, ou transparence réduite : mêmes formes, en blanc, sans flou (voir kine-panneau.js). */
-:root{--v-fond:rgba(255,255,255,.74);--v-flou:blur(22px) saturate(185%);--v-bord:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.55),0 12px 34px -12px rgba(33,48,132,.38)}
+:root{--v-fond:rgba(255,255,255,.46);--v-flou:blur(16px) saturate(190%);--v-bord:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.55),0 12px 34px -12px rgba(33,48,132,.38)}
 @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
 /* lumière douce derrière le contenu : sans couleur dessous, le verre ne se voit pas */
 :root{--v-lum:radial-gradient(64vw 48vh at 2% 24%,#d3deff 0,#d3deff00 100%),radial-gradient(70vw 46vh at 104% 62%,#ddd0ff 0,#ddd0ff00 100%),radial-gradient(60vw 38vh at 18% 103%,#ccf1eb 0,#ccf1eb00 100%),#f2f5fc}
@@ -42,3 +42,17 @@ html.verre-mat :is(.kdz-c,.kcb-incl-card){background:#fff;-webkit-backdrop-filte
 :root:root #kpg-sheet .kpg-foot{margin:0 auto calc(10px + env(safe-area-inset-bottom,0px));width:calc(100% - 20px);padding:9px;border:0;border-radius:38px;background:var(--v-fond);-webkit-backdrop-filter:var(--v-flou);backdrop-filter:var(--v-flou);box-shadow:var(--v-bord)}
 .ks-jtop{background:none!important}
 :root:root #krp-q{background:var(--v-lum)}
+/* ── Barre du bas : niveau 2 de transparence et bulle qui suit le doigt (kine-bulle.js) ── */
+:root:root:root .bnav-btn,:root:root .kcb-tabs button{color:#0f1d2e!important;text-shadow:0 0 10px #ffffffd9,0 0 3px #ffffffb3;z-index:1}
+:root:root:root .bnav-btn svg,:root:root .kcb-tabs button svg{filter:drop-shadow(0 0 4px #ffffffcc)!important}
+:root:root:root .bnav-btn.active,:root:root .kcb-tabs button.on{color:#2a36c9!important;background:rgba(255,255,255,.5)!important}
+:root:root:root .kbl-on :is(.bnav-btn.active,button.on){background:none!important;box-shadow:none!important}
+.kbl-on{touch-action:none;-webkit-touch-callout:none}.kbl-on button{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.kbl-on button>*{scale:var(--loupe,1);transform-origin:50% 60%}
+.kbl{position:absolute;left:0;z-index:0;border-radius:30px;pointer-events:none;will-change:transform;transition:opacity .2s;
+  background:linear-gradient(180deg,rgba(255,255,255,calc(.66 - var(--p,0)*.3)),rgba(255,255,255,calc(.44 - var(--p,0)*.26)));
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,calc(.4 + var(--p,0)*.5)),inset 0 -6px 12px -6px rgba(120,140,255,calc(var(--p,0)*.55)),inset 0 6px 12px -6px rgba(255,255,255,var(--p,0)),0 calc(2px + var(--p,0)*10px) calc(8px + var(--p,0)*18px) -4px rgba(33,48,132,calc(.16 + var(--p,0)*.24))}
+:root:root:root:root .kbl-t button{color:#0f1d2e!important}:root:root:root:root .kbl-t button.kbl-s{color:#2a36c9!important}
+.kbl-t button:active{transform:none!important}
+html.verre-mat .kbl{background:#e7ebff;box-shadow:none}
+@media (prefers-reduced-transparency:reduce){.kbl{background:#e7ebff;box-shadow:none}}

@@ -65,7 +65,7 @@ test("stories : glisser vers le bas ferme, un petit geste revient, doigt posé m
   // la story animée du jour se ferme pareil
   await page.evaluate(() => { KineHistoires.daily = false; KineStories.open("ks"); }); await expect(page.locator("#kst")).toBeVisible(); await glisse(0, 260, 250); await expect(page.locator("#kst")).toHaveCount(0);
   // pas de zoom au double toucher
-  expect(await page.evaluate(() => [document.documentElement, document.body, document.querySelector("#page-home h2"), document.querySelector(".bnav-btn")].map(e => getComputedStyle(e).touchAction))).toEqual(Array(4).fill("manipulation"));
+  expect(await page.evaluate(() => [document.documentElement, document.body, document.querySelector("#page-home h2"), document.querySelector(".bnav-btn")].map(e => getComputedStyle(e).touchAction))).toEqual(["manipulation", "manipulation", "manipulation", "none"]);   // la barre du bas gère elle-même le doigt (kine-bulle.js)
 });
 test("bulle du jour : vidéo si la fiche en a une, version animée si la vidéo ne se charge pas", async ({ page }) => {
   await go(page);
