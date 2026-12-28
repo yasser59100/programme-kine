@@ -18,6 +18,7 @@ test('progressions : séances conseillées valides, page kiné, sélection donn�
   await page.locator('#kpg-sheet .kpg-e button').nth(1).click();
   await expect(page.locator('#kpg-sheet .kpg-e button').nth(1)).toHaveClass(/on/);
   expect(await page.evaluate(() => document.querySelector('#kpg-sheet .kpg-e button').getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
+  await page.locator('#kpg-sheet .kpg-vue button', { hasText: 'Une idée' }).click();
   await page.locator('#kpg-sheet button', { hasText: 'Prendre ces 6 exercices' }).click();
   await page.locator('#kpg-sheet button', { hasText: 'Donner à un patient (6)' }).click();
   await expect(page.locator('#kcb-qui .kcb-quil button').first()).toContainText('Léa M.');

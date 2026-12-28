@@ -39,7 +39,7 @@ html.verre-mat :is(.kdz-c,.kcb-incl-card){background:#fff;-webkit-backdrop-filte
 .kcb-shell .kf-sheet-foot{bottom:calc(86px + env(safe-area-inset-bottom,0px))!important;margin-bottom:0!important}
 :root:root .kb-cherche{top:6px;margin-inline:-8px;padding:8px;border-radius:26px;overflow:clip;background:var(--v-fond);-webkit-backdrop-filter:var(--v-flou);backdrop-filter:var(--v-flou);box-shadow:var(--v-bord)}
 :root:root .kcb-fam{border-radius:22px;background:var(--v-fond);-webkit-backdrop-filter:var(--v-flou);backdrop-filter:var(--v-flou)}
-:root:root #kpg-sheet .kpg-foot{margin:0 auto calc(10px + env(safe-area-inset-bottom,0px));width:calc(100% - 20px);padding:9px;border:0;border-radius:38px;background:var(--v-fond);-webkit-backdrop-filter:var(--v-flou);backdrop-filter:var(--v-flou);box-shadow:var(--v-bord)}
+:root:root :is(#kpg-sheet,#kpg-menu) .kpg-foot{margin:0 auto calc(10px + env(safe-area-inset-bottom,0px));width:calc(100% - 20px);padding:9px;border:0;border-radius:38px;background:var(--v-fond);-webkit-backdrop-filter:var(--v-flou);backdrop-filter:var(--v-flou);box-shadow:var(--v-bord)}
 .ks-jtop{background:none!important}
 :root:root #krp-q{background:var(--v-lum)}
 /* ── Barre du bas : niveau 2 de transparence et bulle qui suit le doigt (kine-bulle.js) ── */

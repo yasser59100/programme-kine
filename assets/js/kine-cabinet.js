@@ -489,17 +489,18 @@ var KineCabinet = (function () {
         [["D", "Droit"], ["G", "Gauche"], ["2", "Les deux"]].map(function (c) { return "<button type='button' class='" + (d.cote === c[0] ? "sel" : "") + "' onclick='KineCabinet.set(\"cote\"," + q(c[0]) + ")'>" + c[1] + "</button>"; }).join("") + "</div></div>") +
       "<label class='kcb-field' id='kcb-d0f'><span class='kcb-lab'>" + (P && P.d0 ? P.d0 : P && P.op ? "Date de l'opération" : "Date de début") + "</span><input class='kcb-in' type='date' value='" + esc(d.date0) + "' onchange='KineCabinet.set(\"date0\",this.value,1);KineCabinet.set(\"d0ok\",1,1)'></label>" +
       opts +
-      (pid ? "<label class='kcb-field'><span class='kcb-lab'>Exercice de référence au cabinet</span><input class='kcb-in' list='kcb-allex' value='" + esc(d.ref || (P ? P.ref : "")) + "' onchange='KineCabinet.set(\"ref\",this.value,1)'></label>" + datalist() : "");
+      (pid ? "<div class='kcb-field'><span class='kcb-lab'>Exercice de référence au cabinet</span><div class='kpg-p kst-pc'><span class='kpg-pi'>" + KineProg.image(d.ref || (P ? P.ref : "")) + "</span><span><b>" + esc(d.ref || (P ? P.ref : "")) + "</b></span><button type='button' onclick='KineCabinet.menuRef()'>Changer</button></div></div>" : "");
     if (dem) html += "<div class='kcb-ok'>" + ICON.ok + "Son téléphone se reliera tout seul : pas de code à donner.</div>";
     var foot = "<button class='seq-btn-main' onclick='KineCabinet.saveForm(" + q(pid) + ")'>" + (pid ? "Enregistrer" : dem ? "Accepter et créer la fiche" : "Créer la fiche et le code") + "</button>" +
       (pid ? "<button class='seq-btn-secondary kcb-danger' onclick='KineCabinet.remove(" + q(pid) + ")'>Supprimer ce patient</button>" : "") +
       (dem ? "<button class='seq-btn-secondary kcb-danger' onclick='KineCabinet.refuse(" + q(d.uid) + ")'>Refuser la demande</button>" : "");
     show(html, foot);
   }
-  function datalist() {
-    var all = window.KineBiblio ? KineBiblio.all(true).map(function (e) { return e.name; }) : [];
-    return "<datalist id='kcb-allex'>" + all.map(function (n) { return "<option value='" + esc(n) + "'></option>"; }).join("") + "</datalist>";
-  }
+  // Tout le reste de la bibliothèque, en images : zones, pathologies, recherche (kine-progressions.js)
+  function autreEx(f) { return "<button type='button' class='kpg-new kcb-autre' onclick='KineCabinet." + f + "()'><i aria-hidden='true'><svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round'><circle cx='11' cy='11' r='6.5'/><path d='m20 20-4.2-4.2'/></svg></i><span><b>Un autre exercice</b><small>Toute la bibliothèque en images, par zone ou par pathologie</small></span></button>"; }
+  function menuMaison() { KineProg.choisir({ max: 10, sel: function () { return sel || C.exos || []; }, clic: pick, fini: function () { var c = sheet().querySelector(".kcb-choix"); if (c) c.scrollIntoView({ block: "start" }); } }); }
+  function menuCab() { KineProg.choisir({ sel: function () { return S.list.map(function (e) { return e.ex; }); }, clic: function (n) { var i = S.list.map(function (e) { return e.ex; }).indexOf(n); if (i >= 0) srm(i); else sadd(n); }, fini: function () { sheet().scrollTop = 0; } }); }
+  function menuRef() { KineProg.choisir({ un: 1, titre: "Exercice de référence", sel: function () { return [draft.ref]; }, clic: function (n) { draft.ref = n; reForm(); } }); }
   // On garde la position dans la page : choisir un parcours en bas de liste ne renvoie plus tout en haut
   function reForm() { var y = sheet().scrollTop; form(formPid); sheet().scrollTop = y; }
   // Mode hôpital : un geste règle le parcours « sport adapté » ; pas de côté ni de date d'opération à renseigner
@@ -709,7 +710,7 @@ var KineCabinet = (function () {
         "<div class='kpg-e' role='tablist'>" + P.etapes.map(function (e, i) { return "<button type='button' role='tab' aria-selected='" + (i === voirE) + "' class='" + (i === voirE ? "on" : "") + "' onclick='KineCabinet.voirEtape(" + i + ")'><i>" + (i + 1) + "</i><b>" + (i === E ? "Son étape" : esc(e.nom)) + "</b></button>"; }).join("") + "</div>" +
         "<p class='kpg-aide'>Touche l'image pour voir le mouvement, le + pour l'ajouter.</p>" +
         KineProg.grille(KP.exos(C.parcours, voirE, C.opts), sel, function (n) { return "KineCabinet.pick(" + q(n) + ")"; }) +
-        "<input class='kcb-in' list='kcb-allex' placeholder='Ajouter un autre exercice…' onchange='KineCabinet.pickAdd(this.value);this.value=\"\"'>" + datalist() +
+        autreEx("menuMaison") +
         "</div>";
       if (!sel.length) html += mobHtml();
       html += whenPick("maison") + lockHtml();
@@ -1419,7 +1420,7 @@ var KineCabinet = (function () {
     html += "<div class='su-card'><div class='su-card-h'><b>Recommandés pour l'étape " + (E + 1) + "</b></div><div class='kss-reco'>" +
       shown.map(function (n) { return "<div class='kss-rc'><button class='kss-im' onclick='KineBiblio.demo(" + q(n) + ")' aria-label='Voir Yass faire " + esc(n) + "'>" + imgOf(n) + "<i>" + ICON.play + "</i></button><span>" + esc(n) + "</span><button class='kss-add' onclick='KineCabinet.sadd(" + q(n) + ")' aria-label='Ajouter " + esc(n) + "'>+</button></div>"; }).join("") + "</div>" +
       (reco.length > 6 ? "<button class='kcb-link' onclick='KineCabinet.sall()'>" + (S.all ? "Moins d'exercices" : "Voir les " + reco.length + " exercices de l'étape") + "</button>" : "") +
-      "<input class='kcb-in' list='kcb-allex' placeholder='Chercher un autre exercice…' onchange='KineCabinet.sadd(this.value);this.value=\"\"'>" + datalist() + modRow("cab") + modPied("cab") + "</div>";
+      autreEx("menuCab") + modRow("cab") + modPied("cab") + "</div>";
     // la séance dans son ensemble
     var pain = function (k, v0) { return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (v) { return "<button class='" + (S[k] === v ? "sel" : "") + "' onclick='KineCabinet.sd(" + q(k) + "," + v + ")'>" + v + "</button>"; }).join(""); };
     html += "<div class='su-card'><b>La séance dans son ensemble</b><span class='kcb-lab'>Douleur pendant la séance (0 à 10)</span><div class='kcb-pain'>" + pain("dou") + "</div>" +
@@ -1891,7 +1892,7 @@ var KineCabinet = (function () {
 
   return {
     service: service, hopital: hopital, acceptHopital: acceptHopital, open: open, close: close, filter: filter, psearch: psearch, setKine: setKine, push: push, journal: journal, varTake: varTake, sv: sv, pfilter: pfilter, pzone: pzone, pautre: pautre, sdose: sdose, codeShare: codeShare, demandes: demandes, accept: accept, refuse: refuse, bilanPick: bilanPick, bilanFor: bilanFor, asPatient: asPatient, nouveau: nouveau, reglages: reglages, set: set, opt: opt, saveForm: saveForm, remove: remove,
-    course: function () { if (window.KineReprise) KineReprise.edit(); }, prefab: prefab, preAutre: preAutre, preNiv: preNiv, preGenre: preGenre, roue: roue, modOublie: modOublie, voirEtape: voirEtape, donner: donner, donnerA: donnerA, mob: mob, mobZone: mobZone, lock: lock, fin: fin, when: whenSet, exUnplan: exUnplan, modUse: modUse, modSave: modSave, modGerer: modGerer, pickAdd: pickAdd, ficheP: ficheP, cr: cr, crGo: crGo, crClose: crClose, papier: function (t, s) { papier(t || 0, s); }, fiche: fiche, code: codeView, newCode: newCode, tick: tick, etape: etape, pick: pick, sendExos: sendExos, exEdit: exEditGo, exCancel: exCancel, recu: function (at) { return recu(at); }, saveMsg: saveMsg,
+    course: function () { if (window.KineReprise) KineReprise.edit(); }, prefab: prefab, preAutre: preAutre, preNiv: preNiv, preGenre: preGenre, roue: roue, modOublie: modOublie, voirEtape: voirEtape, menuMaison: menuMaison, menuCab: menuCab, menuRef: menuRef, donner: donner, donnerA: donnerA, mob: mob, mobZone: mobZone, lock: lock, fin: fin, when: whenSet, exUnplan: exUnplan, modUse: modUse, modSave: modSave, modGerer: modGerer, pickAdd: pickAdd, ficheP: ficheP, cr: cr, crGo: crGo, crClose: crClose, papier: function (t, s) { papier(t || 0, s); }, fiche: fiche, code: codeView, newCode: newCode, tick: tick, etape: etape, pick: pick, sendExos: sendExos, exEdit: exEditGo, exCancel: exCancel, recu: function (at) { return recu(at); }, saveMsg: saveMsg,
     bilan: bilan, ch: ch, live: live, saveBilan: saveBilan, delBilan: delBilan, bF: bF, bS: bS, bCheck: bCheck, qOv: qOv,
     proSet: proSet, _proData: function () { return proData((L || []).slice()); },
     etapes: etapes, maison: maison, questView: questView, bilans: bilans, phAdd: phAdd, phDrop: phDrop, phView: phView, phDel: phDel,

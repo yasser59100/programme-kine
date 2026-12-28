@@ -55,14 +55,14 @@ window.KineProg = (function () {
     return (d.s ? d.s + (court ? " × " : d.s > 1 ? " séries de " : " série de ") : x.s) + t + (d.kg ? (court ? " · " : " avec ") + String(d.kg).replace(".", ",") + " kg" : "");
   }
   /* ── Une carte : l'image montre l'exercice, le bas l'ajoute à la séance ── */
-  function carte(n, on, clic) {
+  function carte(n, on, clic, note) {
     var e = bib(n) || {};
     return "<div class='kpg-c" + (on ? " on" : "") + "'><button type='button' class='kpg-v' onclick='KineBiblio.demo(" + q(n) + ")' aria-label='" + esc("Voir : " + n) + "'>" + image(n) + "<u aria-hidden='true'>" + LIRE + "</u></button>" +
-      "<button type='button' class='kcb-exck" + (on ? " on" : "") + "' aria-pressed='" + !!on + "' onclick='" + clic(n) + "'><span><b>" + esc(n) + "</b><small>" + esc(e.repsLabel || "") + "</small></span><i>" + (on ? OK : PLUS) + "</i></button></div>";
+      "<button type='button' class='kcb-exck" + (on ? " on" : "") + "' aria-pressed='" + !!on + "' onclick='" + clic(n) + "'><span><b>" + esc(n) + "</b><small>" + esc(e.repsLabel || "") + "</small>" + (note ? "<em class='kpg-ou'>" + esc(note) + "</em>" : "") + "</span><i>" + (on ? OK : PLUS) + "</i></button></div>";
   }
-  function grille(L, sel, clic) {   // du plus facile au plus difficile, les machines à la fin
+  function grille(L, sel, clic, note) {   // du plus facile au plus difficile, les machines à la fin
     var N = { 1: "Facile", 2: "Intermédiaire", 3: "Difficile" }, h = "";
-    var bloc = function (titre, pt, X) { if (X.length) h += "<h3 class='kpg-h'>" + (pt ? "<i class='kb-dot c" + pt + "' aria-hidden='true'></i>" : "") + titre + "</h3><div class='kpg-g'>" + X.map(function (n) { return carte(n, sel.indexOf(n) >= 0, clic); }).join("") + "</div>"; };
+    var bloc = function (titre, pt, X) { if (X.length) h += "<h3 class='kpg-h'>" + (pt ? "<i class='kb-dot c" + pt + "' aria-hidden='true'></i>" : "") + titre + " <small>" + X.length + "</small></h3><div class='kpg-g'>" + X.map(function (n) { return carte(n, sel.indexOf(n) >= 0, clic, note && note(n)); }).join("") + "</div>"; };
     [1, 2, 3].forEach(function (c) { bloc(N[c], c, L.filter(function (n) { return !gym(n) && niveau(n) === c; })); });
     bloc("Avec une machine", 0, L.filter(gym));
     return h;
@@ -120,17 +120,17 @@ window.KineProg = (function () {
   }
   function liste(z) { return KP.ORDER.filter(function (id) { return KP.P[id].zone === z; }); }
   function vues(id) { var L = []; try { L = JSON.parse(localStorage.getItem("kf-prog-vues") || "[]"); } catch (e) {} if (id) { L = [id].concat(L.filter(function (x) { return x !== id; })).slice(0, 4); try { localStorage.setItem("kf-prog-vues", JSON.stringify(L)); } catch (e) {} } return L.filter(function (x) { return KP.P[x]; }); }
-  function rang(id) {
+  function rang(id, f) {
     var P = KP.P[id], n = {}; P.etapes.forEach(function (e, i) { KP.exos(id, i, {}).forEach(function (x) { n[x] = 1; }); });
     var s = (seances(id, Math.min(1, P.etapes.length - 1), {})[0] || [])[0] || P.ref;
-    return "<button type='button' class='kpg-p' onclick='KineProg.patho(" + q(id) + ")'><span class='kpg-pi'>" + image(s) + "</span><span><b>" + esc(P.nom) + "</b><small>" + P.etapes.length + " étapes · " + Object.keys(n).length + " exercices</small></span><em aria-hidden='true'>›</em></button>";
+    return "<button type='button' class='kpg-p' onclick='" + (typeof f === "string" ? f : "KineProg.patho") + "(" + q(id) + ")'><span class='kpg-pi'>" + image(s) + "</span><span><b>" + esc(P.nom) + "</b><small>" + P.etapes.length + " étapes · " + Object.keys(n).length + " exercices</small></span><em aria-hidden='true'>›</em></button>";
   }
   function accueil() {
     var w = norm(Q).trim(), h = "";
-    if (w) { var L = KP.ORDER.filter(function (id) { return KP.P[id].zone !== "hopital" && norm(KP.P[id].nom + " " + KP.P[id].long + " " + NOM[KP.P[id].zone]).indexOf(w) >= 0; }); h = L.length ? L.map(rang).join("") : "<p class='kf-none'>Aucune pathologie trouvée. Essaie « genou », « sciatique » ou « coiffe ».</p>"; }
+    if (w) { var L = KP.ORDER.filter(function (id) { return KP.P[id].zone !== "hopital" && norm(KP.P[id].nom + " " + KP.P[id].long + " " + NOM[KP.P[id].zone]).indexOf(w) >= 0; }); h = L.length ? L.map(function (x) { return rang(x); }).join("") : "<p class='kf-none'>Aucune pathologie trouvée. Essaie « genou », « sciatique » ou « coiffe ».</p>"; }
     else {
       h += miennes(); var V = vues(); if (V.length) h += "<h2 class='kb-h'>Vues récemment</h2><div class='kpg-r'>" + V.map(function (id) { return "<button type='button' onclick='KineProg.patho(" + q(id) + ")'>" + esc(KP.P[id].nom) + "</button>"; }).join("") + "</div>";
-      h += "<div class='kpg-z' role='tablist'>" + ORD.map(function (z) { return "<button type='button' role='tab' aria-selected='" + (z === Z) + "' class='" + (z === Z ? "on" : "") + "' onclick='KineProg.zone(" + q(z) + ")'>" + NOM[z] + "</button>"; }).join("") + "</div>" + liste(Z).map(rang).join("");
+      h += "<div class='kpg-z' role='tablist'>" + ORD.map(function (z) { return "<button type='button' role='tab' aria-selected='" + (z === Z) + "' class='" + (z === Z ? "on" : "") + "' onclick='KineProg.zone(" + q(z) + ")'>" + NOM[z] + "</button>"; }).join("") + "</div>" + liste(Z).map(function (x) { return rang(x); }).join("");
     }
     return h;
   }
@@ -143,7 +143,7 @@ window.KineProg = (function () {
   var ZG = [["", "Tout le corps"], ["genou ischio mollet", "Jambes"], ["hanche", "Hanche"], ["dos gainage", "Dos et ventre"], ["epaule poussee tirage bras", "Épaule et bras"], ["cou", "Cou"], ["main", "Main"], ["salle", "Machines"]];
   function puces(L, on, f) { return "<div class='kpg-pu'>" + L.map(function (x) { return "<button type='button' class='" + (on === x[0] ? "on" : "") + "' aria-pressed='" + (on === x[0]) + "' onclick='" + f + "(" + q(x[0]) + ")'>" + x[1] + "</button>"; }).join("") + "</div>"; }
   // zone d'un exercice de mobilité, d'équilibre… : d'après ses muscles et les mots de son nom
-  function dansZone(e) {
+  function dansZone(e, FZ) {
     if (!FZ) return true; if (FZ.split(" ").indexOf(e.group) >= 0) return true;
     if (!/^(mobilite|equilibre|cardio|reactif)$/.test(e.group)) return false;
     var t = norm(e.name + " " + (window.KineMuscles && KineMuscles.of(e.name) || []).join(" "));
@@ -151,7 +151,7 @@ window.KineProg = (function () {
   }
   function resultats() {
     var w = norm(Q).trim().split(/\s+/).filter(Boolean);
-    return KineBiblio.all().filter(function (e) { return !(e.reactif || e.group === "reactif") && (!FT || type(e.name) === FT) && dansZone(e) && w.every(function (x) { return norm(e.name).indexOf(x) >= 0; }); }).map(function (e) { return e.name; });
+    return KineBiblio.all().filter(function (e) { return !(e.reactif || e.group === "reactif") && (!FT || type(e.name) === FT) && dansZone(e, FZ) && w.every(function (x) { return norm(e.name).indexOf(x) >= 0; }); }).map(function (e) { return e.name; });
   }
   function listeCree() { var L = resultats(); return "<p class='kpg-aide'>" + (L.length ? L.length + " exercices. Touche l'image pour voir le mouvement, le + pour l'ajouter." : "Aucun exercice trouvé. Retire un filtre ou essaie un autre mot.") + "</p>" + grille(L.slice(0, PLUSN), SEL, clic) + (L.length > PLUSN ? "<button type='button' class='seq-btn-secondary' onclick='KineProg.suite()'>Voir la suite</button>" : ""); }
   function pageCree() {
@@ -185,42 +185,118 @@ window.KineProg = (function () {
     }, function () { if (window.showToast) showToast("Pas enregistrée : vérifie ta connexion, puis réessaie."); });
   }
   function clic(n) { return "KineProg.prend(" + q(n) + ")"; }
-  function detail() {
-    var P = KP.P[PID], et = P.etapes[ET], T = seances(PID, ET, {}, GENRE), s = T.length ? T[TOUR % T.length] : [], pris = s.length && s.every(function (n) { return SEL.indexOf(n) >= 0; });
-    return "<div class='kpg-e' role='tablist'>" + P.etapes.map(function (e, i) { return "<button type='button' role='tab' aria-selected='" + (i === ET) + "' class='" + (i === ET ? "on" : "") + "' onclick='KineProg.etape(" + i + ")'><i>" + (i + 1) + "</i><b>" + esc(e.nom) + "</b></button>"; }).join("") + "</div>" +
-      "<p class='kpg-but'>" + esc(et.but) + "</p>" +
-      "<div class='su-card kpg-s'><div class='su-card-h'><b>Séance conseillée</b>" + (T.length > 1 ? "<button type='button' class='kpg-autre' onclick='KineProg.autre()'>En voir une autre</button>" : "") + "</div>" + genres(GENRE, "KineProg.genre") +
-        (s.length ? bande(s) +
-        "<button type='button' class='seq-btn-main' onclick='KineProg.seance()'" + (pris ? " disabled" : "") + ">" + (pris ? "Séance choisie" : "Prendre " + (s.length > 1 ? "ces " + s.length + " exercices" : "cet exercice")) + "</button>" : "<p class='kpg-aide'>Pas d'exercice de ce type à cette étape.</p>") + "</div>" +
-      "<h2 class='kb-h'>Tous les exercices de l'étape</h2><p class='kpg-aide'>Touche l'image pour voir le mouvement, le + pour l'ajouter.</p>" + grille(KP.exos(PID, ET, {}), SEL, clic);
+  /* ── Une pathologie : tout ce qu'on peut proposer, par étape du traitement ou du plus facile au plus dur ── */
+  var VUE = "etape", PT = "", PK = "", KITS = [["", ""], ["sans", "Sans matériel"], ["elastique", "Élastique"], ["charge", "Charge"], ["step", "Marche"], ["coussin", "Coussin"], ["ballon", "Ballon"], ["machine", "Machine"]];
+  function materiel(n) {
+    var e = bib(n) || {}, k = norm((e.kit || []).join(" ") + " " + n);
+    if (gym(n)) return ["machine"]; var o = [];
+    if (/elastique/.test(k)) o.push("elastique"); if (/halt|kettlebell|charge|leste|lourd|bouteille|sac /.test(k)) o.push("charge"); if (/marche(?! )|\bstep\b|une marche|la marche/.test(k) && !/^marche/.test(norm(n))) o.push("step"); if (/coussin/.test(k)) o.push("coussin"); if (/ballon|balle/.test(k)) o.push("ballon");
+    return o.length ? o : (e.kit || []).every(function (x) { return /tapis|mur|sol|espace|lit|couloir|chaise|appui stable|table/i.test(x); }) ? ["sans"] : [];
   }
+  function passe(n) { return (!PT || type(n) === PT) && (!PK || materiel(n).indexOf(PK) >= 0); }
+  function etapesDe(id) { var o = {}; KP.P[id].etapes.forEach(function (e, i) { KP.exos(id, i, {}).forEach(function (n) { (o[n] = o[n] || []).push(i + 1); }); }); return o; }
+  function detail() {
+    var P = KP.P[PID], O = etapesDe(PID), tous = Object.keys(O), vus = tous.filter(passe), K = {}; tous.forEach(function (n) { materiel(n).forEach(function (k) { K[k] = 1; }); });
+    var h = "<div class='kcb-seg kpg-vue' role='group' aria-label='Ranger les exercices'>" + [["etape", "Par étape"], ["niveau", "Par difficulté"], ["idee", "Une idée"]].map(function (v) { return "<button type='button' class='" + (VUE === v[0] ? "on" : "") + "' aria-pressed='" + (VUE === v[0]) + "' onclick='KineProg.vuePar(" + q(v[0]) + ")'>" + v[1] + "</button>"; }).join("") + "</div>";
+    var bandeE = "<div class='kpg-e' role='tablist'>" + P.etapes.map(function (e, i) { var n = KP.exos(PID, i, {}).filter(VUE === "idee" ? Boolean : passe).length; return "<button type='button' role='tab' aria-selected='" + (i === ET) + "' class='" + (i === ET ? "on" : "") + "' onclick='KineProg.etape(" + i + ")'><i>" + (i + 1) + "</i><b>" + esc(e.nom) + "</b><small>" + n + "</small></button>"; }).join("") + "</div>";
+    if (VUE === "idee") {
+      var T = seances(PID, ET, {}, GENRE), s = T.length ? T[TOUR % T.length] : [], pris = s.length && s.every(function (n) { return SEL.indexOf(n) >= 0; });
+      return h + bandeE + "<p class='kpg-but'>" + esc(P.etapes[ET].but) + "</p><div class='su-card kpg-s'><div class='su-card-h'><b>Séance conseillée</b>" + (T.length > 1 ? "<button type='button' class='kpg-autre' onclick='KineProg.autre()'>En voir une autre</button>" : "") + "</div>" + genres(GENRE, "KineProg.genre") +
+        (s.length ? bande(s) + "<button type='button' class='seq-btn-main' onclick='KineProg.seance()'" + (pris ? " disabled" : "") + ">" + (pris ? "Séance choisie" : "Prendre " + (s.length > 1 ? "ces " + s.length + " exercices" : "cet exercice")) + "</button>" : "<p class='kpg-aide'>Pas d'exercice de ce type à cette étape.</p>") + "</div>";
+    }
+    h += "<div class='kpg-pu kpg-fil' role='group' aria-label='Filtrer'>" + TYPES.slice(1).filter(function (t) { return tous.some(function (n) { return type(n) === t[0]; }); }).map(function (t) { return [t, PT, "pType"]; }).concat(KITS.slice(1).filter(function (k) { return K[k[0]]; }).map(function (k) { return [k, PK, "pKit"]; })).map(function (x) { var on = x[1] === x[0][0]; return "<button type='button' class='" + (on ? "on" : "") + "' aria-pressed='" + on + "' onclick='KineProg." + x[2] + "(" + q(on ? "" : x[0][0]) + ")'>" + x[0][1] + "</button>"; }).join("") + "</div>";
+    var vide = "<p class='kpg-aide'>Aucun exercice avec ces filtres" + (VUE === "etape" ? " à cette étape" : "") + ".</p><button type='button' class='seq-btn-secondary' onclick='KineProg.pVide()'>Retirer les filtres</button>";
+    if (VUE === "niveau") return h + "<p class='kpg-aide'>" + vus.length + " exercices, du plus facile au plus dur</p>" + (vus.length ? grille(vus, SEL, clic, function (n) { return "Étape " + O[n].join(" et "); }) : vide);
+    var L = KP.exos(PID, ET, {}).filter(passe);
+    return h + bandeE + "<p class='kpg-but'>" + esc(P.etapes[ET].but) + "</p><p class='kpg-aide'>" + L.length + " exercice" + (L.length > 1 ? "s" : "") + " à cette étape</p>" + (L.length ? grille(L, SEL, clic) : vide) +
+      (ET < P.etapes.length - 1 ? "<button type='button' class='seq-btn-secondary' onclick='KineProg.etape(" + (ET + 1) + ")'>Étape suivante : " + esc(P.etapes[ET + 1].nom) + "</button>" : "");
+  }
+
+  /* ════════ Le menu « Ajouter un exercice » : toute la bibliothèque, en images, par zone ou par pathologie ════════
+     o = { sel: function qui rend la liste choisie, clic: function (nom), max, un: un seul choix, titre } */
+  var M = null, MZG = [["genou ischio mollet", "Jambes", "jambes", "Squat bilatéral"], ["mollet cheville", "Cheville et pied", "jambes", "Élévation des talons"], ["hanche", "Hanche et fessiers", "fessiers", "Pont de hanche"], ["dos gainage", "Dos et ventre", "dos", "Superman quadrupédique en gainage"], ["epaule poussee tirage bras", "Épaule et bras", "haut", "Rotation externe d'épaule"], ["cou", "Cou", "dos", "Rentrer le menton"], ["main", "Main et poignet", "haut", ""], ["equilibre", "Équilibre", "jambes", "Équilibre unipodal"], ["mobilite", "Mobilité", "dos", "Chat-vache"], ["cardio", "Souffle", "jambes", ""], ["salle", "Machines", "haut", ""]];
+  function mFeuille() {
+    var el = document.getElementById("kpg-menu");
+    if (!el) { el = document.createElement("div"); el.id = "kpg-menu"; el.className = "kf-sheet"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Ajouter un exercice"); document.body.appendChild(el); }
+    return el;
+  }
+  function mDans(e, z) {
+    if (!z) return true; if (z === "mollet cheville") return e.group === "mollet" || /cheville|mollet|talon|orteil|pointe|pied/.test(norm(e.name)) && /^(mobilite|equilibre)$/.test(e.group) || (window.KineMuscles && KineMuscles.of(e.name) || []).indexOf("fibulaires") >= 0;
+    if (z === "mobilite" || z === "cardio" || z === "equilibre") return e.group === z || (z === "mobilite" && type(e.name) === "mobilite");
+    return dansZone(e, z);
+  }
+  function mListe() { return KineBiblio.all().filter(function (e) { return !KineBiblio.isReact(e) && (!M.type || type(e.name) === M.type) && mDans(e, M.q.trim() ? "" : M.zone) && KineBiblio.matches(e, M.q, ""); }).map(function (e) { return e.name; }); }
+  function mClic(n) { return "KineProg.mPrend(" + q(n) + ")"; }
+  function mOu(n) { var e = bib(n) || {}; return KineBiblio.groupName(e.group); }
+  function mCorps() {
+    var sel = M.sel() || [], w = M.q.trim(), h = "";
+    if (w || (M.par === "zone" && M.zone)) {
+      var L = mListe(), nz = norm(w), B = w ? L.filter(function (n) { return norm(n).indexOf(nz) >= 0; }).concat(L.filter(function (n) { return norm(n).indexOf(nz) < 0; })) : L, vus = B.slice(0, M.n);
+      if (!w) h += puces(MZG.map(function (z) { return [z[0], z[1]]; }), M.zone, "KineProg.mZone");
+      h += puces(TYPES, M.type, "KineProg.mType") + "<p class='kpg-aide' role='status'>" + (L.length ? L.length + " exercice" + (L.length > 1 ? "s" : "") + ". Touche l'image pour voir le mouvement, le + pour l'ajouter." : "Aucun exercice trouvé. Essaie « genou », « fesses » ou « élastique ».") + "</p>";
+      if (w) h += "<div class='kpg-g'>" + vus.map(function (n) { return carte(n, sel.indexOf(n) >= 0, mClic, mOu(n)); }).join("") + "</div>";
+      else { var R = L.map(function (n, i) { return [n, gym(n) ? 4 : niveau(n), i]; }).sort(function (a, b) { return a[1] - b[1] || a[2] - b[2]; }).map(function (x) { return x[0]; }).slice(0, M.n); h += grille(R, sel, mClic); }
+      if (L.length > M.n) h += "<button type='button' class='seq-btn-secondary' onclick='KineProg.mSuite()'>Voir la suite (" + (L.length - M.n) + ")</button>";
+      return h;
+    }
+    h += "<div class='kcb-seg' role='group' aria-label='Chercher par'>" + [["zone", "Par zone"], ["patho", "Par pathologie"]].map(function (v) { return "<button type='button' class='" + (M.par === v[0] ? "on" : "") + "' aria-pressed='" + (M.par === v[0]) + "' onclick='KineProg.mPar(" + q(v[0]) + ")'>" + v[1] + "</button>"; }).join("") + "</div>";
+    if (M.par === "zone") return h + "<div class='kb-aff kpg-aff'>" + MZG.map(function (z) {
+      var L = KineBiblio.all().filter(function (e) { return !KineBiblio.isReact(e) && mDans(e, z[0]); }); if (!L.length) return "";
+      return "<button type='button' data-sc='" + z[2] + "' onclick='KineProg.mZone(" + q(z[0]) + ")'><span class='kpg-ai'>" + image(z[3] && bib(z[3]) ? z[3] : L[0].name) + "</span><b>" + z[1] + "</b><small>" + L.length + " exercices</small></button>"; }).join("") + "</div>";
+    if (!M.pid) return h + "<div class='kpg-z' role='tablist'>" + ORD.map(function (z) { return "<button type='button' role='tab' aria-selected='" + (z === M.pz) + "' class='" + (z === M.pz ? "on" : "") + "' onclick='KineProg.mPz(" + q(z) + ")'>" + NOM[z] + "</button>"; }).join("") + "</div>" + liste(M.pz).map(function (id) { return rang(id, "KineProg.mPatho"); }).join("");
+    var P = KP.P[M.pid];
+    return h + "<button type='button' class='kcb-link kpg-chg' onclick='KineProg.mPatho(\"\")'>‹ Changer de pathologie</button><h2 class='kb-h'>" + esc(P.nom) + "</h2><div class='kpg-e' role='tablist'>" + P.etapes.map(function (e, i) { return "<button type='button' role='tab' aria-selected='" + (i === M.et) + "' class='" + (i === M.et ? "on" : "") + "' onclick='KineProg.mEtape(" + i + ")'><i>" + (i + 1) + "</i><b>" + esc(e.nom) + "</b></button>"; }).join("") + "</div>" + grille(KP.exos(M.pid, M.et, {}), sel, mClic);
+  }
+  function mPied() { var n = (M.sel() || []).length; return M.un ? "" : "<button type='button' class='seq-btn-main' onclick='KineProg.mFin()'>" + (n ? "Terminé (" + n + (M.max ? " sur " + M.max : "") + ")" : "Fermer") + "</button>"; }
+  function mPeint(haut) {
+    var b = document.getElementById("kpg-ml"), el = mFeuille(), x = [].map.call(b.querySelectorAll(".kpg-pu,.kpg-e"), function (e) { return e.scrollLeft; }), y = el.scrollTop;
+    b.innerHTML = mCorps(); el.scrollTop = haut ? 0 : y; if (!haut) [].forEach.call(b.querySelectorAll(".kpg-pu,.kpg-e"), function (e, i) { e.scrollLeft = x[i] || 0; });
+    else [].forEach.call(b.querySelectorAll(".kpg-pu,.kpg-e"), function (e) { var o = e.querySelector(".on"); if (o) e.scrollLeft = o.offsetLeft - 16; });
+    var f = el.querySelector(".kf-sheet-foot"); if (f) f.innerHTML = mPied(); vignettes(b);
+  }
+  function choisir(o) {
+    return (window.kfNeed ? kfNeed("suivi") : Promise.resolve()).then(function () {
+      KP = window.KineParcours; M = Object.assign({ q: "", zone: "", type: "", par: "zone", pz: "genou", pid: "", et: 0, n: 24 }, o);
+      var el = mFeuille();
+      el.innerHTML = "<div class='kf-sheet-body'><button class='kf-back' onclick='KineProg.mRetour()' aria-label='Retour'>←</button><div class='kf-h1 kcb-h1'>" + esc(o.titre || "Ajouter un exercice") + "</div><div class='kf-sub'>Toute la bibliothèque, quelle que soit la pathologie du patient.</div>" + "<div class='kf-find'><label class='kf-search'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' aria-hidden='true'><circle cx='11' cy='11' r='7'/><path d='m20 20-3.5-3.5'/></svg><input type='search' autocomplete='off' autocorrect='off' placeholder='Muscle, geste ou matériel' aria-label='Chercher un exercice' oninput='KineProg.mCherche(this.value)'></label></div><div id='kpg-ml'></div></div>" + (o.un ? "" : "<div class='kf-sheet-foot kpg-foot'></div>");
+      el.classList.add("open"); mPeint(true);
+    });
+  }
+  function mFin() { var el = document.getElementById("kpg-menu"); if (el) { el.classList.remove("open"); el.innerHTML = ""; } var f = M && M.fini; M = null; if (f) f(); }
+
   function dessinePage(haut) {
-    var el = feuille(), y = el.scrollTop, c = el.querySelector(".kpg-e"), x = c ? c.scrollLeft : 0;
+    var el = feuille(), y = el.scrollTop, c = el.querySelector(".kpg-e"), x = c ? c.scrollLeft : 0, cf = el.querySelector(".kpg-fil"), xf = cf ? cf.scrollLeft : 0;
     el.innerHTML = "<div class='kf-sheet-body'><button class='kf-back' onclick='KineProg.retour()' aria-label='Retour'>←</button>" +
-      (CREE === "choix" ? pageCree() : CREE === "range" ? pageRange() : PID ? "<div class='kf-h1 kcb-h1'>" + esc(KP.P[PID].nom) + "</div>" + detail() :
-        "<div class='kf-h1 kcb-h1'>Progressions</div><div class='kf-sub'>Choisis la pathologie : les exercices sont rangés par étape, du plus facile au plus dur.</div>" +
+      (CREE === "choix" ? pageCree() : CREE === "range" ? pageRange() : PID ? "<div class='kf-h1 kcb-h1'>" + esc(KP.P[PID].nom) + "</div><div class='kf-sub'>" + Object.keys(etapesDe(PID)).length + " exercices, " + KP.P[PID].etapes.length + " étapes</div>" + detail() :
+        "<div class='kf-h1 kcb-h1'>Par pathologie</div><div class='kf-sub'>Une panne d'idées ? Choisis la pathologie : tous ses exercices s'ouvrent en images, par étape ou par difficulté.</div>" +
         cherche("Chercher une pathologie", "KineProg.cherche") + "<div id='kpg-l'>" + accueil() + "</div>") + "</div>" +
       (!SEL.length ? "" : "<div class='kf-sheet-foot kpg-foot'>" + (CREE === "choix" ? "<button type='button' class='seq-btn-main' onclick='KineProg.range()'>Voir ma séance (" + SEL.length + ")</button>" :
         CREE === "range" ? "<div class='kcb-two'><button type='button' class='seq-btn-secondary' onclick='KineProg.garde()'>Enregistrer</button><button type='button' class='seq-btn-main' onclick='KineProg.envoyer()'>Donner</button></div>" + (MID ? "<button type='button' class='kcb-link kcb-danger' onclick='KineProg.jette()'>Supprimer cette séance</button>" : "") :
         "<button type='button' class='seq-btn-main' onclick='KineProg.envoyer()'>Donner à un patient (" + SEL.length + ")</button><button type='button' class='kcb-link' onclick='KineProg.vide()'>Tout retirer</button>") + "</div>");
     el.classList.add("open"); el.scrollTop = haut ? 0 : y;
     var on = el.querySelector(".kpg-e"); if (on) { on.scrollLeft = x; var b = on.querySelector(".on"); if (haut && b) on.scrollLeft = b.offsetLeft - 16; }
+    cf = el.querySelector(".kpg-fil"); if (cf) cf.scrollLeft = xf;
     vignettes(el);
   }
   function open(z, pid, e) {
     return (window.kfNeed ? kfNeed("suivi") : Promise.resolve()).then(function () {
       KP = window.KineParcours; if (!KP) return;
-      if (z) Z = z; PID = pid && KP.P[pid] ? pid : ""; ET = e || 0; TOUR = 0; SEL = []; Q = ""; CREE = ""; GENRE = ""; MES = null; if (PID) vues(PID); dessinePage(true);
+      if (z) Z = z; PID = pid && KP.P[pid] ? pid : ""; ET = e || 0; TOUR = 0; SEL = []; Q = ""; CREE = ""; GENRE = ""; VUE = "etape"; PT = PK = ""; MES = null; if (PID) vues(PID); dessinePage(true);
     });
   }
   function ferme() { var el = document.getElementById("kpg-sheet"); if (el) el.classList.remove("open"); }
   var API = {
-    zone: function (z) { Z = z; dessinePage(); }, patho: function (id) { PID = id; ET = 0; TOUR = 0; SEL = []; vues(id); dessinePage(true); },
+    zone: function (z) { Z = z; dessinePage(); }, patho: function (id) { PID = id; ET = 0; TOUR = 0; SEL = []; VUE = "etape"; PT = PK = ""; vues(id); dessinePage(true); },
     etape: function (i) { ET = i; TOUR = 0; dessinePage(true); }, autre: function () { TOUR++; dessinePage(); },
     cherche: function (t) { Q = t; var b = document.getElementById("kpg-l"); if (b) { b.innerHTML = accueil(); vignettes(b); } },
     prend: function (n) { var i = SEL.indexOf(n); if (i >= 0 && CREE === "range" && SEL.length === 1) { SEL = []; CREE = "choix"; dessinePage(true); return; } if (i >= 0) SEL.splice(i, 1); else if (SEL.length < 10) SEL.push(n); else { if (window.showToast) showToast("10 exercices au maximum."); return; } dessinePage(); },
     seance: function () { var T = seances(PID, ET, {}, GENRE), s = T[TOUR % T.length] || []; s.forEach(function (n) { if (SEL.indexOf(n) < 0 && SEL.length < 10) SEL.push(n); }); dessinePage(); },
     vide: function () { SEL = []; dessinePage(); },
+    vuePar: function (v) { VUE = v; dessinePage(true); }, pType: function (t) { PT = t; dessinePage(); }, pKit: function (k) { PK = k; dessinePage(); }, pVide: function () { PT = PK = ""; dessinePage(); },
+    mCherche: function (t) { M.q = t; M.n = 24; mPeint(true); }, mPar: function (v) { M.par = v; mPeint(true); }, mZone: function (z) { M.zone = z; M.n = 24; M.type = ""; mPeint(true); }, mType: function (t) { M.type = t; M.n = 24; mPeint(); }, mSuite: function () { M.n += 24; mPeint(); },
+    mPz: function (z) { M.pz = z; mPeint(); }, mPatho: function (id) { M.pid = id; M.et = 0; mPeint(true); }, mEtape: function (i) { M.et = i; mPeint(); }, mFin: mFin,
+    mPrend: function (n) { var o = M; o.clic(n); if (o.un) { mFin(); return; } mPeint(); },
+    mRetour: function () { var i = document.querySelector("#kpg-menu input"); if (M.q) { M.q = ""; i.value = ""; mPeint(true); } else if (M.par === "zone" && M.zone) { M.zone = ""; M.type = ""; mPeint(true); } else if (M.pid) { M.pid = ""; mPeint(true); } else mFin(); },
     genre: function (g) { GENRE = g; TOUR = 0; dessinePage(); },
     creer: function (garder) { if (!garder) { SEL = []; REG = {}; NOMS = ""; MID = ""; FT = ""; FZ = ""; } Q = ""; PLUSN = 24; PID = ""; CREE = "choix"; dessinePage(true); },
     range: function () { CREE = "range"; dessinePage(true); },
@@ -235,11 +311,11 @@ window.KineProg = (function () {
   };
   // En haut de la bibliothèque du kiné : une zone, un appui
   function entree() {
-    return "<h2 class='kb-h'>Progressions par pathologie</h2><div class='kb-aff kpg-aff'>" + ["genou", "rachis", "epaule", "cheville"].map(function (z) {
-      return "<button type='button' data-sc='" + AFF[z][0] + "' onclick='KineProg.open(" + q(z) + ")'><span class='kpg-ai'>" + image(AFF[z][1]) + "</span><b>" + NOM[z] + "</b><small>Étape par étape</small></button>"; }).join("") + "</div>" +
+    return "<h2 class='kb-h'>Bibliothèque par pathologie</h2><div class='kb-aff kpg-aff'>" + ORD.map(function (z) {
+      return "<button type='button' data-sc='" + AFF[z][0] + "' onclick='KineProg.open(" + q(z) + ")'><span class='kpg-ai'>" + image(AFF[z][1]) + "</span><b>" + NOM[z] + "</b><small>Toutes ses pathologies</small></button>"; }).join("") + "</div>" +
       "<button type='button' class='seq-btn-secondary kpg-tout' onclick='KineProg.open()'>Toutes les pathologies et mes séances</button>";
   }
-  var out = { open: open, ferme: ferme, entree: entree, vue: vue, image: image, vignettes: vignettes, carte: carte, grille: grille, bande: bande, seances: seances, genres: genres, type: type, dose: dose, doseBase: doseBase, gym: gym, esc: esc, q: q };
+  var out = { choisir: choisir, open: open, ferme: ferme, entree: entree, vue: vue, image: image, vignettes: vignettes, carte: carte, grille: grille, bande: bande, seances: seances, genres: genres, type: type, dose: dose, doseBase: doseBase, gym: gym, esc: esc, q: q };
   Object.keys(API).forEach(function (k) { out[k] = API[k]; });
   return out;
 })();

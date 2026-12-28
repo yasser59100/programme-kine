@@ -629,3 +629,9 @@ body:has(#page-cab-today.active .kc-tete) #kf-me{right:16px}
 .kms-s{display:flex;flex-direction:column;margin-bottom:14px}.kms-r{display:flex;align-items:center;gap:12px;min-height:72px;border-top:1px solid var(--border);transition:opacity .25s,transform .25s}.kms-r:first-child{border-top:0}.kms-r.part{opacity:0;transform:translateX(-30px)}
 .kms-r>button{flex:none;display:grid;place-items:center;min-width:44px;height:44px;padding:0;border:0;border-radius:14px;background:none;color:#6b7690;font:700 .86rem var(--font)}.kms-r>button.sur{padding:0 14px;background:#fdecec;color:#b42318}
 .kms-g .kdz-ok:disabled{opacity:1!important}
+
+/* Menu « Ajouter un exercice » et bibliothèque par pathologie */
+#kpg-menu{overflow-y:auto;z-index:3560}#kpg-menu .kf-sheet-body{flex:1 0 auto}#kpg-menu .kf-sheet-body>*{flex-shrink:0}#kpg-menu .kpg-foot{position:sticky;bottom:0;z-index:2;background:var(--bg)}
+.kpg-h small{font:600 .82rem var(--font);color:var(--text2)}.kpg-ou{font:600 .74rem/1.3 var(--font);font-style:normal;color:#3341E0}
+.kpg-e button small{font:700 .8rem var(--font);opacity:.75}.kf-sheet-body>.kpg-fil{margin-top:-8px}.kpg-aide+:is(.kpg-g,.kpg-h){margin-top:10px}.kcb-choix{scroll-margin-top:14px}.kpg-chg{align-self:flex-start;text-align:left}
+.kcb-autre{margin:12px 0 4px;min-height:72px}
