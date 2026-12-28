@@ -2769,7 +2769,7 @@
   function snapKey(name, d, px) {
     if (!SNAP_REV) { try { SNAP_REV = hashStr(build.toString() + applyPose.toString() + JSON.stringify(AVATAR)); } catch (e) { SNAP_REV = "x"; } }
     var th = d.thumb || d.start; if (d.easyUntil && curWeek() <= d.easyUntil && d.poses[th + "K"]) th = th + "K";
-    return SNAP_REV + ":" + px + ":" + hashStr(name + JSON.stringify(d.poses[th] || null) + JSON.stringify(d.props || null) + JSON.stringify(d.camera || null) + (d.load ? "charge" + d.load + (d.loadKind || "") : ""));
+    return SNAP_REV + ":" + px + ":" + hashStr(name + JSON.stringify(d.poses[th] || null) + JSON.stringify(d.props || null) + JSON.stringify(d.camera || null) + (d.zone ? JSON.stringify(d.zone) : "") + (d.load ? "charge" + d.load + (d.loadKind || "") : ""));
   }
   function snapStore() { try { return JSON.parse(localStorage.getItem(SNAP_LS) || "{}") || {}; } catch (e) { return {}; } }
   function snapGet(k) {
@@ -3563,6 +3563,10 @@
     if (tool === "legPlate" || tool === "padFront" || tool === "padBack") {
       var aL = w(R.legs.L.ankle), aR = w(R.legs.R.ankle), kL2 = w(R.legs.L.knee), kR2 = w(R.legs.R.knee);
       var am = aL.clone().add(aR).multiplyScalar(0.5), km = kL2.clone().add(kR2).multiplyScalar(0.5), sh = am.clone().sub(km).normalize();
+      if (bandDef.padLeg) {   // une seule jambe pousse le boudin : il suit cette jambe, centré sur la machine
+        var pg = bandSide === "R" ? "R" : "L", mk = km.clone(); am = pg === "R" ? aR : aL; km = pg === "R" ? kR2 : kL2; sh = am.clone().sub(km).normalize();
+        var sq = new T.Quaternion(); R.pelvis.getWorldQuaternion(sq); var sxp = new T.Vector3(1, 0, 0).applyQuaternion(sq), dx = mk.sub(km).dot(sxp); am.addScaledVector(sxp, dx); km.addScaledVector(sxp, dx);
+      }
       if (tool === "legPlate") {   // plateau de la presse : à plat sous les semelles (suit aussi la cheville pour les mollets)
         var feetK = bandDef.plateFoot ? [bandDef.plateFoot] : ["L", "R"], sp0 = new T.Vector3(), nr = new T.Vector3(), lp = R.tools.legPlate;
         feetK.forEach(function (fk) {
