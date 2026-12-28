@@ -1,0 +1,44 @@
+/* ═══════════ Verre façon iPhone ═══════════
+   Le verre est réservé à ce qui flotte au-dessus du contenu : barre du bas, boutons ronds, pied d'écran, panneaux.
+   Les cartes à lire restent blanches et opaques. Fond bleu et violet choisi par Yasser (27/12).
+   html.verre-mat : téléphone trop lent, ou transparence réduite : mêmes formes, en blanc, sans flou (voir kine-panneau.js). */
+:root{--v-fond:rgba(255,255,255,.74);--v-flou:blur(22px) saturate(185%);--v-bord:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.55),0 12px 34px -12px rgba(33,48,132,.38)}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+/* lumière douce derrière le contenu : sans couleur dessous, le verre ne se voit pas */
+:root{--v-lum:radial-gradient(64vw 48vh at 2% 24%,#d3deff 0,#d3deff00 100%),radial-gradient(70vw 46vh at 104% 62%,#ddd0ff 0,#ddd0ff00 100%),radial-gradient(60vw 38vh at 18% 103%,#ccf1eb 0,#ccf1eb00 100%),#f2f5fc}
+html::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--v-lum);pointer-events:none}
+:root:root:root body:not(.kf-boot){background:transparent!important}
+:root:root .kf-sheet,#ka2-apercu-host,.ka2-preview{background:var(--v-lum)}
+/* barre du bas flottante */
+:root:root:root .bottom-nav{left:14px!important;right:14px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;width:auto!important;max-width:520px;margin:0 auto;padding:5px!important;border:0!important;border-radius:34px!important;background:var(--v-fond)!important;-webkit-backdrop-filter:var(--v-flou)!important;backdrop-filter:var(--v-flou)!important;box-shadow:var(--v-bord)!important}
+:root:root:root .bnav-btn{color:#3f4c66!important;border-radius:29px;padding:8px 0 7px!important}
+:root:root:root .bnav-btn.active{color:#3341E0!important;background:rgba(75,91,255,.15)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+:root:root .page{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}
+.kcb-tabs{bottom:calc(10px + env(safe-area-inset-bottom,0px));width:calc(100% - 28px);padding:5px;border:0;border-radius:34px;background:var(--v-fond);-webkit-backdrop-filter:var(--v-flou);backdrop-filter:var(--v-flou);box-shadow:var(--v-bord)}
+:root:root .kcb-tabs button{color:#3f4c66;min-height:54px;border-radius:29px}:root:root .kcb-tabs button.on{color:#3341E0;background:rgba(75,91,255,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.kcb-shell .kf-sheet-foot{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+.kcb-fab{margin-bottom:14px}
+/* boutons ronds */
+:root:root:root :is(.kf-back,.kcb-top button,#kf-me,.kf-snd,.kf-me){border:0!important;border-radius:50%!important;background:var(--v-fond)!important;-webkit-backdrop-filter:var(--v-flou);backdrop-filter:var(--v-flou);box-shadow:var(--v-bord)!important}
+/* pied d'écran : le contenu passe dessous */
+:root:root .kcb .kf-sheet-foot{margin:0 auto calc(10px + env(safe-area-inset-bottom,0px));width:calc(100% - 20px);padding:9px;border:0;border-radius:38px;background:var(--v-fond);-webkit-backdrop-filter:var(--v-flou);backdrop-filter:var(--v-flou);box-shadow:var(--v-bord)}
+/* panneaux */
+.kdz-c,.kcb-incl-card{margin:0 8px calc(8px + env(safe-area-inset-bottom,0px));width:calc(100% - 16px);border-radius:40px;padding-bottom:16px;background:linear-gradient(180deg,rgba(234,240,255,.86),rgba(255,255,255,.88));-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.6),0 24px 70px -10px rgba(12,20,44,.5)}
+.kdz-o.open,.kcb-incl-ov{background:rgba(24,34,84,.2)}
+.kdz-h{background:none;-webkit-mask:none;mask:none}
+.kms-n input,.kcb-quil button{background:rgba(255,255,255,.7)!important}
+.kdz-a,.kdz-k>span,.kpn-c p,.kms-t span{color:#424d66}
+.kdz-i{color:#333e56}
+}
+html.verre-mat{--v-fond:#fff;--v-flou:none;--v-bord:inset 0 0 0 1px #e1e7f5,0 10px 26px -14px rgba(33,48,132,.4)}
+html.verre-mat :is(.kdz-c,.kcb-incl-card){background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (prefers-reduced-transparency:reduce){:root{--v-fond:#fff;--v-flou:none}.kdz-c,.kcb-incl-card{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* ── Retouches écran par écran ── */
+.kf-cabp .bottom-nav .bnav-btn.active .bnav-icon{background:none!important;width:auto;height:auto}
+:root:root .kf-back{flex:none;width:44px;height:44px;min-height:44px}
+.kcb-shell .kf-sheet-foot{bottom:calc(86px + env(safe-area-inset-bottom,0px))!important;margin-bottom:0!important}
+:root:root .kb-cherche{top:6px;margin-inline:-8px;padding:8px;border-radius:26px;overflow:clip;background:var(--v-fond);-webkit-backdrop-filter:var(--v-flou);backdrop-filter:var(--v-flou);box-shadow:var(--v-bord)}
+:root:root .kcb-fam{border-radius:22px;background:var(--v-fond);-webkit-backdrop-filter:var(--v-flou);backdrop-filter:var(--v-flou)}
+:root:root #kpg-sheet .kpg-foot{margin:0 auto calc(10px + env(safe-area-inset-bottom,0px));width:calc(100% - 20px);padding:9px;border:0;border-radius:38px;background:var(--v-fond);-webkit-backdrop-filter:var(--v-flou);backdrop-filter:var(--v-flou);box-shadow:var(--v-bord)}
+.ks-jtop{background:none!important}
+:root:root #krp-q{background:var(--v-lum)}

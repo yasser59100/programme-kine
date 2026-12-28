@@ -136,7 +136,7 @@
   // Muscles du tronc en rouge sur les exercices de dos et de gainage : la même liste que le mode « Muscles »
   var PLANCHES = ["Plank — gainage avant-bras", "Bear plank", "Gainage frontal sur genoux", "Mountain climber lent", "Roulette abdominale avec une serviette", "Planche sur les mains, levée de jambe", "Planche, le corps avance et recule"];   // les obliques tiennent aussi : seuls visibles de profil
   function rouge() {
-    var KM = window.KineMuscles, V = ["abdominaux", "obliques", "lombaires"]; if (!KM || !window.KineBiblio) return;
+    var KM = window.KineMuscles, V = ["abdominaux", "obliques", "lombaires"]; if (!KM || !KM.plus || !KM.of || !window.KineBiblio) return;
     F.forEach(function (f) { var d = KineAvatar._def(f.name); if (d) KM.plus(f.name, d.zone.ep); });
     KineBiblio.all(true).forEach(function (e) {
       var d = /^(dos|gainage)$/.test(e.group || "") && KineAvatar._def(e.name); if (!d || (d.zone && !d.zone.dos)) return;

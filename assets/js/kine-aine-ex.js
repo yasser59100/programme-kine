@@ -381,7 +381,7 @@
     other: ["Planche Copenhague", "Planche Copenhague genou", "Copenhague dynamique", "Copenhague dynamique genou", "Copenhague dynamique, descente en 4 secondes", "Avion sur une jambe", "Adduction de hanche à la poulie"]
   }, JAMBE = ["adducteurs", "flechisseurs_hanche", "rotateurs_hanche", "moyen_fessier", "fessiers", "quadriceps", "ischios"], TRONC = ["abdominaux", "obliques", "lombaires"];
   function rouge() {
-    var KM = window.KineMuscles; if (!KM) return;
+    var KM = window.KineMuscles; if (!KM || !KM.plus || !KM.of) return;
     var DB = KineAvatar._def("Dead bug"), PC = KineAvatar._def("Pas croisés sur le côté");
     if (DB) { DB.zone = { ep: ["abdominaux", "obliques"], cote: "both" }; KM.plus("Dead bug", ["obliques"]); }   // de profil, seuls les côtés du ventre se voient
     if (PC) { PC.zone = { leg: "both", m: ["adducteurs", "moyen_fessier", "mollets"] }; KM.plus("Pas croisés sur le côté", ["adducteurs"]); }
