@@ -97,8 +97,8 @@
       { p: appui(B[0], B[1], hb, 3, 0, 0), d: 0.5 }, { p: appui(B[0], B[1], hb, 3, 0, 0), n: "tenuB", d: 1.6, l: "Tiens, sans bouger", k: "hold" }, { p: appui(B[0], B[1], hb, 0, w[0], w[1]), d: 0.4 }, { p: appui(B[0], B[1], hb, 1, w[0], w[1]) },
       { p: appui(A[0], A[1], ha, 2, w[0], w[1]), vol: 0.075, tuck: 0.035, air: { n: "airA", l: lab[1] } }, { p: appui(A[0], A[1], ha, 0, w[0], w[1]), n: "posA", d: 0.27, l: "Genou souple", k: "down" }]);
   }
-  tenus("Saut sur le côté, réception tenue", [-0.08, 0.12], [0.3, 0.12], ["Saute sur le côté", "Dans l'autre sens"], { trace: [[-0.08, 0.12], [0.3, 0.12]], plots: [{ x: 0.11, z: 0.1 }, { x: -0.08, z: 0.36, c: V }, { x: 0.3, z: 0.36, c: V }], camera: { yaw: 0.35, pitch: 0.3, dist: 4.7, ty: 0.85, tx: 0.08 } });
-  tenus("Saut en diagonale, réception tenue", [-0.08, -0.06], [0.22, 0.3], ["Saute en diagonale", "Reviens en arrière"], { trace: [[-0.08, -0.06], [0.22, 0.3]], plots: [{ x: 0.07, z: 0.11 }, { x: -0.27, z: -0.06, c: V }, { x: 0.41, z: 0.3, c: V }], camera: { yaw: 0.35, pitch: 0.32, dist: 4.8, ty: 0.85, tz: 0.05 } });
+  tenus("Saut sur le côté, réception tenue", [-0.08, 0.12], [0.3, 0.12], ["Saute sur le côté", "Dans l'autre sens"], { trace: [[-0.08, 0.12], [0.3, 0.12]], plots: [{ x: 0.11, z: 0.1 }, { x: -0.08, z: 0.36, c: V }, { x: 0.3, z: 0.36, c: V }], camera: { yaw: 0.35, pitch: 0.3, dist: 5.2, ty: 0.68, tx: 0.08, tz: 0.12, keep: true } });
+  tenus("Saut en diagonale, réception tenue", [-0.08, -0.06], [0.22, 0.3], ["Saute en diagonale", "Reviens en arrière"], { trace: [[-0.08, -0.06], [0.22, 0.3]], plots: [{ x: 0.07, z: 0.11 }, { x: -0.27, z: -0.06, c: V }, { x: 0.41, z: 0.3, c: V }], camera: { yaw: 0.35, pitch: 0.32, dist: 5.4, ty: 0.66, tz: 0.12, keep: true } });
   tenus("Saut sur un pied, réception sur un coussin", [0.08, -0.12], [0.08, 0.35, 0.08], ["Saute sur le coussin", "Reviens au sol"], { props: ["cushion"], cushion: { x: 0.08, z: 0.28 }, trace: [[0.08, -0.12], [0.08, 0.06]], plots: [{ x: 0.27, z: -0.12, c: V }, { x: 0.4, z: 0.3, c: V }], camera: { yaw: 0.95, pitch: 0.28, dist: 5.3, ty: 0.85, tz: 0.06, keep: true } });
 
   /* 13. Zigzag : avant, puis retour */
@@ -111,7 +111,7 @@
       K.push({ p: appui(p[0], p[1], 0, 1, v[0], v[1]) });
     });
     K.push({ p: appui(P[0][0], P[0][1], 0, 2, P[0][0] - P[3][0], P[0][1] - P[3][1]), vol: 0.075, tuck: 0.035, air: { n: "air4", l: L[3] } });
-    dyn("Sauts en zigzag sur une jambe", blocs({ trace: P.slice(0, 3), plots: [{ x: 0.08, z: -0.12 }, { x: 0.08, z: 0.1 }, { x: 0.08, z: 0.32 }], rythme: "sauts enchaînés, réguliers", zone: Z(EQ), thumb: "air1", camera: { yaw: 0.35, pitch: 0.36, dist: 4.8, ty: 0.82, tz: 0.05 } }), K);
+    dyn("Sauts en zigzag sur une jambe", blocs({ trace: P.slice(0, 3), plots: [{ x: 0.08, z: -0.12 }, { x: 0.08, z: 0.1 }, { x: 0.08, z: 0.32 }], rythme: "sauts enchaînés, réguliers", zone: Z(EQ), thumb: "air1", camera: { yaw: 0.35, pitch: 0.36, dist: 5.3, ty: 0.64, tz: 0.12, keep: true } }), K);
   })();
 
   /* 14. Course sur place, puis arrêt net sur un pied */
