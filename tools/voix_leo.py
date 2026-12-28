@@ -129,3 +129,4 @@ except Exception:
 # relance 2026-12-27 echauffements
 # relance 2026-12-27 pubalgie
 # lot : tendon d'Achille
+# lot : instabilité de cheville
