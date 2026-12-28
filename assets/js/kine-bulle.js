@@ -28,9 +28,9 @@
     }
     function pas(t) {
       S.raf = 0; if (!nav.isConnected) return;
-      var dt = Math.min(.032, S.t ? (t - S.t) / 1000 : .016), a = vise(), but = S.tenu ? S.doigt : a ? centre(a) : S.x; S.t = t;
-      for (var i = 0; i < 2; i++) {   // ressort, en deux demi-pas pour rester stable
-        var k = S.tenu ? 900 : 330, c = S.tenu ? 52 : 25, h = dt / 2;
+      var dt = Math.min(.25, S.t ? (t - S.t) / 1000 : .016), n = Math.max(2, Math.ceil(dt / .008)), a = vise(), but = S.tenu ? S.doigt : a ? centre(a) : S.x; S.t = t;
+      for (var i = 0; i < n; i++) {   // ressort en petits pas : même durée sur un téléphone lent, et toujours stable
+        var k = S.tenu ? 900 : 330, c = S.tenu ? 52 : 25, h = dt / n;
         S.v += ((but - S.x) * k - S.v * c) * h; S.x += S.v * h;
         S.vp += (((S.tenu ? 1 : 0) - S.prise) * 420 - S.vp * 27) * h; S.prise += S.vp * h;
       }
