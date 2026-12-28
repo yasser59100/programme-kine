@@ -24,6 +24,9 @@
     // Variantes lestées ou sur une marche : même geste, plus de charge ou d'amplitude
     ["Élévation du talon sur une jambe, genou plié", "Élévation du talon genou plié, avec une kettlebell"],
     ["Fente tenue, talon avant décollé", "Fente tenue, talon décollé, avec deux haltères"],
+    ["Kettlebell d'un côté à l'autre, sur un pied", "Kettlebell d'un côté à l'autre, sur un coussin"],
+    ["Fente avant, pied sur un coussin", "Fente sur un coussin, avec deux haltères"],
+    ["Genou devant les orteils, un genou au sol", "Genou devant les orteils, avec une kettlebell"],
     ["Rebonds rapides sur la pointe des pieds", "Rebonds rapides sur la pointe d'un pied"],
     ["Excentrique du poignet paume vers le haut", "Excentrique du poignet paume en haut, avec un haltère"],
     ["Monter le genou contre l'élastique, debout", "Monter le genou sur une marche, cheville lestée"],

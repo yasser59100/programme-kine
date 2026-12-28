@@ -139,6 +139,8 @@ var KineParcours = (function () {
     caffrey: "Caffrey E et al. The ability of 4 single-limb hopping tests to detect functional performance deficits in individuals with functional ankle instability. J Orthop Sports Phys Ther 2009.",
     croy: "Croy T et al. Anterior talocrural joint laxity: diagnostic accuracy of the anterior drawer test of the ankle. J Orthop Sports Phys Ther 2013.",
     sman: "Sman AD et al. Diagnostic accuracy of clinical tests for diagnosis of ankle syndesmosis injury: a systematic review. Br J Sports Med 2013.",
+    anguish: "Anguish B, Sandrey MA. Two 4-week balance-training programs for chronic ankle instability. J Athl Train 2018.",
+    hallCAI: "Hall EA et al. Balance- and strength-training protocols to improve chronic ankle instability deficits, part I. J Athl Train 2018.",
     chimenti: "Chimenti RL et al. Achilles pain, stiffness, and muscle power deficits: midportion Achilles tendinopathy, revision 2024. J Orthop Sports Phys Ther 2024.",
     martinAch: "Martin RL et al. Achilles pain, stiffness, and muscle power deficits: midportion Achilles tendinopathy, revision 2018. J Orthop Sports Phys Ther 2018.",
     beyer: "Beyer R et al. Heavy slow resistance versus eccentric training as treatment for Achilles tendinopathy: a randomized controlled trial. Am J Sports Med 2015.",
@@ -688,13 +690,13 @@ var KineParcours = (function () {
           { id: "dfl", t: "Fente au mur : moins de 2 cm d'écart avec l'autre côté", p: "Ta cheville se plie presque comme l'autre", a: { m: "dfl", diff: 2 } },
           { id: "heel80", t: "Élévations du talon : au moins 80 % du côté sain", p: "Ton mollet a retrouvé 80 % de son endurance", a: { m: "heel", lsi: 80 } },
           { id: "eq30", t: "Tient 30 s sur un pied, yeux fermés", p: "Tu tiens 30 secondes sur un pied, yeux fermés" }],
-        exos: ["Éversion à l'élastique", "Inversion à l'élastique", "Élévation des talons unipodale", "Élévation des talons sur une marche", "Élévation du talon sur une jambe, genou plié", "Unipodal yeux fermés", "Unipodal sur coussin", "Équilibre sur un pied, bras qui bougent", "Passer une bouteille d'une main à l'autre, sur un pied", "Ballon contre le mur, sur un pied", "Toucher en étoile unipodal", "Écart de hanche à l'élastique, sur un pied", "Marche sur la pointe des pieds", "Marche sur les talons", "Le flamant rose", "La statue de la liberté", "Le pingouin", "Talons levés, ballon entre les chevilles", "Monter à deux pieds, redescendre sur un", "Élévation du talon sur une jambe, avec un haltère", "Élévation du talon genou plié, avec une kettlebell", "Fente tenue, talon avant décollé", "Marche genoux pliés, talons décollés", "Montée de marche, finis sur la pointe"] },
+        exos: ["Éversion à l'élastique", "Inversion à l'élastique", "Élévation des talons unipodale", "Élévation des talons sur une marche", "Élévation du talon sur une jambe, genou plié", "Unipodal yeux fermés", "Unipodal sur coussin", "Équilibre sur un pied, bras qui bougent", "Passer une bouteille d'une main à l'autre, sur un pied", "Ballon contre le mur, sur un pied", "Toucher en étoile unipodal", "Écart de hanche à l'élastique, sur un pied", "Marche sur la pointe des pieds", "Marche sur les talons", "Le flamant rose", "La statue de la liberté", "Le pingouin", "Talons levés, ballon entre les chevilles", "Monter à deux pieds, redescendre sur un", "Élévation du talon sur une jambe, avec un haltère", "Élévation du talon genou plié, avec une kettlebell", "Fente tenue, talon avant décollé", "Marche genoux pliés, talons décollés", "Montée de marche, finis sur la pointe", "Genou devant les orteils, avec une kettlebell", "Écarter les pointes de pieds, élastique", "Équilibre sur un pied, élastique au pied", "Kettlebell d'un côté à l'autre, sur un pied", "Penché sur un pied, vise trois points", "Sur la marche, touche le sol autour"] },
       { nom: "Sauter et changer de direction", but: "Sauts sur deux puis un pied, réceptions, appuis latéraux.",
         obj: [
           { id: "heel90", t: "Élévations du talon : au moins 90 % du côté sain", p: "Ton mollet a retrouvé 90 % de son endurance", a: { m: "heel", lsi: 90 } },
           { id: "yb", t: "Y-balance antérieur : moins de 4 cm d'écart", p: "Ton équilibre est le même des deux côtés", a: { m: "yb", diff: 4 } },
           { id: "side", t: "Side hop : au moins 90 % du côté sain", p: "Tes sauts sur le côté sont aussi rapides que de l'autre côté", a: { m: "hopside", lsi: 90 } }],
-        exos: ["Petits sauts sur place", "Sauts avant-arrière par-dessus une ligne", "Sauts latéraux par-dessus une ligne", "Sauts en croix sur une jambe", "Réception sur une jambe depuis la marche", "Saut sur un pied, stabilise puis touche devant", "Descente de marche sur le côté", "Sauts sur une jambe", "Skater latéral sans saut", "Bonds du patineur", "Le ninja", "Le cueilleur de pommes", "Équilibre sur une planche inclinée", "Rebonds rapides sur la pointe des pieds", "Rebonds rapides sur la pointe d'un pied", "Pas sautés, genou haut"] },
+        exos: ["Petits sauts sur place", "Sauts avant-arrière par-dessus une ligne", "Sauts latéraux par-dessus une ligne", "Sauts en croix sur une jambe", "Réception sur une jambe depuis la marche", "Saut sur un pied, stabilise puis touche devant", "Descente de marche sur le côté", "Sauts sur une jambe", "Skater latéral sans saut", "Bonds du patineur", "Le ninja", "Le cueilleur de pommes", "Équilibre sur une planche inclinée", "Rebonds rapides sur la pointe des pieds", "Rebonds rapides sur la pointe d'un pied", "Pas sautés, genou haut", "Kettlebell d'un côté à l'autre, sur un coussin", "Fente avant, pied sur un coussin", "Saut sur le côté, réception tenue", "Saut en diagonale, réception tenue"] },
       { nom: "Retour au sport", but: "Entraînement complet puis compétition, avec un programme d'équilibre en prévention.",
         obj: [
           { id: "hop90", t: "Saut sur une jambe : au moins 90 % du côté sain", p: "Tes sauts atteignent 90 % de l'autre jambe", a: { m: "hop1", lsi: 90 } },
@@ -702,7 +704,7 @@ var KineParcours = (function () {
           { id: "anklego", t: "Ankle-GO : au moins 12 points sur 25 (adulte, HAS 2025)", p: "Tes tests de reprise du sport sont réussis", a: { m: "anklego", min: 12 } },
           { id: "entr", t: "Entraînement complet sans appréhension", p: "Tu as repris l'entraînement complet" },
           { id: "prev", t: "Programme d'équilibre en prévention, à garder un an", p: "Tu as ton programme de prévention" }],
-        exos: ["Sauts latéraux sur une jambe réactifs", "Bonds du patineur", "Sauts en croix sur une jambe", "Fentes sautées", "Équilibre réactif sur une jambe", "Unipodal sur coussin", "Petits pas rapides sur la marche"] }
+        exos: ["Sauts latéraux sur une jambe réactifs", "Bonds du patineur", "Sauts en croix sur une jambe", "Fentes sautées", "Équilibre réactif sur une jambe", "Unipodal sur coussin", "Petits pas rapides sur la marche", "Fente sur un coussin, avec deux haltères", "Saut sur un pied, réception sur un coussin", "Sauts en zigzag sur une jambe", "Course sur place, stop sur un pied"] }
     ],
     alertes: ALERTES_CHEVILLE,
     src: ["has25", "picot", "mckeon", "martinLAS", "vuurberg", "doherty", "dubois", "hupperets", "stiellA"]
@@ -720,21 +722,21 @@ var KineParcours = (function () {
         obj: [
           { id: "dfl", t: "Fente au mur : moins de 2 cm d'écart avec l'autre côté", p: "Ta cheville se plie comme l'autre", a: { m: "dfl", diff: 2 } },
           { id: "eq30", t: "Tient 30 s sur un pied, yeux fermés", p: "Tu tiens 30 secondes sur un pied, yeux fermés" }],
-        exos: ["Fente de cheville au mur", "Éversion à l'élastique", "Élévation des talons unipodale", "Pied court", "Unipodal yeux fermés", "Équilibre sur un pied, bras qui bougent", "Le flamant rose", "Toucher en étoile unipodal"] },
+        exos: ["Fente de cheville au mur", "Éversion à l'élastique", "Élévation des talons unipodale", "Pied court", "Unipodal yeux fermés", "Équilibre sur un pied, bras qui bougent", "Le flamant rose", "Toucher en étoile unipodal", "Genou devant les orteils, avec une kettlebell", "Écarter les pointes de pieds, élastique", "Talons levés, ballon entre les chevilles"] },
       { nom: "Équilibre dynamique et force", but: "Équilibre en mouvement, surfaces instables, premières réceptions.",
         obj: [
           { id: "heel90", t: "Élévations du talon : au moins 90 % du côté sain", p: "Ton mollet a retrouvé 90 % de son endurance", a: { m: "heel", lsi: 90 } },
           { id: "yb", t: "Y-balance antérieur : moins de 4 cm d'écart", p: "Ton équilibre est le même des deux côtés", a: { m: "yb", diff: 4 } }],
-        exos: ["Unipodal sur coussin", "Toucher en étoile unipodal", "Ballon contre le mur, sur un pied", "Saut sur un pied, stabilise puis touche devant", "Sauts avant-arrière par-dessus une ligne", "Réception sur une jambe depuis la marche", "Sauts en croix sur une jambe", "La statue de la liberté", "Le cueilleur de pommes", "Équilibre réactif sur une jambe"] },
+        exos: ["Unipodal sur coussin", "Toucher en étoile unipodal", "Ballon contre le mur, sur un pied", "Saut sur un pied, stabilise puis touche devant", "Sauts avant-arrière par-dessus une ligne", "Réception sur une jambe depuis la marche", "Sauts en croix sur une jambe", "La statue de la liberté", "Le cueilleur de pommes", "Équilibre réactif sur une jambe", "Équilibre sur un pied, élastique au pied", "Kettlebell d'un côté à l'autre, sur un pied", "Kettlebell d'un côté à l'autre, sur un coussin", "Penché sur un pied, vise trois points", "Sur la marche, touche le sol autour", "Fente avant, pied sur un coussin", "Fente sur un coussin, avec deux haltères", "Élévation du talon sur une jambe, avec un haltère", "Montée de marche, finis sur la pointe", "Saut sur le côté, réception tenue"] },
       { nom: "Sport et prévention", but: "Appuis réactifs et changements de direction, puis programme d'entretien.",
         obj: [
           { id: "side", t: "Side hop : au moins 90 % du côté sain", p: "Tes sauts sur le côté sont aussi rapides que de l'autre côté", a: { m: "hopside", lsi: 90 } },
           { id: "cait", t: "CAIT au-dessus de 23 (cheville stable, seuil CAIT-F)", p: "Ta cheville te paraît stable", a: { m: "cait", min: 24 } },
           { id: "entr", t: "Sport repris sans dérobement", p: "Tu as repris le sport sans que la cheville tourne" }],
-        exos: ["Sauts latéraux sur une jambe réactifs", "Bonds du patineur", "Sauts en croix sur une jambe", "Le ninja", "Fentes sautées", "Unipodal sur coussin"] }
+        exos: ["Sauts latéraux sur une jambe réactifs", "Bonds du patineur", "Sauts en croix sur une jambe", "Le ninja", "Fentes sautées", "Unipodal sur coussin", "Saut en diagonale, réception tenue", "Saut sur un pied, réception sur un coussin", "Sauts en zigzag sur une jambe", "Course sur place, stop sur un pied", "Petits pas rapides sur la marche"] }
     ],
     alertes: ALERTES_CHEVILLE,
-    src: ["has25", "mckeon", "gribble", "hiller", "martinLAS", "doherty", "caffrey"]
+    src: ["has25", "mckeon", "anguish", "hallCAI", "gribble", "hiller", "martinLAS", "doherty", "caffrey"]
   };
 
   P.achille = {
