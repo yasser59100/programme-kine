@@ -15,3 +15,10 @@ test('achille : exercices complets, zone en rouge, rangés', async ({ page }) =>
   expect(croise).toEqual({ inconnus: [], doubles: [], ok: true, sansRouge: [] });
   expect(r).toEqual({ nb: 15, manque: [], sansRouge: [], inconnus: [], doubles: [], longs: [], marcheInsertion: [] });
 });
+// Les consignes parlées (« Ferme les yeux » à 20 s) ne sont pas des flèches : la fiche s'ouvrait sur une erreur
+test('fiche avec consigne à un moment donné : Yass bouge sans erreur', async ({ page }) => {
+  const err = []; page.on('pageerror', e => err.push(e.message));
+  await page.goto('/index.html'); await page.waitForFunction(() => window.KineBiblio && window.KineAvatar && window.openDemoEx);
+  await page.evaluate(() => openDemoEx(KineBiblio.find('Équilibre unipodal'))); await page.waitForTimeout(2500);
+  expect(err).toEqual([]);
+});

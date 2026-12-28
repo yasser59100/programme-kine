@@ -4069,7 +4069,7 @@
     if (!d || !d.cues || !pose) return;
     var T = R.T;
     d.cues.forEach(function (c) {
-      if (c.on.indexOf(pose) < 0) return;
+      if (!c.on || c.on.indexOf(pose) < 0) return;   // sans « on » : consigne parlée à un moment donné, pas une flèche
       var s = (c.arm === "other") !== (side === "R") ? "R" : "L", a = R.arms[s], sg = a.side, g = new T.Group();
       var mt = new T.MeshBasicMaterial({ color: new T.Color(c.color || "#2FD08A").convertSRGBToLinear(), transparent: true, opacity: 0.95, depthTest: false, toneMapped: false });
       var add = function (geo) { var o = new T.Mesh(geo, mt); o.renderOrder = 50; g.add(o); return o; }, up = new T.Vector3(0, 1, 0);
