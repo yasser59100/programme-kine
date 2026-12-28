@@ -2996,6 +2996,16 @@
       if (dist) closeOn(g, dist, SC, (H.k != null ? H.k : 1) * sstepA(0.75, 1, tk), H.pouce);
       g.holdMiss = goal.distanceTo(g.hand.getWorldPosition(new T.Vector3()));
     });
+    // Kettlebell posée sur la cuisse (surCuisse: { u }) : sa base reste sur la peau et suit le genou, la main garde la poignée
+    ["L", "R"].forEach(function (s) {
+      var A = p[s + "A"], g = R.arms[s]; g.kbUp = null; g.kbSp = !!(A && A.hand && A.hand.tourne); if (!A || !A.surCuisse) return;
+      var T = R.T, mi = bandDef && (bandDef.sides || bandDef.miroir) && bandSide === "R" ? -1 : 1, pt = surPeau({ j: mi < 0 ? (s === "L" ? "R" : "L") : s, u: A.surCuisse.u, a: A.surCuisse.a || 0 }, mi), but = pt.p.clone().addScaledVector(pt.n, 0.186), pl = V((A.hand && A.hand.pole) || [g.side, -1, -0.5]);
+      for (var it = 0; it < 4; it++) {
+        g.gird.updateMatrixWorld(true); var h = g.hand.getWorldPosition(new T.Vector3()), l = g.load.getWorldPosition(new T.Vector3());
+        ik2(g.sh, g.el, h.add(but).sub(l), LEN.upper, LEN.fore, pl, true);
+      }
+      g.gird.updateMatrixWorld(true); g.kbUp = pt.n.clone();
+    });
     // Hauteur de vol supplémentaire en mètres, interpolée avec la pose.
     // Après résolution des appuis pour déplacer tout le squelette sans étirer les jambes.
     if (p.pedalDeg != null) {
@@ -3931,6 +3941,21 @@
     if (rollPrev != null) ro.userData.spin.rotation.x += (q - rollPrev) / 0.075 * 0.5 * (along ? 1 : -1);
     rollPrev = q;
   }
+  // Coupelles basses au sol (plots: [{ x, z, c }]) : elles dessinent la trajectoire d'un saut
+  function syncPlots(d) {
+    if (!R || (!R.plots && !(d && (d.plots || d.trace)))) return;
+    var T = R.T, P = R.plots || (R.plots = []), L = (d && d.plots) || [], k = d && d.sides && curSideSign ? curSideSign : 1;
+    while (P.length < L.length) {
+      var g = new T.Group(), mat = new T.MeshStandardMaterial({ roughness: 0.5, side: T.DoubleSide }), c = new T.Mesh(new T.LatheGeometry([[0.028, 0.045], [0.034, 0.048], [0.05, 0.036], [0.072, 0.012], [0.082, 0.003], [0.084, 0]].map(function (q) { return new T.Vector2(q[0], q[1]); }), 36), mat);
+      c.castShadow = true; c.receiveShadow = true; g.add(c); g.userData.mat = mat; R.scene.add(g); P.push(g);
+    }
+    P.forEach(function (g, i) { var q = L[i]; g.visible = !!q; if (q) { g.position.set(q.x * k, 0.001, q.z); g.userData.mat.color.copy(new T.Color(q.c || "#F0621A").convertSRGBToLinear()); } });
+    // pointillé au sol entre les appuis (trace: [[x, z], …])
+    var D = R.trace; if (!D) { D = R.trace = new T.Group(); R.scene.add(D); }
+    while (D.children.length) { D.children[0].geometry.dispose(); D.remove(D.children[0]); }
+    var W = (d && d.trace) || [], md = R.traceMat || (R.traceMat = new T.MeshBasicMaterial({ color: new T.Color("#3F51D6").convertSRGBToLinear() }));
+    for (var i = 1; i < W.length; i++) { var a = W[i - 1], b = W[i], n = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.05)); for (var j = 0; j <= n; j++) { var m = new T.Mesh(new T.CircleGeometry(0.011, 14), md); m.rotation.x = -Math.PI / 2; m.position.set((a[0] + (b[0] - a[0]) * j / n) * k, 0.004, a[1] + (b[1] - a[1]) * j / n); D.add(m); } }
+  }
   // Plots de couleur : seulement pour les exercices qui en ont
   function syncCones(d) {
     if (R && R.cones) R.cones.forEach(function (g, i) {
@@ -3943,7 +3968,7 @@
     if (!R) return;
     placeProps(d);
     syncCones(d);
-    curSideSign = side === "R" ? -1 : 1; placeProps(d);
+    curSideSign = side === "R" ? -1 : 1; placeProps(d); syncPlots(d);
     R.props.wallSide.position.x = d && d.wallSideX != null ? d.wallSideX * (side === "R" ? -1 : 1) : side === "R" ? 0.62 : -0.62;
     if (R.props.cushion) { var cu = d && d.cushion || { x: -0.1, z: 0.05 }; R.props.cushion.position.x = side === "R" ? -cu.x : cu.x; R.props.cushion.position.z = cu.z; }
     bandDef = d; bandSide = side === "R" ? "R" : "L";
@@ -4200,8 +4225,9 @@
       var g = R.arms[s], kb = g.load.userData.kinds && g.load.userData.kinds.kettlebell;
       if (!kb || !g.load.visible || !kb.visible) return;
       g.el.updateMatrixWorld(true); var qk = new T.Quaternion(); g.load.getWorldQuaternion(qk);
-      var py = new T.Quaternion(); R.pelvis.getWorldQuaternion(py); var e = new T.Euler().setFromQuaternion(py, "YXZ");
-      kb.quaternion.copy(qk.invert().multiply(new T.Quaternion().setFromEuler(new T.Euler(0, e.y, 0))));
+      var py = new T.Quaternion(); (g.kbSp ? R.spine : R.pelvis).getWorldQuaternion(py); var e = new T.Euler().setFromQuaternion(py, "YXZ");
+      var qy = new T.Quaternion().setFromEuler(new T.Euler(0, e.y, 0)); if (g.kbUp) qy.premultiply(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), g.kbUp));
+      kb.quaternion.copy(qk.invert().multiply(qy));
     });
   }
   function blendLimbs(L, k) {

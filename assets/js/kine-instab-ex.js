@@ -14,8 +14,8 @@
   /* 1. Genou devant les orteils, la kettlebell posée sur le genou appuie dans l'axe */
   (function () {
     var B = KineAvatar._def("Genou devant les orteils, un genou au sol"); if (!B) return;
-    var d = copie(B), H = { loin: [0.2, 0.775, 0.32], avant: [0.2, 0.692, 0.59] };
-    Object.keys(H).forEach(function (k) { d.poses[k].LA = { hand: { at: H[k], pole: [1, -0.4, -0.3] } }; });
+    var d = copie(B);
+    Object.keys(d.poses).forEach(function (k) { d.poses[k].LA = { hand: { at: k === "avant" ? [0.2, 0.7, 0.58] : [0.2, 0.78, 0.36], pole: [1, -0.4, -0.3] }, surCuisse: { u: 0.84 } }; });
     d.load = "L"; d.loadKind = "kettlebell"; d.steps = [step("avant", 3, "Le genou avance", null, "up"), step("avant", 3, "Tiens, talon au sol", null, "hold"), step("loin", 2, "Reviens", null, "down")];
     reg("Genou devant les orteils, avec une kettlebell", d);
   })();
@@ -42,7 +42,7 @@
 
   /* ═════ ÉQUILIBRE PERTURBÉ ET FORCE ═════ */
   /* 4 et 5. Kettlebell d'un côté à l'autre, tenue à deux mains */
-  function mains(x, y, z) { return { LA: { hand: { at: [x, y, z], pole: [1, -0.7, -0.1], sp: true } }, RA: { hand: { at: [-x, y, z], pole: [-1, -0.45, 0.3], sp: true }, fing: [30, 24, 14, -16, 22, 1, 0], hold: { p: [0, -0.056, -0.017], n: [0, 0, 1], f: [-1, 0.6, 0], gap: 0 }, holdK: 1 } }; }
+  function mains(x, y, z) { return { LA: { hand: { at: [x, y, z], pole: [1, -0.7, -0.1], sp: true, tourne: true } }, RA: { hand: { at: [-x, y, z], pole: [-1, -0.45, 0.3], sp: true }, fing: [30, 24, 14, -16, 22, 1, 0], hold: { p: [0, -0.056, -0.017], n: [0, 0, 1], f: [-1, 0.6, 0], gap: 0 }, holdK: 1 } }; }
   function porte(t, h) { return merge({ pelvis: { p: [0.05 - t * 0.0006, 0.905 + h, 0], r: [4, t * 0.25, 0] }, spine: [4, 0, t], head: -4, L: { foot: { at: [0.1, h, 0.12], yaw: 0, pole: [0, 0.05, 1] } }, R: { ang: [20, 4, 0, 56, 0] } }, mains(0.11, 0.3, 0.39)); }
   function balance(n, h, x) {
     dyn(n, blocs(Object.assign({ sideWord: "pied", camera: { yaw: 0.6, dist: 5, ty: 0.86, keep: true }, rythme: "lentement, 1 à 2 s par côté", zone: Z(EQ), thumb: "g" }, KB, x)), [
@@ -85,8 +85,9 @@
   /* Un appui sur la jambe gauche en (x, z) : ph 0 amorti, 1 poussée, 2 contact, 3 tenu ; vx, vz : sens du saut */
   function appui(x, z, h, ph, vx, vz) {
     var y = [0.8, 0.965, 0.95, 0.835][ph], l = [2, 46, 22, 0][ph], ln = [16, 4, 7, 12][ph], a = [0.015, 0.17, -0.15, 0][ph], b = [22, 34, 30, 16][ph];
-    return { pelvis: { p: [x - 0.06 + vx * a, y + h, z - 0.125 + vz * a - (ph === 0 ? 0.03 : 0)], r: [ln, 0, 0] }, spine: [ln * 0.6, 0, 0], head: -ln * 0.6, L: { foot: { at: [x, h, z], yaw: 0, lift: l, pole: [0, 0.05, 1] } }, R: { ang: [[26, 34, 32, 22][ph], 5, 0, [72, 80, 78, 66][ph], 0] }, LA: { ang: [b, [32, 38, 36, 30][ph], 0, 40] }, RA: { ang: [b, [32, 38, 36, 30][ph], 0, 40] } };
+    return { pelvis: { p: [x - 0.06 + vx * a, y + h, z - 0.125 + vz * a - (ph === 0 ? 0.03 : 0)], r: [ln, 0, 0] }, spine: [ln * 0.6, 0, 0], head: -ln * 0.6, L: { foot: { at: [x, h, z], yaw: 0, lift: l, pole: [0, 0.05, 1] } }, R: { ang: [[30, 38, 36, 28][ph], 5, 0, [92, 100, 98, 88][ph], 0] }, LA: { ang: [b, [32, 38, 36, 30][ph], 0, 40] }, RA: { ang: [b, [32, 38, 36, 30][ph], 0, 40] } };
   }
+  var V = "#0B9E7A";   // plots : vert = où tu te poses, orange = ce que tu passes
   // va et vient entre A et B, chaque réception est tenue
   function tenus(n, A, B, lab, x) {
     var v = [B[0] - A[0], B[1] - A[1]], w = [-v[0], -v[1]], ha = A[2] || 0, hb = B[2] || 0;
@@ -96,13 +97,13 @@
       { p: appui(B[0], B[1], hb, 3, 0, 0), d: 0.5 }, { p: appui(B[0], B[1], hb, 3, 0, 0), n: "tenuB", d: 1.6, l: "Tiens, sans bouger", k: "hold" }, { p: appui(B[0], B[1], hb, 0, w[0], w[1]), d: 0.4 }, { p: appui(B[0], B[1], hb, 1, w[0], w[1]) },
       { p: appui(A[0], A[1], ha, 2, w[0], w[1]), vol: 0.075, tuck: 0.035, air: { n: "airA", l: lab[1] } }, { p: appui(A[0], A[1], ha, 0, w[0], w[1]), n: "posA", d: 0.27, l: "Genou souple", k: "down" }]);
   }
-  tenus("Saut sur le côté, réception tenue", [-0.08, 0.12], [0.3, 0.12], ["Saute sur le côté", "Dans l'autre sens"], { camera: { yaw: 0.35, dist: 4.7, ty: 0.92, tx: 0.08 } });
-  tenus("Saut en diagonale, réception tenue", [-0.08, -0.06], [0.22, 0.3], ["Saute en diagonale", "Reviens en arrière"], { camera: { yaw: 0.8, pitch: 0.16, dist: 4.9, ty: 0.92, tz: 0.05 } });
-  tenus("Saut sur un pied, réception sur un coussin", [0.08, -0.06], [0.08, 0.35, 0.08], ["Saute sur le coussin", "Reviens au sol"], { props: ["cushion"], cushion: { x: 0.08, z: 0.28 }, camera: { yaw: 1.05, dist: 5.4, ty: 0.85, tz: 0.06, keep: true } });
+  tenus("Saut sur le côté, réception tenue", [-0.08, 0.12], [0.3, 0.12], ["Saute sur le côté", "Dans l'autre sens"], { trace: [[-0.08, 0.12], [0.3, 0.12]], plots: [{ x: 0.11, z: 0.1 }, { x: -0.08, z: 0.36, c: V }, { x: 0.3, z: 0.36, c: V }], camera: { yaw: 0.35, pitch: 0.3, dist: 4.7, ty: 0.85, tx: 0.08 } });
+  tenus("Saut en diagonale, réception tenue", [-0.08, -0.06], [0.22, 0.3], ["Saute en diagonale", "Reviens en arrière"], { trace: [[-0.08, -0.06], [0.22, 0.3]], plots: [{ x: 0.07, z: 0.11 }, { x: -0.27, z: -0.06, c: V }, { x: 0.41, z: 0.3, c: V }], camera: { yaw: 0.35, pitch: 0.32, dist: 4.8, ty: 0.85, tz: 0.05 } });
+  tenus("Saut sur un pied, réception sur un coussin", [0.08, -0.12], [0.08, 0.35, 0.08], ["Saute sur le coussin", "Reviens au sol"], { props: ["cushion"], cushion: { x: 0.08, z: 0.28 }, trace: [[0.08, -0.12], [0.08, 0.06]], plots: [{ x: 0.27, z: -0.12, c: V }, { x: 0.4, z: 0.3, c: V }], camera: { yaw: 0.95, pitch: 0.28, dist: 5.3, ty: 0.85, tz: 0.06, keep: true } });
 
   /* 13. Zigzag : avant, puis retour */
   (function () {
-    var P = [[0.2, -0.1], [-0.08, 0.1], [0.2, 0.3], [-0.08, 0.1]], K = [], N = P.length, L = ["Saute en zigzag", "Encore un", "Repars en arrière", "Reviens au départ"];
+    var P = [[0.26, -0.12], [-0.1, 0.1], [0.26, 0.32], [-0.1, 0.1]], K = [], N = P.length, L = ["Saute en zigzag", "Encore un", "Repars en arrière", "Reviens au départ"];
     P.forEach(function (p, i) {
       var q = P[(i + 1) % N], u = P[(i + N - 1) % N], v = [q[0] - p[0], q[1] - p[1]], w = [p[0] - u[0], p[1] - u[1]];
       if (i) K.push({ p: appui(p[0], p[1], 0, 2, w[0], w[1]), vol: 0.075, tuck: 0.035, air: { n: "air" + i, l: L[i - 1] } });
@@ -110,7 +111,7 @@
       K.push({ p: appui(p[0], p[1], 0, 1, v[0], v[1]) });
     });
     K.push({ p: appui(P[0][0], P[0][1], 0, 2, P[0][0] - P[3][0], P[0][1] - P[3][1]), vol: 0.075, tuck: 0.035, air: { n: "air4", l: L[3] } });
-    dyn("Sauts en zigzag sur une jambe", blocs({ rythme: "sauts enchaînés, réguliers", zone: Z(EQ), thumb: "air1", camera: { yaw: 0.75, pitch: 0.16, dist: 4.8, ty: 0.92 } }), K);
+    dyn("Sauts en zigzag sur une jambe", blocs({ trace: P.slice(0, 3), plots: [{ x: 0.08, z: -0.12 }, { x: 0.08, z: 0.1 }, { x: 0.08, z: 0.32 }], rythme: "sauts enchaînés, réguliers", zone: Z(EQ), thumb: "air1", camera: { yaw: 0.35, pitch: 0.36, dist: 4.8, ty: 0.82, tz: 0.05 } }), K);
   })();
 
   /* 14. Course sur place, puis arrêt net sur un pied */
@@ -159,17 +160,17 @@
     E("Fente sur un coussin, avec deux haltères", "equilibre", 3, ["un coussin ferme", "deux haltères"], "8 répétitions par jambe",
       "Un haltère dans chaque main, bras le long du corps. Avance un pied au milieu du coussin, descends, tiens 1 seconde, puis repousse pour revenir.",
       "Le buste reste droit, les haltères pendent.", "On ne se laisse pas tomber sur le coussin.", "Plus facile : sans haltères. Plus dur : augmente de 1 à 2 kg par main.", "charge"),
-    E("Saut sur le côté, réception tenue", "equilibre", 3, ["un sol antidérapant"], "5 allers-retours par jambe",
-      "Sur un pied, saute sur le côté et reprends-toi sur le même pied. Tiens 2 secondes sans bouger, puis saute dans l'autre sens.",
+    E("Saut sur le côté, réception tenue", "equilibre", 3, ["un sol antidérapant", "3 plots bas (ou des repères au sol)"], "5 allers-retours par jambe",
+      "Sur un pied, saute sur le côté par-dessus le plot et reprends-toi sur le même pied. Tiens 2 secondes sans bouger, puis saute dans l'autre sens.",
       "Réception silencieuse, genou souple au-dessus du pied.", "On ne repart pas avant d'être stable.", "Plus facile : un tout petit saut. Plus dur : saute plus loin, puis tiens 5 secondes."),
-    E("Saut en diagonale, réception tenue", "equilibre", 3, ["un sol antidérapant"], "5 allers-retours par jambe",
-      "Sur un pied, saute en avant en diagonale et reprends-toi sur le même pied. Tiens 2 secondes, puis reviens en arrière par le même chemin.",
+    E("Saut en diagonale, réception tenue", "equilibre", 3, ["un sol antidérapant", "3 plots bas (ou des repères au sol)"], "5 allers-retours par jambe",
+      "Sur un pied, saute en avant en diagonale par-dessus le plot et reprends-toi sur le même pied. Tiens 2 secondes, puis reviens en arrière par le même chemin.",
       "Regarde devant toi, pas tes pieds.", "La cheville ne roule pas vers l'extérieur.", "Plus facile : un tout petit saut. Plus dur : change de diagonale à chaque fois."),
-    E("Saut sur un pied, réception sur un coussin", "equilibre", 3, ["un coussin ferme qui ne glisse pas", APPUI], "5 répétitions par jambe",
+    E("Saut sur un pied, réception sur un coussin", "equilibre", 3, ["un coussin ferme qui ne glisse pas", "2 plots bas (facultatif)", APPUI], "5 répétitions par jambe",
       "Sur un pied, saute en avant et reprends-toi au milieu d'un coussin ferme. Tiens 2 secondes, puis reviens au sol d'un petit saut.",
       "Vise le milieu du coussin.", "Le coussin ne doit pas glisser : vérifie avant de sauter.", "Plus facile : sans coussin. Plus dur : tiens 5 secondes."),
-    E("Sauts en zigzag sur une jambe", "equilibre", 3, ["un sol antidérapant"], "5 tours par jambe",
-      "Sur un pied, avance en zigzag par petits sauts, puis repars en arrière par le même chemin, sans t'arrêter.",
+    E("Sauts en zigzag sur une jambe", "equilibre", 3, ["un sol antidérapant", "3 plots bas (ou des repères au sol)"], "5 tours par jambe",
+      "Sur un pied, avance en zigzag entre les plots par petits sauts, puis repars en arrière par le même chemin, sans t'arrêter.",
       "De petits sauts réguliers, la cheville reste solide.", "On ne se réceptionne pas sur le bord du pied.", "Plus facile : sur deux pieds. Plus dur : plus vite, ou plus large."),
     E("Course sur place, stop sur un pied", "equilibre", 3, ["un espace dégagé"], "5 répétitions par jambe",
       "Cours sur place quelques secondes, puis arrête-toi net sur un pied. Tiens 2 secondes sans bouger, puis repars.",
