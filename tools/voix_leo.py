@@ -1,5 +1,6 @@
 """Génère la voix de Léo (ElevenLabs) pour toutes les phrases de tools/voix_textes.json.
 Ne régénère pas ce qui existe déjà. La clé vient du secret GitHub ELEVENLABS_API_KEY (jamais affichée)."""
+# lot cou : 15 exercices et gestes etape par etape
 # lot hopital : six fiches (essai 3)
 # lot talon : 12 exercices
 # lot cote de la hanche : 11 exercices
