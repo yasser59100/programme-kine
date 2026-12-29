@@ -156,6 +156,7 @@ var KineParcours = (function () {
     sanford: "Sanford Health. Medial tibial stress syndrome rehabilitation guideline (protocole hospitalier).",
     koc: "Koc TA Jr et al. Heel pain – plantar fasciitis: revision 2023. J Orthop Sports Phys Ther 2023.",
     morrissey: "Morrissey D et al. Management of plantar heel pain: a best practice guide informed by a systematic review, expert clinical reasoning and patient values. Br J Sports Med 2021.",
+    riel23: "Riel H et al. Does a corticosteroid injection plus exercise or exercise alone add to the effect of patient advice and a heel cup for patients with plantar fasciopathy? A randomised clinical trial (FIX-Heel). Br J Sports Med 2023.",
     rathleff: "Rathleff MS et al. High-load strength training improves outcome in patients with plantar fasciitis: a randomized controlled trial with 12-month follow-up. Scand J Med Sci Sports 2015.",
     digiovanni: "DiGiovanni BF et al. Tissue-specific plantar fascia-stretching exercise enhances outcomes in patients with chronic heel pain. J Bone Joint Surg Am 2003.",
     degarceau: "De Garceau D et al. The association between diagnosis of plantar fasciitis and Windlass test results. Foot Ankle Int 2003.",
@@ -825,26 +826,27 @@ var KineParcours = (function () {
     mes: ["dmat", "dou", "dfl", "heel", "faam"],
     ref: "Montée sur pointe, serviette sous les orteils",
     notes: ["Première intention : explications, étirement du fascia et du mollet, renforcement lourd, chaussures amortissantes ; semelles ou talonnettes en appoint.",
-            "Évolution souvent longue (6 à 12 mois) mais favorable. Ondes de choc ou infiltration se discutent en deuxième intention."],
+            "Évolution souvent longue (6 à 12 mois) mais favorable. Ondes de choc ou infiltration se discutent en deuxième intention.",
+            "Le renfo lourd n'est pas indispensable à tous : dans l'essai FIX-Heel (Riel, 2023), l'ajouter aux conseils et à une talonnette n'a pas apporté de gain utile à 12 semaines. À doser selon le patient, en gardant l'éducation comme base."],
     etapes: [
       { nom: "Calmer et étirer", but: "Comprendre la douleur, adapter la station debout et la course, étirer le fascia et le mollet.",
         obj: [
           { id: "edu", t: "Le patient sait quoi adapter (chaussures, activités)", p: "Tu sais quoi adapter au quotidien" },
           { id: "dmat5", t: "Douleur aux premiers pas de 5/10 au maximum", p: "Les premiers pas du matin font moins mal", a: { m: "dmat", max: 5 } }],
-        exos: ["Étirement de la voûte plantaire", "Rouler une balle sous le pied", "Étirement du mollet contre le mur", "Étirement du soléaire, genou plié", "Talons levés assis", "Pied court", "Serviette ramassée avec les orteils", "Yoga des orteils"] },
+        exos: ["Étirement de la voûte plantaire", "Orteils contre le mur, le genou avance", "Rouler une balle sous le pied", "Étirement du mollet contre le mur", "Étirement du soléaire, genou plié", "Talons levés assis", "Talons levés assis, serviette sous les orteils", "Talons levés assis, serviette et kettlebell", "Pointes tenues, serviette sous les orteils", "Pied court", "Appuyer les orteils contre l'élastique", "Serviette ramassée avec les orteils", "Yoga des orteils"] },
       { nom: "Renforcer lourd", but: "Montées sur la pointe lentes et chargées, orteils relevés, un jour sur deux.",
         obj: [
           { id: "dmat3", t: "Douleur aux premiers pas de 3/10 au maximum", p: "Les premiers pas du matin font peu mal", a: { m: "dmat", max: 3 } },
           { id: "heel90", t: "Élévations du talon : au moins 90 % du côté sain", p: "Ton mollet a retrouvé 90 % de son endurance", a: { m: "heel", lsi: 90 } }],
-        exos: ["Montée sur pointe, serviette sous les orteils", "Élévation des talons unipodale", "Élévation des talons sur une marche", "Pied court", "Relevé des orteils dos au mur", "Marche sur la pointe des pieds", "Le cueilleur de pommes"] },
+        exos: ["Talons levés, serviette sous les orteils", "Montée sur pointe, serviette sous les orteils", "Pointe d'un pied, serviette et genou plié", "Montée sur pointe, serviette et haltère", "Élévation des talons unipodale", "Élévation des talons sur une marche", "Sur un pied, lève les orteils", "Sur un pied, lève les orteils, avec une kettlebell", "Relevé des orteils dos au mur", "Marche sur la pointe des pieds", "Pas de côté sur la pointe des pieds", "Pas de côté sur la pointe, élastique aux chevilles", "Pied court", "Le cueilleur de pommes"] },
       { nom: "Reprendre les activités", but: "Station debout prolongée, marche, course et sport.",
         obj: [
           { id: "dmat1", t: "Douleur aux premiers pas de 1/10 au maximum", p: "Les premiers pas du matin ne font presque plus mal", a: { m: "dmat", max: 1 } },
           { id: "activ", t: "Activités reprises sans douleur gênante", p: "Tu as repris tes activités" }],
-        exos: ["Montée sur pointe, serviette sous les orteils", "Petits sauts sur place", "Sauts avant-arrière par-dessus une ligne", "Le ninja", "Élévation des talons unipodale"] }
+        exos: ["Montée sur pointe, serviette et haltère", "Montée sur pointe, serviette sous les orteils", "Montée de marche, finis sur la pointe", "Rebonds rapides sur la pointe des pieds", "Rebonds rapides sur la pointe d'un pied", "Petits sauts sur place", "Pas sautés, genou haut", "Sauts avant-arrière par-dessus une ligne", "Le ninja", "Élévation des talons unipodale"] }
     ],
     alertes: ALERTES_CHEVILLE,
-    src: ["koc", "morrissey", "rathleff", "digiovanni"]
+    src: ["koc", "morrissey", "rathleff", "riel23", "digiovanni"]
   };
 
   P.periostite = {
