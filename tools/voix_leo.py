@@ -133,3 +133,4 @@ except Exception:
 # relance 2026-12-27 pubalgie
 # lot : tendon d'Achille
 # lot : instabilité de cheville
+# relance 2026-12-29 poignet
