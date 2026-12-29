@@ -39,12 +39,13 @@
   reg("Pointes tenues, serviette sous les orteils", { noIso: true, timed: { byWeek: [20, 30, 40, 45] }, props: ["wall", "towelRoll"], towelRoll: ROUL, camera: CAMT, inset: ENS, zone: Z("both"), start: "pret", thumb: "hold",
     holdSay: { L: "Tiens, talons hauts, orteils relevés", R: "Tiens, talons hauts" }, poses: { pret: debout(0), hold: debout(28) } });
 
-  /* 5. Les orteils appuient contre l'élastique */
-  function plie(o) { return { pelvis: { p: [0, 0.53, -0.36], r: [0, 0, 0] }, spine: [16, 0, 0], head: -8, L: orteils(0.13, 0.2, 0, o), R: { foot: { at: [-0.15, 0, 0.1], yaw: 0 } }, LA: { hand: { at: [0.17, 0.66, 0.16], pole: [1, -0.4, -0.3] } }, RA: cuisse(-1) }; }
+  /* 5. Les orteils appuient contre l'élastique : la main reste immobile devant le genou, une flèche montre que seuls les orteils bougent */
+  function plie(o) { return { pelvis: { p: [0, 0.53, -0.36], r: [0, 0, 0] }, spine: [16, 0, 0], head: -8, L: orteils(0.13, 0.2, 0, o), R: { foot: { at: [-0.15, 0, 0.02], yaw: 0 } }, LA: { hand: { at: [0.15, 0.628, 0.168], pole: [1, -0.4, -0.3] } }, RA: cuisse(-1) }; }
   reg("Appuyer les orteils contre l'élastique", {
-    sides: "blocks", sideWord: "pied", noIso: true, gripBand: true, props: ["chair"], bands: [["LT", "LH"]], camera: { yaw: 0.95, pitch: 0.18, dist: 1.8, ty: 0.26, tz: 0.12, keep: true }, inset: { yaw: 0.9, pitch: 0.12, dist: 4, ty: 0.7, tz: -0.1 }, zone: Z("work", ["pied"]), start: "haut", thumb: "bas",
-    poses: { haut: plie(42), bas: plie(0) },
-    steps: [step("bas", 1.5, "Appuie les orteils", null, "up"), step("bas", 2, "Tiens, talon au sol", null, "hold"), step("haut", 3, "Freine le retour", null, "down")]
+    sides: "blocks", sideWord: "pied", noIso: true, gripBand: true, props: ["chair"], bands: [["LT", "LH"]], camera: { yaw: 1.3, pitch: 0.12, dist: 1.78, ty: 0.215, tz: 0.15, keep: true }, inset: { yaw: 0.9, pitch: 0.12, dist: 4, ty: 0.7, tz: -0.1 }, zone: Z("work", ["pied"]), start: "haut", thumb: "bas",
+    cues: [{ type: "world", on: ["bas"], p: [0.13, 0.23, 0.325], dir: [0, -1, 0], len: 0.1 }, { type: "world", on: ["haut"], p: [0.13, 0.13, 0.325], dir: [0, 1, 0], len: 0.07, color: "#FF9F43" }],
+    poses: { haut: plie(50), bas: plie(0) },
+    steps: [step("bas", 2, "Baisse les orteils", null, "up"), step("bas", 2, "Tiens, main immobile", null, "hold"), step("haut", 3, "Laisse-les remonter", null, "down")]
   });
 
   /* ═════ RENFORCER ═════ */
@@ -108,8 +109,8 @@
       "Même exercice, la charge posée sur la cuisse, près du genou. Monte les talons, tiens 2 secondes, puis redescends en 3 secondes.",
       "La charge appuie bien au-dessus du talon.", "La charge ne se tire pas avec le bras.", "Plus facile : sans charge. Plus dur : une charge plus lourde, puis debout. Change ensuite la charge de côté.", "charge"),
     E("Appuyer les orteils contre l'élastique", "mollet", 1, ["une chaise", "un élastique"], "12 répétitions par pied",
-      "Assis, le pied à plat, l'élastique passé sous les orteils et tenu dans la main : il les relève. Appuie les orteils vers le sol, tiens 2 secondes, puis freine le retour pendant 3 secondes.",
-      "Seuls les orteils bougent.", "Le talon et l'avant du pied ne décollent pas.", "Plus facile : un élastique plus souple. Plus dur : tire l'élastique un peu plus haut.", "elastique"),
+      "Assis, le pied à plat, l'élastique passé sous les orteils. La main tient l'autre bout devant le genou : elle ne bouge pas et ne tire pas. L'élastique relève les orteils : baisse-les jusqu'au sol, tiens 2 secondes, puis laisse-les remonter en 3 secondes.",
+      "Seuls les orteils bougent, la main reste immobile.", "Le talon et l'avant du pied ne décollent pas, le bras ne tire pas.", "Plus facile : un élastique plus souple. Plus dur : raccourcis l'élastique.", "elastique"),
     E("Pointes tenues, serviette sous les orteils", "mollet", 1, ["un mur", "une serviette roulée"], "30 secondes",
       "Debout face au mur, les orteils sur une serviette roulée. Monte les talons et tiens la position, le poids au milieu de l'avant du pied.",
       "Les talons restent à la même hauteur jusqu'au bout.", "Les chevilles ne partent pas vers l'extérieur.", "Plus facile : monte moins haut. Plus dur : 45 secondes, puis en montant et descendant."),

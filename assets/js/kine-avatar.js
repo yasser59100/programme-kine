@@ -3383,7 +3383,7 @@
     }
     else if (part === "T") {   // orteils : la boucle passe sous les orteils
       var og = R.legs[s].toe, oq = new T.Quaternion(); og.getWorldQuaternion(oq);
-      return { c: og.localToWorld(new T.Vector3(0, 0.012, 0.03)), axis: new T.Vector3(0, 0, 1).applyQuaternion(oq), r: 0.054, ry: 0.03, foot: oq };
+      return { c: og.localToWorld(new T.Vector3(0, 0.012, 0.042)), axis: new T.Vector3(0, 0, 1).applyQuaternion(oq), r: 0.054, ry: 0.03, foot: oq };
     }
     else { a = w(R.legs[s].knee); b = w(R.legs[s].ankle); r = 0.052; back = 0.06; }
     var axis = b.clone().sub(a).normalize();
@@ -4906,7 +4906,7 @@
       if (progress != null) p = blend(d.poses[d.start], p, progress, d, progress);
       if (side === "R") p = mirror(p);
       for (var k0 in R.props) R.props[k0].visible = (d.props || []).indexOf(k0) >= 0;
-      var d0 = def; def = d; showLoad(d, side === "R" ? "R" : "L"); applyPose(p); R.pelvis.updateMatrixWorld(true); R.scene.updateMatrixWorld(true);
+      var d0 = def; def = d; showLoad(d, side === "R" ? "R" : "L"); if (cam && cam.cue) cueBuild(d, side, cam.cue); applyPose(p); R.pelvis.updateMatrixWorld(true); R.scene.updateMatrixWorld(true);
       if (d.load || d.floorPalms || d.poings || d.slide === "hands") handGrips();
       var W = function (g, lx, ly, lz) { var v = new T.Vector3(lx || 0, ly || 0, lz || 0); g.localToWorld(v); return [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)]; };
       var out = { pelvis: W(R.pelvis), chest: W(R.spine, 0, 0.3, 0), neck: W(R.spine, 0, LEN.shY, 0), head: W(R.head, 0, 0.12, 0) };
