@@ -2,6 +2,7 @@
 Ne régénère pas ce qui existe déjà. La clé vient du secret GitHub ELEVENLABS_API_KEY (jamais affichée)."""
 # lot hopital : six fiches (essai 3)
 # lot talon : 12 exercices
+# lot arthrose de la hanche : 14 exercices
 # lot 3 : 17 fiches restantes
 # lot 2 : hiver, rene, usure, ceinture, mamie
 import os
