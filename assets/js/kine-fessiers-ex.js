@@ -13,14 +13,15 @@
   var HANCHES = { LA: hanche(1), RA: hanche(-1) }, GEN = [["LK", "RK"]];
 
   /* ═════ CALMER : CONTRACTIONS TENUES ═════ */
-  /* 1. Couché, une ceinture bloque les cuisses : on pousse vers l'extérieur sans bouger */
+  /* 1. Couché, les cuisses poussent l'élastique vers l'extérieur, puis freinent le retour */
   var PB = D("Pont de hanche").poses;
   function genoux(p, x, o) { var q = copie(p); q.L.foot.pole = [o, 1, 0]; q.R.foot.pole = [-o, 1, 0]; q.L.foot.at[0] = x; q.R.foot.at[0] = -x; return q; }
   function fl(on, x, y, z, dy) { return [1, -1].map(function (s) { return { type: "world", on: on, p: [s * x, y, z], dir: [s, dy || 0, 0], len: 0.13 }; }); }
-  reg("Pousser les cuisses contre une ceinture, couché", {
-    noIso: true, bands: GEN, camera: { yaw: 0.45, pitch: 0.34, dist: 2.55, ty: 0.24, tz: 0.3, keep: true }, zone: Z("both"), start: "repos", thumb: "pousse", cues: fl(["pousse"], 0.27, 0.4, 0.33),
-    poses: { repos: genoux(PB.down, 0.14, 0.14), pousse: genoux(PB.down, 0.14, 0.2) },
-    steps: [step("pousse", 2, "Pousse vers l'extérieur", null, "up"), step("pousse", 10, "Tiens, sans bouger", null, "hold"), step("repos", 2, "Relâche doucement", null, "down")]
+  reg("Pousser les cuisses contre un élastique, couché", {
+    noIso: true, bands: GEN, camera: { yaw: 0.45, pitch: 0.34, dist: 2.55, ty: 0.24, tz: 0.3, keep: true }, zone: Z("both"), start: "repos", thumb: "pousse",
+    cues: fl(["pousse"], 0.36, 0.38, 0.33).concat([1, -1].map(function (s) { return { type: "world", on: ["repos"], p: [s * 0.5, 0.38, 0.33], dir: [-s, 0, 0], len: 0.09, color: "#FF9F43" }; })),
+    poses: { repos: genoux(PB.down, 0.14, 0.02), pousse: genoux(PB.down, 0.14, 0.62) },
+    steps: [step("pousse", 1, "Pousse vers l'extérieur", null, "up"), step("pousse", 2, "Tiens", null, "hold"), step("repos", 1.5, "Freine le retour", null, "down")]
   });
 
   /* 2. Debout, on écarte les pieds sans qu'ils glissent */
@@ -28,7 +29,7 @@
   reg("Écarter les pieds sans bouger, debout", {
     noIso: true, camera: { yaw: 0.5, pitch: 0.14, dist: 2.9, ty: 0.55, keep: true }, inset: { yaw: 0.45, pitch: 0.12, dist: 4.4, ty: 0.92 }, zone: Z("both"), start: "repos", thumb: "pousse", cues: fl(["pousse"], 0.27, 0.05, 0.12),
     poses: { repos: ecarte(0), pousse: ecarte(-0.005) },
-    steps: [step("pousse", 2, "Écarte le sol", null, "up"), step("pousse", 10, "Tiens, pieds immobiles", null, "hold"), step("repos", 2, "Relâche doucement", null, "down")]
+    steps: [step("pousse", 1, "Écarte le sol", null, "up"), step("pousse", 5, "Tiens, pieds immobiles", null, "hold"), step("repos", 1.5, "Relâche doucement", null, "down")]
   });
 
   /* 3. Pont : une fois en haut, les genoux s'écartent contre l'élastique */
@@ -107,12 +108,12 @@
   var STOP = "Pendant l'exercice, la douleur sur le côté de la hanche reste sous 5 sur 10. Elle ne doit pas augmenter la nuit ni le lendemain matin : sinon, arrête et allège la prochaine séance.";
   function E(name, group, color, kit, reps, desc, cue, err, tip, gear) { return { name: name, group: group, color: color, kit: kit, repsLabel: reps, desc: desc, cue: cue, err: err, tip: tip, stop: STOP, gear: gear }; }
   var F = [
-    E("Pousser les cuisses contre une ceinture, couché", "hanche", 1, ["un tapis", "une ceinture ou un élastique serré"], "5 répétitions, tiens 10 secondes",
-      "Sur le dos, genoux pliés, une ceinture fermée autour des cuisses, juste au-dessus des genoux, pieds écartés comme le bassin. Pousse doucement les deux cuisses vers l'extérieur contre la ceinture, tiens 10 secondes, puis relâche.",
-      "La poussée monte doucement, rien ne bouge.", "Le bas du dos ne se creuse pas.", "Plus facile : pousse à la moitié de ta force. Plus dur : pousse plus fort, puis passe debout."),
-    E("Écarter les pieds sans bouger, debout", "hanche", 1, [], "5 répétitions, tiens 10 secondes",
-      "Debout, pieds un peu plus larges que le bassin. Appuie les deux pieds vers l'extérieur, comme pour déchirer un tapis entre tes pieds. Ils ne glissent pas. Tiens 10 secondes, puis relâche doucement.",
-      "Tu sens travailler le côté des deux hanches.", "Les pieds ne se resserrent pas entre deux répétitions.", "Plus facile : pousse moins fort. Plus dur : genoux un peu pliés, 15 secondes."),
+    E("Pousser les cuisses contre un élastique, couché", "hanche", 1, ["un tapis", "un élastique en boucle"], "12 répétitions",
+      "Sur le dos, genoux pliés, un élastique autour des cuisses, juste au-dessus des genoux, pieds écartés comme le bassin. Pousse les genoux vers l'extérieur, tiens 2 secondes, puis freine le retour.",
+      "Les pieds restent au sol, les genoux s'ouvrent ensemble.", "Les genoux ne se touchent pas au retour.", "Plus facile : un élastique souple. Si bouger fait mal : une ceinture à la place, pousse sans bouger 10 secondes. Plus dur : le même en pont.", "elastique"),
+    E("Écarter les pieds sans bouger, debout", "hanche", 1, [], "8 répétitions, tiens 5 secondes",
+      "Debout, pieds un peu plus larges que le bassin. Appuie les deux pieds vers l'extérieur, comme pour déchirer un tapis entre tes pieds. Ils ne glissent pas. Tiens 5 secondes, puis relâche doucement.",
+      "Tu sens travailler le côté des deux hanches.", "Les pieds ne se resserrent pas entre deux répétitions.", "Plus facile : pousse moins fort. Plus dur : genoux un peu pliés, 10 secondes."),
     E("Pont, écarte les genoux contre l'élastique", "hanche", 1, ["un tapis", "un élastique en boucle"], "10 répétitions",
       "Sur le dos, un élastique autour des cuisses, au-dessus des genoux. Monte le bassin, écarte les genoux contre l'élastique, tiens 2 secondes, ramène-les, puis redescends.",
       "Le bassin reste haut pendant que les genoux s'écartent.", "Les genoux ne se touchent pas au retour.", "Plus facile : sans élastique. Plus dur : un élastique plus fort, puis un pied plus loin que l'autre.", "elastique"),
@@ -145,7 +146,7 @@
 
   function U(s, e) { return { s: s, e: e }; }
   var USE = {
-    "Pousser les cuisses contre une ceinture, couché": U("Les fessiers du côté travaillent sans bouger : c'est souvent la première charge que le tendon accepte.", ["Se retourner dans le lit", "Se lever le matin", "Faire ses premiers pas"]),
+    "Pousser les cuisses contre un élastique, couché": U("Les fessiers du côté se réveillent en douceur, sans le poids du corps.", ["Se retourner dans le lit", "Se lever le matin", "Faire ses premiers pas"]),
     "Écarter les pieds sans bouger, debout": U("Le tendon s'habitue à porter en position debout, sans mouvement.", ["Attendre dans une file", "Cuisiner debout", "Marcher sans se déhancher"]),
     "Pont, écarte les genoux contre l'élastique": U("Le grand fessier lève le bassin, le moyen fessier tient les cuisses écartées.", ["Se relever d'une chaise", "Monter les escaliers", "Se retourner dans le lit"]),
     "Chaise contre le mur, élastique aux genoux": U("Cuisses et fessiers du côté tiennent ensemble, comme quand tu portes ton poids longtemps.", ["Rester debout", "Descendre une pente", "S'asseoir sans se laisser tomber"]),
@@ -160,14 +161,15 @@
 
   var S = window.KineSources = window.KineSources || {}, SEUL = " (pas d'étude sur cet exercice seul)", LEAP = "https://pubmed.ncbi.nlm.nih.gov/29720374/";
   function src(l, t, u) { l.forEach(function (n) { S[n] = { t: t, u: u }; }); }
-  src(["Pousser les cuisses contre une ceinture, couché", "Écarter les pieds sans bouger, debout", "Pont, un pied plus loin que l'autre", "Squat, un pied en retrait", "Glisser le pied sur le côté contre l'élastique"],
+  src(["Pousser les cuisses contre un élastique, couché"], "Version dynamique, à l'élastique, d'un exercice tenu de l'essai LEAP (Mellor, 2018)" + SEUL, LEAP);
+  src(["Écarter les pieds sans bouger, debout", "Pont, un pied plus loin que l'autre", "Squat, un pied en retrait", "Glisser le pied sur le côté contre l'élastique"],
     "Mouvement du programme de l'essai LEAP (Mellor, 2018) : programme complet étudié avec des conseils, pas l'exercice seul", LEAP);
   src(["Squat, un pied en retrait, avec une kettlebell"], "Version chargée d'un mouvement de l'essai LEAP (Mellor, 2018)" + SEUL, LEAP);
   src(["Pont, écarte les genoux contre l'élastique"], "Exercice d'une vidéo YouTube de Rehab Science sur la douleur de côté de hanche" + SEUL, "https://www.youtube.com/watch?v=9At4wIEKD78");
   src(["Hip thrust, élastique aux genoux"], "Exercice d'une vidéo TikTok de harry.physio sur les tendons fessiers" + SEUL, "https://www.tiktok.com/@harry.physio/video/7701796875825089815");
   src(["Chaise contre le mur, élastique aux genoux", "Fente, l'élastique tire le genou", "Planche latérale sur les genoux, genou ouvert"], "Exercice d'une vidéo TikTok d'elitehp.physio sur les tendons fessiers" + SEUL, "https://www.tiktok.com/@elitehp.physio/video/7543431883334372629");
 
-  var Q3 = ["moyen_fessier", "fessiers", "quadriceps"], M = { "Pousser les cuisses contre une ceinture, couché": ["moyen_fessier"], "Écarter les pieds sans bouger, debout": ["moyen_fessier"], "Chaise contre le mur, élastique aux genoux": Q3, "Squat, un pied en retrait": Q3, "Squat, un pied en retrait, avec une kettlebell": Q3, "Glisser le pied sur le côté contre l'élastique": Q3, "Fente, l'élastique tire le genou": Q3, "Planche latérale sur les genoux, genou ouvert": ["moyen_fessier", "obliques"] };
+  var Q3 = ["moyen_fessier", "fessiers", "quadriceps"], M = { "Pousser les cuisses contre un élastique, couché": ["moyen_fessier"], "Écarter les pieds sans bouger, debout": ["moyen_fessier"], "Chaise contre le mur, élastique aux genoux": Q3, "Squat, un pied en retrait": Q3, "Squat, un pied en retrait, avec une kettlebell": Q3, "Glisser le pied sur le côté contre l'élastique": Q3, "Fente, l'élastique tire le genou": Q3, "Planche latérale sur les genoux, genou ouvert": ["moyen_fessier", "obliques"] };
   function finir() {
     F.forEach(function (f) { if (window.KineMuscles && KineMuscles.pose) KineMuscles.pose(f.name, M[f.name] || F2); });
     if (window.KineIdees && KineIdees.USAGE) for (var k in USE) if (!KineIdees.USAGE[k]) KineIdees.USAGE[k] = USE[k];

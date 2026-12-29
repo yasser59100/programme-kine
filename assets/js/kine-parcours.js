@@ -1332,7 +1332,7 @@ var KineParcours = (function () {
         obj: [
           { id: "edu", t: "Le patient connaît les positions à éviter", p: "Tu sais quelles positions éviter" },
           { id: "dou4", t: "Douleur à l'effort de 4/10 au maximum", p: "La douleur à l'effort a baissé", a: { m: "dou", max: 4 } }],
-        exos: ["Abduction contre le mur, debout", "Pousser les cuisses contre une ceinture, couché", "Écarter les pieds sans bouger, debout", "Contraction des fessiers couché", "Pont de hanche", "Pont, écarte les genoux contre l'élastique", "Montée de genou assis", "Vélo d'appartement"] },
+        exos: ["Abduction contre le mur, debout", "Pousser les cuisses contre un élastique, couché", "Écarter les pieds sans bouger, debout", "Contraction des fessiers couché", "Pont de hanche", "Pont, écarte les genoux contre l'élastique", "Montée de genou assis", "Vélo d'appartement"] },
       { nom: "Renforcer en charge", but: "Renforcement progressif des abducteurs, contrôle du bassin.",
         obj: [
           { id: "abd80", t: "Force des abducteurs : au moins 80 % du côté sain", p: "Ta hanche a retrouvé 80 % de sa force", a: { m: "abdh", lsi: 80 } },

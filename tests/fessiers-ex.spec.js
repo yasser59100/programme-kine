@@ -10,6 +10,6 @@ test('côté de la hanche : exercices complets, zone en rouge, rangés', async (
     return { nb: N.length, manque: N.filter(n => !(KineBiblio.find(n) && KineAvatar.supports(n) && KineIdees.USAGE[n] && KineSources[n] && KineMuscles.of(n) && KineAvatar._def(n).zone && rg.includes(n))),
       inconnus: rg.filter(n => !KineBiblio.find(n)), doubles: E.flatMap(e => e.filter((n, i, a) => a.indexOf(n) !== i)), longs }; });
   expect(r).toEqual({ nb: 11, manque: [], inconnus: [], doubles: [], longs: [] });
-  for (const n of ['Pousser les cuisses contre une ceinture, couché', 'Squat, un pied en retrait, avec une kettlebell']) { await page.evaluate(x => openDemoEx(KineBiblio.find(x)), n); await page.waitForTimeout(1500); }
+  for (const n of ['Pousser les cuisses contre un élastique, couché', 'Squat, un pied en retrait, avec une kettlebell']) { await page.evaluate(x => openDemoEx(KineBiblio.find(x)), n); await page.waitForTimeout(1500); }
   expect(err).toEqual([]);
 });
