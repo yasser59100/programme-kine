@@ -50,21 +50,21 @@
   /* ═════ RENFORCER ═════ */
   /* 6. Debout, deux pieds, au sol */
   reg("Talons levés, serviette sous les orteils", { noIso: true, props: ["wall", "towelRoll"], towelRoll: ROUL, camera: CAMT, inset: ENS, zone: Z("both"), start: "bas", thumb: "haut", poses: { bas: debout(0), haut: debout(30) },
-    steps: [step("haut", 3, "Monte en 3 s", null, "up"), step("haut", 2, "Tiens en haut", null, "hold"), step("bas", 3, "Descends en 3 s", null, "down")] });
+    steps: [step("haut", 3, "Monte lentement", null, "up"), step("haut", 2, "Tiens en haut", null, "hold"), step("bas", 3, "Descends lentement", null, "down")] });
 
   /* 7. Un pied, genou plié */
   function plieUn(l, y) { return merge({ pelvis: { p: [-0.02, y, 0.0], r: [5, 0, 0] }, spine: [4, 0, 0], head: 0, L: PLI, R: orteils(-0.09, 0.235, l, 34) }, MUR); }
   var UN = { sides: "blocks", sideWord: "jambe", labelSwap: true, noIso: true, zone: Z("other") };
   reg("Pointe d'un pied, serviette et genou plié", Object.assign({}, UN, { props: ["wall", "towelRoll"], towelRoll: { x: -0.09, y: 0.024, z: 0.29 }, camera: { yaw: -1.25, pitch: 0.14, dist: 2.3, ty: 0.4, tz: 0.1, keep: true }, inset: { yaw: -1.2, pitch: 0.12, dist: 4.4, ty: 0.92 }, start: "bas", thumb: "haut",
     poses: { bas: plieUn(0, 0.835), haut: plieUn(26, 0.885) },
-    steps: [step("haut", 3, "Monte, genou plié", null, "up"), step("haut", 2, "Tiens en haut", null, "hold"), step("bas", 3, "Descends en 3 s", null, "down")] }));
+    steps: [step("haut", 3, "Monte, genou plié", null, "up"), step("haut", 2, "Tiens en haut", null, "hold"), step("bas", 3, "Descends lentement", null, "down")] }));
 
   /* 8. Sur la marche, avec un haltère (le programme de l'étude, chargé) */
   (function () {
     var B = KineAvatar._def("Montée sur pointe, serviette sous les orteils"); if (!B) return; var d = copie(B);
     Object.keys(d.poses).forEach(function (k) { d.poses[k].RA = { ang: [4, 12, 0, 6] }; });
     d.load = "R"; d.loadKind = "dumbbell"; d.zone = Z("other"); d.noIso = true; d.camera = { yaw: -2.0, pitch: 0.12, dist: 3, ty: 0.62, tz: 0.2, keep: true };
-    d.steps = [step("top", 3, "Monte en 3 s", null, "up"), step("top", 2, "Tiens 2 s", null, "hold"), step("low", 3, "Descends en 3 s", null, "down")];
+    d.steps = [step("top", 3, "Monte lentement", null, "up"), step("top", 2, "Tiens en haut", null, "hold"), step("low", 3, "Descends lentement", null, "down")];
     reg("Montée sur pointe, serviette et haltère", d);
   })();
 
