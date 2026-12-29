@@ -18,7 +18,7 @@
   function genoux(p, x, o) { var q = copie(p); q.L.foot.pole = [o, 1, 0]; q.R.foot.pole = [-o, 1, 0]; q.L.foot.at[0] = x; q.R.foot.at[0] = -x; return q; }
   function fl(on, x, y, z, dy) { return [1, -1].map(function (s) { return { type: "world", on: on, p: [s * x, y, z], dir: [s, dy || 0, 0], len: 0.13 }; }); }
   reg("Pousser les cuisses contre une ceinture, couché", {
-    noIso: true, bands: GEN, camera: { yaw: 0.45, pitch: 0.34, dist: 2.3, ty: 0.34, tz: 0.36, keep: true }, inset: { yaw: 0.8, pitch: 0.34, dist: 4.3, ty: 0.3, tz: 0.05 }, zone: Z("both"), start: "repos", thumb: "pousse", cues: fl(["pousse"], 0.27, 0.4, 0.33),
+    noIso: true, bands: GEN, camera: { yaw: 0.45, pitch: 0.34, dist: 2.55, ty: 0.24, tz: 0.3, keep: true }, zone: Z("both"), start: "repos", thumb: "pousse", cues: fl(["pousse"], 0.27, 0.4, 0.33),
     poses: { repos: genoux(PB.down, 0.14, 0.14), pousse: genoux(PB.down, 0.14, 0.2) },
     steps: [step("pousse", 2, "Pousse vers l'extérieur", null, "up"), step("pousse", 10, "Tiens, sans bouger", null, "hold"), step("repos", 2, "Relâche doucement", null, "down")]
   });
@@ -70,7 +70,7 @@
   function squat(b, x) { return merge({ pelvis: { p: [0.045, b ? 0.655 : 0.925, b ? -0.2 : -0.02], r: [b ? 20 : 2, 0, 0] }, spine: [b ? 12 : 2, 0, 0], head: b ? -16 : 0,
     L: { foot: { at: [0.12, 0, 0.12], yaw: 6, pole: [0.1, 0.05, 1] } }, R: { foot: { at: [-0.13, 0, -0.14], yaw: -4, lift: b ? 34 : 22, pole: [-0.08, 0.05, 1] } } }, x || { LA: { ang: [b ? 112 : 78, 6, 0, 0] }, RA: { ang: [b ? 112 : 78, 6, 0, 0] } }); }
   function gob(b) { return { LA: { hand: { at: [0.11, 0.35, 0.29], pole: [1, -0.7, -0.1], sp: true, tourne: true } }, RA: { hand: { at: [-0.11, 0.35, 0.29], pole: [-1, -0.45, 0.3], sp: true }, fing: [30, 24, 14, -16, 22, 1, 0], hold: { p: [0, -0.056, -0.017], n: [0, 0, 1], f: [-1, 0.6, 0], gap: 0 }, holdK: 1 } }; }   // tenue à deux mains, contre la poitrine
-  function dec(n, k) { reg(n, Object.assign({ sides: "blocks", sideWord: "jambe", noIso: true, camera: { yaw: 0.95, pitch: 0.12, dist: 4.1, ty: 0.85, keep: true }, zone: Z("work", ["moyen_fessier", "fessiers", "quadriceps"]), start: "haut", thumb: "bas",
+  function dec(n, k) { reg(n, Object.assign({ sides: "blocks", sideWord: "jambe", noIso: true, camera: { yaw: 0.95, pitch: 0.12, dist: 4.3, ty: 0.74, keep: true }, zone: Z("work", ["moyen_fessier", "fessiers", "quadriceps"]), start: "haut", thumb: "bas",
     poses: { haut: squat(false, k && gob(false)), bas: squat(true, k && gob(true)) },
     steps: [step("bas", 3, "Descends sur l'avant", null, "down"), step("bas", 0.6, "Bassin droit", null, "hold"), step("haut", 3, "Remonte lentement", null, "up")] }, k)); }
   dec("Squat, un pied en retrait");
@@ -107,10 +107,10 @@
   var STOP = "Pendant l'exercice, la douleur sur le côté de la hanche reste sous 5 sur 10. Elle ne doit pas augmenter la nuit ni le lendemain matin : sinon, arrête et allège la prochaine séance.";
   function E(name, group, color, kit, reps, desc, cue, err, tip, gear) { return { name: name, group: group, color: color, kit: kit, repsLabel: reps, desc: desc, cue: cue, err: err, tip: tip, stop: STOP, gear: gear }; }
   var F = [
-    E("Pousser les cuisses contre une ceinture, couché", "hanche", 1, ["un tapis", "une ceinture ou un élastique serré"], "5 fois 10 secondes",
+    E("Pousser les cuisses contre une ceinture, couché", "hanche", 1, ["un tapis", "une ceinture ou un élastique serré"], "5 répétitions, tiens 10 secondes",
       "Sur le dos, genoux pliés, une ceinture fermée autour des cuisses, juste au-dessus des genoux, pieds écartés comme le bassin. Pousse doucement les deux cuisses vers l'extérieur contre la ceinture, tiens 10 secondes, puis relâche.",
       "La poussée monte doucement, rien ne bouge.", "Le bas du dos ne se creuse pas.", "Plus facile : pousse à la moitié de ta force. Plus dur : pousse plus fort, puis passe debout."),
-    E("Écarter les pieds sans bouger, debout", "hanche", 1, [], "5 fois 10 secondes",
+    E("Écarter les pieds sans bouger, debout", "hanche", 1, [], "5 répétitions, tiens 10 secondes",
       "Debout, pieds un peu plus larges que le bassin. Appuie les deux pieds vers l'extérieur, comme pour déchirer un tapis entre tes pieds. Ils ne glissent pas. Tiens 10 secondes, puis relâche doucement.",
       "Tu sens travailler le côté des deux hanches.", "Les pieds ne se resserrent pas entre deux répétitions.", "Plus facile : pousse moins fort. Plus dur : genoux un peu pliés, 15 secondes."),
     E("Pont, écarte les genoux contre l'élastique", "hanche", 1, ["un tapis", "un élastique en boucle"], "10 répétitions",
