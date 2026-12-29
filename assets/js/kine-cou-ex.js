@@ -227,7 +227,7 @@
     KinePas.add("Tourner la tête avec une serviette", [
       { t: "Serviette sur la nuque", s: "Passe la serviette derrière la nuque, un bout dans chaque main.", a: tient([0.17, 1.0, 0.0], [-0.17, 1.0, 0.0]), b: tient([0.15, 1.04, 0.1], [-0.15, 1.04, 0.1]), cam: { yaw: 0.6, pitch: 0.14, dist: 2.2, ty: 1.12 }, inset: null, x: SV(1) },
       { t: "Croise les bras", s: "Bras croisés : la main du bas bloque son bout contre le buste, l'autre tient le sien devant le menton.", a: tient([-0.02, 0.99, 0.0], [0.02, 1.13, 0.16]), b: D.face, cam: { yaw: 0.5, pitch: 0.14, dist: 2.2, ty: 1.12 }, inset: null, x: SV(-1) },
-      { t: "Tourne et guide", s: "La main du haut tire vers l'avant le long de la mâchoire, et la tête tourne avec elle.", a: D.face, b: D.tourne, cam: { yaw: 0.3, pitch: 0.34, dist: 2.3, ty: 1.14 }, inset: null, x: Object.assign({ cues: [{ type: "courbe", base: "tete", on: ["b"], pts: [[0.12, 0.19, 0.06], [0.03, 0.19, 0.13], [-0.07, 0.19, 0.12], [-0.13, 0.19, 0.06]] }] }, SV(-1)) }
+      { t: "Tourne et guide", s: "La main du haut tire vers l'avant le long de la mâchoire, et la tête tourne avec elle.", a: D.face, b: D.tourne, cam: { yaw: 0.3, pitch: 0.34, dist: 2.3, ty: 1.14 }, inset: null, x: Object.assign({ cues: [{ type: "courbe", base: "tete", on: ["b"], r: 0.01, pts: [[0.13, 0.2, 0.11], [0.02, 0.2, 0.14], [-0.12, 0.2, 0.145]] }] }, SV(-1)) }
     ]);
     var E3 = KineAvatar._def("Nez vers l'aisselle, main sur la tête"), XZ = Object.assign({ zone: E3.zone }, CH);
     KinePas.add("Nez vers l'aisselle, main sur la tête", [
