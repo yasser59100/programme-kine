@@ -34,7 +34,8 @@
   });
 
   /* 4. Au bord d'un banc, un genou tenu contre soi, l'autre jambe pend */
-  function genouTenu(s) { return { hand: { at: [s * 0.08 - 0.1, 0.95, -0.3], pole: [s, 0.3, 0.2] }, touche: { tk: 1, peau: { j: "R", u: 1.12, a: s * 28 }, h: 0.004, monde: 1, f: [-s, 0, 0.35], k: 0 }, fing: [16, 20, 14, -20, 12, 4, 0] }; }
+  // Les mains tiennent le haut du tibia, une de chaque côté du genou droit : la gauche en dedans, la droite en dehors, doigts par-dessus
+  function genouTenu(s) { return { hand: { at: [s > 0 ? 0.03 : -0.24, 0.98, s > 0 ? -0.15 : -0.2], pole: [s, 0, -0.3] }, touche: { tk: 1, peau: { j: "R", u: s > 0 ? 1.27 : 1.2, a: s > 0 ? -55 : 58 }, h: 0.004, monde: 1, f: [-s, 0.6, 0.1], k: 0 }, fing: [30, 32, 24, -20, 14, 4, 0] }; }
   function bord(f, k) { return { pelvis: { p: [0, 0.57, -0.1], r: [-90, 0, 0] }, spine: [0, 0, 0], head: 0, L: { ang: [f, 3, 0, k, 0] }, R: { ang: [112, 2, 0, 118, 0] }, LA: genouTenu(1), RA: genouTenu(-1) }; }
   reg("Cuisse dans le vide, au bord du lit", blocs({
     props: ["bench"], bench: { x: 0, z: -0.62 }, rythme: "20 s par tenue", camera: { yaw: 1.25, pitch: 0.2, dist: 4, ty: 0.55, tz: -0.2 }, zone: Z(["flechisseurs_hanche"]), start: "haut", thumb: "bas",

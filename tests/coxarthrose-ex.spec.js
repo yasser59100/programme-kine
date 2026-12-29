@@ -23,6 +23,9 @@ test('arthrose de la hanche : rien ne se traverse', async ({ page }) => {
   if (process.env.THREE_LOCAL) await page.route('**/cdnjs.cloudflare.com/ajax/libs/three.js/**', r => r.fulfill({ path: process.env.THREE_LOCAL, contentType: 'application/javascript' }));
   await page.goto('/index.html'); await page.waitForFunction(() => window.KineCoxarthroseEx && window.openDemoEx);
   await page.evaluate(() => KineAvatar.snapshot('Squat bilatéral')); await page.waitForFunction(() => window.THREE, null, { timeout: 30000 });
+  // Genou tenu : une main de chaque côté, jamais croisées à travers la jambe
+  const mains = await page.evaluate(() => ['haut', 'bas'].flatMap(q => ['L', 'R'].map(c => { const f = KineAvatar._pose3d('Cuisse dans le vide, au bord du lit', q, c), g = f[c === 'L' ? 'R' : 'L'].knee[0]; return f.LA.hand[0] - g > 0.05 && g - f.RA.hand[0] > 0.05; })));
+  expect(mains).toEqual([true, true, true, true]);
   const r = await page.evaluate(() => {
     const boites = { 'Jambe suspendue au bord de la marche': ['L', [-0.42, -0.08], 0.18, [-0.3, 0.4]], 'Enjamber un obstacle, une main au mur': ['L', [-0.05, 0.29], 0.17, [0.372, 0.428]], 'Pied sur la marche, puis loin derrière': ['R', [-0.35, 0.35], 0.18, [0.39, 0.73]] }, out = [];
     for (const n in boites) { const [s, X, h, Zb] = boites[n], d = KineAvatar._def(n), T = Math.max(...Object.values(d.poses).map(p => p.jumpAt || 0));
