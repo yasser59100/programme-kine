@@ -1,7 +1,7 @@
 /* ═══════════ KinéForce — apprendre un geste combiné, étape par étape ═══════════
    Pour les mouvements où plusieurs parties du corps bougent à la fois : Yass montre une seule partie, de près et en boucle,
    jusqu'à ce que le patient dise « Je suis prêt ». Puis on passe à la suivante, et on finit par le mouvement complet.
-   KinePas.add(nom, [{ t: titre, s: consigne, a: pose de départ, b: pose d'arrivée, cam: caméra }]) */
+   KinePas.add(nom, [{ t: titre, s: consigne, a: pose de départ, b: pose d'arrivée, cam: caméra, x: réglages en plus (chaise, serviette, zone rouge, flèches) }]) */
 (function () {
   "use strict";
   if (!window.KineAvatar || !KineAvatar.lib) return;
@@ -13,8 +13,8 @@
     PAS[n] = steps;
     steps.forEach(function (s, k) {
       s.def = "__pas:" + n + ":" + k;
-      KineAvatar.register(s.def, { noIso: true, noWatch: true, nerf: s.nerf, camera: Object.assign({ keep: true }, s.cam), inset: s.inset === undefined ? { yaw: 0.6, pitch: 0.06, dist: 4.3, ty: 0.92 } : s.inset, start: "a", thumb: "b",
-        poses: { a: s.a, b: s.b }, steps: [KineAvatar.lib.step("b", 1.6, s.t, null, null)] });
+      KineAvatar.register(s.def, Object.assign({ noIso: true, noWatch: true, nerf: s.nerf, camera: Object.assign({ keep: true }, s.cam), inset: s.inset === undefined ? { yaw: 0.6, pitch: 0.06, dist: 4.3, ty: 0.92 } : s.inset, start: "a", thumb: "b",
+        poses: { a: s.a, b: s.b }, steps: [KineAvatar.lib.step("b", 1.6, s.t, null, null)] }, s.x));
     });
   }
   function btn(n) { return has(n) ? "<button type='button' class='seq-btn-secondary kf-pas-btn' onclick='KinePas.open(" + JSON.stringify(n).replace(/'/g, "&#39;") + ")'>Apprendre étape par étape</button>" : ""; }

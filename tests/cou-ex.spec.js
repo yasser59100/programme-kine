@@ -17,3 +17,15 @@ test('serviette, élastique et main sur la tête : les fiches s’ouvrent sans e
   for (const n of ['Tourner la tête avec une serviette', 'Élastique derrière la tête, recule', "Oreille vers l'épaule, main sur la tête", 'Contraction du cou contre la main']) { await page.evaluate(x => openDemoEx(KineBiblio.find(x)), n); await page.waitForTimeout(1500); }
   expect(err).toEqual([]);
 });
+// Gestes combinés : apprentissage étape par étape, et mode Muscles identique au rouge
+test('serviette et nez vers l’aisselle : apprendre étape par étape', async ({ page }) => {
+  const err = []; page.on('pageerror', e => err.push(e.message));
+  await page.goto('/index.html'); await page.waitForFunction(() => window.KineCouEx && window.KinePas);
+  for (const n of ['Tourner la tête avec une serviette', "Nez vers l'aisselle, main sur la tête"]) {
+    await page.evaluate(x => KinePas.open(x), n); await expect(page.locator('#kf-pas-n')).toHaveText('Étape 1 sur 3');
+    for (const t of ['Étape 2 sur 3', 'Étape 3 sur 3', 'Mouvement complet']) { await page.waitForTimeout(400); await page.evaluate(() => KinePas.go(1)); await expect(page.locator('#kf-pas-n')).toHaveText(t); }
+    await page.evaluate(() => KinePas.close());
+  }
+  expect(await page.evaluate(() => KineCouEx.names.filter(n => { const z = KineAvatar._def(n).zone, m = KineMuscles.of(n); return !m.includes('cou') || (z.ep || []).some(x => !m.includes(x)); }))).toEqual([]);
+  expect(err).toEqual([]);
+});

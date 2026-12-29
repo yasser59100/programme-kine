@@ -191,6 +191,7 @@ var KineParcours = (function () {
     kemp20: "Kemp JL et al. Physiotherapist-led treatment for young to middle-aged active adults with hip-related pain: consensus recommendations from the International Hip-related Pain Research Network, Zurich 2018. Br J Sports Med 2020.",
     grimaldi15: "Grimaldi A et al. Gluteal tendinopathy: a review of mechanisms, assessment and management. Sports Med 2015.",
     grimaldi17: "Grimaldi A et al. Utility of clinical tests to diagnose MRI-confirmed gluteal tendinopathy in patients presenting with lateral hip pain. Br J Sports Med 2017.",
+    ganderton: "Ganderton C et al. Gluteal loading versus sham exercises to improve pain and dysfunction in postmenopausal women with greater trochanteric pain syndrome: a randomized controlled trial. J Womens Health 2018.",
     mellor: "Mellor R et al. Education plus exercise versus corticosteroid injection use versus a wait and see approach on global outcome and pain from gluteal tendinopathy: prospective, single blinded, randomised clinical trial. BMJ 2018.",
     fransenH: "Fransen M et al. Exercise for osteoarthritis of the hip. Cochrane Database Syst Rev 2014.",
     koc25: "Koc TA Jr et al. Hip pain and mobility deficits, hip osteoarthritis: revision 2025 (clinical practice guideline). J Orthop Sports Phys Ther 2025.",
@@ -1333,7 +1334,8 @@ var KineParcours = (function () {
     key: { m: "abdh", lsi: 1, l: "Symétrie de la force des abducteurs" },
     mes: ["dou", "abdh", "hri", "sane", "psfs"],
     ref: "Abduction contre le mur, debout",
-    notes: ["Le programme explications + exercices fait mieux qu'une infiltration à un an (essai LEAP).",
+    notes: ["Essai LEAP (2018), explications + exercices : à 8 semaines, 77 % des patients vont mieux, contre 58 % après infiltration et 29 % sans traitement. À un an, 78 %, 57 % et 52 %, avec une douleur proche de celle du groupe infiltration.",
+            "Les explications comptent autant que les exercices : chez des femmes ménopausées, des exercices ciblés n'ont pas fait mieux que des exercices factices quand tout le monde recevait les conseils (Ganderton, 2018).",
             "À éviter : croiser les jambes, se tenir debout en appui sur une hanche, dormir couché sur le côté douloureux sans coussin entre les genoux, les étirements de la face externe de la hanche.",
             "Pas d'abduction couché sur le côté au début : elle comprime le tendon."],
     etapes: [
@@ -1341,20 +1343,20 @@ var KineParcours = (function () {
         obj: [
           { id: "edu", t: "Le patient connaît les positions à éviter", p: "Tu sais quelles positions éviter" },
           { id: "dou4", t: "Douleur à l'effort de 4/10 au maximum", p: "La douleur à l'effort a baissé", a: { m: "dou", max: 4 } }],
-        exos: ["Abduction contre le mur, debout", "Contraction des fessiers couché", "Pont de hanche", "Montée de genou assis", "Vélo d'appartement"] },
+        exos: ["Abduction contre le mur, debout", "Pousser les cuisses contre un élastique, couché", "Écarter les pieds sans bouger, debout", "Contraction des fessiers couché", "Pont de hanche", "Pont, écarte les genoux contre l'élastique", "Montée de genou assis", "Vélo d'appartement"] },
       { nom: "Renforcer en charge", but: "Renforcement progressif des abducteurs, contrôle du bassin.",
         obj: [
           { id: "abd80", t: "Force des abducteurs : au moins 80 % du côté sain", p: "Ta hanche a retrouvé 80 % de sa force", a: { m: "abdh", lsi: 80 } },
           { id: "uni", t: "Tient 30 s sur une jambe sans douleur", p: "Tu tiens 30 secondes sur une jambe sans douleur" }],
-        exos: ["Montée de marche sur le côté", "Pont fessier unilatéral", "Marche latérale élastique", "Squat bilatéral", "Équilibre unipodal", "La marche du mannequin"] },
+        exos: ["Chaise contre le mur, élastique aux genoux", "Pont, un pied plus loin que l'autre", "Squat, un pied en retrait", "Glisser le pied sur le côté contre l'élastique", "Montée de marche sur le côté", "Pont fessier unilatéral", "Hip thrust, élastique aux genoux", "Marche latérale élastique", "Squat bilatéral", "Équilibre unipodal", "La marche du mannequin"] },
       { nom: "Reprendre les activités", but: "Montées, course, sport.",
         obj: [
           { id: "abd90", t: "Force des abducteurs : au moins 90 % du côté sain", p: "Ta hanche a retrouvé sa force", a: { m: "abdh", lsi: 90 } },
           { id: "activ", t: "Activités reprises sans douleur gênante", p: "Tu as repris tes activités" }],
-        exos: ["Squat bulgare", "Fente latérale", "Avion sur une jambe", "Step-up sur marche", "Le pas du crabe"] }
+        exos: ["Squat, un pied en retrait, avec une kettlebell", "Fente, l'élastique tire le genou", "Squat bulgare", "Fente latérale", "Avion sur une jambe", "Step-up sur marche", "Le pas du crabe", "Planche latérale sur les genoux, genou ouvert"] }
     ],
     alertes: ALERTES_HANCHE,
-    src: ["mellor", "grimaldi15", "grimaldi17"]
+    src: ["mellor", "grimaldi15", "grimaldi17", "ganderton"]
   };
   P.cfa = {
     nom: "Douleur de hanche du sportif (conflit)", long: "Conflit fémoro-acétabulaire et douleur de hanche du sujet jeune et actif", zone: "hanche",

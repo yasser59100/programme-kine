@@ -12,7 +12,7 @@
   function assis(o) { return merge(SEAT, { spine: [3, 0, 0], head: 0, headY: 0, headZ: 0, cou: [0, 0], LA: cuisse(1), RA: cuisse(-1) }, o || {}); }
   function debout(o) { return merge(STAND(0.12, 6), { head: 0, headY: 0, headZ: 0, cou: [0, 0], LA: { ang: [4, 8, 0, 10] }, RA: { ang: [4, 8, 0, 10] } }, o || {}); }
   // Main posée sur la tête, au point t (repère de la tête), doigts vers f
-  function surTete(t, f, pole, tk) { var s = pole[0] > 0 ? 1 : -1; return tk === 0 ? { hand: { at: [s * 0.19, 0.625, -0.04], pole: [s, -0.4, 0.3] }, touche: { tete: t, f: f, h: 0.004, k: 0, tk: 0, saut: 0.12 }, fing: [10, 12, 8, -20, 8, 4, 0] }
+  function surTete(t, f, pole, tk) { var s = pole[0] > 0 ? 1 : -1; return tk === 0 ? { hand: { at: [s * 0.18, 0.665, -0.08], pole: [s, -0.4, 0.3] }, touche: { tete: t, f: f, h: 0.004, k: 0, tk: 0, saut: 0.12 }, fing: [10, 12, 8, -20, 8, 4, 0] }
     : { hand: { at: [s * 0.2, 1.25, 0], pole: pole }, touche: { tete: t, f: f, h: 0.004, k: 0, tk: 1, saut: 0.05 }, fing: [16, 20, 14, -20, 12, 8, 0] }; }
   var AIS = [[0.02, 0.75, -0.66], [-0.5, 0.6, -0.4]], ORE = [[-0.62, 0.75, 0.05], [-0.8, -0.5, 0]], HAUT = [[0.12, 1, 0.02], [-1, 0.1, 0.15]];
   // Passage : la main monte par le côté avant de se poser sur la tête (ou de redescendre)
@@ -24,40 +24,40 @@
   /* 1. Couché, petit oui : le menton descend, l'arrière de la tête glisse sur le tapis */
   (function () {
     var B = KineAvatar._def("Endurance des fléchisseurs du cou"); if (!B) return; var r = copie(B.poses.rest);
-    reg("Petit oui, couché sur le dos", { noIso: true, camera: { yaw: 1.35, pitch: 0.24, dist: 2.1, ty: 0.2, tz: -0.62, keep: true }, zone: { cou: ["devant"] }, start: "repos", thumb: "oui",
-      poses: { repos: merge(r, { head: -3 }), oui: merge(r, { head: 13 }) },
-      steps: [step("oui", 2, "Fais un petit oui", null, "up"), step("oui", 8, "Tiens, sans forcer", null, "hold"), step("repos", 2, "Relâche", null, "down")] });
+    reg("Petit oui, couché sur le dos", { noIso: true, camera: { yaw: 1.4, pitch: 0.14, dist: 1.45, ty: 0.16, tz: -0.72, keep: true }, cues: [{ type: "courbe", base: "tete", on: ["oui"], pts: [[0, -0.03, 0.165], [0, -0.095, 0.172], [0, -0.15, 0.135]] }], zone: { cou: ["devant"] }, start: "repos", thumb: "oui",
+      poses: { repos: merge(r, { head: -3 }), oui: merge(r, { head: 13 }), tenu: merge(r, { head: 13 }) },
+      steps: [step("oui", 2, "Fais un petit oui", null, "up"), step("tenu", 8, "Tiens, sans forcer", null, "hold"), step("repos", 2, "Relâche", null, "down")] });
   })();
 
-  /* 2. La serviette tire la nuque pendant que la tête tourne : brin haut le long de la joue, brin bas tenu contre le buste */
+  /* 2. La serviette tire la nuque pendant que la tête tourne : brin haut le long de la mâchoire, brin bas tenu contre le buste */
   (function () {
     function T(y) {
       var a = y * Math.PI / 180;
-      return assis({ headY: y, LA: { hand: { at: [-0.05, 0.93, -0.06], pole: [1, -0.8, 0.1] } }, RA: { hand: { at: [0.07 + 0.38 * Math.sin(a), 1.115, -0.36 + 0.4 * Math.cos(a)], pole: [-1, -0.9, 0.1] } } });
+      return assis({ headY: y, LA: { hand: { at: [-0.05, 0.91, -0.1], pole: [1, -0.8, 0.1] } }, RA: { hand: { at: [0.07 + 0.38 * Math.sin(a), 1.09, -0.36 + 0.45 * Math.cos(a)], pole: [-1, -0.15, 0.7] } } });
     }
-    reg("Tourner la tête avec une serviette", blocs(Object.assign({ poings: true, sangle: { tour: "nuque", mains: true, serviette: true, sens: 1, y: 0.03, l: 0.05, e: 0.012 }, camera: { yaw: 0.5, pitch: 0.14, dist: 2.25, ty: 1.12, keep: true }, zone: { cou: ["derriere", "cote"] }, start: "face", thumb: "tourne",
+    reg("Tourner la tête avec une serviette", blocs(Object.assign({ labelSwap: true, poings: true, sangle: { tour: "nuque", mains: true, serviette: true, sens: -1, y: 0.03, l: 0.05, e: 0.012 }, camera: { yaw: 0.5, pitch: 0.14, dist: 2.25, ty: 1.12, keep: true }, zone: { cou: ["derriere", "cote"] }, start: "face", thumb: "tourne",
       poses: { face: T(0), tourne: T(-48) },
       steps: [step("tourne", 2.5, "La serviette guide", null, "up"), step("tourne", 2, "Tiens, sans douleur", null, "hold"), step("face", 2.5, "Reviens lentement", null, "down")] }, CH)));
   })();
 
   /* 3 et 4. Étirements, une main sur la tête */
-  reg("Nez vers l'aisselle, main sur la tête", blocs(Object.assign({ camera: { yaw: -0.75, pitch: 0.16, dist: 2.4, ty: 1.12, keep: true }, zone: { cou: ["derriere", "cote"], coteCou: "other", ep: ["trapeze_haut"], cote: "other" }, start: "droit", thumb: "etire",
+  reg("Nez vers l'aisselle, main sur la tête", blocs(Object.assign({ camera: { yaw: -0.75, pitch: 0.16, dist: 2.4, ty: 1.12, keep: true }, zone: { cou: ["derriere", "cote"], coteCou: "other", ep: ["trapezes"], haut: 1, cote: "other" }, start: "droit", thumb: "etire",
     poses: { droit: assis({ LA: pose(AIS, [0.8, -0.1, 0.8], 0) }), monte: monte(AIS), pose: assis({ headY: 38, head: 12, cou: [6, 0], LA: pose(AIS, [0.8, -0.1, 0.8]) }), etire: assis({ headY: 40, head: 34, cou: [20, -6], LA: pose(AIS, [0.8, -0.1, 0.8]) }) },
     steps: [step("monte", 1.1, "Lève la main", null, "up"), step("pose", 1.4, "Nez vers l'aisselle", null, "up"), step("etire", 2.5, "La main guide", null, "up"), step("etire", 15, "Tiens, respire", null, "hold"), step("pose", 2, "Relève la tête", null, "down"), step("monte", 1.3, "Relâche", null, "down"), step("droit", 1.2, "Relâche", null, "down")] }, CH)));
-  reg("Oreille vers l'épaule, main sur la tête", blocs(Object.assign({ camera: { yaw: 0.1, pitch: 0.12, dist: 2.7, ty: 1.1, keep: true }, zone: { cou: ["cote"], coteCou: "other", ep: ["trapeze_haut"], cote: "other" }, start: "droit", thumb: "etire",
+  reg("Oreille vers l'épaule, main sur la tête", blocs(Object.assign({ camera: { yaw: 0.1, pitch: 0.12, dist: 2.7, ty: 1.1, keep: true }, zone: { cou: ["cote"], coteCou: "other", ep: ["trapezes"], haut: 1, cote: "other" }, start: "droit", thumb: "etire",
     poses: { droit: assis({ LA: pose(ORE, [0.9, 0.1, 0.6], 0) }), monte: monte(ORE), pose: assis({ headZ: -6, cou: [0, -3], LA: pose(ORE, [0.9, 0.1, 0.6]) }), etire: assis({ headZ: -30, cou: [0, -17], LA: pose(ORE, [0.9, 0.1, 0.6]) }) },
     steps: [step("monte", 1.1, "Lève la main", null, "up"), step("pose", 1.4, "Main sur la tête", null, "up"), step("etire", 2.5, "L'oreille descend", null, "up"), step("etire", 15, "Tiens, épaule basse", null, "hold"), step("pose", 2, "Relève la tête", null, "down"), step("monte", 1.3, "Relâche", null, "down"), step("droit", 1.2, "Relâche", null, "down")] }, CH)));
 
   /* 5. Le nez dessine un huit couché */
   (function () {
     var n = "Dessiner un huit avec le nez", K = [], N = 16;
-    reg(n, Object.assign({ noIso: true, rythme: "un huit en 6 secondes", camera: { yaw: 0.15, pitch: 0.06, dist: 2.2, ty: 1.22, keep: true }, zone: { cou: ["cote", "derriere"] }, start: "x", thumb: "h4", poses: { x: assis() }, steps: [step("x", 1, "x", null, "up")] }, CH));
+    reg(n, Object.assign({ noIso: true, rythme: "un huit en 6 secondes", camera: { yaw: 0.15, pitch: 0.06, dist: 2.2, ty: 1.22, keep: true }, zone: { cou: ["cote", "derriere"] }, cues: [{ type: "huit", h: 30, v: 13, cou: 3, on: ["x"].concat(Array.apply(null, Array(N + 1)).map(function (o, i) { return i < N ? "h" + i : "fin"; })) }], start: "x", thumb: "h4", poses: { x: assis() }, steps: [step("x", 1, "x", null, "up")] }, CH));
     for (var i = 0; i < N; i++) { var t = i / N * Math.PI * 2; K.push({ p: assis({ headY: 30 * Math.sin(t), head: 13 * Math.sin(2 * t), cou: [3 * Math.sin(2 * t), 0] }), n: "h" + i, d: 6 / N, l: i < 1 || i > 8 ? "Puis l'autre boucle" : "Dessine une boucle", k: i > 0 && i < 9 ? "up" : "down" }); if (!i) K[0].fin = "fin"; }
     KineAvatar.flux(n, K);
   })();
 
   /* 6. Yeux fermés, la tête tourne puis retrouve le centre */
-  reg("Retrouver le centre, yeux fermés", Object.assign({ noIso: true, camera: { yaw: 0.12, pitch: 0.06, dist: 2.2, ty: 1.22, keep: true }, zone: { cou: ["cote", "derriere"] }, start: "face", thumb: "g",
+  reg("Retrouver le centre, yeux fermés", Object.assign({ noIso: true, camera: { yaw: 0.95, pitch: 0.12, dist: 2.9, ty: 1.2, tz: 0.12, keep: true }, cues: [{ type: "cible", p: [0, 1.225, 0.72], on: ["face", "ferme", "g", "d"], regard: ["face"] }], zone: { cou: ["cote", "derriere"] }, start: "face", thumb: "g",
     poses: { face: assis({ yeux: 0 }), ferme: assis({ yeux: 1 }), g: assis({ headY: 45, yeux: 1 }), d: assis({ headY: -45, yeux: 1 }) },
     steps: [step("face", 1.5, "Fixe un point devant toi", null, "hold"), step("ferme", 0.6, "Ferme les yeux", null, "hold"), step("g", 2, "Tourne la tête", null, "up"), step("ferme", 2.4, "Reviens au centre", null, "down"), step("face", 1.6, "Ouvre les yeux, vérifie", null, "hold"),
       step("ferme", 0.6, "Ferme les yeux", null, "hold"), step("d", 2, "Tourne de l'autre côté", null, "up"), step("ferme", 2.4, "Reviens au centre", null, "down")] }, CH));
@@ -71,7 +71,7 @@
   /* 8. Sphinx : la tête descend puis remonte */
   (function () {
     var B = KineAvatar._def("Extension couché sur les coudes"); if (!B) return; var u = copie(B.poses.up);
-    reg("Sphinx, la tête descend et remonte", { noIso: true, camera: { yaw: 1.3, pitch: 0.2, dist: 2.7, ty: 0.4, tz: 0.55, keep: true }, zone: { cou: ["derriere"], ep: ["trapeze_haut", "trapezes"], cote: "both" }, start: "haut", thumb: "haut",
+    reg("Sphinx, la tête descend et remonte", { noIso: true, camera: { yaw: 1.3, pitch: 0.2, dist: 2.7, ty: 0.4, tz: 0.55, keep: true }, zone: { cou: ["derriere"], ep: ["trapezes"], haut: 2, cote: "both" }, start: "haut", thumb: "haut",
       poses: { haut: merge(u, { head: -8, cou: [-12, 0] }), bas: merge(u, { head: 30, cou: [24, 0] }) },
       steps: [step("bas", 2.2, "Regarde le tapis", null, "down"), step("haut", 2.2, "Remonte, menton rentré", null, "up"), step("haut", 3, "Tiens", null, "hold")] });
   })();
@@ -87,19 +87,19 @@
 
   function hanche(s, q) { return { hand: { at: [s * 0.26 + (q.x || 0), 0.97, -0.02 + (q.z || 0)], pole: [s, -0.1, -0.7] }, touche: { peau: { x: s * 0.186, y: 0.085, z: 0.0 }, h: 0.004, f: [-s * 0.25, -0.1, 1], k: 0 }, fing: [6, 8, 6, -6, 6, 4, 0] }; }
   /* 10 à 12. Élastique autour de la tête : la tête ne bouge pas, tout le corps se déplace */
-  function rigide(n, fixe, dep, cam, zone, lab, x) {
+  function rigide(n, fixe, dep, cam, zone, lab, fleche, x) {
     function P(k) { var q = dep(k); return debout({ pelvis: { p: [q.x || 0, q.y, q.z || 0], r: [q.r || 0, 0, q.l || 0] }, spine: [0, 0, 0], head: 0, cou: [-4, 0], L: { foot: { at: q.fl, yaw: 4 } }, R: { foot: { at: q.fr, yaw: -4, lift: q.lr || 0 } }, LA: hanche(1, q), RA: hanche(-1, q) }); }
-    reg(n, Object.assign({ noIso: true, sangle: { tour: "tete", fixe: fixe, y: 0.075, sens: 1, l: 0.04 }, camera: cam, zone: zone, start: "pres", thumb: "loin", poses: { pres: P(0), loin: P(1) },
-      steps: [step("loin", 2, lab, null, "up"), step("loin", 5, "Tiens, tête immobile", null, "hold"), step("pres", 2, "Reviens lentement", null, "down")] }, x || {}));
+    reg(n, Object.assign({ noIso: true, sangle: { tour: "tete", fixe: fixe, y: 0.075, sens: 1, l: 0.04 }, camera: cam, zone: zone, start: "pres", thumb: "loin", cues: [{ type: "courbe", on: ["loin"], r: 0.012, pts: fleche }], poses: { pres: P(0), loin: P(1), tenu: P(1) },
+      steps: [step("loin", 2, lab, null, "up"), step("tenu", 5, "Tiens, tête immobile", null, "hold"), step("pres", 2, "Reviens lentement", null, "down")] }, x || {}));
   }
-  rigide("Élastique derrière la tête, recule", [0, 1.68, 0.95], function (k) { return { z: 0.06 - 0.17 * k, y: 0.9 - 0.02 * k, r: -3 * k, fl: [0.11, 0, 0.3], fr: [-0.11, 0, -0.1] }; }, { yaw: 1.95, pitch: 0.1, dist: 3.3, ty: 1.3, tz: 0.2, keep: true }, { cou: ["derriere"] }, "Recule d'un bloc");
-  rigide("Élastique sur le front, avance", [0, 1.68, -1.05], function (k) { return { z: -0.06 + 0.17 * k, y: 0.9 - 0.02 * k, r: 3 * k, fl: [0.11, 0, 0.3], fr: [-0.11, 0, -0.1], lr: 14 * k }; }, { yaw: 1.2, pitch: 0.1, dist: 3.3, ty: 1.3, tz: -0.1, keep: true }, { cou: ["devant"] }, "Avance d'un bloc");
-  rigide("Élastique sur le côté de la tête, décale", [-1.05, 1.68, 0], function (k) { return { x: -0.07 + 0.16 * k, y: 0.88 - 0.015 * k, fl: [0.22, 0, 0.12], fr: [-0.22, 0, 0.12] }; }, { yaw: 0.15, pitch: 0.1, dist: 3.3, ty: 1.3, tx: -0.1, keep: true }, { cou: ["cote"] }, "Décale-toi d'un bloc", { sides: "blocks", sideWord: "côté" });
+  rigide("Élastique derrière la tête, recule", [0, 1.68, 0.95], function (k) { return { z: 0.06 - 0.17 * k, y: 0.9 - 0.02 * k, r: -3 * k, fl: [0.11, 0, 0.3], fr: [-0.11, 0, -0.1] }; }, { yaw: 1.95, pitch: 0.1, dist: 3.3, ty: 1.3, tz: 0.2, keep: true }, { cou: ["derriere"] }, "Recule d'un bloc", [[0.36, 1.2, 0.02], [0.36, 1.2, -0.16], [0.36, 1.2, -0.34]]);
+  rigide("Élastique sur le front, avance", [0, 1.68, -1.05], function (k) { return { z: -0.06 + 0.17 * k, y: 0.9 - 0.02 * k, r: 3 * k, fl: [0.11, 0, 0.3], fr: [-0.11, 0, -0.1], lr: 14 * k }; }, { yaw: 1.2, pitch: 0.1, dist: 3.3, ty: 1.3, tz: -0.1, keep: true }, { cou: ["devant"] }, "Avance d'un bloc", [[0.36, 1.2, -0.04], [0.36, 1.2, 0.14], [0.36, 1.2, 0.32]]);
+  rigide("Élastique sur le côté de la tête, décale", [-1.05, 1.68, 0], function (k) { return { x: -0.07 + 0.16 * k, y: 0.88 - 0.015 * k, fl: [0.22, 0, 0.12], fr: [-0.22, 0, 0.12] }; }, { yaw: 0.15, pitch: 0.1, dist: 3.3, ty: 1.3, tx: -0.1, keep: true }, { cou: ["cote"] }, "Décale-toi d'un bloc", [[-0.04, 1.02, 0.26], [0.14, 1.02, 0.26], [0.32, 1.02, 0.26]], { sides: "blocks", sideWord: "côté" });
 
   /* 13 et 14. Haussements d'épaules chargés */
   function hausse(n, k, deux) {
     function H(d) { return debout({ LA: { ang: [3, 13, 0, 5], dep: -d }, RA: { ang: [3, 13, 0, 5], dep: deux ? -d : 0 } }); }
-    reg(n, Object.assign({ load: deux ? "both" : "L", loadKind: k, camera: { yaw: 2.6, pitch: 0.12, dist: 3.7, ty: 1.05, keep: true }, zone: { cou: ["cote", "derriere"], ep: ["trapeze_haut", "trapezes"], cote: deux ? "both" : "work" }, start: "bas", thumb: "haut", poses: { bas: H(0), haut: H(17) },
+    reg(n, Object.assign({ load: deux ? "both" : "L", loadKind: k, camera: { yaw: 2.6, pitch: 0.12, dist: 3.7, ty: 1.05, keep: true }, zone: { cou: ["cote", "derriere"], ep: ["trapezes"], haut: 2, cote: deux ? "both" : "work" }, start: "bas", thumb: "haut", poses: { bas: H(0), haut: H(17) },
       steps: [step("haut", 1.5, deux ? "Monte les épaules" : "Monte l'épaule", null, "up"), step("haut", 1, "Tiens", null, "hold"), step("bas", 2.5, "Redescends lentement", null, "down")] }, deux ? {} : { sides: "blocks", sideWord: "épaule" }));
   }
   hausse("Haussement d'épaules, deux haltères", "dumbbell", true);
@@ -141,7 +141,7 @@
       "Allongé sur le dos, genoux pliés. Fais un tout petit oui de la tête, comme pour rapprocher le menton de la gorge. L'arrière de la tête reste au sol. Tiens 8 secondes, puis relâche.",
       "Le mouvement est minuscule, la mâchoire reste détendue.", "La tête ne se soulève pas et la nuque n'appuie pas fort dans le sol.", "Plus facile : tiens 3 secondes. Plus dur : passe à l'endurance des fléchisseurs du cou, tête décollée."),
     E("Tourner la tête avec une serviette", "cou", 1, ["une serviette fine", "une chaise"], "10 répétitions par côté",
-      "Assis, la serviette derrière la nuque, bras croisés. Une main tient un bout contre le buste. L'autre tire l'autre bout vers l'avant, le long de la joue, pendant que tu tournes la tête du même côté.",
+      "Assis, la serviette derrière la nuque, bras croisés. Une main tient un bout contre le buste. L'autre tire l'autre bout vers l'avant, le long de la mâchoire, pendant que tu tournes la tête du même côté.",
       "La serviette accompagne la tête, elle ne force pas.", "On ne tire pas vers le bas ni par à-coups.", "Plus facile : tourne moins loin. Le mouvement doit rester sans douleur."),
     E("Nez vers l'aisselle, main sur la tête", "mobilite", 1, ["une chaise"], "3 fois 15 secondes par côté",
       "Assis, tourne la tête et dirige le nez vers ton aisselle. Pose la main du même côté sur l'arrière de la tête et laisse son poids étirer la nuque. Tiens 15 secondes.",
@@ -220,9 +220,26 @@
   src(["Haussement d'une épaule, une kettlebell"], "Variante d'un côté du haussement d'épaules étudié par Andersen et al., 2008" + SEUL, PM + "18163419/");
   src(["Main posée sur la tête, coude ouvert"], "Position de soulagement connue des kinés (signe de Bakody)" + SEUL, "");
 
-  var HAUSSE = ["Haussement d'épaules, deux haltères", "Haussement d'une épaule, une kettlebell"];
+  /* ═════ APPRENDRE ÉTAPE PAR ÉTAPE : les gestes combinés ═════ */
+  if (window.KinePas) {
+    var SV = function (sens) { return Object.assign({ poings: true, sangle: { tour: "nuque", mains: true, serviette: true, sens: sens, y: 0.03, l: 0.05, e: 0.012 }, zone: { cou: ["derriere", "cote"] } }, CH); }, D = KineAvatar._def("Tourner la tête avec une serviette").poses;
+    var tient = function (l, r) { return assis({ LA: { hand: { at: l, pole: [1, -0.8, 0.1] } }, RA: { hand: { at: r, pole: [-1, -0.8, 0.1] } } }); };
+    KinePas.add("Tourner la tête avec une serviette", [
+      { t: "Serviette sur la nuque", s: "Passe la serviette derrière la nuque, un bout dans chaque main.", a: tient([0.17, 1.0, 0.0], [-0.17, 1.0, 0.0]), b: tient([0.15, 1.04, 0.1], [-0.15, 1.04, 0.1]), cam: { yaw: 0.6, pitch: 0.14, dist: 2.2, ty: 1.12 }, inset: null, x: SV(1) },
+      { t: "Croise les bras", s: "Bras croisés : la main du bas bloque son bout contre le buste, l'autre tient le sien devant le menton.", a: tient([-0.02, 0.99, 0.0], [0.02, 1.13, 0.16]), b: D.face, cam: { yaw: 0.5, pitch: 0.14, dist: 2.2, ty: 1.12 }, inset: null, x: SV(-1) },
+      { t: "Tourne et guide", s: "La main du haut tire vers l'avant le long de la mâchoire, et la tête tourne avec elle.", a: D.face, b: D.tourne, cam: { yaw: 0.3, pitch: 0.34, dist: 2.3, ty: 1.14 }, inset: null, x: Object.assign({ cues: [{ type: "courbe", base: "tete", on: ["b"], pts: [[0.12, 0.19, 0.06], [0.03, 0.19, 0.13], [-0.07, 0.19, 0.12], [-0.13, 0.19, 0.06]] }] }, SV(-1)) }
+    ]);
+    var E3 = KineAvatar._def("Nez vers l'aisselle, main sur la tête"), XZ = Object.assign({ zone: E3.zone }, CH);
+    KinePas.add("Nez vers l'aisselle, main sur la tête", [
+      { t: "Tourne la tête", s: "Tourne la tête vers le côté, à moitié, sans bouger les épaules.", a: assis(), b: assis({ headY: 40 }), cam: { yaw: 0.1, pitch: 0.1, dist: 2.2, ty: 1.14 }, inset: null, x: XZ },
+      { t: "Baisse le nez", s: "Le nez descend vers l'aisselle, la nuque s'allonge de l'autre côté.", a: assis({ headY: 40 }), b: assis({ headY: 40, head: 30, cou: [17, -5] }), cam: { yaw: -0.5, pitch: 0.12, dist: 2.2, ty: 1.14 }, inset: null, x: XZ },
+      { t: "Pose la main", s: "Pose la main sur l'arrière de la tête. Son poids suffit, on ne tire pas.", a: merge(E3.poses.monte, { headY: 40, head: 30, cou: [17, -5] }), b: E3.poses.etire, cam: { yaw: -0.75, pitch: 0.16, dist: 2.4, ty: 1.14 }, inset: null, x: XZ }
+    ]);
+  }
+
+  var TRAP = ["Nez vers l'aisselle, main sur la tête", "Oreille vers l'épaule, main sur la tête", "Sphinx, la tête descend et remonte"], HAUSSE = ["Haussement d'épaules, deux haltères", "Haussement d'une épaule, une kettlebell"];
   function finir() {
-    F.forEach(function (f) { if (window.KineMuscles && KineMuscles.pose) KineMuscles.pose(f.name, HAUSSE.indexOf(f.name) >= 0 ? ["trapezes", "cou"] : ["cou"]); });
+    F.forEach(function (f) { if (window.KineMuscles && KineMuscles.pose) KineMuscles.pose(f.name, HAUSSE.indexOf(f.name) >= 0 ? ["trapezes", "cou"] : TRAP.indexOf(f.name) >= 0 ? ["cou", "trapezes"] : ["cou"]); });
     if (window.KineIdees && KineIdees.USAGE) for (var k in USE) if (!KineIdees.USAGE[k]) KineIdees.USAGE[k] = USE[k];
   }
   finir(); document.addEventListener("DOMContentLoaded", finir);

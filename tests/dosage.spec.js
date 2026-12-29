@@ -54,7 +54,7 @@ test('garder une séance avec ses dosages, la reprendre, la supprimer', async ({
   await page.waitForTimeout(400); await va(a, 1);
   const S = page.locator('#kcb-sheet'), K = page.locator('#kms');
   await S.locator('button.kms-p').click(); await expect(K).toHaveClass(/open/); await expect(K.locator('input')).toHaveValue(/étape 2$/);
-  await page.waitForTimeout(700); expect(await K.locator('.kdz-c').evaluate(e => { const c = e.getBoundingClientRect(); return c.top >= 0 && c.bottom <= innerHeight + 1 && c.right <= innerWidth + 1; })).toBe(true);
+  await expect.poll(() => K.locator('.kdz-c').evaluate(e => { const c = e.getBoundingClientRect(); return c.top >= 0 && c.bottom <= innerHeight + 1 && c.right <= innerWidth + 1; }), { timeout: 6000 }).toBe(true);   // le panneau a fini de monter, même sur un téléphone lent
   await K.locator('input').fill('Genou fort'); await K.locator('.kdz-ok').click();
   await expect(S.locator('.kms-p.ok')).toContainText('Genou fort'); await expect(K).not.toHaveClass(/open/);
   expect(await page.evaluate(() => Object.values(__db.modeles)[0].exosR)).toEqual(R);

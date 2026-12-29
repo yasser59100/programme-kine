@@ -4111,7 +4111,7 @@
   // Muscles de l'épaule et du buste (zone: { ep: ["coiffe", ...], cote: "work" | "other" | "both" }) : taches sur le t-shirt, dans le repère debout, et manteau du bras
   var ZT = {   // face (1 devant, -1 derrière, 0 flanc), centre x (ou z sur le flanc), centre y, demi-largeur, demi-hauteur
     coiffe: [-1, 0.115, 0.405, 0.085, 0.09], trapezes: [-1, 0.055, 0.36, 0.065, 0.17], rhomboides: [-1, 0.055, 0.37, 0.055, 0.1], grand_dorsal: [-1, 0.125, 0.24, 0.085, 0.15],
-    pectoraux: [1, 0.095, 0.385, 0.095, 0.08], abdominaux: [1, 0, 0.17, 0.085, 0.17], dentele: [0, 0.03, 0.3, 0.1, 0.11], trapeze_haut: [-1, 0.09, 0.49, 0.1, 0.09], obliques: [0, 0.03, 0.14, 0.11, 0.12], lombaires: [-1, 0, 0.095, 0.165, 0.16] };
+    pectoraux: [1, 0.095, 0.385, 0.095, 0.08], abdominaux: [1, 0, 0.17, 0.085, 0.17], dentele: [0, 0.03, 0.3, 0.1, 0.11], obliques: [0, 0.03, 0.14, 0.11, 0.12], lombaires: [-1, 0, 0.095, 0.165, 0.16] };
   var ZB = {   // angle sur le bras (0 devant, 90 dehors, 180 derrière), demi-largeur, début et fin le long du bras (0 épaule, 1 coude)
     coiffe: [90, 230, -0.3, 0.42], deltoide_ant: [25, 62, -0.3, 0.55], deltoide_moy: [90, 150, -0.3, 0.55], deltoide_post: [155, 62, -0.3, 0.55], triceps: [180, 75, 0.3, 1], biceps: [0, 70, 0.3, 1] };
   function zoneCote(d, side, s) { var c = d.zone.cote || "work"; return c === "both" || (s === (side === "R" ? "R" : "L")) === (c !== "other"); }
@@ -4121,14 +4121,15 @@
       if (m === "coiffe" || m.indexOf("deltoide") === 0) w = Math.max(w, 0.95 * sstepA(-0.3, -0.18, u) * (1 - sstepA(0.24, 0.5, u))); }); return w;   // tout le tour de l'épaule reste teinté : bras levé, le rouge se voit encore
   }
   function poidsTronc(d, side, x, y, z) {
-    var w = 0; d.zone.ep.forEach(function (m) { var q = ZT[m]; if (!q || (q[0] && z * q[0] <= 0) || (!q[0] && Math.abs(x) < 0.1)) return;
+    var w = 0, L = d.zone.ep; if (d.zone.haut) L = L.map(function (m) { return m === "trapezes" ? "haut" : m; }).concat(d.zone.haut === 2 ? ["trapezes"] : []);   // haut : 1 le haut du trapèze seul, 2 tout le trapèze
+    L.forEach(function (m) { var q = m === "haut" ? [-1, 0.09, 0.49, 0.1, 0.09] : ZT[m]; if (!q || (q[0] && z * q[0] <= 0) || (!q[0] && Math.abs(x) < 0.1)) return;
       if (q[1] !== 0 || !q[0]) if (!zoneCote(d, side, x > 0 ? "L" : "R")) return;
       w = Math.max(w, 1 - sstepA(0.45, 1.05, Math.hypot(((q[0] ? Math.abs(x) : z) - q[1]) / q[3], (y - q[2]) / q[4]))); }); return w * 0.95;
   }
   // Bas du dos, en couleur sur le t-shirt (zone: { dos: true })
   // sansOurlet : à plat ventre, cuisses écartées, vu de dos, on verrait l'intérieur du t-shirt entre les jambes : on l'assombrit
   function dosPaint(d, side) {
-    var ep = !!(d && d.zone && d.zone.ep), cle = ep ? d.zone.ep.join() + (d.zone.cote || "") + side : ""; if (ep && R.trunk.userData.cle === cle) return; R.trunk.userData.cle = cle;
+    var ep = !!(d && d.zone && d.zone.ep), cle = ep ? d.zone.ep.join() + (d.zone.haut || "") + (d.zone.cote || "") + side : ""; if (ep && R.trunk.userData.cle === cle) return; R.trunk.userData.cle = cle;
     var S = R.trunk, sb = !!(d && d.sansOurlet), on = !!(sb || (d && d.zone && (d.zone.dos || ep))), g = S.geometry, b = S.userData.base, n = b.length / 3; if (!on && !S.userData.dos) return; S.userData.dos = on;
     if (!g.attributes.color) { g.setAttribute("color", new R.T.BufferAttribute(new Float32Array(n * 3).fill(1), 3)); S.material[0].vertexColors = true; S.material[0].needsUpdate = true; }
     var c = g.attributes.color, hot = new R.T.Color(ep ? "#E8492A" : "#F0603A").convertSRGBToLinear();
@@ -4206,6 +4207,21 @@
           ondes.forEach(function (o, i) { var w = (u + i / 3) % 1; o.scale.set(0.5 + 1.5 * w, 0.5 + 1.5 * w, 1); o.material.opacity = 0.85 * (1 - w); });
         };
         g.userData.anim(performance.now());
+      } else if (c.type === "courbe") {   // flèche le long d'une courbe ; base "tete" : repère du buste, centré sur la tête, sinon repère du monde
+        R.scene.add(g); var sc = side === "R" ? -1 : 1, cp = c.pts.map(function (q) { return new T.Vector3(q[0] * sc, q[1], q[2]); }), re = c.r || 0.007, gc = new T.Group(); g.add(gc);
+        if (c.base === "tete") { R.spine.updateWorldMatrix(true, true); g.position.copy(R.head.getWorldPosition(new T.Vector3())); g.quaternion.copy(R.spine.getWorldQuaternion(new T.Quaternion())); }
+        var cv = new T.CatmullRomCurve3(cp), dv = cv.getTangent(1).normalize(), bout2 = cp[cp.length - 1];
+        gc.add(add(new T.TubeGeometry(cv, 40, re, 12, false))); var pc = add(new T.ConeGeometry(re * 2.9, re * 5.6, 24)); gc.add(pc); pc.position.copy(bout2).addScaledVector(dv, re * 2.2); pc.quaternion.setFromUnitVectors(up, dv);
+        g.userData.anim = function (now) { var u = REDUCED ? 0 : 0.5 - 0.5 * Math.cos(now / 900 % 1 * Math.PI * 2); gc.position.copy(dv).multiplyScalar(re * 2.2 * u); };   // elle avance un peu dans le sens du geste
+      } else if (c.type === "huit") {   // tracé devant le visage et point qui suit le nez
+        R.scene.add(g); R.spine.updateWorldMatrix(true, true); var hp = [], mz = c.d || 0.27, bi = new T.Mesh(new T.SphereGeometry(0.017, 20, 14), new T.MeshBasicMaterial({ color: new T.Color("#FF7A2F").convertSRGBToLinear(), depthTest: false, transparent: true, toneMapped: false }));
+        for (var ih = 0; ih < 96; ih++) { var th = ih / 96 * Math.PI * 2, fl2 = c.cou * Math.sin(2 * th) * D2R; hp.push(R.spine.localToWorld(new T.Vector3(0, 0, mz).applyEuler(new T.Euler(c.v * Math.sin(2 * th) * D2R, c.h * Math.sin(th) * D2R, 0)).add(new T.Vector3(0, 0.59 + 0.13 * Math.cos(fl2), 0.13 * Math.sin(fl2))))); }
+        mt.opacity = 0.75; add(new T.TubeGeometry(new T.CatmullRomCurve3(hp, true), 160, 0.0045, 8, true)); bi.renderOrder = 51; g.add(bi);
+        g.userData.anim = function () { R.head.localToWorld(bi.position.set(0, 0, mz)); };
+      } else if (c.type === "cible") {   // point à fixer, et regard en pointillés quand les yeux sont ouverts
+        R.scene.add(g); var ci = new T.Vector3(c.p[0], c.p[1], c.p[2]); [0.035, 0.07].forEach(function (rr) { add(new T.TorusGeometry(rr, 0.005, 10, 40)).position.copy(ci); }); add(new T.SphereGeometry(0.014, 18, 12)).position.copy(ci);
+        var pp2 = (c.regard || []).indexOf(pose) < 0 ? [] : [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function () { return add(new T.SphereGeometry(0.007, 12, 8)); });
+        g.userData.anim = function () { var nz = R.head.localToWorld(new T.Vector3(0, 0.02, 0.15)), dg = R.head.localToWorld(new T.Vector3(0, 0.02, 1.15)).sub(nz), lg = ci.distanceTo(nz) - 0.08; pp2.forEach(function (o, i) { o.position.copy(nz).addScaledVector(dg, lg * (i + 1) / 10); }); };
       } else if (c.type === "world") {
         R.scene.add(g); g.position.set(c.p[0] * (side === "R" ? -1 : 1), c.p[1], c.p[2]); g.quaternion.setFromUnitVectors(up, new T.Vector3(c.dir[0] * (side === "R" ? -1 : 1), c.dir[1], c.dir[2]).normalize());
         var wl = c.len || 0.1; add(new T.CylinderGeometry(0.0055, 0.0055, wl, 12)).position.y = wl / 2; add(new T.ConeGeometry(0.016, 0.034, 20)).position.y = wl + 0.015;

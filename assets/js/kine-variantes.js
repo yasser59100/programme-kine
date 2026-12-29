@@ -38,6 +38,8 @@
     ["Talons levés, serviette sous les orteils", "Montée sur pointe, serviette sous les orteils", "Montée sur pointe, serviette et haltère"],
     ["Pas de côté sur la pointe des pieds", "Pas de côté sur la pointe, élastique aux chevilles"],
     ["Sur un pied, lève les orteils", "Sur un pied, lève les orteils, avec une kettlebell"],
+    ["Squat, un pied en retrait", "Squat, un pied en retrait, avec une kettlebell"],
+    ["Pont, écarte les genoux contre l'élastique", "Hip thrust, élastique aux genoux"],
     ["Rebonds rapides sur la pointe des pieds", "Rebonds rapides sur la pointe d'un pied"],
     ["Excentrique du poignet paume vers le haut", "Excentrique du poignet paume en haut, avec un haltère"],
     ["Monter le genou contre l'élastique, debout", "Monter le genou sur une marche, cheville lestée"],
