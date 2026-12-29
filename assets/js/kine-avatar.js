@@ -4119,7 +4119,8 @@
         else if (on && u > -0.1 && u < 0.97) {
           var Z = d.zone, z0 = Z.from != null ? Z.from : 108, z1 = Z.to != null ? Z.to : 0, mid = z0 + (z1 - z0) * sstepA(0.05, 0.95, u), ph = i / (n - 1) * 360 * sx, df = Math.abs(((ph - mid) % 360 + 540) % 360 - 180);
           var half = 20 + 24 * Math.exp(-Math.pow((u - 0.3) / 0.25, 2)); half *= Z.w || 1;
-          w = (1 - sstepA(half * 0.55, half * 1.25, df)) * sstepA(-0.1, 0.03, u) * (1 - sstepA(Z.end ? Z.end - 0.3 : 0.45, Z.end || 0.8, u));
+          w = (1 - sstepA(half * 0.55, half * 1.25, df)) * (Z.debut ? sstepA(Z.debut - 0.12, Z.debut + 0.08, u) : sstepA(-0.1, 0.03, u)) *   // debut : le rouge ne commence que plus bas, vers le poignet
+            (1 - sstepA(Z.end ? Z.end - 0.3 : 0.45, Z.end || 0.8, u));
         }
         for (var m = 0; m < 3; m++) c.array[q * 3 + m] = K.base[q * 3 + m] * (1 - 0.72 * w) + [hot.r, hot.g, hot.b][m] * 0.72 * w;
       }

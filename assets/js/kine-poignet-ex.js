@@ -95,14 +95,15 @@
     steps: [step("bas", 2.5, "Descends les mains, paumes collées", null, "down"), step("bas", 3, "Tiens, les coudes s'ouvrent", null, "hold"), step("haut", 2, "Remonte doucement", null, "up")]
   });
   /* L'autre main attrape le poignet par-dessus, du côté du pouce, les doigts autour du dos de l'avant-bras, puis roule avec lui */
-  function tourne(k, gap) { return { hand: { at: [-0.04, 0.95, 0.2], pole: [-1, -0.35, 0] }, roll: -110, ext: 10, fing: k ? [62, 62, 40, -34, 26, 4, 0.2] : SOUPLE, hold: { fin: 21, p: [0.0165, 0.034, 0.0155], c: [0, -0.056, 0.0165], n: [-0.7, 0, -0.7], f: [0.7, -0.25, -0.7], gap: gap || 0, lift: 0.06 }, holdK: k }; }
+  function tourne(k, gap) { return { hand: { at: [-0.04, 0.95, 0.2], pole: [-1, -0.35, 0] }, roll: -110, ext: 10, fing: k ? [62, 62, 40, -34, 26, 4, 0.2] : SOUPLE, hold: { fin: 21, p: [0.0165, 0.05, 0.0155], c: [0, -0.056, 0.0165], n: [-0.7, 0, -0.7], f: [0.7, -0.25, -0.7], gap: gap || 0, lift: 0.06 }, holdK: k }; }
   function aide(roll, k, gap) { return merge(coude(roll, { hand: { at: [0.17, 0.95, 0.23], pole: [0.4, -1, -0.35] } }), { spine: [6, 0, 0], head: 14, RA: tourne(k, gap) }); }
+  /* Vu de face et de tout près : le coude reste caché derrière, on ne voit tourner que le poignet et la main */
   reg("Tourner la paume avec l'autre main", {
-    sides: "blocks", sideWord: "avant-bras", labelSwap: true, camFlip: true, noIso: true, noWatch: true, zone: { from: 108, to: 0 }, props: ["chair"], start: "pret", thumb: "ciel",
-    camera: { yaw: 0.32, pitch: 0.42, dist: 1.0, tx: 0.12, ty: 0.97, tz: 0.16 }, inset: ENS,
-    poses: { pret: aide(-90, 0), vient: aide(-85, 1, 0.05), pose: aide(-80, 1), ciel: aide(-4, 1) },
-    cues: [{ type: "spin", on: ["ciel"], from: -85, to: -4, off: 90, r: 0.14, y: -0.12, color: VERT }],
-    steps: [step("vient", 0.9, "L'autre main arrive", null, "up"), step("pose", 0.6, "Elle tient le poignet", null, "up"), step("ciel", 2, "Elle tourne la paume", null, "up"), step("ciel", 3, "Tiens, sans forcer", null, "hold"), step("pose", 1.4, "Relâche", null, "down"), step("vient", 0.6, "Relâche", null, "down"), step("pret", 0.8, "Relâche", null, "down")]
+    sides: "blocks", sideWord: "poignet", labelSwap: true, camFlip: true, noIso: true, noWatch: true, zone: { from: 0, to: 0, w: 9, debut: 0.52, end: 0.84 }, props: ["chair"], start: "pret", thumb: "ciel",
+    camera: { yaw: -0.7, pitch: 0.4, dist: 0.6, tx: 0.125, ty: 0.975, tz: 0.222 }, inset: ENS,
+    poses: { pret: aide(-95, 0), vient: aide(-95, 1, 0.05), pose: aide(-95, 1), ciel: aide(-8, 1) },
+    cues: [{ type: "spin", on: ["ciel"], from: -95, to: -8, off: 90, r: 0.08, y: 0.05, color: VERT }],
+    steps: [step("vient", 0.9, "L'autre main arrive", null, "up"), step("pose", 0.6, "Elle tient le poignet", null, "up"), step("ciel", 2, "Le poignet tourne", null, "up"), step("ciel", 1.5, "Tiens, sans forcer", null, "hold"), step("pose", 1.6, "Reviens doucement", null, "down"), step("ciel", 2, "Le poignet tourne", null, "up"), step("ciel", 1.5, "Tiens, sans forcer", null, "hold"), step("pose", 1.6, "Reviens doucement", null, "down"), step("vient", 0.6, "Relâche", null, "down"), step("pret", 0.8, "Relâche", null, "down")]
   });
 
   /* ═════ 3. FORCE ET APPUI ═════ */
