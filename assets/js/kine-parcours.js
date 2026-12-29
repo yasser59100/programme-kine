@@ -70,6 +70,7 @@ var KineParcours = (function () {
     pfle:   { l: "Flexion du poignet", u: "°", s: 1, g: "Amplitude", c: "Flexion du poignet", how: "Même position : la main descend, doigts relâchés. Goniomètre sur le bord du petit doigt." },
     psup:   { l: "Supination (paume vers le ciel)", u: "°", s: 1, g: "Amplitude", c: "Supination", how: "Coude à 90° contre le corps, départ pouce vers le haut : le patient tourne la paume vers le ciel." },
     grip:   { l: "Force de préhension", u: "kg", s: 1, n: 3, g: "Force", c: "Préhension maximale", how: "Assis, coude à 90° contre le corps, avant-bras au milieu. Serrer le plus fort possible, moyenne de 3 essais, toujours la même position de poignée. Seulement si la fracture est consolidée." },
+    bctq:   { l: "Score de Boston (symptômes)", u: "/5", lo: 1, g: "Questionnaire", c: "Boston, symptômes", how: "Questionnaire de Boston sur le canal carpien, partie symptômes : 1 = aucun, 5 = le plus sévère." },
     prwe:   { l: "Score PRWE", u: "/100", lo: 1, g: "Questionnaire", c: "PRWE", how: "Questionnaire du poignet (douleur et fonction) : 0 = aucune gêne, 100 = gêne maximale." },
     /* hanche (incl 3, iref h : angle avec l'horizontale) */
     hflex:  { l: "Flexion de hanche", u: "°", s: 1, incl: 3, iref: "h", g: "Amplitude", c: "Flexion de hanche", how: "Couché sur le dos, genou plié, la cuisse remonte vers la poitrine. Au téléphone : posé dans la longueur de la cuisse, le haut vers le genou.", ph: "Couché sur le dos. Pose le téléphone dans la longueur de la <b>cuisse</b>, <b>le haut vers le genou</b>, puis le patient ramène le genou vers la poitrine." },
@@ -211,6 +212,9 @@ var KineParcours = (function () {
     weir15: "Weir A et al. Doha agreement meeting on terminology and definitions in groin pain in athletes. Br J Sports Med 2015.",
     holmich: "Hölmich P et al. Effectiveness of active physical training as treatment for long-standing adductor-related groin pain in athletes: randomised trial. Lancet 1999.",
     askling13: "Askling CM et al. Acute hamstring injuries in Swedish elite football: a prospective randomised controlled clinical trial comparing two rehabilitation protocols. Br J Sports Med 2013.",
+    erickson26: "Erickson M et al. Hand pain and sensory deficits: carpal tunnel syndrome, revision 2026. J Orthop Sports Phys Ther 2026.",
+    lewis20: "Lewis KJ et al. Group education, night splinting and home exercises reduce conversion to surgery for carpal tunnel syndrome. J Physiother 2020.",
+    dqiso23: "Isometric thumb extension exercise as part of a multimodal intervention for de Quervain's syndrome: a randomised feasibility trial. Hand Ther 2023.",
     mehta24: "Mehta SP et al. Distal radius fracture rehabilitation: clinical practice guidelines. J Orthop Sports Phys Ther 2024.",
     wise26: "Sheehan W et al. Development of the exercise intervention of the WISE trial. Bone Jt Open 2026.",
     dilek18: "Dilek B et al. Graded motor imagery after distal radius fracture: randomized controlled trial. J Hand Ther 2018.",
@@ -1353,6 +1357,84 @@ var KineParcours = (function () {
               "Déformation du poignet qui apparaît ou nouvelle chute : radiographie."],
     src: ["mehta24", "wise26", "dilek18", "handoll15"]
   };
+  // Canal carpien et tendinite du pouce : exercices de kine-main-ex.js
+  P.canal_carpien = {
+    nom: "Canal carpien", long: "Syndrome du canal carpien, léger à modéré, sans opération", zone: "poignet",
+    key: { m: "bctq", l: "Score de Boston (symptômes)" },
+    mes: ["dou", "bctq", "sane", "psfs"],
+    ref: "Glissement du nerf médian à la main",
+    notes: ["Attelle de nuit, poignet droit : recommandation de grade B (Erickson 2026). Si elle ne suffit pas, la porter aussi le jour (grade C).",
+            "Attelle associée aux étirements : grade C, seulement sans fonte du muscle à la base du pouce et avec une sensibilité fine normale.",
+            "Glissement du nerf : résultats contradictoires, pas de recommandation claire en 2026. À proposer en complément, jamais seul.",
+            "Attelle de nuit, conseils et glissements réunis : moins de passages au bloc à 24 semaines que l'attente seule (Lewis 2020, 105 patients), avec une marge d'incertitude.",
+            "Suivre l'évolution avec le score de Boston et le DASH, pas avec la force de pince (Erickson 2026).",
+            "Le renforcement de l'étape 3 vise le retour aux gestes : il n'a pas de preuve propre dans cette pathologie."],
+    etapes: [
+      { nom: "Calmer les fourmillements", but: "Attelle la nuit, poignet droit. Le nerf et les tendons bougent en douceur, plusieurs fois par jour.",
+        obj: [
+          { id: "attelle", t: "Attelle portée toutes les nuits", p: "Tu portes ton attelle la nuit" },
+          { id: "nuits", t: "Réveils nocturnes nettement moins fréquents", p: "Tu dors presque sans te réveiller" },
+          { id: "gestes", t: "Positions qui déclenchent les fourmillements repérées et adaptées", p: "Tu sais quels gestes adapter" }],
+        exos: ["Glissement du nerf médian à la main", "Glissements des tendons des doigts", "Ouvrir et fermer la main, bras levé", "Le pouce touche chaque doigt", "Glissement du nerf du bras", "Rentrer le menton", "Haussement et enroulement des épaules", "Serrage des omoplates"] },
+      { nom: "Assouplir le poignet", but: "Étirer l'avant-bras et la paume, sans réveiller les fourmillements.",
+        obj: [
+          { id: "dou3", t: "Douleur de 3/10 au maximum", p: "Peu ou pas de douleur", a: { m: "dou", max: 3 } },
+          { id: "jour", t: "Fourmillements rares dans la journée", p: "Presque plus de fourmillements le jour" }],
+        exos: ["Paume au ciel, l'autre main tire les doigts", "Paumes jointes, mains qui descendent", "Étirement des extenseurs du poignet", "Lever et baisser le poignet, main dans le vide", "Paume au ciel, paume au sol, coude au corps", "Incliner la main d'un côté puis de l'autre", "Lever le pouce devant la paume", "Écarter le pouce, main à plat", "Glissement du nerf médian à la main", "Glissements des tendons des doigts"] },
+      { nom: "Reprendre les gestes", but: "Serrer, pincer et porter à nouveau, avec le poignet bien droit.",
+        obj: [
+          { id: "quot", t: "Gestes du quotidien et travail repris sans fourmillements", p: "Tu te sers de ta main normalement" },
+          { id: "seul", t: "Sait quoi faire si les symptômes reviennent", p: "Tu sais réagir si ça revient" }],
+        exos: ["Pincer la pâte, un doigt après l'autre", "Serrer une balle", "Ouverture des doigts contre un élastique", "Extension du poignet avec élastique", "Plier le poignet contre l'élastique", "Rotation de l'avant-bras avec élastique", "Ouvrir le bocal", "Faire rouler une balle sous la main", "Torsion de serviette", "Tirage horizontal à l'élastique", "Marche du fermier sur place", "Poids du corps sur les mains, debout à la table"] }
+    ],
+    alertes: ["Fonte du muscle à la base du pouce ou pouce qui lâche les objets : avis médical rapide, la chirurgie peut être nécessaire.",
+              "Engourdissement permanent, jour et nuit, ou sensibilité qui baisse : avis médical.",
+              "Fourmillements apparus d'un coup après une chute ou un choc, avec main gonflée : urgence le jour même.",
+              "Les deux mains maladroites, avec des troubles de la marche ou de l'équilibre : penser à la moelle au niveau du cou, avis médical urgent.",
+              "Grossesse, diabète ou thyroïde : prévenir le médecin, et revoir les symptômes après l'accouchement."],
+    src: ["erickson26", "lewis20"]
+  };
+  P.de_quervain = {
+    nom: "Tendinite du pouce", long: "Tendinite de De Quervain, côté pouce du poignet", zone: "poignet",
+    key: { m: "prwe", l: "Score PRWE" },
+    mes: ["dou", "prwe", "grip", "sane", "psfs"],
+    ref: "Pousser le pouce contre l'autre main",
+    notes: ["Premières semaines : attelle qui tient le pouce et le poignet, conseils et mobilité sans douleur, comme dans l'essai de Hand Therapy (2023).",
+            "Exercice sans bouger de l'essai : 5 fois 20 secondes, 1 minute de repos, une fois par jour pendant 4 semaines. Charge faible ou forte : pas de différence montrée (28 patients).",
+            "L'essai n'avait pas de groupe sans exercice : il ne prouve pas que l'exercice seul est efficace.",
+            "Si l'exercice est mal toléré : tenir moins longtemps et faire plus de répétitions, sinon 1 semaine de repos puis reprendre.",
+            "Le travail en freinage n'a été testé que sur 9 patients (2020) : le garder pour la 3e étape.",
+            "Le test de Finkelstein réveille la douleur : ne pas le répéter à chaque séance."],
+    etapes: [
+      { nom: "Calmer le tendon", but: "Attelle, gestes adaptés, et mobilité du pouce sans douleur.",
+        obj: [
+          { id: "gestes", t: "Gestes qui réveillent la douleur repérés et adaptés", p: "Tu sais quels gestes adapter" },
+          { id: "libre", t: "Pouce mobile sans douleur vive", p: "Ton pouce bouge sans douleur vive" },
+          { id: "dou4", t: "Douleur à l'effort de 4/10 au maximum", p: "La douleur reste légère", a: { m: "dou", max: 4 } }],
+        exos: ["Écarter le pouce, main à plat", "Lever le pouce devant la paume", "Le pouce touche chaque doigt", "Glissements des tendons des doigts", "Lever et baisser le poignet, main dans le vide", "Paume au ciel, paume au sol, coude au corps", "Haussement et enroulement des épaules"] },
+      { nom: "Charger sans bouger", but: "Le tendon travaille, le pouce reste immobile.",
+        obj: [
+          { id: "iso", t: "5 fois 20 secondes tenues, sans douleur plus forte le lendemain", p: "Tu tiens 5 fois 20 secondes" },
+          { id: "dou3", t: "Douleur à l'effort de 3/10 au maximum", p: "Peu ou pas de douleur à l'effort", a: { m: "dou", max: 3 } }],
+        exos: ["Pousser le pouce contre l'autre main", "Poignet relevé contre l'autre main", "Serrer une balle", "Incliner la main d'un côté puis de l'autre", "Écarter le pouce, main à plat", "Rotation de l'avant-bras avec élastique", "Tirage horizontal à l'élastique"] },
+      { nom: "Charger en mouvement", but: "Le pouce et le poignet reprennent de la force, à la montée comme au retour.",
+        obj: [
+          { id: "force", t: "Exercices à l'élastique et au marteau sans douleur plus forte le lendemain", p: "Les exercices passent sans douleur le lendemain" },
+          { id: "quot", t: "Porter, verser et ouvrir sans attelle", p: "Tu portes et tu ouvres sans attelle" }],
+        exos: ["Écarter le pouce contre l'élastique", "Descendre le marteau, pouce vers le haut", "Pouce dans la main, incliner le poignet", "Pincer la pâte, un doigt après l'autre", "Ouverture des doigts contre un élastique", "Rotation de l'avant-bras avec un marteau", "Extension du poignet avec élastique", "Plier le poignet contre l'élastique", "Ouvrir le bocal"] },
+      { nom: "Retour aux gestes lourds", but: "Porter, bricoler, reprendre le sport ou le travail manuel.",
+        obj: [
+          { id: "grip85", t: "Préhension : au moins 85 % du côté sain (repère à adapter)", p: "Ta main a presque retrouvé sa force", a: { m: "grip", lsi: 85 } },
+          { id: "activ", t: "Travail, loisirs et sport repris", p: "Tu as repris tes activités" }],
+        exos: ["Torsion de serviette", "Excentrique du poignet avec une bouteille", "Pouces vers le ciel avec une kettlebell", "Enrouleur de poignet", "Curl marteau tempo lent", "Soulever une valise d'une main", "Marche du fermier sur place"] }
+    ],
+    alertes: ["Poignet rouge, chaud, très gonflé ou fièvre : penser à une infection, avis médical le jour même.",
+              "Douleur au creux à la base du pouce après une chute : penser au scaphoïde, radiographie.",
+              "Pouce qui ne se relève plus : rupture de tendon possible, avis chirurgical.",
+              "Pas d'amélioration après plusieurs semaines bien suivies : avis médical, une infiltration peut se discuter.",
+              "Douleur à la base du pouce qui craque, après 50 ans : penser à l'arthrose du pouce."],
+    src: ["dqiso23"]
+  };
   P.pth = {
     nom: "Prothèse de hanche", long: "Prothèse totale de hanche", zone: "hanche", op: 1,
     key: { m: "abdh", lsi: 1, l: "Symétrie de la force des abducteurs" },
@@ -1648,7 +1730,7 @@ var KineParcours = (function () {
   Object.keys(RANGES).forEach(function (id) { RANGES[id].forEach(function (L, i) { L.forEach(function (n) { var x = P[id].etapes[i].exos; if (x.indexOf(n) < 0) x.push(n); }); }); });
   var ORDER = ["genou", "lca_op", "lca_cons", "menisectomie", "suture_men", "sfp", "tendino_rot", "gonarthrose", "ptg", "lcm",
                "cheville", "entorse", "instab", "achille", "rupt_achille", "aponev", "periostite", "fract_cheville",
-               "epaule", "coiffe", "coiffe_op", "capsulite", "instab_ep", "stab_op", "pte", "fx_humerus", "tennis_elbow", "fx_poignet",
+               "epaule", "coiffe", "coiffe_op", "capsulite", "instab_ep", "stab_op", "pte", "fx_humerus", "tennis_elbow", "fx_poignet", "canal_carpien", "de_quervain",
                "hanche", "coxarthrose", "pth", "tendino_fess", "cfa", "pubalgie", "lesion_ischio",
                "dos", "sciatique", "cervicalgie", "nevralgie_cb", "hopital"];
   // Les questionnaires remplis par le patient (note globale, activités choisies) sont proposés dans tous les parcours

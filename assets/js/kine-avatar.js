@@ -2503,6 +2503,11 @@
      w = part de chaque doigt (index → petit doigt), e = écart : 0 au contact, 1 avec 2 cm entre les pulpes (pâte à modeler).
      Par doigt : 3 angles du doigt, puis pouce [x, y, z], [x, z], [x, z]. */
   var OPP = [[[58.9,39.1,19.7,-31.8,-14.9,-29,-6.4,23.5,-19.6,11.9],[61.3,47.4,22.6,-32.8,-5.7,-15.8,-12.3,33.5,-17.3,18.8],[62,48.8,23.4,-32.6,-3.7,4.2,-5.6,36.9,-7.4,18.7],[59.4,48.5,23.9,-23.9,-0.4,26.4,-3.2,32.5,-3.2,13]],[[44,28.3,22.4,-34.7,-6.8,-40.5,-13.4,32.7,-2,18.3],[45.7,33.5,23.9,-33.9,-2.7,-18.3,-15.5,35.2,-7.7,14.6],[45.9,34.2,24.2,-32.1,-1.9,1.5,-10.9,40,-6.1,16.1],[43.4,32.2,23.8,-25.4,0.1,23.2,-9.2,40.2,-5.1,19]]];
+  /* Pouce réglé seul, en degrés : [vers l'avant de la paume (−), torsion, écart du côté du pouce (−), 2e articulation x, z (+ = plié), bout x, z] */
+  function poucePose(g, a) {
+    var s = -g.side, th = g.doigts.pouce;
+    th[0].rotation.set(a[0] * D2R, a[1] * s * D2R, a[2] * s * D2R); th[1].rotation.set(a[3] * D2R, 0, a[4] * s * D2R); th[2].rotation.set(a[5] * D2R, 0, a[6] * s * D2R);
+  }
   function opposer(g, w, e) {
     var s = -g.side, th = g.doigts.pouce, tot = 0, but = [0, 0, 0, 0, 0, 0, 0];
     w.forEach(function (k, i) {
@@ -2942,7 +2947,7 @@
       // Poignet précis : ext = extension (+) ou flexion (−), dev = inclinaison côté pouce (+), dans l'axe de la main quelle que soit la rotation de l'avant-bras
       if (A.ext != null || A.dev != null) g.hand.quaternion.setFromEuler(new R.T.Euler((A.ext || 0) * D2R, (A.roll != null ? A.roll : -90) * D2R * sg, (A.dev || 0) * D2R * sg, "YXZ"));
       g.fing = A.fing || null; var lache = A.glisse != null ? 4 * A.glisse * (1 - A.glisse) : 0;   // la main s'ouvre un peu, glisse autour du manche, puis reprend sa prise
-      if (g.fing) { g.doigts.regler(g.fing); if (A.opp) opposer(g, A.opp, A.oppG || 0); g.grip = "reglee"; g.load.position.set(0, g.doigts.prise.y, g.doigts.prise.z + (A.out || 0) + 0.007 * lache); g.load.updateMatrix(); }
+      if (g.fing) { g.doigts.regler(g.fing); if (A.opp) opposer(g, A.opp, A.oppG || 0); if (A.pou) poucePose(g, A.pou); g.grip = "reglee"; g.load.position.set(0, g.doigts.prise.y, g.doigts.prise.z + (A.out || 0) + 0.007 * lache); g.load.updateMatrix(); }
       if (A.hand && A.hand.grip) {   // `at` = centre de l'objet tenu : le poignet se recale pour que l'objet ne bouge pas quand le poignet se plie
         var Tg = new R.T.Vector3().fromArray(A.hand.at), hw = new R.T.Vector3(), lw = new R.T.Vector3();
         var qpli = g.hand.quaternion.clone(), qm = new R.T.Quaternion(), xm = new R.T.Vector3();
@@ -3008,7 +3013,7 @@
       if (tk < 1) { var hw0 = g.hand.getWorldPosition(new T.Vector3()), hq0 = g.hand.getWorldQuaternion(new T.Quaternion()); goal.lerpVectors(hw0, goal, tk).addScaledVector(n, -(H.saut || 0.07) * Math.sin(Math.PI * tk)); qh = hq0.slerp(qh, tk); }
       var pl = V((A.hand && A.hand.pole) || [g.side, -1, -0.5]); if (H.sp) pl.applyQuaternion(R.spine.getWorldQuaternion(new T.Quaternion()));
       ik2(g.sh, g.el, goal, LEN.upper, LEN.fore, pl, true); localize(g.hand, qh); g.hand.updateMatrixWorld(true);
-      g.fing = A.fing || [10, 14, 10, -40, 16, 3, 0]; g.doigts.regler(g.fing); g.grip = "reglee"; g.hand.updateMatrixWorld(true);
+      g.fing = A.fing || [10, 14, 10, -40, 16, 3, 0]; g.doigts.regler(g.fing); if (A.pou) poucePose(g, A.pou); g.grip = "reglee"; g.hand.updateMatrixWorld(true);
       if (dist) closeOn(g, dist, SC, (H.k != null ? H.k : 1) * sstepA(0.75, 1, tk), H.pouce);
       g.holdMiss = goal.distanceTo(g.hand.getWorldPosition(new T.Vector3()));
     });
@@ -4655,7 +4660,20 @@
     if (!m) { m = R.nerf = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: 0xFFB000, depthTest: false, transparent: true })); m.renderOrder = 60; m.frustumCulled = false; R.scene.add(m); }
     m.geometry.dispose(); m.geometry = new T.TubeGeometry(new T.CatmullRomCurve3(pts), 60, 0.009, 8); m.visible = true;
   }
-  function draw() { if (R.arms.L.cuff) { wristSkin(); handTools(); } nerfTrace(); R.renderer.render(R.scene, R.camera); }
+  /* Nerf médian (def.nerfMain) : tracé schématique vu à travers la peau, de l'avant-bras au pouce, à l'index et au majeur, en passant sous le devant du poignet */
+  function nerfMain() {
+    var on = !!(def && def.nerfMain), m = R.nerfMed;
+    if (!on) { if (m) m.visible = false; return; }
+    var T = R.T, sd = curSide === "R" ? "R" : "L", a = R.arms[sd], H = function (x, y, z) { return a.hand.localToWorld(new T.Vector3(x * (sd === "R" ? -1 : 1), y, z)); };
+    if (!m) { m = R.nerfMed = new T.Group(); var mt = new T.MeshBasicMaterial({ color: 0xFFC21A, depthTest: false, transparent: true, opacity: 0.92, toneMapped: false }); for (var i = 0; i < 4; i++) { var o = new T.Mesh(new T.BufferGeometry(), mt); o.renderOrder = 48; o.frustumCulled = false; m.add(o); } R.scene.add(m); }
+    m.visible = true; a.hand.updateMatrixWorld(true);
+    var po = H(0, 0.012, 0.014), co = a.el.getWorldPosition(new T.Vector3()), dir = H(0, 0, 1).sub(H(0, 0, 0)).normalize(), v = function (k) { return co.clone().lerp(H(0, 0, 0), k).addScaledVector(dir, 0.016); };
+    var fd = a.doigts.doigts, bout = function (j, y, z) { return j.localToWorld(new T.Vector3(0, y, z)); }, paume = H(0.002, -0.022, 0.017);
+    var tracs = [[[v(0.12), v(0.45), v(0.78), po, paume], 0.0042], [[po, paume, bout(a.doigts.pouce[1], -0.004, 0.008), bout(a.doigts.pouce[2], -0.004, 0.006)], 0.0028]];
+    [0, 1].forEach(function (i) { tracs.push([[po, paume, bout(fd[i][0], 0.006, 0.008), bout(fd[i][1], -0.002, 0.007), bout(fd[i][2], -0.007, 0.006)], 0.0028]); });
+    tracs.forEach(function (t, i) { var o = m.children[i]; o.geometry.dispose(); o.geometry = new T.TubeGeometry(new T.CatmullRomCurve3(t[0]), 40, t[1], 8); });
+  }
+  function draw() { nerfMain(); if (R.arms.L.cuff) { wristSkin(); handTools(); } nerfTrace(); R.renderer.render(R.scene, R.camera); }
   // Gros plan : la vue d'ensemble reste visible dans un médaillon en haut à gauche (même rendu, autre caméra)
   // Des boutons posés sur l'image (Yass, Muscles, Squelette) : le médaillon descend juste dessous
   var insetN = 0, insetY = 0;

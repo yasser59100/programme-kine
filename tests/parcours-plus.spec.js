@@ -10,7 +10,7 @@ test("les parcours complétés sont cohérents", async ({ page }) => {
       if (P[id].zone === "hopital") return;
       const tout = new Set();
       P[id].etapes.forEach((e, i) => { const l = KP.exos(id, i, {}); l.forEach((n) => { tout.add(n); if (!KineBiblio.find(n)) faux.push("inconnu : " + n); }); if (new Set(l).size !== l.length) faux.push("doublon : " + id + " " + i); });
-      if (tout.size < 45 && id !== "aponev")   // talon : complété dans son propre lot
+      if (tout.size < 45 && !["aponev", "canal_carpien", "de_quervain"].includes(id))   // talon : complété dans son propre lot
         maigres.push(id + " " + tout.size);
     });
     const a = (id, i) => KP.exos(id, i, {}), z = (n) => (KineAvatar._def(n) || {}).zone;

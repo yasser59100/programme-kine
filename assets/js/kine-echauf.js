@@ -130,7 +130,7 @@
   if (typeof SEQ_DAYS !== "undefined") Object.keys(SEQ_DAYS).forEach(function (d) { SEQ_DAYS[d].exercises.forEach(function (x) { if (x.phase === "warm" && E[x.name]) { x.repsLabel = texte(duree(x.name)); x.desc = resume(x.name); } }); });
 
   /* Quel échauffement pour la séance du kiné : selon le parcours, en douceur à la première étape */
-  var ZONE = [[/^(epaule|coiffe|coiffe_op|capsulite|instab_ep|stab_op|pte|fx_humerus|tennis_elbow|fx_poignet|cervicalgie|nevralgie_cb)$/, "Échauffement de l'épaule"], [/^(dos|sciatique)$/, "Échauffement du dos"], [/^hopital$/, "Échauffement global progressif"]];
+  var ZONE = [[/^(epaule|coiffe|coiffe_op|capsulite|instab_ep|stab_op|pte|fx_humerus|tennis_elbow|fx_poignet|canal_carpien|de_quervain|cervicalgie|nevralgie_cb)$/, "Échauffement de l'épaule"], [/^(dos|sciatique)$/, "Échauffement du dos"], [/^hopital$/, "Échauffement global progressif"]];
   function pour(parcours, etape) { if (!parcours) return "Échauffement global progressif"; if (!etape) return "Échauffement en douceur"; for (var i = 0; i < ZONE.length; i++) if (ZONE[i][0].test(parcours)) return ZONE[i][1]; return "Échauffement des jambes"; }
   function fiche(n) { return { name: n, phase: "warm", series: 1, repsLabel: texte(duree(n)), restAfter: 0, desc: resume(n) }; }
   window.KineEchauf = { liste: E, pour: pour, fiche: fiche, duree: duree };

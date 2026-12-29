@@ -40,6 +40,8 @@
     ["Sur un pied, lève les orteils", "Sur un pied, lève les orteils, avec une kettlebell"],
     ["Squat, un pied en retrait", "Squat, un pied en retrait, avec une kettlebell"],
     ["Le pouce touche chaque doigt", "Pincer la pâte, un doigt après l'autre"],
+    ["Écarter le pouce, main à plat", "Écarter le pouce contre l'élastique"],
+    ["Incliner la main d'un côté puis de l'autre", "Descendre le marteau, pouce vers le haut"],
     ["Poids du corps sur les mains, debout à la table", "À quatre pattes, avance les épaules"],
     ["Pont, écarte les genoux contre l'élastique", "Hip thrust, élastique aux genoux"],
     ["Rebonds rapides sur la pointe des pieds", "Rebonds rapides sur la pointe d'un pied"],
