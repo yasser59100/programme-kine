@@ -52,7 +52,7 @@
   (function () {
     var n = "Dessiner un huit avec le nez", K = [], N = 16;
     reg(n, Object.assign({ noIso: true, rythme: "un huit en 6 secondes", camera: { yaw: 0.15, pitch: 0.06, dist: 2.2, ty: 1.22, keep: true }, zone: { cou: ["cote", "derriere"] }, start: "x", thumb: "h4", poses: { x: assis() }, steps: [step("x", 1, "x", null, "up")] }, CH));
-    for (var i = 0; i < N; i++) { var t = i / N * Math.PI * 2; K.push({ p: assis({ headY: 30 * Math.sin(t), head: 13 * Math.sin(2 * t), cou: [3 * Math.sin(2 * t), 0] }), n: "h" + i, d: 6 / N, l: i === 1 ? "Dessine une boucle" : i === 9 ? "Puis l'autre boucle" : null, k: i === 1 ? "up" : "down" }); if (!i) K[0].fin = "fin"; }
+    for (var i = 0; i < N; i++) { var t = i / N * Math.PI * 2; K.push({ p: assis({ headY: 30 * Math.sin(t), head: 13 * Math.sin(2 * t), cou: [3 * Math.sin(2 * t), 0] }), n: "h" + i, d: 6 / N, l: i < 1 || i > 8 ? "Puis l'autre boucle" : "Dessine une boucle", k: i > 0 && i < 9 ? "up" : "down" }); if (!i) K[0].fin = "fin"; }
     KineAvatar.flux(n, K);
   })();
 
