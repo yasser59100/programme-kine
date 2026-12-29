@@ -21,12 +21,23 @@
     ["Se pencher en avant, assis", "Enroulement du dos, debout", "Enroulement du dos avec une charge"],
     // Épaule : rotation externe sans bouger, contre le mur, puis à l'élastique
     ["Pousser le dos de la main contre le mur", "Pas de côté, coude collé"],
+    // Hanche (arthrose) : même geste, puis un lest, un élastique ou une charge
+    ["Jambe suspendue au bord de la marche", "Jambe suspendue, cheville lestée"],
+    ["Assis-debout, mains en appui sur les cuisses", "Assis-debout de chaise", "Assis-debout avec une kettlebell"],
+    ["Assis-debout, un pied devant l'autre", "Assis-debout, un pied devant, avec une kettlebell"],
+    ["Jambe en arrière, mains sur un dossier", "Jambe en arrière contre l'élastique"],
+    ["Enjamber un obstacle, une main au mur", "Enjamber un obstacle, cheville lestée"],
+    ["Pied sur la marche, puis loin derrière", "Marche puis loin derrière, deux haltères"],
     // Variantes lestées ou sur une marche : même geste, plus de charge ou d'amplitude
     ["Élévation du talon sur une jambe, genou plié", "Élévation du talon genou plié, avec une kettlebell"],
     ["Fente tenue, talon avant décollé", "Fente tenue, talon décollé, avec deux haltères"],
     ["Kettlebell d'un côté à l'autre, sur un pied", "Kettlebell d'un côté à l'autre, sur un coussin"],
     ["Fente avant, pied sur un coussin", "Fente sur un coussin, avec deux haltères"],
     ["Genou devant les orteils, un genou au sol", "Genou devant les orteils, avec une kettlebell"],
+    ["Talons levés assis, serviette sous les orteils", "Talons levés assis, serviette et kettlebell"],
+    ["Talons levés, serviette sous les orteils", "Montée sur pointe, serviette sous les orteils", "Montée sur pointe, serviette et haltère"],
+    ["Pas de côté sur la pointe des pieds", "Pas de côté sur la pointe, élastique aux chevilles"],
+    ["Sur un pied, lève les orteils", "Sur un pied, lève les orteils, avec une kettlebell"],
     ["Rebonds rapides sur la pointe des pieds", "Rebonds rapides sur la pointe d'un pied"],
     ["Excentrique du poignet paume vers le haut", "Excentrique du poignet paume en haut, avec un haltère"],
     ["Monter le genou contre l'élastique, debout", "Monter le genou sur une marche, cheville lestée"],

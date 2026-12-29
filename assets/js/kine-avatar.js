@@ -2095,8 +2095,8 @@
       // Articulation des orteils (métatarso-phalangienne) : l'avant de la chaussure plie à la hauteur de l'avant-pied,
       // comme une vraie basket quand on monte sur la pointe des pieds ou en appui sur les orteils (planche, fente arrière)
       var toe = group(ankle, 0, TOE_P[1], TOE_P[2]);
-      construireBasketYass(T, ankle, toe, side, M);   // basket de GPT : semelle, tige, bandes, lacets ; l'avant plie avec les orteils
-      return { side: side, hip: hip, knee: knee, ankle: ankle, toe: toe };
+      var basket = construireBasketYass(T, ankle, toe, side, M);   // basket de GPT : semelle, tige, bandes, lacets ; l'avant plie avec les orteils
+      return { side: side, hip: hip, knee: knee, ankle: ankle, toe: toe, basket: basket };
     }
     var legs = { L: makeLeg(1), R: makeLeg(-1) };
     var arms = { L: makeArm(1), R: makeArm(-1) };
@@ -3428,6 +3428,10 @@
       var c = an.localToWorld(new T.Vector3(0, -0.056, 0.085)), fw = new T.Vector3(0, 0, 1).applyQuaternion(fq);
       return { c: c, axis: fw, r: 0.06, ry: 0.036, foot: fq };
     }
+    else if (part === "T") {   // orteils : la boucle passe sous les orteils
+      var og = R.legs[s].toe, oq = new T.Quaternion(); og.getWorldQuaternion(oq);
+      return { c: og.localToWorld(new T.Vector3(0, 0.012, 0.042)), axis: new T.Vector3(0, 0, 1).applyQuaternion(oq), r: 0.054, ry: 0.03, foot: oq };
+    }
     else { a = w(R.legs[s].knee); b = w(R.legs[s].ankle); r = 0.052; back = 0.06; }
     var axis = b.clone().sub(a).normalize();
     return { c: b.clone().sub(axis.clone().multiplyScalar(back)), axis: axis, r: r };
@@ -3972,7 +3976,7 @@
     }
     var tbl = R.props.table, tp = d && d.tablePos; if (tbl) { tbl.position.set(tp ? (tp.x || 0) * sgn : 0, 0, tp ? tp.z || 0 : 0); tbl.scale.y = tp && tp.h ? tp.h / 0.76 : 1; tbl.rotation.y = tp && tp.turn ? Math.PI : 0; }
     var tb = d && d.tball; if (R.props.tball && tb) R.props.tball.position.set((tb.x || 0) * sgn, 0.033, tb.z || 0);
-    var tr = d && d.towelRoll; if (R.props.towelRoll && tr) R.props.towelRoll.position.set((tr.x || 0) * sgn, tr.y || 0.024, tr.z || 0);
+    var tr = d && d.towelRoll; if (R.props.towelRoll && tr) { R.props.towelRoll.position.set((tr.x || 0) * sgn, tr.y || 0.024, tr.z || 0); R.props.towelRoll.scale.y = tr.w || 1; }   // w : serviette assez longue pour les deux pieds
     var fc = d && d.floorCross; if (R.props.floorCross && fc) R.props.floorCross.position.set((fc.x || 0) * sgn, 0, fc.z || 0);
     var ft = (d && d.floorTowel) || { x: 0, z: 0.3 }; if (R.props.floorTowel) { R.props.floorTowel.position.set((ft.x || 0) * sgn, 0.006, ft.z || 0); R.props.floorTowel.scale.set(ft.w || 0.36, 1, ft.l || 0.6); }
     var sq = R.props.sangle, sz = d && d.sangle; if (sq && sz) sq.position.set(0, sz.y, sz.z || 0);
@@ -4049,8 +4053,23 @@
   var JZONE = { ischios: [180, 42, 82, 0.06, 0.2, 0.8, 0.98], quadriceps: [8, 48, 88, 0.1, 0.24, 0.86, 1.0], mollets: [180, 40, 80, 1.04, 1.14, 1.5, 1.72], releveurs: [22, 16, 40, 1.12, 1.22, 1.62, 1.84], fibulaires: [88, 18, 42, 1.08, 1.2, 1.68, 1.9],
     adducteurs: [-84, 42, 84, -0.06, 0.06, 0.62, 0.92], flechisseurs_hanche: [-12, 46, 86, -0.08, 0.0, 0.24, 0.46], moyen_fessier: [98, 44, 86, -0.08, 0.0, 0.2, 0.4], fessiers: [172, 50, 88, -0.08, 0.0, 0.14, 0.34], rotateurs_hanche: [135, 46, 84, -0.08, 0.0, 0.14, 0.32] };
   // Arrière de la cuisse (ischio-jambiers) par défaut : du pli de la fesse au creux du genou
+  // Dessous du pied en rouge (zone.m contient "pied") : la semelle, du talon à la base des orteils (fascia plantaire et petits muscles du pied)
+  function piedPaint(s, on) {
+    var B = R.legs[s] && R.legs[s].basket; if (!B || (!on && !B.k)) return; B.k = on ? 1 : 0;
+    B.forEach(function (m) {
+      var g = m.geometry, P = g.attributes.position, c = g.attributes.color;
+      if (!c) { c = new R.T.BufferAttribute(new Float32Array(P.count * 3).fill(1), 3); g.setAttribute("color", c); m.material.vertexColors = true; m.material.needsUpdate = true; }
+      var hot = new R.T.Color("#E8492A").convertSRGBToLinear(), b = m.material.color, k = [hot.r / Math.max(0.02, b.r), hot.g / Math.max(0.02, b.g), hot.b / Math.max(0.02, b.b)];
+      for (var i = 0; i < P.count; i++) {
+        var y = P.getY(i), z = P.getZ(i), w = on ? sstepA(-0.088, -0.06, z) * (1 - sstepA(0.1, 0.135, z)) * (1 - sstepA(-0.066, -0.046, y)) : 0;
+        c.setXYZ(i, 1 + (k[0] - 1) * w, 1 + (k[1] - 1) * w, 1 + (k[2] - 1) * w);
+      }
+      c.needsUpdate = true;
+    });
+  }
   function legPaint(d, side) {
     ["L", "R"].forEach(function (s) {
+      var ZP = d && d.zone && d.zone.leg; piedPaint(s, !!ZP && (d.zone.m || []).indexOf("pied") >= 0 && (ZP === "both" || (s === (side === "R" ? "R" : "L")) === (ZP !== "other")));
       var K = R.legsk && R.legsk[s]; if (!K) return;
       var Z = d && d.zone && d.zone.leg, on = !!Z && (Z === "both" || (s === (side === "R" ? "R" : "L")) === (Z !== "other"));   // work : la jambe du côté annoncé ; other : l'autre (exercices animés avec la jambe libre)
       if (!on && !K.k) return; K.k = on ? 1 : 0;
@@ -4960,7 +4979,7 @@
       if (progress != null) p = blend(d.poses[d.start], p, progress, d, progress);
       if (side === "R") p = mirror(p);
       for (var k0 in R.props) R.props[k0].visible = (d.props || []).indexOf(k0) >= 0;
-      var d0 = def; def = d; showLoad(d, side === "R" ? "R" : "L"); applyPose(p); R.pelvis.updateMatrixWorld(true); R.scene.updateMatrixWorld(true);
+      var d0 = def; def = d; showLoad(d, side === "R" ? "R" : "L"); if (cam && cam.cue) cueBuild(d, side, cam.cue); applyPose(p); R.pelvis.updateMatrixWorld(true); R.scene.updateMatrixWorld(true);
       if (d.load || d.floorPalms || d.poings || d.slide === "hands") handGrips();
       var W = function (g, lx, ly, lz) { var v = new T.Vector3(lx || 0, ly || 0, lz || 0); g.localToWorld(v); return [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)]; };
       var out = { pelvis: W(R.pelvis), chest: W(R.spine, 0, 0.3, 0), neck: W(R.spine, 0, LEN.shY, 0), head: W(R.head, 0, 0.12, 0) };

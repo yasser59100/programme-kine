@@ -79,8 +79,8 @@
   /* 9. Couché sur le côté, la tête se décolle du bras */
   (function () {
     var S = lib.SIDE || { pelvis: { p: [0, 0.2, 0], r: [0, 0, -90] }, spine: [0, 0, 0], head: 0 };
-    function C(z, c) { return merge(S, { headZ: z, cou: [0, c], L: { ang: [40, 0, 0, 80, 0] }, R: { ang: [40, 0, 0, 80, 0] } }); }
-    reg("Tête relevée, couché sur le côté", blocs({ camera: { yaw: 0.25, pitch: 0.42, dist: 2.8, ty: 0.25, tx: 0.4, keep: true }, zone: { cou: ["cote"] }, start: "pose", thumb: "leve",
+    function C(z, c) { return merge(S, { headZ: z, cou: [0, c], L: { ang: [40, 0, 0, 80, 0] }, R: { ang: [40, 0, 0, 80, 0] }, RA: { hand: { at: [0.1, 0.43, 0.02], pole: [0.2, 1, 0.5] }, touche: { peau: { x: -0.186, y: 0.1, z: 0.0 }, h: 0.004, f: [0.2, -0.8, 0.6], k: 0 }, fing: [6, 8, 6, -6, 6, 4, 0] } }); }
+    reg("Tête relevée, couché sur le côté", blocs({ camera: { yaw: 0.25, pitch: 0.62, dist: 2.5, ty: 0.22, tx: 0.42, keep: true }, zone: { cou: ["cote"] }, start: "pose", thumb: "leve",
       poses: { pose: C(-14, -12), leve: C(8, 8) },
       steps: [step("leve", 1.8, "Décolle la tête", null, "up"), step("leve", 3, "Tiens, tête droite", null, "hold"), step("pose", 2.2, "Repose doucement", null, "down")] }));
   })();
@@ -107,8 +107,8 @@
 
   /* ═════ SOULAGER LE BRAS ═════ */
   reg("Main posée sur la tête, coude ouvert", blocs(Object.assign({ sideWord: "bras", timed: { seconds: 60 }, camera: { yaw: 0.3, pitch: 0.1, dist: 3, ty: 1.05, keep: true }, zone: { cou: ["cote"] }, start: "bas", thumb: "haut",
-    poses: { bas: assis({ LA: pose(HAUT, [1, 0.3, 0.2], 0) }), haut: assis({ LA: pose(HAUT, [1, 0.3, 0.2]) }) },
-    steps: [step("haut", 2, "Main sur la tête", null, "up"), step("haut", 25, "Relâche, respire", null, "hold"), step("bas", 2.5, "Redescends doucement", null, "down")] }, CH)));
+    poses: { bas: assis({ LA: pose(HAUT, [1, 0.3, 0.2], 0) }), monte: monte(HAUT), haut: assis({ LA: pose(HAUT, [1, 0.3, 0.2]) }) },
+    steps: [step("monte", 1.1, "Lève la main", null, "up"), step("haut", 1.4, "Main sur la tête", null, "up"), step("haut", 25, "Relâche, respire", null, "hold"), step("monte", 1.4, "Redescends doucement", null, "down"), step("bas", 1.3, "Redescends doucement", null, "down")] }, CH)));
 
   /* ═════ Exercices du cou déjà dans l'appli : le cou plie à sa base, la main touche vraiment la tête, muscles en rouge ═════ */
   function refaire(n, poses, zone) { var d = KineAvatar._def(n); if (!d) return; for (var k in poses) d.poses[k] = merge(d.poses[k] || {}, poses[k]); if (zone) d.zone = zone; }
