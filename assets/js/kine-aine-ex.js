@@ -2,7 +2,7 @@
    Base : programmes d'Hölmich (1999) et de Serner (2020). Mouvements repérés en vidéo, redessinés avec Yass, muscles en rouge. */
 (function () {
   "use strict";
-  if (!window.KineAvatar || !KineAvatar.lib || !KineAvatar.lib.arcs || !KineAvatar.flux) return;
+  if (!window.KineAvatar || !KineAvatar.lib || !KineAvatar.lib.arcs || !KineAvatar.lib.surMurCote || !KineAvatar.flux) return;
   var lib = KineAvatar.lib, merge = lib.merge, step = lib.step, STAND = lib.STAND, BR = lib.BRIDGE_DOWN, D = Math.PI / 180, CU = 0.44, JA = 0.42;
   function reg(n, d) { if (!KineAvatar.supports(n)) KineAvatar.register(n, d); }
   function dyn(n, d, K) { if (KineAvatar.supports(n)) return; d.poses = { x: K[0].p }; d.steps = [step("x", 1, "x", null, "up")]; d.start = "x"; reg(n, d); KineAvatar.flux(n, K); }

@@ -3,7 +3,7 @@
    Le pied d'appui ne glisse pas, le poids passe d'une jambe à l'autre, les bras balancent. */
 (function () {
   "use strict";
-  if (!window.KineAvatar || !KineAvatar.lib || !KineAvatar.flux || !window.KineRoutine || !KineRoutine.addMove) return;
+  if (!window.KineAvatar || !KineAvatar.lib || !KineAvatar.lib.surMurCote || !KineAvatar.flux || !window.KineRoutine || !KineRoutine.addMove) return;
   var lib = KineAvatar.lib, merge = lib.merge, SIN = function (t) { return Math.sin(t * Math.PI / 180); }, COS = function (t) { return Math.cos(t * Math.PI / 180); };
   function bras(a, b, el, ab, el2) { return { LA: { ang: [a, ab == null ? 12 : ab, 0, el == null ? 60 : el] }, RA: { ang: [b == null ? a : b, ab == null ? 12 : ab, 0, el2 == null ? (el == null ? 60 : el) : el2] } }; }
   function pied(x, y, z, lift, yaw) { return { foot: { at: [x, y, z], yaw: yaw || 0, lift: lift || 0 } }; }

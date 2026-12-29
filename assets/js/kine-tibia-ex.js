@@ -2,7 +2,7 @@
    Mouvements repérés en vidéo ou dans des programmes de kinés, redessinés avec Yass. */
 (function () {
   "use strict";
-  if (!window.KineAvatar || !KineAvatar.lib) return;
+  if (!window.KineAvatar || !KineAvatar.lib || !KineAvatar.lib.surMur) return;   // ancienne version de Yass gardée en cache : on attend la prochaine ouverture
   var lib = KineAvatar.lib, merge = lib.merge, step = lib.step, STAND = lib.STAND, SEAT = lib.SEAT, lifted = lib.lifted;
   function reg(n, d) { if (!KineAvatar.supports(n)) KineAvatar.register(n, d); }
   function copy(o) { return JSON.parse(JSON.stringify(o)); }
