@@ -220,6 +220,9 @@ var KineParcours = (function () {
     may12: "May S, Aina A. Centralization and directional preference: a systematic review. Man Ther 2012.",
     sieper: "Sieper J et al. New criteria for inflammatory back pain in patients with chronic back pain: a real patient exercise by experts from the Assessment of SpondyloArthritis international Society (ASAS). Ann Rheum Dis 2009.",
     nicholas: "Nicholas MK et al. Early identification and management of psychological risk factors (yellow flags) in patients with low back pain: a reappraisal. Phys Ther 2011.",
+    ylinen: "Ylinen J et al. Active neck muscle training in the treatment of chronic neck pain in women: a randomized controlled trial. JAMA 2003.",
+    andersenT: "Andersen LL et al. Effect of two contrasting types of physical exercise on chronic neck muscle pain. Arthritis Rheum 2008.",
+    dedering: "Dedering Å et al. The effects of neck-specific training versus prescribed physical activity on pain and disability in patients with cervical radiculopathy: a randomized controlled trial. Arch Phys Med Rehabil 2018.",
     blanpied: "Blanpied PR et al. Neck pain: revision 2017. J Orthop Sports Phys Ther 2017.",
     bier: "Bier JD et al. Clinical practice guideline for physical therapy assessment and treatment in patients with nonspecific neck pain. Phys Ther 2018.",
     jull08: "Jull GA et al. Clinical assessment of the deep cervical flexor muscles: the craniocervical flexion test. J Manipulative Physiol Ther 2008."
@@ -1522,20 +1525,20 @@ var KineParcours = (function () {
         obj: [
           { id: "alerte", t: "Signes d'alerte écartés", p: "Ton kiné a vérifié qu'il n'y a pas de signe inquiétant" },
           { id: "dou4", t: "Douleur de 4/10 au maximum", p: "La douleur a baissé", a: { m: "dou", max: 4 } }],
-        exos: ["Rentrer le menton", "Rotation du cou", "Inclinaison du cou", "Haussement et enroulement des épaules", "Livre ouvert couché sur le côté", "La tortue"] },
+        exos: ["Rentrer le menton", "Rotation du cou", "Inclinaison du cou", "Haussement et enroulement des épaules", "Livre ouvert couché sur le côté", "La tortue", "Petit oui, couché sur le dos", "Tourner la tête avec une serviette", "Dessiner un huit avec le nez", "Oreille vers l'épaule, main sur la tête", "Nez vers l'aisselle, main sur la tête"] },
       { nom: "Renforcer", but: "Muscles profonds du cou, haut du dos, omoplates.",
         obj: [
           { id: "dnfe", t: "Endurance des fléchisseurs du cou d'au moins 30 s", p: "Ton cou tient plus longtemps", a: { m: "dnfe", min: 30 } },
           { id: "rot", t: "Rotation du cou : au moins 90 % de l'autre côté", p: "Ton cou tourne presque autant des deux côtés", a: { m: "rotC", lsi: 90 } }],
-        exos: ["Endurance des fléchisseurs du cou", "Contraction du cou contre la main", "Extension du cou à quatre pattes", "Serrage des omoplates", "Rowing un bras appui chaise", "Face pull à l'élastique"] },
+        exos: ["Endurance des fléchisseurs du cou", "Contraction du cou contre la main", "Extension du cou à quatre pattes", "Serrage des omoplates", "Rowing un bras appui chaise", "Face pull à l'élastique", "Retrouver le centre, yeux fermés", "Tourner la tête à quatre pattes", "Sphinx, la tête descend et remonte", "Tête relevée, couché sur le côté", "Haussement d'épaules, deux haltères", "Tourner la tête avec une serviette"] },
       { nom: "Autonomie", but: "Programme d'entretien, travail sur écran organisé.",
         obj: [
           { id: "dou2", t: "Douleur de 2/10 au maximum", p: "Ta douleur est devenue légère", a: { m: "dou", max: 2 } },
           { id: "activ", t: "Activités et travail sans gêne importante", p: "Ton cou ne te gêne presque plus" }],
-        exos: ["Élévation en Y", "Bras en arrière à plat ventre", "Tirage horizontal à l'élastique", "Le papillon", "La tortue"] }
+        exos: ["Élévation en Y", "Bras en arrière à plat ventre", "Tirage horizontal à l'élastique", "Le papillon", "La tortue", "Élastique derrière la tête, recule", "Élastique sur le front, avance", "Élastique sur le côté de la tête, décale", "Haussement d'épaules, deux haltères", "Haussement d'une épaule, une kettlebell", "Tête relevée, couché sur le côté"] }
     ],
     alertes: ALERTES_RACHIS,
-    src: ["blanpied", "bier"]
+    src: ["blanpied", "ylinen", "andersenT", "bier"]
   };
   P.nevralgie_cb = {
     nom: "Névralgie cervico-brachiale", long: "Douleur du cou qui descend dans le bras (radiculopathie cervicale)", zone: "rachis",
@@ -1550,21 +1553,21 @@ var KineParcours = (function () {
         obj: [
           { id: "neuro", t: "Pas de déficit qui s'aggrave", p: "Ta force et ta sensibilité sont surveillées" },
           { id: "db5", t: "Douleur dans le bras de 5/10 au maximum", p: "La douleur dans le bras a baissé", a: { m: "dbras", max: 5 } }],
-        exos: ["Rentrer le menton", "Glissement du nerf du bras", "Haussement et enroulement des épaules", "Livre ouvert couché sur le côté", "Respiration abdominale couché"] },
+        exos: ["Rentrer le menton", "Glissement du nerf du bras", "Haussement et enroulement des épaules", "Livre ouvert couché sur le côté", "Respiration abdominale couché", "Main posée sur la tête, coude ouvert", "Petit oui, couché sur le dos"] },
       { nom: "Renforcer", but: "Muscles profonds du cou, omoplates, haut du dos.",
         obj: [
           { id: "db2", t: "Douleur dans le bras de 2/10 au maximum", p: "Le bras ne fait presque plus mal", a: { m: "dbras", max: 2 } },
           { id: "dnfe", t: "Endurance des fléchisseurs du cou d'au moins 30 s", p: "Ton cou tient plus longtemps", a: { m: "dnfe", min: 30 } }],
-        exos: ["Endurance des fléchisseurs du cou", "Contraction du cou contre la main", "Serrage des omoplates", "Rowing un bras appui chaise", "Rotation du cou", "La tortue"] },
+        exos: ["Endurance des fléchisseurs du cou", "Contraction du cou contre la main", "Serrage des omoplates", "Rowing un bras appui chaise", "Rotation du cou", "La tortue", "Petit oui, couché sur le dos", "Dessiner un huit avec le nez", "Retrouver le centre, yeux fermés", "Tourner la tête à quatre pattes", "Sphinx, la tête descend et remonte"] },
       { nom: "Reprendre les activités", but: "Travail, port de charges, sport.",
         obj: [
           { id: "neuro3", t: "Examen neurologique stable (force, sensibilité, réflexes)", p: "Ta force et ta sensibilité sont stables" },
           { id: "db1", t: "Douleur dans le bras de 2/10 au maximum", p: "Le bras est presque indolore", a: { m: "dbras", max: 2 } },
           { id: "activ", t: "Activités reprises sans douleur dans le bras", p: "Tu as repris tes activités" }],
-        exos: ["Face pull à l'élastique", "Élévation en Y", "Tirage horizontal à l'élastique", "Marche du fermier sur place", "Le papillon"] }
+        exos: ["Face pull à l'élastique", "Élévation en Y", "Tirage horizontal à l'élastique", "Marche du fermier sur place", "Le papillon", "Tête relevée, couché sur le côté", "Élastique derrière la tête, recule", "Élastique sur le front, avance", "Haussement d'épaules, deux haltères", "Haussement d'une épaule, une kettlebell"] }
     ],
     alertes: ALERTES_RACHIS,
-    src: ["blanpied", "wainner"]
+    src: ["blanpied", "dedering", "wainner"]
   };
 
   /* Exercices déjà animés mais proposés dans aucun parcours, rangés par étape (accord de Yasser, 26/12) */
