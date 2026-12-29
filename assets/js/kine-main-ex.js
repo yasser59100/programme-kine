@@ -12,7 +12,7 @@
   var RY = {
     "Glissement du nerf médian à la main": "les gestes s'enchaînent, sans rien tenir", "Écarter le pouce, main à plat": "lentement, sans douleur",
     "Lever le pouce devant la paume": "lentement, sans douleur", "Pousser le pouce contre l'autre main": "monte la force en 2 s, relâche en 2 s", "Écarter le pouce contre l'élastique": "tiens 1 s, reviens en 3 s",
-    "Descendre le marteau, pouce vers le haut": "remonte avec l'autre main, descente en 4 s", "Pouce dans la main, incliner le poignet": "va doucement, reviens doucement" };
+    "Descendre le marteau, pouce vers le haut": "descente en 4 s", "Pouce dans la main, incliner le poignet": "va doucement, reviens doucement" };
   function reg(n, d) { if (!KineAvatar.supports(n)) KineAvatar.register(n, Object.assign({ rythme: RY[n] }, d)); }
   var TABLE = { x: 0.75, z: 0.075, h: 0.725 }, W = [0.165, 0.76, 0.06], PO = [1, -0.55, -0.55], FACE = { z: 0.1, turn: true };
   var SIT = merge(SEAT, { spine: [20, 0, 0], head: -2, headY: 14 });
@@ -28,7 +28,7 @@
   /* ═════ Canal carpien ═════ */
   var PFERME = [-46, 0, -12, 0, 42, 24, 20];
   reg("Glissement du nerf médian à la main", merge(HAUT, {
-    nerfMain: true, zone: null, start: "p1", thumb: "p4", camera: { yaw: -0.1, pitch: 0.04, dist: 0.95, tx: 0.31, ty: 1.15, tz: 0.04 },
+    nerfMain: true, zone: null, start: "p1", thumb: "p4", camera: { yaw: -0.1, pitch: 0.04, dist: 0.8, tx: 0.33, ty: 1.17, tz: 0.04 },
     poses: { p1: levee(POING, PFERME), p2: levee(DROIT, COL), p3: levee(DROIT, COL, { ext: 45 }), p4: levee(DROIT, ECART, { ext: 45 }), p5: levee(DROIT, ECART, { ext: 45, roll: -40 }) },
     steps: [step("p2", 1.2, "Ouvre la main", null, "up"), step("p3", 1.2, "Relève le poignet", null, "up"), step("p4", 1, "Écarte le pouce", null, "up"), step("p5", 1.4, "Paume vers toi", null, "up"), step("p4", 1.2, "Reviens", null, "down"), step("p2", 1.2, "Poignet droit", null, "down"), step("p1", 1.2, "Ferme le poing", null, "down")]
   }));
