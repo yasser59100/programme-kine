@@ -51,7 +51,7 @@
 
   /* ═════ CHARGER D'UN CÔTÉ ═════ */
   /* 5. Pont décalé : le pied éloigné aide à peine */
-  function decale(p) { var q = copie(p); q.L.foot.at = [0.12, 0, 0.72]; q.R.foot.at = [-0.13, 0, 0.98]; return q; }
+  function decale(p) { var q = copie(p); q.L.foot.at = [0.12, 0, 0.66]; q.R.foot.at = [-0.13, 0, 0.885]; return q; }
   reg("Pont, un pied plus loin que l'autre", {
     sides: "blocks", sideWord: "jambe", noIso: true, camera: { yaw: 1.05, pitch: 0.34, dist: 3.5, ty: 0.26, tz: 0.12, keep: true }, zone: Z("work"), start: "bas", thumb: "haut",
     poses: { bas: decale(PB.down), haut: decale(PB.up) },
