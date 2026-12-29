@@ -1,7 +1,7 @@
 // KinéForce — Service Worker v2
 // Réseau d'abord pour l'appli (les mises à jour s'affichent dès la première ouverture),
 // cache en secours hors connexion. Bibliothèques et polices : cache d'abord.
-const VERSION = 'kineforce-v212';
+const VERSION = 'kineforce-v214';
 const VOIX = 'kineforce-voix';   // jamais vidé à chaque mise à jour
 const POSE = 'kineforce-pose-0.10.35';   // outil d'analyse caméra : téléchargé une fois, gardé entre les versions
 const ANATOMIE = 'kineforce-anatomie-1';   // os et muscles de Yass : téléchargés la première fois qu'on les affiche, gardés entre les versions
@@ -60,7 +60,7 @@ const APP_FILES = [
   'assets/js/kine-mobilite.js',
   'assets/js/kine-renfo-ex.js',
   'assets/js/kine-ischios-ex.js',
-  'assets/js/kine-lombaire-ex.js', 'assets/js/kine-epaule2-ex.js', 'assets/js/kine-epaule3-ex.js', 'assets/js/kine-epaule4-ex.js', 'assets/js/kine-epaule-fiches.js', 'assets/js/kine-epaule-zones.js', 'assets/js/kine-aine-ex.js', 'assets/js/kine-variantes-ex.js', 'assets/js/kine-achille-ex.js', 'assets/js/kine-instab-ex.js', 'assets/js/kine-talon-ex.js',
+  'assets/js/kine-lombaire-ex.js', 'assets/js/kine-epaule2-ex.js', 'assets/js/kine-epaule3-ex.js', 'assets/js/kine-epaule4-ex.js', 'assets/js/kine-epaule-fiches.js', 'assets/js/kine-epaule-zones.js', 'assets/js/kine-aine-ex.js', 'assets/js/kine-variantes-ex.js', 'assets/js/kine-achille-ex.js', 'assets/js/kine-instab-ex.js', 'assets/js/kine-talon-ex.js', 'assets/js/kine-rouge.js',
   'assets/js/kine-ischios2-ex.js',
   'assets/js/kine-tibia-ex.js', 'assets/js/kine-entorse-ex.js', 'assets/js/kine-rotule-ex.js', 'assets/js/kine-appuis-ex.js', 'assets/js/kine-flux.js', 'assets/js/kine-echauf.js', 'assets/js/kine-genou2-ex.js', 'assets/js/kine-gainage-ex.js',
   'assets/js/kine-quest.js',
