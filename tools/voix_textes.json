@@ -13634,5 +13634,149 @@
  {
   "t": "Le bas de la paume reste collé au sol.",
   "g": "seance"
+ },
+ {
+  "t": "Petit oui, couché sur le dos",
+  "g": "seance"
+ },
+ {
+  "t": "Le mouvement est minuscule, la mâchoire reste détendue.",
+  "g": "seance"
+ },
+ {
+  "t": "Tourner la tête avec une serviette",
+  "g": "seance"
+ },
+ {
+  "t": "La serviette accompagne la tête, elle ne force pas.",
+  "g": "seance"
+ },
+ {
+  "t": "Nez vers l'aisselle, main sur la tête",
+  "g": "seance"
+ },
+ {
+  "t": "Laisse le poids de la main faire le travail.",
+  "g": "seance"
+ },
+ {
+  "t": "Oreille vers l'épaule, main sur la tête",
+  "g": "seance"
+ },
+ {
+  "t": "Le regard reste devant, l'épaule opposée descend.",
+  "g": "seance"
+ },
+ {
+  "t": "Dessiner un huit avec le nez",
+  "g": "seance"
+ },
+ {
+  "t": "Le mouvement est lent et rond, les épaules ne bougent pas.",
+  "g": "seance"
+ },
+ {
+  "t": "Retrouver le centre, yeux fermés",
+  "g": "seance"
+ },
+ {
+  "t": "Prends ton temps pour revenir, c'est la précision qui compte.",
+  "g": "seance"
+ },
+ {
+  "t": "Tourner la tête à quatre pattes",
+  "g": "seance"
+ },
+ {
+  "t": "La tête reste à la hauteur du dos pendant qu'elle tourne.",
+  "g": "seance"
+ },
+ {
+  "t": "Sphinx, la tête descend et remonte",
+  "g": "seance"
+ },
+ {
+  "t": "Le menton reste rentré en remontant.",
+  "g": "seance"
+ },
+ {
+  "t": "Tête relevée, couché sur le côté",
+  "g": "seance"
+ },
+ {
+  "t": "Le nez regarde droit devant, le menton légèrement rentré.",
+  "g": "seance"
+ },
+ {
+  "t": "Élastique derrière la tête, recule",
+  "g": "seance"
+ },
+ {
+  "t": "C'est le corps qui recule, le cou ne bouge pas.",
+  "g": "seance"
+ },
+ {
+  "t": "Élastique sur le front, avance",
+  "g": "seance"
+ },
+ {
+  "t": "C'est le corps qui avance, le cou ne bouge pas.",
+  "g": "seance"
+ },
+ {
+  "t": "Élastique sur le côté de la tête, décale",
+  "g": "seance"
+ },
+ {
+  "t": "La tête reste droite, au milieu des épaules.",
+  "g": "seance"
+ },
+ {
+  "t": "Haussement d'épaules, deux haltères",
+  "g": "seance"
+ },
+ {
+  "t": "Les bras restent tendus, seules les épaules montent.",
+  "g": "seance"
+ },
+ {
+  "t": "Haussement d'une épaule, une kettlebell",
+  "g": "seance"
+ },
+ {
+  "t": "Le buste ne penche pas du côté de la charge.",
+  "g": "seance"
+ },
+ {
+  "t": "Main posée sur la tête, coude ouvert",
+  "g": "seance"
+ },
+ {
+  "t": "Le bras repose sur la tête, il ne force pas.",
+  "g": "seance"
+ },
+ {
+  "t": "Serviette sur la nuque. Passe la serviette derrière la nuque, un bout dans chaque main.",
+  "g": "seance"
+ },
+ {
+  "t": "Croise les bras. Bras croisés : la main du bas bloque son bout contre le buste, l'autre tient le sien devant le menton.",
+  "g": "seance"
+ },
+ {
+  "t": "Tourne et guide. La main du haut tire vers l'avant le long de la mâchoire, et la tête tourne avec elle.",
+  "g": "seance"
+ },
+ {
+  "t": "Tourne la tête. Tourne la tête vers le côté, à moitié, sans bouger les épaules.",
+  "g": "seance"
+ },
+ {
+  "t": "Baisse le nez. Le nez descend vers l'aisselle, la nuque s'allonge de l'autre côté.",
+  "g": "seance"
+ },
+ {
+  "t": "Pose la main. Pose la main sur l'arrière de la tête. Son poids suffit, on ne tire pas.",
+  "g": "seance"
  }
 ]
