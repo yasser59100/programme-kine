@@ -65,6 +65,12 @@ var KineParcours = (function () {
     /* coude */
     pfgs:   { l: "Force de préhension sans douleur", u: "kg", s: 1, n: 3, g: "Force", c: "Préhension", how: "Assis, coude tendu, paume vers le sol, poignet légèrement relevé. Le patient serre le dynamomètre peu à peu et s'arrête dès que la douleur apparaît. Moyenne de 3 essais, toujours la même position de poignée." },
     prtee:  { l: "Score PRTEE", u: "/100", lo: 1, g: "Questionnaire", c: "PRTEE", how: "Questionnaire du tennis elbow (douleur et fonction) : 0 = aucune gêne, 100 = gêne maximale." },
+    /* poignet */
+    pext:   { l: "Extension du poignet", u: "°", s: 1, g: "Amplitude", c: "Extension du poignet", how: "Assis, avant-bras sur la table, main au bord, doigts relâchés : le patient relève la main. Goniomètre sur le bord du petit doigt." },
+    pfle:   { l: "Flexion du poignet", u: "°", s: 1, g: "Amplitude", c: "Flexion du poignet", how: "Même position : la main descend, doigts relâchés. Goniomètre sur le bord du petit doigt." },
+    psup:   { l: "Supination (paume vers le ciel)", u: "°", s: 1, g: "Amplitude", c: "Supination", how: "Coude à 90° contre le corps, départ pouce vers le haut : le patient tourne la paume vers le ciel." },
+    grip:   { l: "Force de préhension", u: "kg", s: 1, n: 3, g: "Force", c: "Préhension maximale", how: "Assis, coude à 90° contre le corps, avant-bras au milieu. Serrer le plus fort possible, moyenne de 3 essais, toujours la même position de poignée. Seulement si la fracture est consolidée." },
+    prwe:   { l: "Score PRWE", u: "/100", lo: 1, g: "Questionnaire", c: "PRWE", how: "Questionnaire du poignet (douleur et fonction) : 0 = aucune gêne, 100 = gêne maximale." },
     /* hanche (incl 3, iref h : angle avec l'horizontale) */
     hflex:  { l: "Flexion de hanche", u: "°", s: 1, incl: 3, iref: "h", g: "Amplitude", c: "Flexion de hanche", how: "Couché sur le dos, genou plié, la cuisse remonte vers la poitrine. Au téléphone : posé dans la longueur de la cuisse, le haut vers le genou.", ph: "Couché sur le dos. Pose le téléphone dans la longueur de la <b>cuisse</b>, <b>le haut vers le genou</b>, puis le patient ramène le genou vers la poitrine." },
     hri:    { l: "Rotation interne de hanche", u: "°", s: 1, incl: 3, iref: "down", g: "Amplitude", c: "Rotation interne", how: "Assis au bord de la table, genou à 90° : le pied part vers l'extérieur. Moins de 15 à 24° oriente vers l'arthrose. Au téléphone : contre le tibia, le haut vers le pied.", ph: "Assis au bord de la table, genou à 90°. Pose le téléphone contre le <b>tibia</b>, dans sa longueur, <b>le haut vers le pied</b>, puis le pied part vers l'extérieur (rotation interne)." },
@@ -205,6 +211,10 @@ var KineParcours = (function () {
     weir15: "Weir A et al. Doha agreement meeting on terminology and definitions in groin pain in athletes. Br J Sports Med 2015.",
     holmich: "Hölmich P et al. Effectiveness of active physical training as treatment for long-standing adductor-related groin pain in athletes: randomised trial. Lancet 1999.",
     askling13: "Askling CM et al. Acute hamstring injuries in Swedish elite football: a prospective randomised controlled clinical trial comparing two rehabilitation protocols. Br J Sports Med 2013.",
+    mehta24: "Mehta SP et al. Distal radius fracture rehabilitation: clinical practice guidelines. J Orthop Sports Phys Ther 2024.",
+    wise26: "Sheehan W et al. Development of the exercise intervention of the WISE trial. Bone Jt Open 2026.",
+    dilek18: "Dilek B et al. Graded motor imagery after distal radius fracture: randomized controlled trial. J Hand Ther 2018.",
+    handoll15: "Handoll HHG, Elliott J. Rehabilitation for distal radial fractures in adults. Cochrane Database Syst Rev 2015.",
     lucado22: "Lucado AM et al. Lateral elbow pain and muscle function impairments: clinical practice guidelines. J Orthop Sports Phys Ther 2022.",
     schmitt12: "Schmitt B et al. Hamstring injury rehabilitation and prevention of reinjury using lengthened state eccentric training: a new concept. Int J Sports Phys Ther 2012.",
     hickey22: "Hickey JT et al. Hamstring strain injury rehabilitation. J Athl Train 2022.",
@@ -1298,6 +1308,54 @@ var KineParcours = (function () {
               "Douleur la nuit sans lien avec les mouvements, perte de poids inexpliquée, antécédent de cancer : avis médical."],
     src: ["lucado22"]
   };
+  // Fracture du poignet : exercices de kine-poignet-ex.js ; doigts, puis mobilité, puis force, puis appui
+  P.fx_poignet = {
+    nom: "Fracture du poignet", long: "Fracture de l'extrémité inférieure du radius, opérée ou non", zone: "poignet", op: 1,
+    d0: "Date de la fracture ou de l'opération",
+    key: { m: "grip", lsi: 1, l: "Symétrie de la force de préhension" },
+    mes: ["dou", "pext", "pfle", "psup", "grip", "prwe", "sane", "psfs"],
+    ref: "Lever et baisser le poignet, main dans le vide",
+    notes: ["Après une opération, commencer tôt : doigts, poignet, épaule et gestes légers dans les 3 premières semaines (recommandation de grade A, Mehta 2024).",
+            "Renforcement très léger (serrer une serviette ou de la pâte) possible dès 2 semaines après l'opération, ou dès la 2e semaine de plâtre, seulement si la fracture est stable et sans complication (grade B).",
+            "À partir de 60 ans ou en cas de complication : séances encadrées au moins une fois par semaine, en plus des exercices à la maison (grade B). Chez les plus jeunes sans complication, les études se contredisent.",
+            "Imagerie motrice graduée, dont le miroir : grade A à court terme, entre 6 et 8 semaines, dans une prise en charge complète.",
+            "Étirements de l'essai WISE : 3 fois 30 secondes, 3 fois par jour. Renforcement : 1 à 3 séries de 10, une fois par jour, effort de 5 à 7 sur 10. Les résultats de l'essai ne sont pas encore connus.",
+            "Chute de sa hauteur : penser à l'ostéoporose et au risque de nouvelle chute. Travailler aussi l'équilibre et les jambes.",
+            "Les seuils de symétrie à 60 %, 70 % et 85 % sont des repères à adapter au patient."],
+    etapes: [
+      { nom: "Libérer les doigts", but: "Plâtre, attelle ou premières semaines : doigts, pouce, coude et épaule bougent tous les jours. La main dégonfle.",
+        obj: [
+          { id: "poing", t: "Poing complet et doigts tendus complètement", p: "Tu fermes et tu ouvres complètement la main" },
+          { id: "epaule", t: "Coude et épaule libres", p: "Ton coude et ton épaule bougent normalement" },
+          { id: "accord1", t: "Mobilisation du poignet autorisée par le chirurgien ou le médecin", p: "Ton médecin autorise à bouger le poignet" }],
+        exos: ["Ouvrir et fermer la main, bras levé", "Glissements des tendons des doigts", "Le pouce touche chaque doigt", "La main dans le miroir", "Haussement et enroulement des épaules", "Serrage des omoplates", "Élévation du bras aidée, couché"] },
+      { nom: "Retrouver le mouvement", but: "Le poignet bouge dans tous les sens, d'abord seul, puis aidé par l'autre main.",
+        obj: [
+          { id: "dou3", t: "Douleur à l'effort de 3/10 au maximum", p: "Peu ou pas de douleur à l'effort", a: { m: "dou", max: 3 } },
+          { id: "ext60", t: "Extension du poignet : au moins 60 % du côté sain", p: "Ton poignet se relève à 60 % de l'autre", a: { m: "pext", lsi: 60 } },
+          { id: "sup60", t: "Supination : au moins 60 % du côté sain", p: "Ta paume tourne bien vers le ciel", a: { m: "psup", lsi: 60 } },
+          { id: "accord2", t: "Renforcement autorisé par le chirurgien ou le médecin", p: "Ton médecin autorise à forcer" }],
+        exos: ["Lever et baisser le poignet, main dans le vide", "Incliner la main d'un côté puis de l'autre", "Paume au ciel, paume au sol, coude au corps", "Le lancer de fléchette", "Paume au ciel, l'autre main tire les doigts", "Étirement des extenseurs du poignet", "Tourner la paume avec l'autre main", "Paumes jointes, mains qui descendent", "Faire rouler une balle sous la main", "La main dans le miroir", "Glissements des tendons des doigts", "Marche des doigts sur le mur"] },
+      { nom: "Reprendre de la force", but: "Serrer, pincer, tourner, puis plier et relever le poignet contre une résistance.",
+        obj: [
+          { id: "grip70", t: "Préhension : au moins 70 % du côté sain", p: "Ta main serre à 70 % de l'autre", a: { m: "grip", lsi: 70 } },
+          { id: "quot", t: "Gestes du quotidien repris : s'habiller, cuisiner, ouvrir une porte", p: "Tu te sers de ta main au quotidien" }],
+        exos: ["Serrer une balle", "Pincer la pâte, un doigt après l'autre", "Ouverture des doigts contre un élastique", "Main dans le riz", "Poignet relevé contre l'autre main", "Extension du poignet avec élastique", "Plier le poignet contre l'élastique", "Rotation de l'avant-bras avec élastique", "Rotation de l'avant-bras avec un marteau", "Ouvrir le bocal", "Torsion de serviette", "Curl biceps à l'élastique", "Extension triceps à l'élastique", "Tirage horizontal à l'élastique", "Assis-debout de chaise", "Tandem talon-pointe"] },
+      { nom: "Appui et retour aux gestes", but: "Remettre du poids sur la main, porter, pousser, reprendre le travail manuel et le sport.",
+        obj: [
+          { id: "grip85", t: "Préhension : au moins 85 % du côté sain", p: "Ta main a presque retrouvé sa force", a: { m: "grip", lsi: 85 } },
+          { id: "appui", t: "Appui sur les mains sans douleur", p: "Tu t'appuies sur ta main sans douleur" },
+          { id: "activ", t: "Travail, loisirs et sport repris", p: "Tu as repris tes activités" }],
+        exos: ["Poids du corps sur les mains, debout à la table", "À quatre pattes, avance les épaules", "Pompes contre le mur", "Pompes inclinées", "Excentrique du poignet avec une bouteille", "Excentrique du poignet paume vers le haut", "Pouces vers le ciel avec une kettlebell", "Enrouleur de poignet", "Marche du fermier sur place", "Curl marteau tempo lent", "Rowing un bras appui chaise", "Soulever une valise d'une main", "Équilibre unipodal"] }
+    ],
+    alertes: ["Doigts froids, blancs, bleus, engourdis ou douleur qui explose sous le plâtre : urgence le jour même.",
+              "Fourmillements ou engourdissement du pouce, de l'index et du majeur : le nerf médian peut être comprimé, avis médical rapide.",
+              "Impossible de relever le bout du pouce d'un coup, même sans douleur : rupture du tendon possible, avis chirurgical.",
+              "Main chaude, gonflée, luisante, très raide, avec une douleur hors de proportion : penser au syndrome douloureux régional complexe, avis médical.",
+              "Rougeur, chaleur, écoulement de la cicatrice ou fièvre : suspicion d'infection, avis médical le jour même.",
+              "Déformation du poignet qui apparaît ou nouvelle chute : radiographie."],
+    src: ["mehta24", "wise26", "dilek18", "handoll15"]
+  };
   P.pth = {
     nom: "Prothèse de hanche", long: "Prothèse totale de hanche", zone: "hanche", op: 1,
     key: { m: "abdh", lsi: 1, l: "Symétrie de la force des abducteurs" },
@@ -1593,7 +1651,7 @@ var KineParcours = (function () {
   Object.keys(RANGES).forEach(function (id) { RANGES[id].forEach(function (L, i) { L.forEach(function (n) { var x = P[id].etapes[i].exos; if (x.indexOf(n) < 0) x.push(n); }); }); });
   var ORDER = ["genou", "lca_op", "lca_cons", "menisectomie", "suture_men", "sfp", "tendino_rot", "gonarthrose", "ptg", "lcm",
                "cheville", "entorse", "instab", "achille", "rupt_achille", "aponev", "periostite", "fract_cheville",
-               "epaule", "coiffe", "coiffe_op", "capsulite", "instab_ep", "stab_op", "pte", "fx_humerus", "tennis_elbow",
+               "epaule", "coiffe", "coiffe_op", "capsulite", "instab_ep", "stab_op", "pte", "fx_humerus", "tennis_elbow", "fx_poignet",
                "hanche", "coxarthrose", "pth", "tendino_fess", "cfa", "pubalgie", "lesion_ischio",
                "dos", "sciatique", "cervicalgie", "nevralgie_cb", "hopital"];
   // Les questionnaires remplis par le patient (note globale, activités choisies) sont proposés dans tous les parcours
@@ -1708,7 +1766,7 @@ var KineParcours = (function () {
   });
   // Tendinopathie rotulienne : contractions statiques lourdes dès la première étape
   if (P.tendino_rot.etapes[0].exos.indexOf("Spanish squat tenu lourd") < 0) P.tendino_rot.etapes[0].exos.unshift("Spanish squat tenu lourd");
-  var ZONES = [["genou", "Genou"], ["cheville", "Cheville et pied"], ["epaule", "Épaule"], ["coude", "Coude"], ["hanche", "Hanche"], ["rachis", "Dos et cou"], ["hopital", "Hôpital"]];
+  var ZONES = [["genou", "Genou"], ["cheville", "Cheville et pied"], ["epaule", "Épaule"], ["coude", "Coude"], ["poignet", "Poignet et main"], ["hanche", "Hanche"], ["rachis", "Dos et cou"], ["hopital", "Hôpital"]];
 
   /* ════════ Calculs ════════ */
   function num(v) { if (v == null || v === "") return null; var n = +String(v).replace(",", "."); return isFinite(n) ? n : null; }

@@ -4,7 +4,7 @@
    et précautions de la pathologie. Les séances proposées en premier sont celles du parcours du patient. */
 var KineMob = (function () {
   "use strict";
-  var ZONES = [["genou", "Genou"], ["cheville", "Cheville et pied"], ["epaule", "Épaule"], ["coude", "Coude"], ["hanche", "Hanche"], ["rachis", "Dos et cou"], ["autre", "Autres"]];
+  var ZONES = [["genou", "Genou"], ["cheville", "Cheville et pied"], ["epaule", "Épaule"], ["coude", "Coude"], ["poignet", "Poignet et main"], ["hanche", "Hanche"], ["rachis", "Dos et cou"], ["autre", "Autres"]];
   var S = [
     /* ── Genou ── */
     { id: "genou_amplitude", zone: "genou", nom: "Genou : retrouver l'amplitude", pour: ["genou", "lca_op", "menisectomie", "suture_men", "ptg", "lcm"],
@@ -58,6 +58,9 @@ var KineMob = (function () {
     { id: "coude_mobilite", zone: "coude", nom: "Tennis elbow : détendre l'avant-bras", pour: ["tennis_elbow"],
       ex: ["Étirement des extenseurs du poignet", "Glissements des tendons des doigts", "Glissement du nerf radial", "Haussement et enroulement des épaules", "Rotation du cou"],
       note: "Étirement léger, jamais douloureux : il complète le renforcement, il ne le remplace pas. On retire le glissement du nerf s'il laisse des fourmillements." },
+    { id: "poignet_mobilite", zone: "poignet", nom: "Fracture du poignet : doigts puis poignet", pour: ["fx_poignet"],
+      ex: ["Ouvrir et fermer la main, bras levé", "Glissements des tendons des doigts", "Le pouce touche chaque doigt", "Haussement et enroulement des épaules", "Lever et baisser le poignet, main dans le vide", "Paume au ciel, paume au sol, coude au corps"],
+      note: "Avec un plâtre ou une attelle : seulement les quatre premiers. On retire les deux derniers tant que le médecin n'a pas autorisé à bouger le poignet." },
     { id: "ischio_mobilite", zone: "hanche", nom: "Arrière de la cuisse : retrouver l'amplitude", pour: ["lesion_ischio"],
       ex: ["Extension du genou, cuisse tenue", "Balancé de jambe, main sur une chaise", "Jambe au mur, l'autre descend tendue", "Rotation de hanche couché, genou plié", "Fente basse, étirement du psoas", "Étirement des quadriceps debout"],
       note: "Lésion des ischio-jambiers : on regagne l'amplitude avec des mouvements actifs, toujours arrêtés avant la douleur. Pas d'étirement forcé ni de balancé en force au début." },

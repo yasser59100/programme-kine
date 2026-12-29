@@ -35,7 +35,7 @@
       var a = y * Math.PI / 180;
       return assis({ headY: y, LA: { hand: { at: [-0.05, 0.91, -0.1], pole: [1, -0.8, 0.1] } }, RA: { hand: { at: [0.07 + 0.38 * Math.sin(a), 1.09, -0.36 + 0.45 * Math.cos(a)], pole: [-1, -0.15, 0.7] } } });
     }
-    reg("Tourner la tête avec une serviette", blocs(Object.assign({ labelSwap: true, poings: true, sangle: { tour: "nuque", mains: true, serviette: true, sens: -1, y: 0.03, l: 0.05, e: 0.012 }, camera: { yaw: 0.5, pitch: 0.14, dist: 2.25, ty: 1.12, keep: true }, zone: { cou: ["derriere", "cote"] }, start: "face", thumb: "tourne",
+    reg("Tourner la tête avec une serviette", blocs(Object.assign({ labelSwap: true, poings: true, sangle: { tour: "nuque", mains: true, serviette: true, sens: -1, y: 0.03, l: 0.042, e: 0.011 }, camera: { yaw: 0.5, pitch: 0.14, dist: 2.25, ty: 1.12, keep: true }, zone: { cou: ["derriere", "cote"] }, start: "face", thumb: "tourne",
       poses: { face: T(0), tourne: T(-48) },
       steps: [step("tourne", 2.5, "La serviette guide", null, "up"), step("tourne", 2, "Tiens, sans douleur", null, "hold"), step("face", 2.5, "Reviens lentement", null, "down")] }, CH)));
   })();
@@ -222,7 +222,7 @@
 
   /* ═════ APPRENDRE ÉTAPE PAR ÉTAPE : les gestes combinés ═════ */
   if (window.KinePas) {
-    var SV = function (sens) { return Object.assign({ poings: true, sangle: { tour: "nuque", mains: true, serviette: true, sens: sens, y: 0.03, l: 0.05, e: 0.012 }, zone: { cou: ["derriere", "cote"] } }, CH); }, D = KineAvatar._def("Tourner la tête avec une serviette").poses;
+    var SV = function (sens) { return Object.assign({ poings: true, sangle: { tour: "nuque", mains: true, serviette: true, sens: sens, y: 0.03, l: 0.042, e: 0.011 }, zone: { cou: ["derriere", "cote"] } }, CH); }, D = KineAvatar._def("Tourner la tête avec une serviette").poses;
     var tient = function (l, r) { return assis({ LA: { hand: { at: l, pole: [1, -0.8, 0.1] } }, RA: { hand: { at: r, pole: [-1, -0.8, 0.1] } } }); };
     KinePas.add("Tourner la tête avec une serviette", [
       { t: "Serviette sur la nuque", s: "Passe la serviette derrière la nuque, un bout dans chaque main.", a: tient([0.17, 1.0, 0.0], [-0.17, 1.0, 0.0]), b: tient([0.15, 1.04, 0.1], [-0.15, 1.04, 0.1]), cam: { yaw: 0.6, pitch: 0.14, dist: 2.2, ty: 1.12 }, inset: null, x: SV(1) },

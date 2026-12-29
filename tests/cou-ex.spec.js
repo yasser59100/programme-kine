@@ -29,3 +29,24 @@ test('serviette et nez vers l’aisselle : apprendre étape par étape', async (
   expect(await page.evaluate(() => KineCouEx.names.filter(n => { const z = KineAvatar._def(n).zone, m = KineMuscles.of(n); return !m.includes('cou') || (z.ep || []).some(x => !m.includes(x)); }))).toEqual([]);
   expect(err).toEqual([]);
 });
+// La serviette ne traverse ni la tête, ni le cou, ni le buste, ni les bras : rayons le long du tissu contre les vrais maillages
+test('serviette : le tissu ne traverse pas Yass', async ({ page }) => {
+  await page.goto('/index.html'); await page.waitForFunction(() => window.KineCouEx && window.KinePas && window.THREE);
+  const r = await page.evaluate(async () => {
+    const T = THREE, out = [], pause = (ms) => new Promise(f => setTimeout(f, ms)), h = document.createElement('div'); h.style.cssText = 'position:fixed;inset:0;z-index:99999'; document.body.appendChild(h);
+    const nom = 'Tourner la tête avec une serviette';
+    for (const [n, poses, cotes] of [[nom, ['face', 'tourne'], ['L', 'R']], ['__pas:' + nom + ':0', ['a', 'b'], ['L']], ['__pas:' + nom + ':1', ['a', 'b'], ['L']]]) {
+      KineAvatar.show(h, n);
+      for (const side of cotes) for (const pose of poses) {
+        KineAvatar.step({ pose, dur: 0.3, side }); await pause(900);
+        const R = KineAvatar._R(), g = R.sangle.geometry, P = g.attributes.position, N = g.userData.n, B = P.count / N, M = []; R.scene.updateMatrixWorld(true);
+        R.scene.traverse(m => { let v = m.isMesh && m !== R.sangle && m.material.visible !== false, q = m, main = false; while (q) { if (!q.visible) v = false; if (q === R.arms.L.hand || q === R.arms.R.hand) main = true; q = q.parent; } if (!v || main) return; let t = m; while (t && t !== R.head && t !== R.neck && t !== R.trunk) t = t.parent; if (t || (m.isSkinnedMesh && m.geometry.attributes.position.count === 1885)) { if (m.isSkinnedMesh) { m.skeleton.update(); m.geometry.boundingSphere = new T.Sphere(new T.Vector3(), 99); m.geometry.boundingBox = null; } M.push(m); } });
+        const a = new T.Vector3(), b = new T.Vector3(), H = ['L', 'R'].map(s => R.arms[s].hand.getWorldPosition(new T.Vector3())); let c = 0;
+        for (let q = 0; q < B; q += 3) for (let k = 0; k < N - 1; k++) { a.fromBufferAttribute(P, k * B + q); b.fromBufferAttribute(P, (k + 1) * B + q); if (H[k < N / 2 ? 0 : 1].distanceTo(a) < 0.1) continue; const l = a.distanceTo(b); if (l > 1e-6 && new T.Raycaster(a.clone(), b.clone().sub(a).normalize(), 0, l).intersectObjects(M, false).length) c++; }
+        if (c) out.push(n + ' ' + side + ' ' + pose + ' : ' + c);
+      }
+    }
+    KineAvatar.hide(); h.remove(); return out;
+  });
+  expect(r).toEqual([]);
+});

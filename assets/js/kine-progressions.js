@@ -110,8 +110,8 @@ window.KineProg = (function () {
   }
   /* ════════ La page Progressions (kiné) ════════ */
   var Z = "genou", PID = "", ET = 0, SEL = [], TOUR = 0, Q = "";
-  var ORD = ["genou", "rachis", "epaule", "cheville", "hanche", "coude"], NOM = { genou: "Genou", rachis: "Dos et cou", epaule: "Épaule", cheville: "Cheville", hanche: "Hanche", coude: "Coude" };
-  var AFF = { genou: ["jambes", "Squat bilatéral"], rachis: ["dos", "Superman quadrupédique en gainage"], epaule: ["haut", "Rotation externe d'épaule"], cheville: ["jambes", "Élévation des talons"], hanche: ["fessiers", "Pont de hanche"], coude: ["haut", "Rowing un bras appui chaise"] };
+  var ORD = ["genou", "rachis", "epaule", "cheville", "hanche", "coude", "poignet"], NOM = { genou: "Genou", rachis: "Dos et cou", epaule: "Épaule", cheville: "Cheville", hanche: "Hanche", coude: "Coude", poignet: "Poignet" };
+  var AFF = { genou: ["jambes", "Squat bilatéral"], rachis: ["dos", "Superman quadrupédique en gainage"], epaule: ["haut", "Rotation externe d'épaule"], cheville: ["jambes", "Élévation des talons"], hanche: ["fessiers", "Pont de hanche"], coude: ["haut", "Rowing un bras appui chaise"], poignet: ["haut", "Lever et baisser le poignet, main dans le vide"] };
   function norm(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
   function feuille() {
     var el = document.getElementById("kpg-sheet");
