@@ -2515,14 +2515,14 @@
     but = but.map(function (v) { return v / tot; });
     mx(th[0].rotation, but[0], but[1], but[2]); mx(th[1].rotation, but[3], 0, but[4]); mx(th[2].rotation, but[5], 0, but[6]);
   }
-  function fingersContact(g, o, k) {
+  function fingersContact(g, o, k, fin) {   // fin : l'autre main tient le poignet lui-même, plus fin que le reste de l'avant-bras (rayon en mm)
     var T = R.T, SC = o.hand.scale.x, inv = new T.Matrix4(), caps = [], tmp = new T.Vector3();
     o.hand.updateMatrixWorld(true); inv.copy(o.hand.matrixWorld).invert();
     var loc = function (obj, y) { return obj.localToWorld(tmp.set(0, y, 0)).applyMatrix4(inv).clone().multiplyScalar(1000); };
     var add = function (js, lens, r) { js.forEach(function (j, i) { var d = r * (1 - 0.09 * i); caps.push([loc(j, 0), loc(j, -(i === 2 ? lens[i] - d * 0.3 : lens[i]) / 1000), d]); }); };
     o.doigts.doigts.forEach(function (f, i) { add(f, LG[i], RD[i]); }); add(o.doigts.pouce, PL, 13);
     o.el.updateMatrixWorld(true);
-    caps.push([o.el.localToWorld(new T.Vector3(0, -LEN.fore + 0.02, 0)).applyMatrix4(inv).multiplyScalar(1000), o.el.localToWorld(new T.Vector3(0, -0.06, 0)).applyMatrix4(inv).multiplyScalar(1000), 33]);
+    caps.push([o.el.localToWorld(new T.Vector3(0, -LEN.fore + 0.02, 0)).applyMatrix4(inv).multiplyScalar(1000), o.el.localToWorld(new T.Vector3(0, -0.06, 0)).applyMatrix4(inv).multiplyScalar(1000), 33, fin]);
     var bar = null;
     if (o.load.visible && o.load.userData.kinds.dumbbell.visible) { o.load.updateMatrixWorld(true); bar = { inv: new T.Matrix4().copy(o.load.matrixWorld).invert(), s: o.load.scale }; }
     var ab = new T.Vector3(), ap = new T.Vector3(), q = new T.Vector3();
@@ -2531,7 +2531,7 @@
       for (i = 0; i < 4 && PALM[i + 1][0] < yc; i++); var A = PALM[i], B = PALM[i + 1], t = (yc - A[0]) / (B[0] - A[0]), rx = A[1] + (B[1] - A[1]) * t, rz = A[2] + (B[2] - A[2]) * t;
       var e = Math.hypot(p.x / rx, p.z / rz) || 1e-3, gr = Math.hypot(p.x / (rx * rx), p.z / (rz * rz)) / e || 1 / rz, sd = (e - 1) / gr, dy = Math.abs(y - yc);
       best = dy > 0 ? Math.hypot(Math.max(0, sd), dy) : sd;
-      for (i = 0; i < caps.length; i++) { var c = caps[i]; ab.subVectors(c[1], c[0]); ap.subVectors(p, c[0]); var u = Math.max(0, Math.min(1, ap.dot(ab) / ab.lengthSq())); best = Math.min(best, ap.addScaledVector(ab, -u).length() - c[2]); }
+      for (i = 0; i < caps.length; i++) { var c = caps[i]; ab.subVectors(c[1], c[0]); ap.subVectors(p, c[0]); var u = Math.max(0, Math.min(1, ap.dot(ab) / ab.lengthSq())); best = Math.min(best, ap.addScaledVector(ab, -u).length() - (c[3] ? c[3] + (c[2] - c[3]) * u : c[2])); }
       best *= SC;
       if (bar) { var l = w.clone().applyMatrix4(bar.inv), ax = Math.abs(l.x) * bar.s.x * SC * 1000, ra = Math.hypot(l.y, l.z) * bar.s.y * SC * 1000; best = Math.min(best, Math.hypot(Math.max(0, Math.max(72 - ax, ax - 134)), Math.max(0, ra - 55 * bar.s.y * SC))); }
       return best;
@@ -2977,7 +2977,7 @@
       ik2(g.sh, g.el, goal, LEN.upper, LEN.fore, pole, true);
       localize(g.hand, q0.slerp(qh, k));
       g.hand.updateMatrixWorld(true);
-      fingersContact(g, o, sstepA(0.55, 1, k) * (1 - sstepA(0.005, 0.045, H.gap || 0)));
+      fingersContact(g, o, sstepA(0.55, 1, k) * (1 - sstepA(0.005, 0.045, H.gap || 0)), H.fin);
       g.holdMiss = goal.distanceTo(g.hand.getWorldPosition(new T.Vector3()));
     });
     // Main posée sur la cuisse (prise) ou sur un objet du décor (touche) : la paume touche la surface, les doigts s'enroulent sans entrer

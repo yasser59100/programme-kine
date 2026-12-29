@@ -94,15 +94,15 @@
     cues: [1, -1].map(function (s) { return { type: "world", on: ["bas"], p: [s * 0.13, 1.2, 0.12], dir: [0, -1, 0], len: 0.09, color: VERT }; }),
     steps: [step("bas", 2.5, "Descends les mains, paumes collées", null, "down"), step("bas", 3, "Tiens, les coudes s'ouvrent", null, "hold"), step("haut", 2, "Remonte doucement", null, "up")]
   });
-  /* L'autre main enveloppe le dos du poignet et tourne l'avant-bras */
-  function tourne(k, gap) { return { hand: { at: [-0.04, 0.84, 0.2], pole: [-1, -0.7, -0.2] }, roll: -90, ext: 0, fing: k ? [34, 30, 20, -28, 44, 0, 0.7] : SOUPLE, hold: { p: [0, -0.03, -0.0185], c: [0, -0.06, 0.0165], n: [0, 0, 1], f: [1, 0.1, 0], gap: gap || 0, lift: 0.08 }, holdK: k }; }
-  function aide(roll, k, gap) { return merge(coude(roll), { RA: tourne(k, gap) }); }
+  /* L'autre main attrape le poignet par-dessus, du côté du pouce, les doigts autour du dos de l'avant-bras, puis roule avec lui */
+  function tourne(k, gap) { return { hand: { at: [-0.04, 0.95, 0.2], pole: [-1, -0.35, 0] }, roll: -110, ext: 10, fing: k ? [62, 62, 40, -34, 26, 4, 0.2] : SOUPLE, hold: { fin: 21, p: [0.0165, 0.034, 0.0155], c: [0, -0.056, 0.0165], n: [-0.7, 0, -0.7], f: [0.7, -0.25, -0.7], gap: gap || 0, lift: 0.06 }, holdK: k }; }
+  function aide(roll, k, gap) { return merge(coude(roll, { hand: { at: [0.17, 0.95, 0.23], pole: [0.4, -1, -0.35] } }), { spine: [6, 0, 0], head: 14, RA: tourne(k, gap) }); }
   reg("Tourner la paume avec l'autre main", {
     sides: "blocks", sideWord: "avant-bras", labelSwap: true, camFlip: true, noIso: true, noWatch: true, zone: { from: 108, to: 0 }, props: ["chair"], start: "pret", thumb: "ciel",
-    camera: { yaw: 0.2, pitch: 0.36, dist: 1.3, tx: 0.1, ty: 0.96, tz: 0.14 }, inset: ENS,
-    poses: { pret: aide(-95, 0), vient: aide(-90, 1, 0.05), pose: aide(-85, 1), ciel: aide(-6, 1) },
-    cues: [{ type: "spin", on: ["ciel"], from: -90, to: -6, off: 90, r: 0.13, y: 0.13, color: VERT }],
-    steps: [step("vient", 0.9, "L'autre main dessous", null, "up"), step("pose", 0.6, "Elle tient le poignet", null, "up"), step("ciel", 2, "Elle tourne la paume", null, "up"), step("ciel", 3, "Tiens, sans forcer", null, "hold"), step("pose", 1.4, "Relâche", null, "down"), step("vient", 0.6, "Relâche", null, "down"), step("pret", 0.8, "Relâche", null, "down")]
+    camera: { yaw: 0.32, pitch: 0.42, dist: 1.0, tx: 0.12, ty: 0.97, tz: 0.16 }, inset: ENS,
+    poses: { pret: aide(-90, 0), vient: aide(-85, 1, 0.05), pose: aide(-80, 1), ciel: aide(-4, 1) },
+    cues: [{ type: "spin", on: ["ciel"], from: -85, to: -4, off: 90, r: 0.14, y: -0.12, color: VERT }],
+    steps: [step("vient", 0.9, "L'autre main arrive", null, "up"), step("pose", 0.6, "Elle tient le poignet", null, "up"), step("ciel", 2, "Elle tourne la paume", null, "up"), step("ciel", 3, "Tiens, sans forcer", null, "hold"), step("pose", 1.4, "Relâche", null, "down"), step("vient", 0.6, "Relâche", null, "down"), step("pret", 0.8, "Relâche", null, "down")]
   });
 
   /* ═════ 3. FORCE ET APPUI ═════ */
@@ -194,8 +194,8 @@
       "Assis, paumes collées devant la poitrine, doigts vers le haut. Descends lentement les mains en gardant les paumes collées : les coudes s'ouvrent. Tiens, puis remonte.",
       "Le bas des paumes reste collé.", "Les épaules ne montent pas vers les oreilles.", "Plus facile : descends moins bas. Compare les deux poignets : c'est un bon repère de tes progrès.", "Arrêt si douleur vive ou fourmillements dans les doigts."),
     E("Tourner la paume avec l'autre main", "main", 2, ["une chaise"], "3 répétitions par bras, tiens 30 secondes",
-      "Coude plié contre le corps. L'autre main tient l'avant-bras juste au-dessus du poignet, par-dessous, et tourne doucement la paume vers le ciel. Tiens, puis relâche lentement.",
-      "L'autre main tient l'avant-bras, pas les doigts.", "Le coude ne s'écarte pas.", "Même chose dans l'autre sens, paume vers le sol, si c'est ce côté qui manque."),
+      "Coude plié contre le corps. L'autre main attrape le poignet par-dessus et tourne doucement la paume vers le ciel. Tiens, puis relâche lentement.",
+      "L'autre main tient le poignet, pas les doigts.", "Le coude ne s'écarte pas.", "Même chose dans l'autre sens, paume vers le sol, si c'est ce côté qui manque."),
     E("Pincer la pâte, un doigt après l'autre", "main", 2, ["de la pâte à modeler"], "10 pincements par doigt",
       "Une boulette de pâte à modeler entre le pouce et l'index. Pince, tiens, relâche. Puis passe au majeur, à l'annulaire et au petit doigt.",
       "Le doigt reste arrondi quand il pince.", "Le poignet ne plie pas.", "Plus facile : une pâte plus molle ou une éponge. Plus dur : une pâte plus ferme."),
