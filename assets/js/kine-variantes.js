@@ -21,6 +21,13 @@
     ["Se pencher en avant, assis", "Enroulement du dos, debout", "Enroulement du dos avec une charge"],
     // Épaule : rotation externe sans bouger, contre le mur, puis à l'élastique
     ["Pousser le dos de la main contre le mur", "Pas de côté, coude collé"],
+    // Hanche (arthrose) : même geste, puis un lest, un élastique ou une charge
+    ["Jambe suspendue au bord de la marche", "Jambe suspendue, cheville lestée"],
+    ["Assis-debout, mains en appui sur les cuisses", "Assis-debout de chaise", "Assis-debout avec une kettlebell"],
+    ["Assis-debout, un pied devant l'autre", "Assis-debout, un pied devant, avec une kettlebell"],
+    ["Jambe en arrière, mains sur un dossier", "Jambe en arrière contre l'élastique"],
+    ["Enjamber un obstacle, une main au mur", "Enjamber un obstacle, cheville lestée"],
+    ["Pied sur la marche, puis loin derrière", "Marche puis loin derrière, deux haltères"],
     // Variantes lestées ou sur une marche : même geste, plus de charge ou d'amplitude
     ["Élévation du talon sur une jambe, genou plié", "Élévation du talon genou plié, avec une kettlebell"],
     ["Fente tenue, talon avant décollé", "Fente tenue, talon décollé, avec deux haltères"],
