@@ -2957,7 +2957,35 @@
     if (S.mains) pts = contourner(pts, e);
     ruban(R.sangle, pts, e, S.mains);
   }
+  /* Couloir qui défile sous les pas (marche sur place à l'image) : une bande claire, des traits au sol et des plots au bord.
+     pose.defile : distance parcourue en mètres ; d.couloir.pas : distance d'un cycle, tout le décor se répète à cet intervalle */
+  function defiler(p) {
+    var c = p.defile != null && bandDef && bandDef.couloir, T = R.T; if (R.couloir) R.couloir.g.visible = !!c; R.floor[1].material.opacity = c ? 0 : 0.25; if (!c) return;   // l'anneau fixe au sol trahirait la marche sur place
+    var DEMI = c.demi || 2.3, C = R.couloir, loin = R.view && Math.sin(R.view.yaw) < 0 ? 1 : -1;   // plots du côté opposé à la caméra : ils ne cachent jamais les pieds
+    if (!C || C.pas !== c.pas) {
+      if (C) { R.scene.remove(C.g); C.g.traverse(function (m) { if (m.geometry) m.geometry.dispose(); }); }
+      C = R.couloir = { g: new T.Group(), pas: c.pas, m: [] }; R.scene.add(C.g);
+      var plat = function (l, L, col, al, y, o) { var m = new T.Mesh(new T.PlaneGeometry(l, L, 1, 24), new T.MeshBasicMaterial({ color: new T.Color(col).convertSRGBToLinear(), transparent: true, opacity: al, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = y; m.renderOrder = o; m.userData.al = al; C.g.add(m); return m; };
+      // bords fondus : la bande s'efface vers l'avant et vers l'arrière
+      var fondu = function (m, L) { var a = m.geometry.attributes.position, k = new Float32Array(a.count * 4); for (var i = 0; i < a.count; i++) { k[4 * i] = k[4 * i + 1] = k[4 * i + 2] = 1; k[4 * i + 3] = sstepA(1, 0.55, Math.abs(a.getY(i)) / (L / 2)); } m.geometry.setAttribute("color", new T.BufferAttribute(k, 4)); m.material.vertexColors = true; };
+      fondu(plat(1.1, 2 * DEMI, "#7F97D6", 0.3, -0.0012, -3), 2 * DEMI);
+      [-1, 1].forEach(function (s) { var b = plat(0.028, 2 * DEMI, "#FFFFFF", 0.95, 0.0004, -2); b.position.x = s * 0.55; fondu(b, 2 * DEMI); });
+      var n = Math.ceil(2 * DEMI / (c.pas / 2)) + 1, i;
+      for (i = 0; i < n; i++) { var t = plat(1.07, 0.03, "#FFFFFF", 0.85, 0.0003, -2); C.m.push({ m: [t], i: i, d: c.pas / 2, n: n }); }
+      var np = Math.ceil(2 * DEMI / c.pas) + 1, or = new T.MeshStandardMaterial({ color: new T.Color("#E2571E").convertSRGBToLinear(), roughness: 0.6, transparent: true }), bl = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, transparent: true });
+      for (i = 0; i < np; i++) [-1, 1].forEach(function (s) {
+        var g = new T.Group(), ma = or.clone(), mb = bl.clone(), k = new T.Mesh(new T.CylinderGeometry(0.014, 0.058, 0.17, 24), ma), a = new T.Mesh(new T.CylinderGeometry(0.0305, 0.0415, 0.04, 24), mb), q = new T.Mesh(new T.CylinderGeometry(0.075, 0.08, 0.012, 24), ma);
+        k.position.y = 0.095; a.position.y = 0.1; q.position.y = 0.006; k.castShadow = q.castShadow = true; g.add(k, a, q); g.position.x = s * 0.74; C.g.add(g); C.m.push({ g: g, m: [k, a], i: i, d: c.pas, n: np, s: s, e: s > 0 ? 0 : c.pas / 2 });
+      });
+    }
+    C.g.visible = true; C.g.position.z = c.z || 0;
+    C.m.forEach(function (o) {
+      var L = o.n * o.d, z = ((o.i * o.d + (o.e || 0) + p.defile) % L + L) % L - L / 2, al = sstepA(DEMI, DEMI * 0.6, Math.abs(z));
+      (o.g || o.m[0]).position.z = z; (o.g || o.m[0]).visible = al > 0.01 && (!o.s || o.s === loin); o.m.forEach(function (m) { m.material.opacity = al * (m.userData.al || 1); });
+    });
+  }
   function applyPose(p) {
+    defiler(p);
     if (p.L && p.L.cale) { caler(p.L); caler(p.R); }
     var T = R.T, py = p.pelvis.p[1]; R.nuqueMax = p.nuque || 34;   // nuque : flexion du cou permise couché (pont haut, épaules au sol)
     R.vol = p.vol || 0;   // ballon lancé : 0 dans les mains, 1 contre le mur
@@ -4930,6 +4958,9 @@
       if (R.insetEl && R.insetEl.parentNode) R.insetEl.parentNode.removeChild(R.insetEl);
       container.innerHTML = ""; container.appendChild(R.canvas); host = container;
       angleJoints = pickJoints(d);
+      // couloir qui défile : l'image prend toute la largeur du cadre, sinon le sol serait coupé net de chaque côté
+      var cs = R.canvas.style, cad = d.couloir && (container.closest && container.closest(".v2-stage") || container);
+      cs.width = cad ? (cad.clientWidth || container.clientWidth) + "px" : "min(320px,82vw)"; cs.height = cad ? "min(320px,82vw)" : ""; cs.aspectRatio = cad ? "auto" : "1 / 1"; cs.flex = cad ? "none" : "";
       resize(); attachAngleSvg();
       if (!raf) raf = requestAnimationFrame(frame);
       return true;

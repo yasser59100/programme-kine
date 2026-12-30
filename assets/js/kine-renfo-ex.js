@@ -55,7 +55,8 @@
     def: { camera: { yaw: 1.25, dist: 5.35, ty: 1.12, tz: 0.12 } },
     poses: function (p) { var j = copy(p.air); j.stage = "jump"; j.apex = true; j.pelvis = { p: [0, "auto", 0.32], r: [0, 0, 0] }; ["L", "R"].forEach(function (s) { if (j[s] && j[s].foot) { j[s].foot.at[1] = 0.26; j[s].foot.at[2] = 0.5; j[s].foot.lift = 20; } }); j.LA = { ang: [150, 12, 0, 20] }; j.RA = { ang: [150, 12, 0, 20] }; return { jump: j }; },
     steps: [step("air", 0.35, "On se laisse tomber de la marche", null, "up"), step("land", 0.25, "Contact bref au sol", "Contact bref", "down"), step("jump", 0.4, "Et on rebondit le plus haut possible", "Hop, on rebondit", "up"), step("land", 0.4, "Réception souple", null, "down"), step("land", 1.1, "Réception tenue", null, "hold"), step("top", 1.5, "On remonte sur la marche", null, "up")] });
-  V("Chaise contre le mur lestée", "Chaise contre le mur", { def: { load: "both", loadKind: "kettlebell" } });
+  V("Chaise contre le mur lestée", "Chaise contre le mur", { def: { load: "both", loadKind: "kettlebell", camera: { yaw: 1.2, dist: 4.4, ty: 0.76 } },   // bras le long du corps : les charges pendent à côté des cuisses, sans les toucher
+    poses: function (p) { var u = copy(p.up), h = copy(p.hold), B = function () { return { ang: [14, 18, 0, 6] }; }; u.LA = B(); u.RA = B(); h.LA = B(); h.RA = B(); return { up: u, hold: h }; } });
   V("Leg extension à une jambe, descente en 4 secondes", "Leg extension", { def: { sides: "blocks", sideWord: "jambe", padLeg: true }, poses: function (p) { var u = copy(p.up); u.R = copy(p.down.R); return { up: u }; }, tempo: { down: 4 } });
   (function (d) { if (d && d.steps) d.steps[0].label = "On tend la jambe"; })(KineAvatar._def("Leg extension à une jambe, descente en 4 secondes"));
   V("Presse à une jambe, descente en 4 secondes", "Presse à une jambe", { tempo: { down: 4 } });

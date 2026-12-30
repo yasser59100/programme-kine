@@ -37,13 +37,13 @@
   });
 
   /* 4. Traîneau tiré en marche arrière */
-  var AR = KineAvatar._def("Marche arrière");
-  function tire(p) { p = JSON.parse(JSON.stringify(p)); delete p.LA; delete p.RA; return merge(p, { pelvis: { p: [0, "auto", 0], r: [-6, 0, 0], dy: -0.05 }, spine: [4, 0, 0], head: 2, LA: { hand: { at: [0.2, 0.98, 0.42], pole: [0.7, -0.6, -0.4] } }, RA: { hand: { at: [-0.2, 0.98, 0.42], pole: [-0.7, -0.6, -0.4] } } }); }
-  if (AR) reg("Traîneau tiré en marche arrière", {
-    noIso: true, timed: { seconds: 30 }, gripBand: true, props: ["sled"], sled: { z: 1.7 }, bands: [["LH", [0.26, 0.62, 1.5]], ["RH", [-0.26, 0.62, 1.5]]], camera: { yaw: 1.2, dist: 5.0, ty: 0.75, tz: 0.65 }, zone: { leg: "both", m: ["quadriceps"] }, start: "a", thumb: "a",
-    poses: { a: tire(AR.poses.a), b: tire(AR.poses.b) },
-    steps: [step("b", 0.6, "Recule, pointe puis talon", null, "up"), step("a", 0.6, "Recule, pointe puis talon", null, "up")]
-  });
+  // Même pas à reculons, plus court et plus lent : le bassin bas, le corps penché en arrière contre la charge, les bras tendus
+  var TIR = lib.reculer && lib.reculer({ T: 1.5, S: 0.62, zp: -0.04, z: 0, pointe: 34, talon: 10, leve: 0.01, releve: 25, deroule: 0.26, bas: 0.05, inc: -11, dos: 3, tete: 6, bras: function (p) {
+    p.pelvis.r[1] *= 0.5; p.spine[2] = -p.pelvis.r[1]; p.headY = 0;
+    p.LA = { hand: { at: [0.2, 0.98, 0.4], pole: [0.7, -0.6, -0.4] } }; p.RA = { hand: { at: [-0.2, 0.98, 0.4], pole: [-0.7, -0.6, -0.4] } }; } });
+  if (TIR) reg("Traîneau tiré en marche arrière", Object.assign({
+    noIso: true, timed: { seconds: 30 }, gripBand: true, props: ["sled"], sled: { z: 1.7 }, couloir: { pas: 0.62, z: 0.6, demi: 2.8 }, bands: [["LH", [0.26, 0.62, 1.5]], ["RH", [-0.26, 0.62, 1.5]]], camera: { yaw: 1.05, pitch: 0.2, dist: 5.2, ty: 0.68, tz: 0.65 }, zone: { leg: "both", m: ["quadriceps"] }, thumb: "p1"
+  }, lib.cycle(TIR, 1.5 * 2, 4, "Recule, pointe puis talon")));
 
   /* 5. Squat du patineur : le genou arrière descend vers un coussin */
   function patin(y, z, r, k, a) { return { pelvis: { p: [0.035, y, z], r: [r, 0, 0] }, spine: [r * 0.35, 0, 0], head: -r * 0.5, L: { foot: { at: [0.07, 0, 0.12], yaw: 2, pole: [0.06, 0.05, 1] } }, R: { ang: [r - 6, 3, 0, k, -10] }, LA: { ang: [a, 13, 0, 14] }, RA: { ang: [a, 13, 0, 14] } }; }

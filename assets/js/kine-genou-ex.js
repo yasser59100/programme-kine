@@ -55,14 +55,28 @@
              back: merge(SEAT, THIGHS, { pathKind: "contact", L: { foot: { at: [0.14, 0, -0.12], yaw: 6, lift: 45 } } }) },
     steps: [step("back", 3, "Le pied recule sous la chaise", "Le pied glisse en arrière, sous la chaise", "up"), step("back", 3, "On tient", "On tient", "hold"), step("fwd", 2, "On revient", "On revient", "down")]
   });
-  var TABLE_SIT = { pelvis: { p: [0, 0.84, -0.14], r: [0, 0, 0] }, spine: [4, 0, 0], head: 0,
-    LA: { hand: { at: [0.28, 0.77, -0.16], pole: [1, 0.2, 0] } }, RA: { hand: { at: [-0.28, 0.77, -0.16], pole: [-1, 0.2, 0] } } };
-  reg("Genou qui se balance, assis sur une table", {
-    noIso: true, timed: { seconds: 60 }, camera: { yaw: 1.4, dist: 3.8, ty: 0.65 }, props: ["table"], start: "back", thumb: "fwd",
-    poses: { back: merge(TABLE_SIT, { L: { foot: { at: [0.13, 0.44, 0.1], yaw: 0, pole: [0.1, 0.2, 1] } }, R: { foot: { at: [-0.13, 0.56, 0.6], yaw: 0, pole: [-0.1, 0.2, 1] } } }),
-             fwd: merge(TABLE_SIT, { L: { foot: { at: [0.13, 0.56, 0.6], yaw: 0, pole: [0.1, 0.2, 1] } }, R: { foot: { at: [-0.13, 0.44, 0.1], yaw: 0, pole: [-0.1, 0.2, 1] } } }) },
-    steps: [step("fwd", 1, "Les jambes se balancent", null, "up"), step("back", 1, "Les jambes se balancent", null, "down")]
-  });
+  // Jambes ballantes : la cuisse repose à plat sur la table, seul le genou bouge. Le tibia se balance comme un pendule
+  // (rapide en bas, il ralentit de lui-même en haut), le pied pend et suit avec un léger retard, l'élan varie un peu d'un balancement à l'autre.
+  var BAL = 1.24, NBAL = 5, TBAL = BAL * NBAL;
+  function ballant(t) {
+    var w = Math.PI * 2 / BAL, W = Math.PI * 2 / TBAL;
+    function jambe(s, ph) {
+      var A = 27 + 4 * Math.sin(W * t + ph), a = w * t + ph;
+      return { ang: [91, 5 + 0.6 * Math.sin(a), 0, 80 - A * Math.cos(a), -20 + 9 * Math.cos(a - 0.95)] };
+    }
+    function main(s) { return { hand: { at: [s * 0.31, 0.78, -0.42], pole: [s, 0.1, -0.6] }, touche: { at: [s * 0.31, 0.7615, -0.4], n: [0, -1, 0], f: [s * 0.35, 0, 1], k: 0 }, fing: [4, 5, 4, -10, 6, 3, 0] }; }
+    var o = Math.sin(w * t - 0.5);
+    return { jumpAt: t, glide: true, pelvis: { p: [0, 0.846, -0.28], r: [0, 0, 0] }, spine: [3, 0.7 * o, 0.8 * o], head: 2, L: jambe(1, 0), R: jambe(-1, Math.PI), LA: main(1), RA: main(-1) };
+  }
+  // Étapes régulières le long d'un cycle continu : les poses ne servent que de repères, la courbe ne s'arrête jamais
+  function cycle(f, T, n, label) {
+    var q = { sampleJump: f, start: "p0", poses: {}, steps: [] };
+    for (var i = 0; i <= n; i++) { q.poses["p" + i] = f(T * i / n); if (i) q.steps.push(step("p" + i, T / n, label, null, i % 2 ? "up" : "down")); }
+    return q;
+  }
+  reg("Genou qui se balance, assis sur une table", Object.assign({
+    noIso: true, timed: { seconds: 60 }, camera: { yaw: 1.2, dist: 3.9, ty: 0.72, tz: -0.05 }, props: ["table"], thumb: "p1"
+  }, cycle(ballant, TBAL, NBAL * 2, "Les jambes se balancent")));
   // Vélo : pédales sur un cercle de 17 cm autour de l'axe du pédalier (z 0.12, y 0.34)
   var PED = function (a) { var r = a * Math.PI / 180; return [0.35 + 0.17 * Math.cos(r), 0.12 + 0.17 * Math.sin(r)]; };
   // Mains refermées sur le guidon (barre de 46 cm, y 1.03, z 0.52)
@@ -92,12 +106,52 @@
              down: merge(STAND(0.12, 10), ARMS_FWD, { pelvis: { p: [0, 0.83, -0.1], r: [10, 0, 0] }, spine: [8, 0, 0] }) },
     steps: [step("down", 2, "On descend un peu", "On plie un peu les genoux", "down"), step("up", 1.5, "On remonte", "On remonte", "up")]
   });
-  reg("Marche arrière", {
-    noIso: true, timed: { seconds: 45 }, camera: { yaw: 1.3, dist: 4.2 }, start: "a", thumb: "a",
-    poses: { a: merge(A_RUN, { pelvis: { p: [0, "auto", 0], r: [4, 0, 0] }, spine: [4, 0, 0], head: 0, L: { foot: { at: [0.1, 0.02, -0.28], yaw: 0, lift: 30 } }, R: { foot: { at: [-0.1, 0, 0.2], yaw: 0 } } }),
-             b: merge(A_RUN, { pelvis: { p: [0, "auto", 0], r: [4, 0, 0] }, spine: [4, 0, 0], head: 0, R: { foot: { at: [-0.1, 0.02, -0.28], yaw: 0, lift: 30 } }, L: { foot: { at: [0.1, 0, 0.2], yaw: 0 } } }) },
-    steps: [step("a", 0.6, "On recule, pointe puis talon", null, "up"), step("b", 0.6, "On recule, pointe puis talon", null, "down")]
-  });
+  /* Marche arrière : un vrai pas à reculons, calculé d'un bout à l'autre. Yass reste au milieu de l'image, c'est le couloir qui défile.
+     Pour chaque pied : la pointe se pose loin derrière, le talon descend, le corps recule au-dessus du pied à plat, le genou se tend,
+     le talon quitte le sol en dernier, puis la jambe plie et repart en arrière. Le pied posé avance exactement comme le sol : il ne glisse pas.
+     o : T durée des deux pas, S distance parcourue en deux pas, zp avant-pied au moment où il se pose, bas bassin plus bas */
+  function reculer(o) {
+    var T = o.T, S = o.S, v = S / T, APP = 0.62, PT = o.deroule || 0.2, TA = 0.12, PIED = 0.207, D = Math.PI / 180, L0 = o.pointe, L1 = -o.talon;
+    function doux(x) { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * x * (x * (6 * x - 15) + 10); }
+    function appui(u) {   // u de 0 à APP : pied posé
+      var z = o.zp + S * u, l = u < PT ? L0 * (1 - doux(u / PT)) : 0;
+      if (u > APP - TA) { var a = L1 * Math.pow((u - APP + TA) / TA, 1.7); return { z: z - PIED * (1 - Math.cos(a * D)), y: PIED * Math.sin(-a * D), l: a }; }
+      return { z: z, y: 0, l: l };
+    }
+    function pied(u) {
+      u = u - Math.floor(u); if (u <= APP) return appui(u);
+      var h = 1 - APP, x = (u - APP) / h, e = 1e-4, a = appui(APP), a0 = appui(APP - e), b = appui(0), b1 = appui(e), r = {};
+      ["z", "y", "l"].forEach(function (k) {   // raccord à la même vitesse des deux côtés : aucun à-coup au décollage ni à la pose
+        var m0 = (a[k] - a0[k]) / e * h, m1 = (b1[k] - b[k]) / e * h, x2 = x * x, x3 = x2 * x;
+        r[k] = (2 * x3 - 3 * x2 + 1) * a[k] + (x3 - 2 * x2 + x) * m0 + (3 * x2 - 2 * x3) * b[k] + (x3 - x2) * m1;
+      });
+      r.y += o.leve * 16 * x * x * (1 - x) * (1 - x); r.l += (o.releve || 10) * 16 * x * x * (1 - x) * (1 - x); return r;
+    }
+    var hy = null;
+    function corps(u) {   // le bassin passe au-dessus du pied d'appui, monte au milieu de l'appui, tourne un peu avec la jambe qui recule
+      var a = Math.PI * 2 * u, m = Math.PI * 2 * (APP / 2);
+      return { x: 0.022 * Math.cos(a - m), y: Math.cos(2 * (a - m)) * 0.011, ry: 5 * Math.cos(a - 0.35), rz: 1.6 * Math.cos(a - m) };
+    }
+    function hauteur() {   // aussi haut que possible sans que le genou parte en hyperextension
+      var lo = 9; for (var i = 0; i < 120; i++) { var u = i / 120, c = corps(u);
+        [[u, 1], [u + 0.5, -1]].forEach(function (q) { var f = pied(q[0]), l = f.l * D, az = f.z - (0.12 * Math.cos(l) - 0.09 * Math.sin(l)), ay = f.y + 0.09 * Math.cos(l) + 0.12 * Math.sin(l); lo = Math.min(lo, ay + Math.sqrt(0.8515 * 0.8515 - Math.pow(az - o.z, 2)) - c.y); }); }
+      return lo;
+    }
+    return function (t) {
+      if (hy == null) hy = hauteur();
+      var n = t / T, u = n - Math.floor(n), c = corps(u), l = pied(u), r = pied(u + 0.5), a = Math.PI * 2 * u, w = Math.cos(a - 0.35);   // w : 1 quand le pied gauche est derrière
+      var g = o.regard ? doux((n - 2.05) / 0.4) - doux((n - 3.15) / 0.45) : 0;   // coup d'œil par-dessus l'épaule, une fois tous les quatre pas doubles
+      var p = { jumpAt: t, glide: true, defile: S * n, pelvis: { p: [c.x, hy + c.y - (o.bas || 0), o.z], r: [o.inc, c.ry, c.rz] }, spine: [o.dos, -c.rz * 1.1, -c.ry * 1.7 - 16 * g], head: o.tete, headY: c.ry * 0.7 - 46 * g,
+        L: { foot: { at: [0.085, l.y, l.z], yaw: 5, lift: l.l } }, R: { foot: { at: [-0.085, r.y, r.z], yaw: -5, lift: r.l } } };
+      if (o.bras) o.bras(p, w, c); return p;
+    };
+  }
+  lib.reculer = reculer; lib.cycle = cycle;
+  var MAR = reculer({ T: 1.36, S: 0.84, zp: -0.135, z: 0, pointe: 36, talon: 14, leve: 0.01, releve: 26, deroule: 0.24, inc: 3, dos: 2, tete: -2, regard: true, bras: function (p, w) {
+    p.LA = { ang: [5 + 15 * w, 9, 0, 22 + 7 * w] }; p.RA = { ang: [5 - 15 * w, 9, 0, 22 - 7 * w] }; } });
+  reg("Marche arrière", Object.assign({
+    noIso: true, timed: { seconds: 45 }, couloir: { pas: 0.84 }, camera: { yaw: 1.05, pitch: 0.2, dist: 4.75, ty: 0.76 }, thumb: "p1"
+  }, cycle(MAR, 1.36 * 4, 8, "On recule, pointe puis talon")));
   reg("Descente de marche sur le côté", {
     sides: "blocks", sideWord: "jambe", labelSwap: true, noIso: true, camera: { yaw: 0.15, dist: 3.9, ty: 0.75 }, props: ["step"], stepAt: { x: -0.3, z: 0.02 }, start: "up", thumb: "down",
     poses: {
@@ -211,18 +265,34 @@
   });
 
   /* ════════ LES LOUFOQUES (mais utiles) ════════ */
-  var COSSACK = function (sg) {
-    var o = merge(ARMS_FWD, { pelvis: { p: [0.34 * sg, 0.52, -0.12], r: [22, 0, 0] }, spine: [20, 0, 0], head: -10 });
-    if (sg > 0) { o.L = { foot: { at: [0.42, 0, 0.14], yaw: 20 } }; o.R = { foot: { at: [-0.5, 0.06, 0.06], yaw: -10, lift: -60 } }; }
-    else { o.R = { foot: { at: [-0.42, 0, 0.14], yaw: -20 } }; o.L = { foot: { at: [0.5, 0.06, 0.06], yaw: 10, lift: -60 } }; }
-    return o;
+  /* Squat du cosaque : on descend jusqu'au talon. Les deux talons restent au même endroit ; la jambe opposée se tend tout de suite
+     et pivote sur son talon, pointe vers le plafond ; le bassin recule et vient au-dessus du pied d'appui, les bras devant font contrepoids. */
+  var COS = { X: 0.5, z: 0.0, ZP: -0.15, T: [0, 2.5, 4, 6.5, 8], N: ["mid", "l", "mid2", "r", "fin"] };
+  function cosaque(t, bras) {
+    var i = 0; while (i < 3 && t > COS.T[i + 1]) i++;
+    var u = Math.max(0, Math.min(1, (t - COS.T[i]) / (COS.T[i + 1] - COS.T[i]))), e = u * u * u * (u * (6 * u - 15) + 10), d = i % 2 ? 1 - e : e, sg = i < 2 ? 1 : -1, D = Math.PI / 180;
+    function sm(a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+    function mix(a, b, k) { return a + (b - a) * k; }
+    var y = mix(0.812, 0.365, d), z = mix(-0.05, COS.ZP, sm(0, 0.8, d)), lift = -64 * sm(0.1, 0.95, d);
+    function pied(s, l, yaw) {   // l < 0 : le pied tourne autour du talon, qui ne bouge pas
+      var a = l * D, w = s * yaw * D, r = 0.207 * Math.cos(a); return { at: [s * COS.X + r * Math.sin(w) , -0.207 * Math.sin(a), COS.z + r * Math.cos(w) - 0.087], yaw: s * yaw, lift: l };
+    }
+    // bassin sur le côté : juste assez pour que la jambe tendue le soit vraiment
+    var a = lift * D, ay = 0.09 * Math.cos(a) - 0.087 * Math.sin(a), az = COS.z - 0.087 + 0.09 * Math.sin(a) + 0.087 * Math.cos(a), L = mix(0.80, 0.856, sm(0, 0.35, d)), L0 = Math.sqrt(Math.max(0, L * L - Math.pow(y - ay, 2) - Math.pow(az - z, 2)));
+    var hx = -COS.X + L0 + 0.095, x0 = mix(0, hx, sm(0, 0.75, d));
+    var inc = mix(8, 30, d), p = { jumpAt: t, glide: true, pelvis: { p: [sg * x0, y, z], r: [inc, 0, 0] }, spine: [mix(6, 12, d), 0, 0], head: mix(-4, -24, d) };
+    var plie = pied(sg, 0, 24), tendu = pied(-sg, lift, mix(24, 12, d)), k = sm(0, 0.9, d);
+    plie.pole = [sg * mix(0.42, 0.62, d), 0.05, 1]; tendu.pole = [-sg * 0.35 * (1 - k), mix(0.05, 0.9, k), mix(1, 0.45, k)];
+    p[sg > 0 ? "L" : "R"] = { foot: plie }; p[sg > 0 ? "R" : "L"] = { foot: tendu };
+    var b = bras || { LA: { ang: [mix(70, 108, d), 5, 0, 8] }, RA: { ang: [mix(70, 108, d), 5, 0, 8] } }; p.LA = copy(b.LA); p.RA = copy(b.RA); return p;
+  }
+  lib.cosaque = function (bras) {
+    var f = function (t) { return cosaque(t, bras); }, q = { sampleJump: f, poses: {}, start: "mid", thumb: "l" };
+    COS.N.forEach(function (n, i) { q.poses[n] = f(COS.T[i]); });
+    q.steps = [step("l", 2.5, "Descends sur une jambe", "On descend sur le côté, l'autre jambe tendue, pointe en l'air", "down"), step("mid2", 1.5, "Remonte au milieu", null, "up"), step("r", 2.5, "De l'autre côté", null, "down"), step("fin", 1.5, "Remonte au milieu", null, "up")];
+    return q;
   };
-  reg("Le squat du cosaque", {
-    noIso: true, camera: { yaw: 0.15, dist: 4.6, ty: 0.6 }, start: "mid", thumb: "l",
-    poses: { mid: merge(ARMS_FWD, { pelvis: { p: [0, 0.82, -0.06], r: [10, 0, 0] }, spine: [8, 0, 0], head: 0, L: { foot: { at: [0.42, 0, 0.14], yaw: 20 } }, R: { foot: { at: [-0.42, 0, 0.14], yaw: -20 } } }),
-             l: COSSACK(1), r: COSSACK(-1) },
-    steps: [step("l", 2.5, "On s'assoit sur une jambe, l'autre tendue", "On descend sur le côté, l'autre jambe tendue, pointe en l'air", "down"), step("mid", 1.5, "On remonte au milieu", null, "up"), step("r", 2.5, "De l'autre côté", null, "down"), step("mid", 1.5, "On remonte au milieu", null, "up")]
-  });
+  reg("Le squat du cosaque", Object.assign({ noIso: true, camera: { yaw: 0.35, pitch: 0.16, dist: 4.7, ty: 0.68 } }, lib.cosaque()));
   var DUCK = function (sg) {
     var o = merge({ pelvis: { p: [0, 0.42, 0], r: [26, 0, 0] }, spine: [26, 0, 0], head: -18, LA: { ang: [60, 14, 0, 40] }, RA: { ang: [60, 14, 0, 40] } });
     o.L = { foot: { at: [0.16, 0, 0.18 + 0.1 * sg], yaw: 14, lift: sg > 0 ? 0 : 30 } };
@@ -344,7 +414,7 @@
       "Réception douce, genou avant au-dessus du pied.", "On ne tombe pas lourdement.",
       "Exigeant : réservé à la fin de la rééducation. Plus facile : fentes alternées sans saut.", "Arrêt si douleur au genou."),
     E("Le squat du cosaque", "genou", 3, [], "6 répétitions par côté",
-      "Debout, pieds très écartés. Descends sur une jambe en t'asseyant sur le côté, l'autre jambe reste tendue, pointe du pied vers le plafond. Remonte au milieu, puis de l'autre côté.",
+      "Debout, pieds très écartés. Descends sur une jambe, les fesses vont vers le talon, l'autre jambe reste tendue, pointe du pied vers le plafond. Remonte au milieu, puis de l'autre côté.",
       "Talon de la jambe pliée au sol, dos droit.", "On ne force pas l'écart : on descend seulement jusqu'où c'est confortable.",
       "Force et souplesse à la fois, avec un air de danse cosaque. Plus facile : en se tenant à une chaise.", "Arrêt si douleur à l'intérieur du genou ou à l'aine."),
     E("La marche du canard", "genou", 3, ["un sol dégagé"], "20 secondes",

@@ -75,8 +75,8 @@
     cue: "La charge reste contre toi, le dos droit.", err: "Le buste ne part pas en avant avec la charge.", tip: "Plus facile : une charge légère, un pas plus court. Plus dur : une charge plus lourde." });
 
   va("Le squat du cosaque avec une kettlebell", "Le squat du cosaque", {
-    def: Object.assign({ steps: [step("l", 2.5, "Assieds-toi sur une jambe", null, "down"), step("mid", 1.5, "Remonte au milieu", null, "up"), step("r", 2.5, "De l'autre côté", null, "down"), step("mid", 1.5, "Remonte au milieu", null, "up")] }, KB), poses: function () { return { mid: GOB, l: GOB, r: GOB }; }, g: "hanche", c: 3, kit: ["une kettlebell ou un haltère"], reps: "6 répétitions par côté", gear: "charge",
-    desc: "Pieds très écartés, une kettlebell tenue devant la poitrine. Assieds-toi sur une jambe, l'autre reste tendue, pointe du pied vers le plafond. Remonte au milieu, puis change de côté.",
+    def: Object.assign({}, lib.cosaque(GOB), KB), g: "hanche", c: 3, kit: ["une kettlebell ou un haltère"], reps: "6 répétitions par côté", gear: "charge",
+    desc: "Pieds très écartés, une kettlebell tenue devant la poitrine. Descends sur une jambe, l'autre reste tendue, pointe du pied vers le plafond. Remonte au milieu, puis change de côté.",
     cue: "Le talon de la jambe pliée reste au sol.", err: "On ne descend pas plus bas que ce que l'aine accepte.", tip: "Plus facile : descends moins bas, ou sans charge. La charge devant aide aussi à garder l'équilibre." });
 
   va("Genou au sol, le bassin glisse avec une kettlebell", "Genou au sol, le bassin glisse sur le côté", {
