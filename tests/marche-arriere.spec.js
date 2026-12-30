@@ -15,6 +15,7 @@ test('marche arrière : le pied posé avance comme le sol, sans à-coup', async 
   expect(m).toEqual([]);
 });
 test('marche arrière : le sol occupe toute la largeur du cadre, puis la taille normale revient', async ({ page }) => {
+  await page.waitForFunction(() => window.THREE);   // la 3D se charge après la page
   const r = await page.evaluate(() => { const h = document.createElement('div'); h.style.width = '360px'; document.body.appendChild(h); const c = KineAvatar.show(h, 'Marche arrière') && KineAvatar._R().canvas, a = c.clientWidth; KineAvatar.show(h, 'Mini-squat'); const b = c.clientWidth === c.clientHeight; KineAvatar.hide(); h.remove(); return [a, b]; });
   expect(r).toEqual([360, true]);
 });
