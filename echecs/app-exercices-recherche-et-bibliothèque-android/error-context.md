@@ -1,0 +1,326 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - generic [ref=e4]:
+    - banner [ref=e5]:
+      - generic [ref=e6]: KinéForce
+      - paragraph [ref=e8]: Vendredi 1 janvier
+      - heading "Bonjour" [level=1] [ref=e9]
+      - group "À découvrir aujourd'hui" [ref=e10]:
+        - button "Le savais-tu ?, nouveau" [ref=e11] [cursor=pointer]:
+          - img [ref=e14]
+          - generic [ref=e16]: Le savais-tu ?
+        - button "Vrai ou faux, nouveau" [ref=e17] [cursor=pointer]:
+          - img [ref=e20]
+          - generic [ref=e23]: Vrai ou faux
+    - generic [ref=e24]:
+      - generic [ref=e25]:
+        - generic [ref=e26]:
+          - text: Séance du jour
+          - heading "Fessiers et bassin" [level=2] [ref=e27]
+          - paragraph [ref=e28]:
+            - text: ≈ 41 min · 6 exercices
+            - text: une marche, un mur libre
+          - img
+        - generic [ref=e29]:
+          - generic [ref=e30]:
+            - generic [ref=e31]:
+              - text: Douleur ce matin
+              - generic [ref=e32]: Pas encore notée
+            - slider "Douleur ce matin" [ref=e33] [cursor=pointer]: "0"
+            - generic [ref=e34]:
+              - text: Aucune
+              - generic [ref=e35]: Maximale
+          - button "Voir ma séance" [ref=e36] [cursor=pointer]: Voir ma séance →
+          - status
+      - generic [ref=e37]:
+        - strong [ref=e38]: Cette semaine
+        - paragraph [ref=e39]: 0 séance sur 5 prévues
+        - list [ref=e40]:
+          - listitem [ref=e41]:
+            - text: L
+            - generic [ref=e42]: "28"
+            - generic [ref=e43]: Jour passé
+          - listitem [ref=e44]:
+            - text: M
+            - generic [ref=e45]: "29"
+            - generic [ref=e46]: Jour passé
+          - listitem [ref=e47]:
+            - text: M
+            - generic [ref=e48]: "30"
+            - generic [ref=e49]: Jour passé
+          - listitem [ref=e50]:
+            - text: J
+            - generic [ref=e51]: "31"
+            - generic [ref=e52]: Repos
+          - listitem [ref=e53]:
+            - text: V
+            - generic [ref=e54]: "1"
+            - generic [ref=e55]: Aujourd’hui
+          - listitem [ref=e56]:
+            - text: S
+            - generic [ref=e57]: "2"
+            - generic [ref=e58]: Séance prévue
+          - listitem [ref=e59]:
+            - text: D
+            - generic [ref=e60]: "3"
+            - generic [ref=e61]: Repos
+    - region "Les histoires de Yass" [ref=e62]:
+      - heading "Les histoires de Yass" [level=2] [ref=e63]
+      - paragraph [ref=e64]: Une idée utile en une minute
+      - group "Choisir un thème" [ref=e65]:
+        - button "Toutes" [pressed] [ref=e66] [cursor=pointer]
+        - button "Bouger un peu" [ref=e67] [cursor=pointer]
+        - button "Mal de dos" [ref=e68] [cursor=pointer]
+        - button "Moral" [ref=e69] [cursor=pointer]
+        - button "Sommeil et mémoire" [ref=e70] [cursor=pointer]
+        - button "Force et équilibre" [ref=e71] [cursor=pointer]
+        - button "Genoux" [ref=e72] [cursor=pointer]
+        - button "Tabac et assiette" [ref=e73] [cursor=pointer]
+        - button "Sport" [ref=e74] [cursor=pointer]
+      - list [ref=e75]:
+        - listitem [ref=e76]:
+          - button "La tirelire, vidéo de 40 secondes" [ref=e77] [cursor=pointer]:
+            - generic [ref=e78]:
+              - img [ref=e79]
+              - text: 40 s
+            - generic [ref=e81]: La tirelire
+        - listitem [ref=e82]:
+          - button "7 000 pas, vidéo de 64 secondes" [ref=e83] [cursor=pointer]:
+            - generic [ref=e84]:
+              - img [ref=e85]
+              - text: 64 s
+            - generic [ref=e87]: 7 000 pas
+        - listitem [ref=e88]:
+          - button "Le bus de 8 h 12, vidéo de 38 secondes" [ref=e89] [cursor=pointer]:
+            - generic [ref=e90]:
+              - img [ref=e91]
+              - text: 38 s
+            - generic [ref=e93]: Le bus de 8 h 12
+        - listitem [ref=e94]:
+          - button "Samedi, enfin, vidéo de 39 secondes" [ref=e95] [cursor=pointer]:
+            - generic [ref=e96]:
+              - img [ref=e97]
+              - text: 39 s
+            - generic [ref=e99]: Samedi, enfin
+        - listitem [ref=e100]:
+          - button "Le canapé a faim, vidéo de 34 secondes" [ref=e101] [cursor=pointer]:
+            - generic [ref=e102]:
+              - img [ref=e103]
+              - text: 34 s
+            - generic [ref=e105]: Le canapé a faim
+        - listitem [ref=e106]:
+          - button "La chaise collante, vidéo de 35 secondes" [ref=e107] [cursor=pointer]:
+            - generic [ref=e108]:
+              - img [ref=e109]
+              - text: 35 s
+            - generic [ref=e111]: La chaise collante
+        - listitem [ref=e112]:
+          - button "Le petit bonhomme vert, vidéo de 34 secondes" [ref=e113] [cursor=pointer]:
+            - generic [ref=e114]:
+              - img [ref=e115]
+              - text: 34 s
+            - generic [ref=e117]: Le petit bonhomme vert
+        - listitem [ref=e118]:
+          - button "Le chien veut sortir, vidéo de 58 secondes" [ref=e119] [cursor=pointer]:
+            - generic [ref=e120]:
+              - img [ref=e121]
+              - text: 58 s
+            - generic [ref=e123]: Le chien veut sortir
+        - listitem [ref=e124]:
+          - button "Le café de Yass, vidéo de 53 secondes" [ref=e125] [cursor=pointer]:
+            - generic [ref=e126]:
+              - img [ref=e127]
+              - text: 53 s
+            - generic [ref=e129]: Le café de Yass
+        - listitem [ref=e130]:
+          - button "La grande finale, vidéo de 38 secondes" [ref=e131] [cursor=pointer]:
+            - generic [ref=e132]:
+              - img [ref=e133]
+              - text: 38 s
+            - generic [ref=e135]: La grande finale
+        - listitem [ref=e136]:
+          - button "La météo du dos, vidéo de 37 secondes" [ref=e137] [cursor=pointer]:
+            - generic [ref=e138]:
+              - img [ref=e139]
+              - text: 37 s
+            - generic [ref=e141]: La météo du dos
+        - listitem [ref=e142]:
+          - button "La ceinture magique, vidéo de 37 secondes" [ref=e143] [cursor=pointer]:
+            - generic [ref=e144]:
+              - img [ref=e145]
+              - text: 37 s
+            - generic [ref=e147]: La ceinture magique
+        - listitem [ref=e148]:
+          - button "Un cheveu blanc, vidéo de 37 secondes" [ref=e149] [cursor=pointer]:
+            - generic [ref=e150]:
+              - img [ref=e151]
+              - text: 37 s
+            - generic [ref=e153]: Un cheveu blanc
+        - listitem [ref=e154]:
+          - button "L'envie est en retard, vidéo de 37 secondes" [ref=e155] [cursor=pointer]:
+            - generic [ref=e156]:
+              - img [ref=e157]
+              - text: 37 s
+            - generic [ref=e159]: L'envie est en retard
+        - listitem [ref=e160]:
+          - button "Le nuage, vidéo de 34 secondes" [ref=e161] [cursor=pointer]:
+            - generic [ref=e162]:
+              - img [ref=e163]
+              - text: 34 s
+            - generic [ref=e165]: Le nuage
+        - listitem [ref=e166]:
+          - button "La place d'à côté, vidéo de 33 secondes" [ref=e167] [cursor=pointer]:
+            - generic [ref=e168]:
+              - img [ref=e169]
+              - text: 33 s
+            - generic [ref=e171]: La place d'à côté
+        - listitem [ref=e172]:
+          - button "Deux moutons, vidéo de 40 secondes" [ref=e173] [cursor=pointer]:
+            - generic [ref=e174]:
+              - img [ref=e175]
+              - text: 40 s
+            - generic [ref=e177]: Deux moutons
+        - listitem [ref=e178]:
+          - button "Trois heures du matin, vidéo de 40 secondes" [ref=e179] [cursor=pointer]:
+            - generic [ref=e180]:
+              - img [ref=e181]
+              - text: 40 s
+            - generic [ref=e183]: Trois heures du matin
+        - listitem [ref=e184]:
+          - button "Comment il s'appelle ?, vidéo de 36 secondes" [ref=e185] [cursor=pointer]:
+            - generic [ref=e186]:
+              - img [ref=e187]
+              - text: 36 s
+            - generic [ref=e189]: Comment il s'appelle ?
+        - listitem [ref=e190]:
+          - button "Où sont mes clés ?, vidéo de 40 secondes" [ref=e191] [cursor=pointer]:
+            - generic [ref=e192]:
+              - img [ref=e193]
+              - text: 40 s
+            - generic [ref=e195]: Où sont mes clés ?
+        - listitem [ref=e196]:
+          - button "La salle du cerveau, vidéo de 37 secondes" [ref=e197] [cursor=pointer]:
+            - generic [ref=e198]:
+              - img [ref=e199]
+              - text: 37 s
+            - generic [ref=e201]: La salle du cerveau
+        - listitem [ref=e202]:
+          - button "L'agenda plein, vidéo de 37 secondes" [ref=e203] [cursor=pointer]:
+            - generic [ref=e204]:
+              - img [ref=e205]
+              - text: 37 s
+            - generic [ref=e207]: L'agenda plein
+        - listitem [ref=e208]:
+          - button "Le bocal de cornichons, vidéo de 39 secondes" [ref=e209] [cursor=pointer]:
+            - generic [ref=e210]:
+              - img [ref=e211]
+              - text: 39 s
+            - generic [ref=e213]: Le bocal de cornichons
+        - listitem [ref=e214]:
+          - button "La poignée de main, vidéo de 34 secondes" [ref=e215] [cursor=pointer]:
+            - generic [ref=e216]:
+              - img [ref=e217]
+              - text: 34 s
+            - generic [ref=e219]: La poignée de main
+        - listitem [ref=e220]:
+          - button "Le flamant et Yass, vidéo de 39 secondes" [ref=e221] [cursor=pointer]:
+            - generic [ref=e222]:
+              - img [ref=e223]
+              - text: 39 s
+            - generic [ref=e225]: Le flamant et Yass
+        - listitem [ref=e226]:
+          - button "La télécommande, vidéo de 41 secondes" [ref=e227] [cursor=pointer]:
+            - generic [ref=e228]:
+              - img [ref=e229]
+              - text: 41 s
+            - generic [ref=e231]: La télécommande
+        - listitem [ref=e232]:
+          - button "Le squelette s'ennuie, vidéo de 31 secondes" [ref=e233] [cursor=pointer]:
+            - generic [ref=e234]:
+              - img [ref=e235]
+              - text: 31 s
+            - generic [ref=e237]: Le squelette s'ennuie
+        - listitem [ref=e238]:
+          - button "Les genoux de Mamie, vidéo de 39 secondes" [ref=e239] [cursor=pointer]:
+            - generic [ref=e240]:
+              - img [ref=e241]
+              - text: 39 s
+            - generic [ref=e243]: Les genoux de Mamie
+        - listitem [ref=e244]:
+          - button "Le genou qui grince, vidéo de 36 secondes" [ref=e245] [cursor=pointer]:
+            - generic [ref=e246]:
+              - img [ref=e247]
+              - text: 36 s
+            - generic [ref=e249]: Le genou qui grince
+        - listitem [ref=e250]:
+          - button "Un kilo, vidéo de 34 secondes" [ref=e251] [cursor=pointer]:
+            - generic [ref=e252]:
+              - img [ref=e253]
+              - text: 34 s
+            - generic [ref=e255]: Un kilo
+        - listitem [ref=e256]:
+          - button "Deux chemins, vidéo de 36 secondes" [ref=e257] [cursor=pointer]:
+            - generic [ref=e258]:
+              - img [ref=e259]
+              - text: 36 s
+            - generic [ref=e261]: Deux chemins
+        - listitem [ref=e262]:
+          - button "Ouf, vidéo de 39 secondes" [ref=e263] [cursor=pointer]:
+            - generic [ref=e264]:
+              - img [ref=e265]
+              - text: 39 s
+            - generic [ref=e267]: Ouf
+        - listitem [ref=e268]:
+          - button "Le chantier, vidéo de 34 secondes" [ref=e269] [cursor=pointer]:
+            - generic [ref=e270]:
+              - img [ref=e271]
+              - text: 34 s
+            - generic [ref=e273]: Le chantier
+        - listitem [ref=e274]:
+          - button "Du beige, vidéo de 39 secondes" [ref=e275] [cursor=pointer]:
+            - generic [ref=e276]:
+              - img [ref=e277]
+              - text: 39 s
+            - generic [ref=e279]: Du beige
+        - listitem [ref=e280]:
+          - button "Dernière minute, vidéo de 35 secondes" [ref=e281] [cursor=pointer]:
+            - generic [ref=e282]:
+              - img [ref=e283]
+              - text: 35 s
+            - generic [ref=e285]: Dernière minute
+        - listitem [ref=e286]:
+          - button "Moins dix degrés, vidéo de 44 secondes" [ref=e287] [cursor=pointer]:
+            - generic [ref=e288]:
+              - img [ref=e289]
+              - text: 44 s
+            - generic [ref=e291]: Moins dix degrés
+  - text: › › ›
+  - navigation [ref=e292]:
+    - button "Aujourd'hui" [ref=e293] [cursor=pointer]:
+      - img [ref=e295]
+      - generic [ref=e297]: Aujourd'hui
+    - button "Mes exercices" [ref=e298] [cursor=pointer]:
+      - img [ref=e300]
+      - generic [ref=e302]: Mes exercices
+    - button "Progrès" [ref=e303] [cursor=pointer]:
+      - img [ref=e305]
+      - generic [ref=e307]: Progrès
+    - button "Mon kiné" [ref=e308] [cursor=pointer]:
+      - img [ref=e310]
+      - generic [ref=e314]: Mon kiné
+  - generic [ref=e315]:
+    - text: Programme établi par
+    - strong [ref=e316]: Yasser Ladraa, Kinésithérapeute
+    - text: ", Renforcement musculaire poids du corps, Cycle 4 semaines"
+    - generic [ref=e317]:
+      - text: Ne remplace pas un avis médical. Arrête en cas de douleur vive.
+      - button "Santé et confidentialité" [ref=e318] [cursor=pointer]
+  - button "Mon espace" [ref=e319] [cursor=pointer]:
+    - img [ref=e320]
+  - iframe [ref=e323]:
+    
+  - iframe [ref=e324]:
+    
+```
