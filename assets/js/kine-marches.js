@@ -36,7 +36,7 @@
   function charge(A) { return function (p, w) { p.LA = copy(A[0]); p.RA = copy(A[1]); if (p.LA.ang) p.LA.ang[0] += 2.5 * w; if (p.RA.ang) p.RA.ang[0] -= 2.5 * w; }; }
 
   var TALONS = { T: 1.06, S: 0.42, zp: 0.0, z: 0, fixe: -20, leve: 0.035, releve: 0, inc: 4, dos: 2, tete: -2, calme: 0.8 };
-  var POINTES = { T: 1.06, S: 0.5, zp: -0.14, z: 0, fixe: 27, leve: 0.03, releve: 0, inc: 1, dos: 1, tete: 0, calme: 0.8 };
+  var POINTES = { T: 1.06, S: 0.5, zp: -0.14, z: 0, fixe: 18, leve: 0.03, releve: 0, inc: 1, dos: 1, tete: 0, calme: 0.8 };
   var PAS = { T: 1.2, S: 0.96, zp: -0.22, z: 0, pointe: 40, talon: 17, leve: 0.005, releve: 26, deroule: 0.24, inc: 2, dos: 1, tete: 0 };
   var LENT = { T: 1.4, S: 0.84, zp: -0.2, z: 0, pointe: 38, talon: 15, leve: 0.01, releve: 26, deroule: 0.24, inc: 2, dos: 1, tete: 0, calme: 0.8 };
   var C = function (o, n) { return { pas: 1, tour: o.S * (n || 2) }; };   // un trait tous les 50 cm, un plot tous les mètres

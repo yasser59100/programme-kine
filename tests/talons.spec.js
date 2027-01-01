@@ -41,7 +41,7 @@ test("Élévations : talon à 5–7 cm et avant-pied au sol", async ({ page }, i
       const step = name.includes("marche") || name.includes("serviette");
       const level = step ? 0.18 : 0;
       const leg = pose === "c" ? "L" : "R";
-      const foot = body[side === "L" ? leg : leg === "L" ? "R" : "L"];
+      const foot = name.startsWith("Marche") ? (body.L.ball[1] < body.R.ball[1] ? body.L : body.R) : body[side === "L" ? leg : leg === "L" ? "R" : "L"];   // en marchant : le pied posé
       const label = [name, pose, side].join(" ");
       expect(Math.abs(foot.ball[1] - level), label).toBeLessThan(0.005);
       if (name.includes("serviette")) expect(foot.tip[1], label).toBeGreaterThan(0.22);

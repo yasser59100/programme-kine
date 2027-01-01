@@ -26,6 +26,7 @@ const names=["Squat à la barre","Tirage vertical","Soulevé de terre roumain à
       }
       if (r.cables) expect(r.cables.some(x => x.crosses),label).toBe(false);
       if (name.startsWith("Rotation externe")) continue;
+      if (name.startsWith("Marche")) { for (const [a, k] of [[r.LA, 1], [r.RA, -1]]) expect(k * (a.hand[0] - a.sh[0]), label + " bras le long du corps").toBeGreaterThan(0.05); continue; }   // en marchant, les épaules suivent le pas : pas de symétrie image par image
       for (const key of ["sh","el","hand"]) {
         const [x,y,z] = r.LA[key], [u,v,w] = r.RA[key];
         expect(Math.hypot(x+u-2*r.pelvis[0], y-v, z-w), label+" "+key).toBeLessThan(.005);
