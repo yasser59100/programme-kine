@@ -17,7 +17,8 @@
   function pose(nom, f, T, n, couloir, cam, plus) {
     var d = KineAvatar._def(nom); if (!d) return;
     var anciens = d.steps, q = {}, st = [];
-    for (var i = 0; i <= n; i++) { q["p" + i] = f(T * i / n); if (i) { var a = anciens[(i - 1) % anciens.length]; st.push(step("p" + i, T / n, a.label, a.say, a.kind)); } }
+    var M = Array.isArray(n) ? [0].concat(n) : null, N = M ? n.length : n;   // n : nombre d'étapes égales, ou instants de fin de chaque étape
+    for (var i = 0; i <= N; i++) { var t = M ? M[i] : T * i / N; q["p" + i] = f(t); if (i) { var a = anciens[(i - 1) % anciens.length]; st.push(step("p" + i, t - (M ? M[i - 1] : T * (i - 1) / N), a.label, a.say, a.kind)); } }
     d.poses = q; d.steps = st; d.start = "p0"; d.thumb = "p1"; d.sampleJump = f; d.couloir = couloir; d.noIso = true;
     d.camera = Object.assign({}, d.camera, cam); if (plus) Object.assign(d, plus); NOMS.push(nom);
   }
@@ -97,7 +98,7 @@
   (function () {
     var n = "Monster walk", A = bras(n), d = 0.36; if (!A) return;
     pose(n, pasAPas({ axe: "z", pieds: { L: [0.04, 0], R: [-0.24, 0] }, pas: [["L", 0.02, 0.86, 0.24, d], ["R", 0.94, 1.58, -0.04, d], ["R", 1.62, 2.46, -0.24, 2 * d], ["L", 2.54, 3.18, 0.04, 2 * d]], corps: function (i) {
-      return { pelvis: { p: [i.cx + 0.03 * (i.R.h - i.L.h), 0.79, -0.08], r: [16, 0, 0] }, spine: [8, 0, 0], head: -10, L: pd(i, "L", 8, 0.045), R: pd(i, "R", 8, 0.045), LA: copy(A[0]), RA: copy(A[1]) }; } }), 3.2, 4, { pas: 1, tour: 2 * d }, { yaw: 0.6, pitch: 0.22, dist: 4.7, ty: 0.72 });
+      return { pelvis: { p: [i.cx + 0.03 * (i.R.h - i.L.h), 0.79, -0.08], r: [16, 0, 0] }, spine: [8, 0, 0], head: -10, L: pd(i, "L", 8, 0.045), R: pd(i, "R", 8, 0.045), LA: copy(A[0]), RA: copy(A[1]) }; } }), 3.2, [0.9, 1.6, 2.5, 3.2], { pas: 1, tour: 2 * d }, { yaw: 0.6, pitch: 0.22, dist: 4.7, ty: 0.72 });
   })();
   // Canard : accroupi, petits pas sur l'avant des pieds, le talon arrière plus haut
   (function () {
@@ -112,7 +113,7 @@
     pose(n, pasAPas({ axe: "z", pieds: { L: [0.1, 0], R: [-0.1, 0] }, pas: [["L", 0.02, 0.95, 0.1, P], ["R", 1.6, 2.45, -0.1, P], ["R", 2.52, 3.45, -0.1, 2 * P], ["L", 4.1, 4.95, 0.1, 2 * P]], corps: function (i) {
       var t = i.t % 2.5, g = i.t % 5 < 2.5 ? "L" : "R", a = g === "L" ? "R" : "L", b = doux((t - 0.1) / 1.35) * (1 - doux((t - 1.5) / 0.95)), k = Math.sin(PI / 2 * Math.max(0, Math.min(1, -i[a].z / 0.3))), l = 64 * k + 30 * i[a].h * (1 - 0.7 * k);
       var p = { pelvis: { p: [0, 0.925 - 0.405 * b, -0.02 * b], r: [2 + 2 * b, 0, 0] }, spine: [0, 0, 0], head: 0, LA: copy(A[0]), RA: copy(A[1]) };
-      p[g] = pd(i, g, 3, 0.05); p[a] = pd(i, a, 3, 0.03, l); return p; } }), 5, 4, { pas: 1, tour: 2 * P }, { yaw: 1.1, pitch: 0.18, dist: 5.1, ty: 0.9 });
+      p[g] = pd(i, g, 3, 0.05); p[a] = pd(i, a, 3, 0.03, l); return p; } }), 5, [1.5, 2.5, 4, 5], { pas: 1, tour: 2 * P }, { yaw: 1.1, pitch: 0.18, dist: 5.1, ty: 0.9 });
   })();
 
   window.KineMarches = { names: NOMS };
