@@ -175,7 +175,7 @@
   src(["Lâcher et rattraper la balle, paume vers le sol"], "Préparation au retour au sport : pas d'étude trouvée sur cet exercice");
 
   function finir() {
-    F.forEach(function (f) { if (window.KineMuscles && KineMuscles.pose) KineMuscles.pose(f.name, /^Plier/.test(f.name) ? ["avant_bras", "biceps"] : /devant|marteau, bras tendu/.test(f.name) ? ["avant_bras", "deltoide_ant"] : ["avant_bras"]); });
+    F.forEach(function (f) { if (window.KineMuscles && KineMuscles.pose) KineMuscles.pose(f.name, /^Plier/.test(f.name) ? ["avant_bras", "biceps"] : ["avant_bras"]); });
     if (window.KineIdees && KineIdees.USAGE) for (var k in USE) if (!KineIdees.USAGE[k]) KineIdees.USAGE[k] = USE[k];
   }
   finir(); document.addEventListener("DOMContentLoaded", finir);
