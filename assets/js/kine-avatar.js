@@ -2962,7 +2962,7 @@
      pose.defile : distance parcourue en mètres ; d.couloir.pas : distance d'un cycle, tout le décor se répète à cet intervalle */
   function defiler(p) {
     var c = p.defile != null && bandDef && bandDef.couloir, T = R.T; if (R.couloir) R.couloir.g.visible = !!c; R.floor[1].material.opacity = c ? 0 : 0.25; if (!c) return;   // l'anneau fixe au sol trahirait la marche sur place
-    var DEMI = c.demi || 2.3, C = R.couloir, loin = R.view && Math.sin(R.view.yaw) < 0 ? 1 : -1;   // plots du côté opposé à la caméra : ils ne cachent jamais les pieds
+    var DEMI = c.demi || 2.3, C = R.couloir, cote = c.axe === "x", loin = R.view ? (cote ? (Math.cos(R.view.yaw) > 0 ? 1 : -1) : Math.sin(R.view.yaw) < 0 ? 1 : -1) : -1;   // plots du côté opposé à la caméra : ils ne cachent jamais les pieds
     if (!C || C.pas !== c.pas) {
       if (C) { R.scene.remove(C.g); C.g.traverse(function (m) { if (m.geometry) m.geometry.dispose(); }); }
       C = R.couloir = { g: new T.Group(), pas: c.pas, m: [] }; R.scene.add(C.g);
@@ -2979,9 +2979,12 @@
         k.position.y = 0.095; a.position.y = 0.1; q.position.y = 0.006; k.castShadow = q.castShadow = true; g.add(k, a, q); g.position.x = s * 0.74; C.g.add(g); C.m.push({ g: g, m: [k, a], i: i, d: c.pas, n: np, s: s, e: s > 0 ? 0 : c.pas / 2 });
       });
     }
-    C.g.visible = true; C.g.position.z = c.z || 0;
+    // c.tour : distance d'une boucle entière ; quand la boucle repart, le sol continue au lieu de sauter
+    var e = p.defile - (C.der == null ? p.defile : C.der); if (c.tour && Math.abs(e) > c.tour * 0.6) C.base = (C.base || 0) - Math.sign(e) * c.tour; C.der = p.defile;
+    var av = p.defile + (C.base || 0);
+    C.g.visible = true; C.g.position.z = c.z || 0; C.g.rotation.y = cote ? Math.PI / 2 : 0;   // axe x : on se déplace de côté
     C.m.forEach(function (o) {
-      var L = o.n * o.d, z = ((o.i * o.d + (o.e || 0) + p.defile) % L + L) % L - L / 2, al = sstepA(DEMI, DEMI * 0.6, Math.abs(z));
+      var L = o.n * o.d, z = ((o.i * o.d + (o.e || 0) + av) % L + L) % L - L / 2, al = sstepA(DEMI, DEMI * 0.6, Math.abs(z));
       (o.g || o.m[0]).position.z = z; (o.g || o.m[0]).visible = al > 0.01 && (!o.s || o.s === loin); o.m.forEach(function (m) { m.material.opacity = al * (m.userData.al || 1); });
     });
   }
@@ -3700,7 +3703,7 @@
     var w = function (g) { var v = new T.Vector3(); g.getWorldPosition(v); return v; };
     if (tool === "ballBack" || tool === "book") {
       var q = new T.Quaternion(), m0 = tool === "book" ? R.tools.book : R.tools.ball;
-      if (tool === "book") { R.head.getWorldQuaternion(q); var hp = w(R.head).add(new T.Vector3(0, 0.243, 0.0).applyQuaternion(q)); m0.position.copy(hp); m0.quaternion.copy(q); }
+      if (tool === "book") { R.head.getWorldQuaternion(q); var hp = w(R.head).add(new T.Vector3(0, 0.1735, 0.0)   /* posé sur les cheveux */ .applyQuaternion(q)); m0.position.copy(hp); m0.quaternion.copy(q); }
       else { R.spine.getWorldQuaternion(q); var sp = w(R.spine).add(new T.Vector3(0, 0.1, -0.2).applyQuaternion(q)); m0.position.copy(sp); m0.scale.set(1, 1, 1); }
       m0.visible = true; return;
     }
@@ -4012,6 +4015,7 @@
     m.pelvis.p[0] = -m.pelvis.p[0]; m.pelvis.r[1] = -m.pelvis.r[1]; m.pelvis.r[2] = -m.pelvis.r[2];
     if (m.spine) { m.spine[1] = -m.spine[1]; m.spine[2] = -m.spine[2]; }
     if (m.cou) m.cou = [m.cou[0], -m.cou[1]];
+    if (m.decote) m.defile = -m.defile;   // pas de côté : le sol défile dans l'autre sens
     if (m.headY) m.headY = -m.headY; if (m.headZ) m.headZ = -m.headZ;
     ["L", "R", "LA", "RA"].forEach(function (k) {
       var e = m[k]; if (!e) return;

@@ -114,6 +114,7 @@
     var T = o.T, S = o.S, v = S / T, APP = 0.62, PT = o.deroule || 0.2, TA = 0.12, PIED = 0.207, D = Math.PI / 180, L0 = o.pointe, L1 = -o.talon;
     function doux(x) { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * x * (x * (6 * x - 15) + 10); }
     function appui(u) {   // u de 0 à APP : pied posé
+      if (o.fixe != null) return { z: o.zp + S * u, y: o.fixe < 0 ? PIED * Math.sin(-o.fixe * D) : 0, l: o.fixe };   // sur les talons ou sur la pointe : la cheville garde son angle
       var z = o.zp + S * u, l = u < PT ? L0 * (1 - doux(u / PT)) : 0;
       if (u > APP - TA) { var a = L1 * Math.pow((u - APP + TA) / TA, 1.7); return { z: z - PIED * (1 - Math.cos(a * D)), y: PIED * Math.sin(-a * D), l: a }; }
       return { z: z, y: 0, l: l };
@@ -122,15 +123,15 @@
       u = u - Math.floor(u); if (u <= APP) return appui(u);
       var h = 1 - APP, x = (u - APP) / h, e = 1e-4, a = appui(APP), a0 = appui(APP - e), b = appui(0), b1 = appui(e), r = {};
       ["z", "y", "l"].forEach(function (k) {   // raccord à la même vitesse des deux côtés : aucun à-coup au décollage ni à la pose
-        var m0 = (a[k] - a0[k]) / e * h, m1 = (b1[k] - b[k]) / e * h, x2 = x * x, x3 = x2 * x;
-        r[k] = (2 * x3 - 3 * x2 + 1) * a[k] + (x3 - 2 * x2 + x) * m0 + (3 * x2 - 2 * x3) * b[k] + (x3 - x2) * m1;
+        var m0 = (a[k] - a0[k]) / e * h, m1 = (b1[k] - b[k]) / e * h, x3 = x * x * x, x4 = x3 * x, x5 = x4 * x;
+        r[k] = (1 - 10 * x3 + 15 * x4 - 6 * x5) * a[k] + (x - 6 * x3 + 8 * x4 - 3 * x5) * m0 + (10 * x3 - 15 * x4 + 6 * x5) * b[k] + (-4 * x3 + 7 * x4 - 3 * x5) * m1;
       });
-      r.y += o.leve * 16 * x * x * (1 - x) * (1 - x); r.l += (o.releve || 10) * 16 * x * x * (1 - x) * (1 - x); return r;
+      r.y += o.leve * 16 * x * x * (1 - x) * (1 - x); r.l += (o.releve == null ? 10 : o.releve) * 16 * x * x * (1 - x) * (1 - x); r.x = (o.ecart || 0) * 16 * x * x * (1 - x) * (1 - x); return r;
     }
-    var hy = null;
+    var hy = null, ex = o.x == null ? 0.085 : o.x, ou = o.ouvert == null ? 5 : o.ouvert;
     function corps(u) {   // le bassin passe au-dessus du pied d'appui, monte au milieu de l'appui, tourne un peu avec la jambe qui recule
       var a = Math.PI * 2 * u, m = Math.PI * 2 * (APP / 2);
-      return { x: 0.022 * Math.cos(a - m), y: Math.cos(2 * (a - m)) * 0.011, ry: 5 * Math.cos(a - 0.35), rz: 1.6 * Math.cos(a - m) };
+      var k = o.calme == null ? 1 : o.calme; return { x: 0.022 * k * Math.cos(a - m), y: Math.cos(2 * (a - m)) * 0.011 * k, ry: 5 * k * Math.cos(a - 0.35), rz: 1.6 * k * Math.cos(a - m) };
     }
     function hauteur() {   // aussi haut que possible sans que le genou parte en hyperextension
       var lo = 9; for (var i = 0; i < 120; i++) { var u = i / 120, c = corps(u);
@@ -142,7 +143,7 @@
       var n = t / T, u = n - Math.floor(n), c = corps(u), l = pied(u), r = pied(u + 0.5), a = Math.PI * 2 * u, w = Math.cos(a - 0.35);   // w : 1 quand le pied gauche est derrière
       var g = o.regard ? doux((n - 2.05) / 0.4) - doux((n - 3.15) / 0.45) : 0;   // coup d'œil par-dessus l'épaule, une fois tous les quatre pas doubles
       var p = { jumpAt: t, glide: true, defile: S * n, pelvis: { p: [c.x, hy + c.y - (o.bas || 0), o.z], r: [o.inc, c.ry, c.rz] }, spine: [o.dos, -c.rz * 1.1, -c.ry * 1.7 - 16 * g], head: o.tete, headY: c.ry * 0.7 - 46 * g,
-        L: { foot: { at: [0.085, l.y, l.z], yaw: 5, lift: l.l } }, R: { foot: { at: [-0.085, r.y, r.z], yaw: -5, lift: r.l } } };
+        L: { foot: { at: [ex + (l.x || 0), l.y, l.z], yaw: ou, lift: l.l } }, R: { foot: { at: [-ex - (r.x || 0), r.y, r.z], yaw: -ou, lift: r.l } } };
       if (o.bras) o.bras(p, w, c); return p;
     };
   }
