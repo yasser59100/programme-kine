@@ -2931,7 +2931,8 @@
     return pts;
   }
   function sangler(d) {
-    var S = d && d.sangle, T = R.T; if (R.sangle) R.sangle.visible = !!S; if (!S) return;
+    var S = d && d.sangle, T = R.T; if (S && !S.mains && !S.fixe) S = null;   // { y, z } seul : sangle de table, pas d'élastique autour de la tête
+    if (R.sangle) R.sangle.visible = !!S; if (!S) return;
     if (!R.sangle) { R.sangle = new T.Mesh(new T.BufferGeometry(), R.bandMat); R.sangle.castShadow = true; R.sangle.frustumCulled = false; R.scene.add(R.sangle); }
     if (S.serviette && !R.sangleTissu) R.sangleTissu = new T.MeshStandardMaterial({ color: new T.Color("#2F73C9").convertSRGBToLinear(), roughness: 0.95 });
     R.sangle.material = S.serviette ? R.sangleTissu : R.bandMat;
