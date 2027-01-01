@@ -1288,17 +1288,17 @@ var KineParcours = (function () {
           { id: "dou5", t: "Douleur à l'effort de 5/10 au maximum", p: "La douleur à l'effort a baissé", a: { m: "dou", max: 5 } },
           { id: "iso", t: "Contraction statique des extenseurs du poignet bien supportée", p: "Tu pousses le poignet vers le haut sans que la douleur monte" },
           { id: "matin", t: "Pas d'aggravation le lendemain des exercices", p: "Ton coude n'est pas plus douloureux le lendemain" }],
-        exos: ["Poignet relevé contre l'autre main", "Maintien à l'élastique, bras tendu devant", "Serrer une balle", "Glissements des tendons des doigts", "Étirement des extenseurs du poignet", "Glissement du nerf radial", "Serrage des omoplates"] },
+        exos: ["Poignet relevé contre l'autre main", "Poignet relevé contre l'autre main, bras tendu", "Tenir l'haltère sans bouger, avant-bras posé", "Étirement doux du poignet, coude plié", "Maintien à l'élastique, bras tendu devant", "Serrer une balle", "Glissements des tendons des doigts", "Étirement des extenseurs du poignet", "Glissement du nerf radial", "Serrage des omoplates"] },
       { nom: "Renforcer le poignet", but: "Travail lent des muscles qui relèvent le poignet, à la montée et surtout au freinage. On ajoute l'épaule.",
         obj: [
           { id: "dou3", t: "Douleur à l'effort de 3/10 au maximum", p: "Peu ou pas de douleur à l'effort", a: { m: "dou", max: 3 } },
           { id: "grip70", t: "Préhension sans douleur : au moins 70 % du côté sain", p: "Ta main serre à 70 % de l'autre sans douleur", a: { m: "pfgs", lsi: 70 } }],
-        exos: ["Extension du poignet avec élastique", "Excentrique du poignet avec une bouteille", "Torsion de serviette", "Rotation de l'avant-bras avec un marteau", "Rotation de l'avant-bras avec élastique", "Ouverture des doigts contre un élastique", "Main dans le riz", "Bras levés avec élastique, dos appuyé", "Tirage horizontal à l'élastique", "Excentrique du poignet avec un haltère"] },
+        exos: ["Extension du poignet avec élastique", "Excentrique du poignet avec une bouteille", "Torsion de serviette", "Rotation de l'avant-bras avec un marteau", "Rotation de l'avant-bras avec élastique", "Ouverture des doigts contre un élastique", "Main dans le riz", "Bras levés avec élastique, dos appuyé", "Tirage horizontal à l'élastique", "Excentrique du poignet avec un haltère", "Monter et descendre l'haltère, poignet seul", "Plier le coude, paume vers le sol", "Lever la tête du marteau, bras le long du corps"] },
       { nom: "Endurance et retour aux gestes", but: "Tenir longtemps, serrer fort, retrouver le travail manuel ou le sport.",
         obj: [
           { id: "grip90", t: "Préhension sans douleur : au moins 90 % du côté sain", p: "Ta main a presque retrouvé sa force", a: { m: "pfgs", lsi: 90 } },
           { id: "gestes", t: "Gestes du travail ou du sport repris sans douleur le lendemain", p: "Tu as repris tes gestes sans douleur le lendemain" }],
-        exos: ["Enrouleur de poignet", "Pouces vers le ciel avec une kettlebell", "Curl marteau avec élastique sur le côté", "Marche du fermier sur place", "Pompes inclinées", "Rowing un bras appui chaise", "Face pull à l'élastique"] }
+        exos: ["Enrouleur de poignet", "Pouces vers le ciel avec une kettlebell", "Curl marteau avec élastique sur le côté", "Marche du fermier sur place", "Pompes inclinées", "Rowing un bras appui chaise", "Face pull à l'élastique", "Tenir l'haltère devant, bras tendu", "Tourner le marteau, bras tendu", "Kettlebell à l'envers, en équilibre", "Lâcher et rattraper la balle, paume vers le sol"] }
     ],
     alertes: ["Fourmillements, perte de force dans la main ou douleur qui part du cou : examiner le rachis cervical.",
               "Difficulté à tendre les doigts ou le pouce, sans douleur au tendon : penser à une atteinte du nerf radial.",

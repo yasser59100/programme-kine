@@ -4461,6 +4461,7 @@
     ["L", "R"].forEach(function (s) {
       var g = R.arms[s], kb = g.load.userData.kinds && g.load.userData.kinds.kettlebell;
       if (!kb || !g.load.visible || !kb.visible) return;
+      if (bandDef && bandDef.envers) { kb.quaternion.set(0, 0, 0, 1); return; }   // tenue à l'envers : la boule reste au-dessus du poing
       g.el.updateMatrixWorld(true); var qk = new T.Quaternion(); g.load.getWorldQuaternion(qk);
       var py = new T.Quaternion(); (g.kbSp ? R.spine : R.pelvis).getWorldQuaternion(py); var e = new T.Euler().setFromQuaternion(py, "YXZ");
       var qy = new T.Quaternion().setFromEuler(new T.Euler(0, e.y, 0)); if (g.kbUp) qy.premultiply(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), g.kbUp));
@@ -4779,11 +4780,11 @@
       var bo0 = grp("bocal"); mk(new T.CylinderGeometry(0.034, 0.036, 0.105, 36), std("#BFE3F7", 0.08, 0, { transparent: true, opacity: 0.45, depthWrite: false }), bo0).position.y = 0.0525; mk(new T.CylinderGeometry(0.031, 0.033, 0.07, 32), std("#E4502E", 0.6), bo0).position.y = 0.037;
       var cv = HT.couvercle = new T.Group(); bo0.add(cv); cv.position.y = 0.114; mk(new T.CylinderGeometry(0.038, 0.038, 0.02, 40), std("#3E6BE0", 0.35), cv); for (var ic = 0; ic < 20; ic++) { var cr0 = mk(new T.BoxGeometry(0.0022, 0.016, 0.0022), std("#274BB0", 0.4), cv), ca0 = ic * Math.PI / 10; cr0.position.set(Math.cos(ca0) * 0.038, 0, Math.sin(ca0) * 0.038); }
       mk(new T.BoxGeometry(0.044, 0.002, 0.007), std("#FFFFFF", 0.4), cv).position.y = 0.0105;
-      var br = grp("balleTable"); mk(new T.SphereGeometry(0.034, 32, 22), std("#F2784B", 0.6), br); [0, Math.PI / 2].forEach(function (a) { mk(new T.TorusGeometry(0.0338, 0.0014, 8, 44), std("#FFE3D2", 0.6), br).rotation.y = a; });
+      var br = grp("balleTable"); mk(new T.SphereGeometry(0.034, 32, 22), std("#F2784B", 0.6), br); [0, Math.PI / 2].forEach(function (a) { mk(new T.TorusGeometry(0.0338, 0.0014, 8, 44), std("#FFE3D2", 0.6), br).rotation.y = a; }); grp("balleLibre").add(br.children[0].clone());
       grp("loop"); HT.loop.add(HT.lm = new T.Mesh(new T.BufferGeometry(), std("#F47A1C", 0.42)));
       var tw = grp("towel"); HT.tm = new T.Mesh(new T.BufferGeometry(), std("#FFFFFF", 0.95)); HT.tm.material.vertexColors = true; HT.tm.material.side = T.DoubleSide; HT.tm.castShadow = true; tw.add(HT.tm);
     }
-    ["roller", "bell", "bucket", "loop", "towel", "gym", "montant", "patin", "cale", "miroir", "pate", "bocal", "balleTable"].forEach(function (k) { HT[k].visible = h === k; });
+    ["roller", "bell", "bucket", "loop", "towel", "gym", "montant", "patin", "cale", "miroir", "pate", "bocal", "balleTable", "balleLibre"].forEach(function (k) { HT[k].visible = h === k; });
     if (!h) return;
     R.scene.updateMatrixWorld(true);
     var L = R.arms.L.load.getWorldPosition(new T.Vector3()), Rr = R.arms.R.load.getWorldPosition(new T.Vector3()), mid = L.clone().lerp(Rr, 0.5), dir = L.clone().sub(Rr), P = R.clothPose || {}, X = new T.Vector3(1, 0, 0);
@@ -4796,6 +4797,7 @@
       var go = gymAt(gt); HT.gym.scale.set(1, 1, 1); HT.gym.position.set(0.1 * mg, GYM.r, go.cz); HT.gym.rotation.x = -gt; return;
     }
     if (h === "miroir" || h === "bocal") { var pm = bandDef.outilAt; HT[h].position.set(pm[0] * mg, pm[1], pm[2]); if (h === "bocal") HT.couvercle.rotation.y = -(P.visse || 0) * mg * D2R; return; }
+    if (h === "balleLibre") { HT.balleLibre.position.copy(bandSide === "R" ? Rr : L); HT.balleLibre.position.y -= P.chute || 0; return; }   // balle lâchée : chute = distance sous la paume
     if (h === "balleTable") { var tb = P.tb || [0, 0], ob = bandDef.outilAt; HT.balleTable.position.set((ob[0] + tb[0]) * mg, ob[1] + 0.034, ob[2] + tb[1]); HT.balleTable.rotation.set(tb[1] / 0.034, 0, -tb[0] * mg / 0.034); return; }
     if (h === "pate") {   // pâte à modeler entre la pulpe du pouce et celle du doigt : elle s'aplatit quand on serre
       var gp = R.arms[bandSide === "R" ? "R" : "L"], ap = P[(bandSide === "R" ? "R" : "L") + "A"] || {}, ws = ap.opp || [1, 0, 0, 0], sc = gp.hand.scale.x / 1000, tp0 = gp.doigts.pouce[2].localToWorld(new T.Vector3(0, -0.0108, 0)), cib = new T.Vector3(), tw = 0;
